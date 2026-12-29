@@ -104,6 +104,18 @@ await page.evaluate(()=>{
 assert.equal(await page.locator('#trick').textContent(),'BLOCK');
 assert(await page.evaluate(()=>!!AscheplatzQA.game.duel.wind&&window.Arena3D.ready));
 await page.screenshot({path:path.join(__dirname,'duel-block.png')});await page.evaluate(()=>AscheplatzQA.endGame());
+// Let the actual opening finish and verify that time and the computer wait.
+assert(await page.evaluate(()=>{
+ const q=AscheplatzQA;q.startGame({format:'duel',field:'cage',difficulty:1,seconds:90,control:'simple',tactic:'balanced',formation:'triangle'});
+ const g=q.game,foe=g.players[1].x;
+ for(let i=0;i<360;i++)q.step(1/60);
+ q.render();
+ return g.awaitKick&&g.time===90&&g.players[1].x===foe&&g.ball.owner===0&&window.Arena3D.ready;
+}),'no AI advance at kickoff');
+await page.screenshot({path:path.join(__dirname,'duel-ready.png')});
+await page.click('#trick');
+assert(await page.evaluate(()=>!AscheplatzQA.game.awaitKick&&AscheplatzQA.game.players[0].action==='trick'),'click to start with a skill');
+await page.evaluate(()=>AscheplatzQA.endGame());
 // Real WebGL: capture a powered kick, the replay with historical poses, and celebration.
 await page.evaluate(()=>{const q=AscheplatzQA;q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;g.cinematic=null;g.restart=0;const p=g.players[0];q.release(p,1,0,700,true,'shot',95);g.powerFlash=.7;for(let i=0;i<8;i++)q.step(1/60);g.paused=true;q.render()});assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'power-shot.png')});
 await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.paused=false;g.restart=0;for(let i=0;i<12;i++)q.step(1/60);if(!g.cinematic)q.scoreGoal(0);g.cinematic.t=.45;g.paused=true;q.render()});assert(await page.locator('#cinematic.replay-only').isVisible());assert(await page.evaluate(()=>AscheplatzQA.game.cinematic.replay.some(f=>f.players?.length===8)));await page.screenshot({path:path.join(__dirname,'goal-replay.png')});

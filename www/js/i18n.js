@@ -155,7 +155,11 @@ KI|AI
 Angriff nach rechts →|Attack right →
 Ball bereit|Ball ready
 WASD / Pfeile · Leertaste Schuss/Grätsche|WASD / arrows · Space shoot/tackle
-X Pass (halten für Flanke) · C Trick/Block · Shift Sprint · P Pause|X pass (hold to cross) · C skill/block · Shift sprint · P pause
+Zum Anstoß bewegen|Move to kick off
+Du hast Anstoß|Your kick-off
+X Haken/Rempeln · C Trick/Block · Shift Sprint/Jagen · P Pause|X cut/bump · C skill/block · Shift sprint/chase · P pause
+X Rempeln · C Trick · Shift Sprint · P Pause|X bump · C skill · Shift sprint · P pause
+X Pass (halten für Flanke) · C Trick/Rempeln · Shift Sprint · P Pause|X pass (hold to cross) · C skill/bump · Shift sprint · P pause
 SPRINT|SPRINT
 TRICK|SKILL
 PASS|PASS
