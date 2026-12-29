@@ -1,0 +1,234 @@
+(function(){
+'use strict';
+const entries=`Ascheplatz – Fußball auf dem Bolzplatz|Ascheplatz – Street Football
+Fußball auf dem Bolzplatz|Street football
+GRATIS|FREE
+Spielen|Play
+Training|Training
+Karriere|Career
+Team & Spieler|Team & player
+Vollversion|Full game
+DEIN PLATZ.|YOUR PITCH.
+DEIN SPIEL.|YOUR GAME.
+Keine Stars nötig. Nur ein Ball, ein Tor und dein Können.|No superstars needed. Just a ball, a goal and your skill.
+Freundschaftsspiel|Friendly match
+Spielart|Game format
+3+1 gegen 3+1|3+1 vs 3+1
+Arcade · große Tore|Arcade · full-size goals
+1 gegen 1|1 vs 1
+Tricks · Minitore|Skills · mini goals
+Spielfeld|Arena
+Vor dem Anpfiff|Match setup
+Gegner|Opponent
+Leicht|Easy
+Mittel|Medium
+Schwer|Hard
+Spielzeit|Match length
+1 Minute|1 minute
+1:30 Minuten|1:30 minutes
+3 Minuten|3 minutes
+Steuerung|Controls
+Einfach|Simple
+Pro · Trickknopf|Pro · skill button
+Taktik|Tactics
+Ausgeglichen|Balanced
+Angriff|Attack
+Defensiv|Defensive
+Aufstellung|Formation
+1–2 (offensive Flügel)|1–2 (attacking wings)
+2–1 (Doppelabsicherung)|2–1 (double cover)
+Anstoß →|Kick off →
+Dein Spieler|Your player
+Bolzplatz-Akademie|Street academy
+Erfolgreiche Übungen verbessern dauerhaft die jeweilige Fähigkeit. Jede komplett bestandene Einheit bringt +1, maximal 95 je Attribut.|Complete a drill to improve its attribute permanently by +1, up to 95.
+Vom Bolzplatz nach oben|From the streets to the top
+Team|Team
+Sp.|P
+Diff.|GD
+Pkt.|Pts
+Nächstes Spiel|Next match
+Eine Saison: sechs Spieltage, Hin- und Rückrunde. Platz 1 steigt auf, Platz 4 steigt ab (soweit möglich). Meisterschaft in Liga 1 ist das große Ziel.|Six fixtures per season, home and away. First place promotes, fourth relegates where possible. Win League 1 to become champion.
+Trainiere zuerst deinen Spieler, wenn die nächste Liga zu stark wird.|Train your player if the next league is too difficult.
+Ligaspiel starten →|Start league match →
+Neue Saison|New season
+Erstelle deinen Spieler|Create your player
+Spielername|Player name
+Typ|Age group
+Kind|Child
+Jugendlich|Teen
+Erwachsen|Adult
+Erscheinung|Appearance
+Junge / Mann|Boy / man
+Mädchen / Frau|Girl / woman
+Neutral|Neutral
+Statur|Build
+Durchschnittlich|Average
+Schlank|Slim
+Kräftig|Stocky
+Hautfarbe|Skin tone
+Haarfarbe|Hair colour
+Trikotfarbe|Shirt colour
+Spielertyp|Player type
+Allrounder|All-rounder
+Techniker|Technician
+Technikerin|Technician
+Sprinter|Sprinter
+Abwehrchef|Defender
+Torjäger|Finisher
+Abwehr|Defender
+Statur, Alter und Erscheinung bestimmen nicht automatisch die Stärke.|Build, age and appearance do not determine your ability.
+Fähigkeiten & Aufstellung|Attributes & lineup
+Verteile 50 Startpunkte auf fünf Fähigkeiten. Training kommt zusätzlich hinzu.|Allocate 50 starting points across five attributes. Training adds more.
+Kader · 3+1|Squad · 3+1
+Wähle die beiden Mitspieler. Der Torwart wird separat besetzt.|Select two teammates and a goalkeeper.
+Spieler & Team speichern|Save player & team
+Einmal freischalten|Unlock once
+Keine Werbung, kein Abo, keine gekauften Stärkepunkte.|No ads, subscriptions or paid attribute boosts.
+Alle vier Plätze und beide Spielarten|All four arenas and both formats
+Alle Trainingsübungen ohne Limit|Unlimited training drills
+Karriere mit drei Ligen|Three-league career
+Alle Steuerungen und Spieleroptionen|All controls and player options
+Vollversion simulieren|Test full game
+Vollversion kaufen|Unlock full game
+Nur Prototyp: Es wird kein Geld abgebucht. In der finalen App muss dieser Knopf durch einen nativen Store-Kauf ersetzt werden.|Browser test only. No money is charged.
+Käufe wiederherstellen|Restore purchases
+Demo-Freischaltung zurücksetzen|Reset test unlock
+Immer kostenlos|Always free
+3+1 auf Rasen gegen jede KI-Stufe bleibt dauerhaft kostenlos, mit beiden Steuerungen. Alle weiteren Angebote sind im Prototyp ohne Begrenzung als Vorschau spielbar.|3+1 on grass is always free, against every AI level with both controls. Other modes can be previewed.
+Offline|Offline
+Deine Figur, Aufstellung, Trainingsfortschritte und Liga werden lokal auf diesem Gerät gespeichert.|Your player, lineup, training and league are stored on this device.
+Gegen Freunde|Play with friends
+Geplant: 1 gegen 1 auf demselben Gerät mit zwei Controllern oder lokal im WLAN. Noch nicht in dieser Fassung implementiert.|Planned: local 1 vs 1 with two controllers or over Wi-Fi. Not implemented yet.
+Impressum|Legal notice
+Datenschutz|Privacy
+Lizenzen|Licences
+← Zurück|← Back
+DU|YOU
+KI|AI
+Angriff nach rechts →|Attack right →
+Ball bereit|Ball ready
+WASD / Pfeile · Leertaste Schuss/Grätsche|WASD / arrows · Space shoot/tackle
+X Pass/Wechsel/Rempeln · Shift Sprint · C Trick/Rempeln · P Pause|X pass/switch/bump · Shift sprint · C trick/bump · P pause
+SPRINT|SPRINT
+TRICK|SKILL
+PASS|PASS
+SCHUSS|SHOOT
+GRÄTSCHE|TACKLE
+REMPELN|BUMP
+HAKEN|CUT
+WECHSEL|SWITCH
+LADEN|CHARGE
+Weiter|Continue
+Zum Menü|Main menu
+Rasen|Grass
+Halle|Indoor
+Bolzplatz-Käfig|Street cage
+Ascheplatz|Ascheplatz
+Klassisch · Auslinie|Classic · touchlines
+Schnell · Bande|Fast · boards
+Zaun · Bande|Fence · boards
+Staub · Grätschfolgen|Dust · tackle penalty
+Schnelligkeit|Speed
+Schusskraft|Shot power
+Zweikampf|Tackling
+Übersicht|Vision
+Tricks|Skills
+Slalom|Slalom
+Elfmeterschießen|Penalties
+Torschuss|Shooting
+Tricks üben|Skill practice
+Balleroberung|Win the ball
+Freistoß|Free kicks
+5 Hütchen in Reihenfolge|5 cones in order
+3 Treffer gegen den Torwart|3 goals against the keeper
+3 Treffer aus dem Lauf|3 goals on the run
+3 erfolgreiche Täuschungen|3 successful skills
+2 Grätschen + 2 Rempler|2 sliding tackles + 2 bumps
+2 Tore durch die Lücke|2 goals through the gap
+3+1 · Großtore|3+1 · full-size goals
+1v1 · Minitore|1v1 · mini goals
+Dauerhaft kostenlos – ohne Kauf.|Always free – no purchase.
+Demo-Vollversion freigeschaltet.|Test full game unlocked.
+Kostenlose Proberunde · gehört zur Vollversion.|Free preview · part of full game.
+VOLLVERSION · DEMO|FULL GAME · TEST
+GRATIS · PROTOTYP|FREE · TEST
+Demo freigeschaltet ✓|Test unlocked ✓
+Mitspieler 1|Teammate 1
+Mitspieler 2|Teammate 2
+Torwart|Goalkeeper
+Bitte drei unterschiedliche Kaderspieler wählen.|Choose three different squad players.
+Spieler und Team gespeichert.|Player and team saved.
+Nur für diese Sitzung gespeichert (Speicher nicht verfügbar).|Saved for this session only (storage unavailable).
+Bolzplatz|Street league
+Stadtliga|City league
+Ascheplatz-Elite|Ascheplatz elite
+Dein Team|Your team
+Meister!|Champion!
+Klassenerhalt.|League retained.
+Karriere-Vorschau|Career preview
+Saison abgeschlossen.|Season completed.
+ÜBUNG|DRILL
+Trainingsziel →|Training goal →
+ANSTOSS!|KICK OFF!
+KRAFTSCHUSS!|POWER SHOT!
+SCHÜRFWUNDE · langsamer!|GRAVEL BURN · slowed!
+BALL EROBERT!|BALL WON!
+GRÄTSCHE · BALL EROBERT!|TACKLE · BALL WON!
+REMPLER · BALL EROBERT!|BUMP · BALL WON!
+Näher an den Ballführer!|Move closer to the ball carrier!
+REMPELN · näher heran!|BUMP · get closer!
+HAKEN!|CUT!
+ÜBERSTEIGER!|STEP OVER!
+SOHLENZIEHER!|SOLE DRAG!
+TEMPOFINTE!|PACE FEINT!
+TRICK · Gegner näher heranlassen|SKILL · get closer to the defender
+TOOOOR!|GOOOAL!
+GEGENTOR|CONCEDED
+BANDE|BOARD
+AUS · Ballwechsel|OUT · possession changes
+Daneben · neuer Versuch|Missed · try again
+Gehalten · neuer Versuch|Saved · try again
+Versuch wiederholen|Try again
+Übung läuft|Drill in progress
+Dein Ball|Your ball
+GESCHAFFT|COMPLETE
+Training geschafft!|Drill complete!
+Zeit abgelaufen|Time up
+Attribut-Maximum erreicht|Attribute maximum reached
+Sieg!|Win!
+Unentschieden|Draw
+Niederlage|Defeat
+TRAININGSERGEBNIS|TRAINING RESULT
+ABPFIFF|FULL TIME
+SPIELPAUSE|PAUSED
+Durchatmen.|Take a breath.
+Das Spiel und der Timer sind pausiert.|The match and timer are paused.
+Weiterspielen|Resume
+TORMOMENT|GOAL MOMENT
+ZURÜCK INS SPIEL|BACK TO THE GAME
+VOLLVERSION|FULL GAME
+Vollversion freigeschaltet.|Full game unlocked.
+Die Proberunde ist verbraucht.|You have used the free preview.
+Store wird geladen …|Connecting to the store …
+Der Store ist gerade nicht erreichbar.|The store is currently unavailable.
+Kauf ausstehend.|Purchase pending.
+Der Kauf hat nicht geklappt.|The purchase did not complete.
+Kein Kauf gefunden.|No purchase found.
+Käufe gibt es nur in der App.|Purchases are only available in the app.
+Kauf abgeschlossen.|Purchase completed.
+Kauf wird geprüft …|Checking purchase …
+Sprache|Language
+Spiel pausieren|Pause match
+Virtueller Steuerknüppel|Virtual joystick
+Hauptmenü|Main menu
+Ton|Sound
+Ein|On
+Aus|Off
+Entwicklungsfassung – Rechtstexte vor Veröffentlichung prüfen.|Development build – review legal notices before release.`;
+const dictionary=Object.fromEntries(entries.split('\n').map(l=>l.split('|')));let lang='de';try{lang=localStorage.getItem('ascheplatz-language')==='en'?'en':'de'}catch{}const nodes=[],attrs=[];
+function tr(s){if(lang==='de'||typeof s!=='string')return s;if(dictionary[s])return dictionary[s];const p=[['Liga ','League '],['Saison ','Season '],['Spieltag ','Matchday '],['Meistertitel: ','Titles: '],['Tabellenplatz ','Position '],['Aufstieg in Liga ','Promoted to league '],['Abstieg in Liga ','Relegated to league '],['Dein Team gegen ','Your team vs '],[' von ',' of '],[' Startpunkten verfügbar',' starting points available'],['BALL EROBERT · ','BALL WON · '],['Andere Technik · jetzt ','Other technique · now '],['Nächste Aktion: ','Next action: '],['Jetzt: ','Now: '],['TREFFER ','GOAL '],['HÜTCHEN ','CONE '],['Erholung ','Recovery '],['Spieler ','Player '],['Tricks: ','Skills: '],[' erfolgreiche Tricks',' successful skills'],[' Ziele. Versuch es noch einmal.',' targets. Try again.'],[' gespeichert',' saved'],[' für diese Sitzung',' for this session']];let o=s;for(const [a,b] of p)o=o.replace(a,b);for(const [a,b] of Object.entries(dictionary))if(a.length>4&&o.includes(a)&&!['Team','Training','Ascheplatz'].includes(a))o=o.split(a).join(b);return o}
+function capture(){const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const n=walk.currentNode,s=n.nodeValue.trim();if(s&&dictionary[s]&&n.parentElement?.tagName!=='SCRIPT')nodes.push([n,n.nodeValue,s])}for(const el of document.querySelectorAll('option:not([value])'))el.value=el.textContent;for(const el of document.querySelectorAll('[aria-label]'))attrs.push([el,el.getAttribute('aria-label')])}
+function update(){document.documentElement.lang=lang;document.title=tr('Ascheplatz – Fußball auf dem Bolzplatz');for(const [n,original,s] of nodes)if(n.isConnected)n.nodeValue=original.replace(s,tr(s));for(const [el,s] of attrs)el.setAttribute('aria-label',tr(s));for(const lc of ['de','en'])document.getElementById('lang'+lc.toUpperCase())?.setAttribute('aria-pressed',String(lc===lang));}
+function set(l){lang=l==='en'?'en':'de';try{localStorage.setItem('ascheplatz-language',lang)}catch{}update();window.dispatchEvent(new CustomEvent('aschelanguage',{detail:lang}))}
+capture();update();window.tr=tr;window.I18N={get language(){return lang},set,tr};document.getElementById('langDE').onclick=()=>set('de');document.getElementById('langEN').onclick=()=>set('en');
+})();

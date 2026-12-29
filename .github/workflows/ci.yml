@@ -1,0 +1,46 @@
+name: Ascheplatz test and debug build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/engine-test.cjs
+      - run: node tests/render-test.cjs
+      - run: node tests/i18n-test.cjs
+      - run: node tests/validate.cjs
+      - run: npm install --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node tests/serve.cjs &
+          sleep 2
+          npm run test:browser
+  android-debug:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - run: npm install
+      - run: npx cordova platform add android@15.0.0
+      - run: npx cordova build android --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ascheplatz-android-debug
+          path: platforms/android/app/build/outputs/apk/debug/*.apk
