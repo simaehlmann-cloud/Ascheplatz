@@ -230,3 +230,21 @@ input,select{border:2px solid #506d78;border-radius:2px;background-color:#102631
 
 #pauseHelp{max-height:min(39dvh,290px);overflow-y:auto;overscroll-behavior:contain}
 #giveAndGo{color:#ebff78}
+
+/* Context actions keep fixed positions when possession changes. */
+#trick,#pass{position:relative}
+#trick::after,#pass.loading-cross::after{content:"";position:absolute;bottom:18%;left:23%;width:54%;height:4px;border-radius:4px;background:linear-gradient(to right,#1b2b38 var(--ready,100%),#ffe0b6 var(--ready,100%))}
+#pass.loading-cross::after{background:linear-gradient(to right,#65f7ff var(--loft),#071622 var(--loft))}
+#trick.available{border-color:#fff9cb;box-shadow:0 0 0 3px #ff943f99,0 0 18px #ffa24891}
+#trick.danger,#trick.finish-ready,#shoot.finish-ready{color:#081c28;border-color:#fffbe8;background:#5ef0df;box-shadow:0 0 0 3px #14caca7a,0 0 20px #28ffd084}
+#trick.danger{background:#ffcf63;box-shadow:0 0 0 3px #f58441}
+#duelTip{color:#ffdc81}
+#skillTip{color:#7feee4}
+#pauseHelp{touch-action:pan-y}
+@media(min-width:901px) and (min-height:641px){
+ .controls .actions button,.controls .actions button.strong{min-width:76px;height:68px;font-size:12px}
+ .controls .actions button{border-radius:42% 12%;transform:skew(-4deg);font-weight:950}
+ .controls .actions{gap:12px}
+ .controls .actions button.active{transform:translateY(3px) skew(-4deg)}
+ .controls .keyhint{font-size:11px;line-height:1.55}
+}

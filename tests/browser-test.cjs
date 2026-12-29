@@ -20,6 +20,12 @@ await page.click('[data-page=full]');await page.click('#unlock');assert.equal(aw
 for(const [field,format] of [['grass','team'],['ash','team'],['hall','team'],['cage','team'],['cage','duel']]){
  const actual=await page.evaluate(({field,format})=>{const q=AscheplatzQA;q.startGame({format,field,difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;g.cinematic=null;g.restart=0;g.paused=true;q.render();return {ready:window.Arena3D.ready,canvas:!!document.querySelector('#webgl canvas')}},{field,format});assert(actual.ready&&actual.canvas,'real WebGL scene '+field+'/'+format);await page.screenshot({path:path.join(__dirname,'arena-'+field+'-'+format+'.png')});
  if(field==='ash'){
+  assert(await page.evaluate(()=>{
+   const q=AscheplatzQA,g=q.game;g.paused=false;g.cfg.control='simple';
+   const el=document.getElementById('trick');const visible=el.offsetWidth>0&&el.textContent==='TRICK';
+   el.click();const ok=g.players[0].action==='trick';
+   g.paused=true;return visible&&ok;
+  }),'skill button executes in a team match');
   const picked=await page.evaluate(()=>{
    const q=AscheplatzQA,g=q.game;g.paused=false;
    const r=document.getElementById('webgl').getBoundingClientRect();
@@ -65,6 +71,39 @@ assert(await page.evaluate(()=>{
  const ok=window.Arena3D.ready&&g.guide===null&&g.ball.owner===defender.id&&g.shotCount===0;
  q.endGame();return ok;
 }),'losing possession clears aim and cancels release');
+// A real pointer press in Simple 3+1 and keyboard-triggered airborne finish.
+await page.evaluate(()=>{
+ const q=AscheplatzQA;
+ q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'simple',tactic:'balanced',formation:'triangle'});
+ const g=q.game;g.cinematic=null;g.restart=0;
+ const [p,r,s]=g.players;Object.assign(p,{x:g.bounds.r-288,y:115});Object.assign(r,{x:g.bounds.r-462,y:310});Object.assign(s,{x:g.bounds.r-249,y:373});
+ for(const u of g.players)if(u.team===1&&!u.gk){u.x=g.bounds.l+55;u.y=300}
+ window.dispatchEvent(new KeyboardEvent('keydown',{key:'x'}));
+ for(let i=0;i<21;i++)q.step(1/60);
+ window.dispatchEvent(new KeyboardEvent('keyup',{key:'x'}));
+ g.paused=true;q.render();
+});
+assert(await page.locator('#trick').isVisible());
+assert.equal(await page.locator('#trick').textContent(),'VOLLEY');
+assert(await page.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=false;
+ window.dispatchEvent(new KeyboardEvent('keydown',{key:'c'}));
+ window.dispatchEvent(new KeyboardEvent('keyup',{key:'c'}));
+ for(let i=0;i<110&&g.ball.delivery?.kind==='cross';i++){q.step(1/60);if(i%6===0)q.render()}
+ g.paused=true;q.render();
+ return g.shotCount===1&&g.players[2].action==='volley'&&window.Arena3D.ready;
+}));
+await page.screenshot({path:path.join(__dirname,'volley-contact.png')});await page.evaluate(()=>AscheplatzQA.endGame());
+await page.evaluate(()=>{
+ const q=AscheplatzQA;q.startGame({format:'duel',field:'cage',difficulty:1,seconds:90,control:'simple',tactic:'balanced',formation:'triangle'});
+ const g=q.game;g.cinematic=null;g.restart=0;
+ for(let i=0;i<400&&!g.duel.wind;i++)q.step(1/60);
+ for(let i=0;i<12;i++){q.step(1/60);q.render()}
+ g.paused=true;q.render();
+});
+assert.equal(await page.locator('#trick').textContent(),'BLOCK');
+assert(await page.evaluate(()=>!!AscheplatzQA.game.duel.wind&&window.Arena3D.ready));
+await page.screenshot({path:path.join(__dirname,'duel-block.png')});await page.evaluate(()=>AscheplatzQA.endGame());
 // Real WebGL: capture a powered kick, the replay with historical poses, and celebration.
 await page.evaluate(()=>{const q=AscheplatzQA;q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;g.cinematic=null;g.restart=0;const p=g.players[0];q.release(p,1,0,700,true,'shot',95);g.powerFlash=.7;for(let i=0;i<8;i++)q.step(1/60);g.paused=true;q.render()});assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'power-shot.png')});
 await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.paused=false;g.restart=0;for(let i=0;i<12;i++)q.step(1/60);if(!g.cinematic)q.scoreGoal(0);g.cinematic.t=.45;g.paused=true;q.render()});assert(await page.locator('#cinematic.replay-only').isVisible());assert(await page.evaluate(()=>AscheplatzQA.game.cinematic.replay.some(f=>f.players?.length===8)));await page.screenshot({path:path.join(__dirname,'goal-replay.png')});
@@ -76,6 +115,7 @@ assert(await mp.evaluate(()=>{
  return view.height>innerHeight*.47&&map.width>90&&map.top>view.bottom&&map.bottom<stick.top&&shot.bottom<innerHeight&&shot.left>stick.right&&
   document.getElementById('radar').getContext('2d').getImageData(5,5,1,1).data[3]===255;
 }),'mobile WebGL, painted radar and controls fit');
+assert(await mp.locator('#trick').isVisible(),'simple mode mobile skill button');
 await mp.tap('#cameraView');
 assert.equal(await mp.evaluate(()=>AscheplatzQA.game.chase),false);
 await mp.screenshot({path:path.join(__dirname,'mobile-side.png')});

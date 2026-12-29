@@ -3,6 +3,13 @@
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Kurze Soundeffekte entstehen lokal.
 
+## Straßenfußball und Zweikämpfe
+
+- **Trick** ist in jeder Partie in beiden Steuerungsmodi verfügbar. Stick nach vorn und Trick tunnelt einen nahen Gegner in Laufrichtung. Seitliches Ausweichen löst den Übersteiger aus, Zurückziehen den Sohlenzieher.
+- **1 gegen 1** beginnt auf Abstand. Die KI stellt den Weg zum Tor zu. Wer unter Druck gerät, kann sich herausdrehen oder den Körper zwischen Ball und Gegner bringen. Nach einem Ballverlust Sprint („Jagen“) ohne Richtung halten, um den Gegner zu stellen. „Block“ deckt kurz mehr Raum ab, „Rempeln“ holt den Ball im direkten Kontakt. Die KI kündigt ihren Schuss an.
+- **3+1** hat eine eigene Taste für Trick und Rempeln neben dem Pass. Pass kurz antippen für ein flaches Zuspiel oder 0,32 Sekunden halten für die Flanke. Während des Fluges wählt die Schusstaste einen Kopfball und die Tricktaste einen Seitfallzieher. Ohne Abschluss versucht der Empfänger die Flanke zu kontrollieren.
+- Im Torblick kommt die Kamera für Finten näher und zieht sich in der Abwehr zurück. Das Viertel um den Platz hat einen Förderturm, beleuchtete Fenster, Wimpel und einen eigenen Himmel je nach Platz.
+
 ## 3D-Match und Bedienung
 
 - Im Torblick führt der Weg nach oben zum gegnerischen Tor. „Seite“ wechselt zur Seitenkamera. Im Querformat zeigt sie das gesamte Feld, im Hochformat folgt sie dem Ball. Im Training bleibt die seitliche Ausrichtung erhalten.

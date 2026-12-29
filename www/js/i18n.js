@@ -15,15 +15,38 @@ Seite|Side
 Torblick|Goal view
 Tippe auf freie Fläche zum Laufen, auf einen Mitspieler zum Passen oder Wechseln und ins gegnerische Tor zum Schießen.|Tap open space to run, a teammate to pass or switch, or the opposing goal to shoot.
 FINTE DURCHSCHAUT!|SAW IT COMING!
+TUNNEL!|NUTMEG!
+BLOCK|BLOCK
+BLOCK!|BLOCK!
+JAGEN|CHASE
+JAGEN HALTEN!|HOLD CHASE!
+Jagen halten|Hold chase
+DRUCK|PRESSURE
+ZUGRIFF|CHALLENGE
+Schuss droht|Shot incoming
+Gegner am Ball|Opponent's ball
+SCHUSS · BLOCKEN!|SHOT · BLOCK!
+Jetzt blocken!|Block now!
+Abgeschirmt|Shielding
+FLANKE|CROSS
+FLANKE!|CROSS!
+KOPF|HEAD
+KOPFBALL!|HEADER!
+SEITFALLZIEHER!|SCISSOR KICK!
+Seitfallzieher|Scissor kick
+Kopfball|Header
+Kopf oder Volley?|Header or volley?
 PASS & LAUF!|GIVE AND GO!
 DOPPELPASS!|ONE-TWO!
 ZURÜCK|RETURN
-Sprint + Pass startet den Doppelpass. Drücke erneut Pass für den Rückball.|Sprint + pass starts a one-two. Press pass again to return the ball.
+Pass halten für eine Flanke. Dann Kopf oder Volley drücken. Sprint + Pass startet den Doppelpass. Erneut drücken für den Rückball.|Hold pass to cross. Choose header or volley. Sprint + pass starts a one-two. Press again to return the ball.
+Jagen halten und den Stick loslassen, um den Gegner zu stellen. Block wehrt Schüsse ab. Mit Rempeln holst du den Ball zurück.|Hold chase and release the stick to close down your opponent. Block stops shots. Bump to win the ball.
+Trick mit Stick nach vorn für einen Tunnel, seitlich für einen Übersteiger, zurück für einen Sohlenzieher.|Press skill with the stick forward for a nutmeg, sideways for a stepover or backwards for a drag back.
 MAUER! Neuer Versuch|BLOCKED! Try again
 Neuer Versuch|Try again
 Oben/unten zielen|Aim up/down
 Bewegen mit Stick, WASD oder Pfeiltasten. Halte den Schussknopf für einen hohen Ball. Die Punkte zeigen die Flugbahn.|Move with the stick, WASD or arrow keys. Hold shoot to lift the ball. The dots show the flight path.
-Leertaste für Schuss oder Grätsche, X für Pass oder Wechsel, C für Tricks im Pro-Modus. Shift zum Sprinten. Lass Sprint los, um wieder Kraft zu sammeln.|Space to shoot or slide, X to pass or switch, C for pro skills. Hold Shift to sprint. Release sprint to recover.
+Leertaste für Schuss oder Grätsche, X für Pass oder Wechsel, C für Trick oder Block. Shift zum Sprinten. Lass Sprint los, um wieder Kraft zu sammeln.|Space to shoot or slide, X to pass or switch, C for a skill or a block. Hold Shift to sprint. Release sprint to recover.
 DEIN PLATZ.|YOUR PITCH.
 DEIN SPIEL.|YOUR GAME.
 Keine Stars nötig. Nur ein Ball, ein Tor und dein Können.|No superstars needed. Just a ball, a goal and your skill.
@@ -45,7 +68,7 @@ Spielzeit|Match length
 3 Minuten|3 minutes
 Steuerung|Controls
 Einfach|Simple
-Pro · Trickknopf|Pro · skill button
+Pro · Effet & Bande|Pro · curl & banks
 Taktik|Tactics
 Ausgeglichen|Balanced
 Angriff|Attack
@@ -132,7 +155,7 @@ KI|AI
 Angriff nach rechts →|Attack right →
 Ball bereit|Ball ready
 WASD / Pfeile · Leertaste Schuss/Grätsche|WASD / arrows · Space shoot/tackle
-X Pass/Wechsel/Rempeln · Shift Sprint · C Trick/Rempeln · P Pause|X pass/switch/bump · Shift sprint · C trick/bump · P pause
+X Pass (halten für Flanke) · C Trick/Block · Shift Sprint · P Pause|X pass (hold to cross) · C skill/block · Shift sprint · P pause
 SPRINT|SPRINT
 TRICK|SKILL
 PASS|PASS

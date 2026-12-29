@@ -34,16 +34,15 @@ In 3+1 steigt der POWER-Balken durch gelungenes Zusammenspiel und Ballgewinne. I
 | Käfig | Bande/Zaun, etwas stärkerer Energieverlust | Enge als taktischer Vorteil (final) | Metallgitter, Asphalt, urbanes Umfeld |
 | Asche | höhere Reibung, Auslinie | im Proto 2,6 Sekunden deutlich langsamer nach Grätsche statt 0,65 s auf Rasen | trockener Schotter, Staubwolke, leichte Schürfwunden als nichtgrafischer Spieleffekt |
 
-Die Plätze besitzen im Prototyp dieselbe physische Feldfläche und differenzierte Ballreibung, Banden, Farben und Grätschen-Erholung. In der finalen 3D-Engine soll der Käfig tatsächlich kompakter und die Halle kürzer sein; die Formate erhalten jeweils eigene Tor- und Feldabmessungen. Die Regeln gelten konsequent auch für den Computer, sobald dessen Grätschen-KI ausgebaut ist. Der Prototyp abstrahiert Ausbälle als Ballbesitzwechsel; Einwurf/Eckball/Freistoß im regulären Spiel fehlen noch.
+Die vier Plätze haben unterschiedliche Abmessungen. Die aktuellen Maße stehen in der README. 1v1 nutzt 72 Prozent der jeweiligen Seitenlängen. Training behält das Referenzfeld. Ausbälle werden durch Ballbesitzwechsel abgebildet. Einwurf, Eckball und Freistoß im regulären Spiel fehlen noch.
 
 ### 4 · Eingabe
 
 - **Links:** analoger Touch-Stick mit Totzone. Alternativ WASD oder Pfeiltasten.
-- **Einfach 3+1:** rechts Schuss/Grätsche, Pass/Spielerwechsel bzw. Rempeln bei engem Gegnerkontakt, Sprint. Die Aktionen passen sich an den Ballbesitz an.
-- **Pro 3+1:** zusätzlicher rechter Trickknopf, der bei gegnerischem Ballbesitz zum Rempeln dient. Schuss aufladen, gezielt passen und über den Gegner täuschen.
-- **Einfach 1v1:** Schuss/Grätsche, Trick/Rempeln (kontextuell auf dem Passknopf), Sprint.
-- **Pro 1v1:** zusätzlicher Trickknopf und Haken als eigene Aktion.
-- Tastatur: Leertaste Schuss/Grätsche, X Pass/Wechsel bzw. Haken/Rempeln, C Trick/Rempeln (Pro), Umschalt Sprint, P/Escape Pause.
+- **3+1** hat in beiden Modi vier Tasten. Sprint, Trick/Rempeln, Pass/Wechsel und Schuss/Grätsche. Pass halten löst eine Flanke aus. Darauf folgen wahlweise Kopfball, Seitfallzieher oder Ballannahme.
+- **1v1** hat separate Tasten für Haken und Trick. Ohne Ball stehen Jagen, Blocken, Rempeln und Grätschen zur Verfügung. Längerer Druck führt zum Ballgewinn. Abschirmen verlangsamt den Druckaufbau. Vor einem Torschuss holt die KI erkennbar aus.
+- **Pro** ermöglicht zusätzlich Effetschüsse und im Team auf Plätzen mit Bande bewusst gespielte Bandenpässe.
+- **Tastatur** mit Leertaste für Schuss, Kopfball oder Grätsche, X für Pass, Wechsel, Haken oder Rempeln, C für Trick, Seitfallzieher, Rempeln oder Block, Umschalt für Sprint oder Jagen und P/Escape für Pause.
 - Pause im Hintergrund und Loslassen der Pointer-Tasten verhindern hängen gebliebene Eingaben. Querformat ist für längere Partien empfohlen; der Prototyp kann auch im Hochformat gespielt werden.
 - Final: Empfindlichkeit, Linkshänder-Spiegelung, wählbares automatisches/manuelles Wechseln, Gamepad, Haptik und barrierearme Kontraste.
 

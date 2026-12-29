@@ -172,4 +172,69 @@ for(const difficulty of [0,1,2]){
  me.trickCD=def.stun=0;q.trickAction('hook');
  check(g.tricks===n+1,'change move to beat the defender');q.endGame();
 }
+// Test the previously hidden action in the default quick-play controls.
+for(const control of ['simple','pro']){
+ q.startGame({...base,control});g=q.game;g.restart=0;q.render();
+ check(!node('trick').hidden&&node('trick').textContent==='TRICK','3+1 skill button '+control);
+ q.give(g.players[4]);q.render();
+ check(node('trick').textContent==='REMPELN'&&node('pass').textContent==='WECHSEL','separate defensive actions');
+ q.endGame();
+}
+for(const field of ['cage','grass','hall','ash'])for(const difficulty of [0,1,2]){
+ q.startGame({...base,format:'duel',field,difficulty,control:'simple'});g=q.game;g.chase=true;g.restart=0;
+ const me=g.players[0],op=g.players[1];
+ let pressure=false,loss=0,wind=0,recovered=false;
+ for(let tick=1;tick<=425;tick++){
+  q.step(1/60);
+  if(g.duel.pressure>.24)pressure=true;
+  if(g.ball.owner===10&&!loss){loss=tick;code('keys.shift=true')}
+  if(loss&&g.ball.owner===0){recovered=true;break}
+ }
+ check(pressure&&loss>=150,'jockey before challenge '+field+' '+difficulty);
+ check(recovered&&!g.score[1],'hold chase to recover on '+field+' '+difficulty);
+ q.endGame();
+ q.startGame({...base,format:'duel',field,difficulty});g=q.game;g.restart=0;
+ let started=0,hit=0;
+ for(let tick=1;tick<=680;tick++){
+  q.step(1/60);
+  if(!started&&g.ball.owner===10)started=tick;
+  if(!wind&&g.duel.wind)wind=tick;
+  if(g.ball.owner===null&&g.ball.vx<0){hit=tick;break}
+ }
+ check(started>0&&wind>started+88&&hit>=wind+29,'visible wind-up after turnover '+field+' '+difficulty);
+ q.endGame();
+}
+for(const [cmd,action] of [['w','nutmeg'],['d','trick'],['s','pull']]){
+ q.startGame({...base,format:'duel',field:'cage',control:'simple'});g=q.game;g.chase=true;g.restart=0;
+ g.players[1].x=551;code('keys.'+cmd+'=true');q.trickAction();
+ check(g.players[0].action===action&&g.tricks===1,'directional skill '+action);
+ for(let i=0;i<24;i++)q.step(1/60);
+ check(g.ball.owner===0&&({nutmeg:g.players[0].x>560,trick:g.players[0].y>331,pull:g.players[0].x<470})[action],'skill movement '+action);
+ q.endGame();
+}
+q.startGame({...base,format:'duel'});g=q.game;g.restart=0;
+Object.assign(g.ball,{x:535,y:345,vx:-410,vy:0,owner:null,last:10,lock:.12});
+q.trickAction();q.step(1/60);
+check(g.players[0].action==='block'&&g.ball.owner===0,'block widens reach for a moving shot');q.endGame();
+// High crosses use the real 60 Hz flight integration. Check contact timing,
+// trapping, loss of possession, and tapping versus holding pass.
+for(const field of ['grass','ash','cage','hall'])for(const move of ['chest','header','volley']){
+ q.startGame({...base,field,control:'simple'});g=q.game;g.restart=0;g.chase=true;
+ const [p,r,s]=g.players;Object.assign(p,{x:g.bounds.r-288,y:115});Object.assign(r,{x:g.bounds.r-462,y:310});Object.assign(s,{x:g.bounds.r-249,y:373});
+ for(const u of g.players)if(u.team===1&&!u.gk){u.x=g.bounds.l+55;u.y=300}
+ code('passDown()');for(let i=0;i<20;i++)q.step(1/60);code('passUp()');
+ const delivery=g.ball.delivery;
+ check(delivery?.kind==='cross'&&delivery.to===s.id,'cross to runner '+field);
+ if(move==='header')code('charge();fire()');
+ if(move==='volley')q.trickAction();
+ for(let i=0;i<110&&g.ball.delivery===delivery;i++)q.step(1/60);
+ check(s.action===move&&Math.hypot(s.x-g.ball.x,s.y-g.ball.y)<13,'meet '+move+' on '+field);
+ if(move==='chest')check(g.ball.owner===s.id&&g.shotCount===0,'control unplayed cross');
+ else check(g.ball.z>56&&g.ball.vx>0&&g.shotCount===1,'finish in the air');
+ q.endGame();
+}
+q.startGame(base);g=q.game;g.restart=0;code('passDown();passUp()');
+check(g.ball.delivery?.kind==='pass'&&!g.ball.vz,'short tap keeps pass on ground');q.endGame();
+q.startGame(base);g=q.game;g.restart=0;code('passDown()');q.give(g.players[4]);code('passUp()');
+check(g.ball.owner===10&&!g.passHold,'loss cancels a held cross');q.endGame();
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')
