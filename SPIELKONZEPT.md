@@ -146,3 +146,7 @@ Power steigt erst bei angekommenem Pass, zusätzlich bei einem gelungenen Banden
 ### Entwicklungsstand 0.5.0 — Team-Training
 
 Die eigene Figur und alle drei aktiven Kaderspieler sind einzeln trainierbar. Attributpunkte (maximal 95) bleiben dem Kaderspieler bei einem Wechsel erhalten. Eigene Bestzeiten und Medaillen (Gold bis 45 %, Silber bis 75 %, sonst Bronze der verfügbaren Übungszeit) werden pro Spieler und Übung lokal gespeichert. Die Kaderwerte beeinflussen echte Ligaspiele; Torwart-Übersicht verbessert Abspielgeschwindigkeit und Zweikampf erhöht Ballfangreichweite leicht. Spezialisiertes Torwarttraining ist weiterhin geplant.
+
+### Entwicklungsstand 0.6.0 — Dimensionen und Ballflug
+
+Vier unterschiedliche physische Spielflächen (Rasen 870×488, Asche 830×458, Halle 750×418, Käfig 660×368 normierte Spieleinheiten), proportional kleinere Tore in kompakten Arenen. Training bleibt auf Referenzgröße. Schüsse besitzen eine vertikale Geschwindigkeitskomponente und Schwerkraft; die Bodenrestitution unterscheidet sich nach Platz. Pro-Steuerung ermöglicht dosierten Effet beim geladenen Schuss. Der Treffer wird am exakten Durchgang der Torlinie auf Höhe und seitliche Position geprüft. Pfosten und Querlatte können abwehren. Kein vollständiges physikalisches rigid-body-System; Spieler- und Ballkontakte bleiben bewusst vereinfachte Arcade-Kollisionen.

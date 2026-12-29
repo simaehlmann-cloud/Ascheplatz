@@ -1,8 +1,15 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.5.1 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.6.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ein eigenständiges Spiel von Wisdompeak Apps, inspiriert von schnellen Arcade-Matches und Straßenfußball. KickMind bleibt unverändert. Der Spielkern der Version 0.2 wurde übernommen, der Renderer auf Three.js/WebGL erweitert (eigene stilisierte Figuren, animierte Läufe, Grätschen, Torjubel, Kamerafahrten, Kraftschuss-Spur, vier Arenen). Automatischer 2D-Fallback für WebGL-Probleme. Originale kurze, lokal erzeugte Soundeffekte; keine Musik oder externen Assets.
 
+## Neu in 0.6.0 · Ballphysik und Spielfeldgrößen
+- Vier echte Spielfeldgrößen (Rasen 870 × 488 Spieleinheiten, Asche 830 × 458, Halle 750 × 418, Käfig 660 × 368). Training bleibt auf dem bekannten Referenzfeld.
+- Flugbahn mit Schwerkraft, bodenabhängigen Aufsetzern, bodennaher Ballannahme sowie Pfosten- und Lattenabprall. Hohe Schüsse über das Tor zählen nicht.
+- Schuss kurz antippen für einen Flachschuss, länger halten für einen Spannstoß. Pro-Steuerung: Stick beim Aufladen seitlich (vertikal zur Angriffsrichtung) halten für Effet. Kraftschuss bleibt eigener Schuss bei genügend Power.
+- Sichtbarer Ladefortschritt am Schussknopf und größere Querformat-Aktionsknöpfe; echte Browserprüfung misst die vollständige Beschriftung.
+- 229 Engine-Assertions und 89 Szenegraph-Draws.
+ 
 ## Neu in 0.5.1 · Team-Training und Grafikabgleich
 - Nach Sichtkontrolle der echten WebGL-Screenshots: korrigierte sRGB-Farbverwaltung, reduziertes Licht und Belichtung, größere Figuren, sichtbare Team-Ringe und eine näher am Spielfeld liegende Kamera. Neue Screenshots auch für Training und Handy-Querformat.
 - Trainiere eigene Figur oder drei ausgewählte Kaderspieler inklusive Torwart; separate Werte und Fortschritte wirken direkt in Freundschaftsspielen und Karriere.
@@ -13,7 +20,7 @@ Ein eigenständiges Spiel von Wisdompeak Apps, inspiriert von schnellen Arcade-M
 - Schuss-, Kraftschuss-, Pass-, Trick-, Grätsch-, Rempel- und Paradeposen; Torballspur mit Kamerafahrt und Torjubel (keine vollständige Replay-Aufzeichnung).
 - Schwierige KI versucht Grätschen und erhält auf Asche denselben Tempo-Malus. Kraftschüsse können bei einem zentralen Torwartkontakt abgewehrt werden.
 - Stilisierte, instanzierte Zuschauer, Gesicht und Trikotdetails; alle Änderungen ohne externe Ressourcen.
-- 212 Engine-Prüfungen, 89 Szenegraph-Draws. Testziel: echte Browser- und Android-Buildprüfung.
+- 229 Engine-Prüfungen, 89 Szenegraph-Draws. Testziel: echte Browser- und Android-Buildprüfung.
  
 ## Spielen
 ```sh
@@ -45,7 +52,7 @@ node tests/serve.cjs
 # zweites Terminal:
 npm run test:browser
 ```
-212 Engine-Assertions einschließlich Spielstandmigration, sechs Trainingsübungen, fünf Attributen, lokaler Liga, Kaufgrenze, Torsequenz und aller 24 Spielart-/Arena-/KI-Kombinationen. Renderer-Smoke-Test verwendet echte Three.js-Szenegraphen und einen gemockten WebGL-Renderer (keine GPU-Verifikation). Browser- und Android-Debug-Build für 0.3.0 erfolgreich; 0.5.1 wird erneut in GitHub Actions geprüft. Reale Geräte- und Store-Sandboxprüfung stehen aus.
+229 Engine-Assertions einschließlich Spielstandmigration, sechs Trainingsübungen, fünf Attributen, lokaler Liga, Kaufgrenze, Torsequenz und aller 24 Spielart-/Arena-/KI-Kombinationen. Renderer-Smoke-Test verwendet echte Three.js-Szenegraphen und einen gemockten WebGL-Renderer (keine GPU-Verifikation). Browser- und Android-Debug-Build für 0.3.0 erfolgreich; 0.6.0 wird erneut in GitHub Actions geprüft. Reale Geräte- und Store-Sandboxprüfung stehen aus.
 
 ## Dateien
 - `www/js/app.js` – Regelmodell, Menüs, Eingabe, KI und Fortschritt

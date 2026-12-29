@@ -171,6 +171,10 @@ Saison abgeschlossen.|Season completed.
 Trainingsziel →|Training goal →
 ANSTOSS!|KICK OFF!
 KRAFTSCHUSS!|POWER SHOT!
+SPANNSTOSS!|LOFTED STRIKE!
+EFFETSCHUSS!|CURVED SHOT!
+Schuss laden|Charge shot
+ALUMINIUM!|WOODWORK!
 BANDEN-KOMBO!|WALL COMBO!
 PARADE!|GREAT SAVE!
 Kombinationen|combinations
