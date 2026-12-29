@@ -10,3 +10,5 @@
 
 .drill .record{color:#d8f78a;font-weight:700;line-height:1.35}
 #trainingTarget{margin-top:5px}
+
+@media (max-width:700px) and (orientation:portrait){.match{justify-content:center;gap:12px}.arena{border-color:#73886a}.gameinfo{font-size:10px;gap:4px}.controls{min-height:110px}.gameinfo #goalInfo{max-width:42%;overflow:hidden;text-overflow:ellipsis}}

@@ -3,7 +3,8 @@
 
 Ein eigenständiges Spiel von Wisdompeak Apps, inspiriert von schnellen Arcade-Matches und Straßenfußball. KickMind bleibt unverändert. Der Spielkern der Version 0.2 wurde übernommen, der Renderer auf Three.js/WebGL erweitert (eigene stilisierte Figuren, animierte Läufe, Grätschen, Torjubel, Kamerafahrten, Kraftschuss-Spur, vier Arenen). Automatischer 2D-Fallback für WebGL-Probleme. Originale kurze, lokal erzeugte Soundeffekte; keine Musik oder externen Assets.
 
-## Neu in 0.5.0 · Team-Training
+## Neu in 0.5.0 · Team-Training und Grafikabgleich
+- Nach Sichtkontrolle der echten WebGL-Screenshots: korrigierte sRGB-Farbverwaltung, reduziertes Licht und Belichtung, größere Figuren, sichtbare Team-Ringe und eine näher am Spielfeld liegende Kamera. Neue Screenshots auch für Training und Handy-Querformat.
 - Trainiere eigene Figur oder drei ausgewählte Kaderspieler inklusive Torwart; separate Werte und Fortschritte wirken direkt in Freundschaftsspielen und Karriere.
 - Lokale Bestzeiten und Bronze-/Silber-/Gold-Medaillen pro Übung und Figur, keine Belohnung für Fehlversuche. Bestehende Spielstände werden ergänzt.
 
