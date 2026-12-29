@@ -142,3 +142,7 @@ Simulation von Rendering und Eingabe trennen, gemeinsames Ereignissystem bei Tor
 ### Entwicklungsstand 0.4.0 — Arcade-Update
 
 Power steigt erst bei angekommenem Pass, zusätzlich bei einem gelungenen Bandenpass (Pro, Stick vertikal zur Bande + Pass). Acht unterschiedliche Aktionsposen, kurze Torballspur, Kamerafahrten und instanzierte Zuschauer. Schwierige KI grätscht, die Asche bremst beide Seiten gleich. Zentral getroffene Torwarte können Kraftschüsse abwehren. Es handelt sich noch um stilisierte prozedurale Figuren, nicht um vollständige Motion-Capture-Animationen oder ein komplettes Replay-System.
+
+### Entwicklungsstand 0.5.0 — Team-Training
+
+Die eigene Figur und alle drei aktiven Kaderspieler sind einzeln trainierbar. Attributpunkte (maximal 95) bleiben dem Kaderspieler bei einem Wechsel erhalten. Eigene Bestzeiten und Medaillen (Gold bis 45 %, Silber bis 75 %, sonst Bronze der verfügbaren Übungszeit) werden pro Spieler und Übung lokal gespeichert. Die Kaderwerte beeinflussen echte Ligaspiele; Torwart-Übersicht verbessert Abspielgeschwindigkeit und Zweikampf erhöht Ballfangreichweite leicht. Spezialisiertes Torwarttraining ist weiterhin geplant.

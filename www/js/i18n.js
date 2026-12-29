@@ -174,6 +174,15 @@ KRAFTSCHUSS!|POWER SHOT!
 BANDEN-KOMBO!|WALL COMBO!
 PARADE!|GREAT SAVE!
 Kombinationen|combinations
+Eigener Spieler|Custom player
+Trainingsspieler|Training player
+Bestzeit|Best time
+Erfolge|successes
+Silber|Silver
+Gold|Gold
+Bronze|Bronze
+Zeit|Time
+Trainiere dein Team, wenn die nächste Liga zu stark wird.|Train your squad if the next league is too strong.
 TORSPUR|GOAL TRAIL
 Bandenpass: Stick zur Bande + Pass|Wall pass: aim stick at wall + pass
 SCHÜRFWUNDE · langsamer!|GRAVEL BURN · slowed!
