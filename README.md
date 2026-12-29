@@ -1,7 +1,25 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.8.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.9.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Kurze Soundeffekte entstehen lokal.
+
+## Zwei Sticks und mehr Platz
+
+Im Hauptmenü **Pro · 2 Sticks** einschalten. Links laufen, rechts aus der Mitte schnippen. Der rechte Stick bleibt in beiden Kameraansichten gleich ausgerichtet. Für die nächste Finte den Stick zur Mitte zurückführen. Die orange Tricktaste funktioniert in beiden Modi.
+
+| Rechter Stick | Mit Ball | Nach einer Flanke |
+| --- | --- | --- |
+| ↑ | Rainbow | Flugkopfball |
+| ↖ ↗ | Tunnel | Flugkopfball |
+| ← → | Elastico | Seitfallzieher |
+| ↙ ↘ | Roulette | Fallrückzieher |
+| ↓ | Sohlenzieher | Fallrückzieher |
+
+Beim 3+1 den Pass für eine Flanke halten und loslassen. Im Flug den Abschluss wählen. Die Tasten wechseln auf Kopfball (Leertaste), Flugkopfball (Shift), Seitfallzieher (C) und Fallrückzieher (X). Bei der einfachen Steuerung sind alle vier Abschlüsse über diese Tasten verfügbar.
+
+Standard-Gamepads im Browser nutzen die beiden Analogsticks. Die untere Taste passt, die linke schießt, die rechte führt den Trick aus. Die rechte Schultertaste sprintet. Die tatsächliche Unterstützung hängt von Browser und Controller ab.
+
+Alle vier Plätze sind größer. Das Grundtempo außerhalb des Trainings ist um 15 Prozent gesunken. Bei einer Grätsche zählt auch der Kontakt auf dem Rutschweg. Torhüter im 3+1 legen ihre Sprungrichtung vor dem Kontakt fest. Abgewehrte Bälle bleiben spielbar.
 
 ## Straßenfußball und Zweikämpfe
 
@@ -17,16 +35,16 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 - Für einen Doppelpass Sprint halten und passen. Der erste Spieler startet nach vorn und bekommt einen türkisen Ring. Für das Rückspiel noch einmal auf dieselbe Taste drücken. Das geht bereits, während der erste Pass unterwegs ist. Ein abgefangener Ball beendet den Laufweg.
 - Die Leiste unter „Sprint“ zeigt die Reserve der aktiven Figur. Nach rund drei Sekunden Dauersprint sinkt das Tempo auf Laufgeschwindigkeit. Loslassen lädt die Reserve wieder auf. Das Training bleibt davon ausgenommen.
 - Auf Mittel und Schwer merken sich Verteidiger bei wiederholten Finten kurz die Seite und den Trick. Die Reaktion schließt den erwarteten Laufweg. Wechsle die Richtung oder die Aktion, um den Gegner zu überraschen.
-- Schuss halten, um den Ball anzuheben. Die Punkte folgen der simulierten Flugbahn bis zur nächsten Begrenzung oder maximal 1,2 Sekunden. Gegner können den Schuss abfangen. Im Pro-Modus beeinflusst seitliches Zielen den Effet. Bei gefüllter Power-Leiste löst längeres Halten den Kraftschuss aus.
+- Schuss halten, um den Ball anzuheben. Die Punkte folgen der simulierten Flugbahn bis zur nächsten Begrenzung oder maximal 1,2 Sekunden. Gegner können den Schuss abfangen. Im Pro-Modus beeinflusst seitliches Zielen den Effet. Im Spiel bei „POWER!“ loslassen. Mit mindestens 90 Punkten reichen gut 0,4 Sekunden, sonst rund 0,75 Sekunden.
 - Ein naher Verteidiger kann nach Ballverlust automatisch übernehmen. Manuelle Spielerwechsel werden drei Sekunden lang respektiert. Kurze Zuspiele über maximal 52 Einheiten geben nur mit Bandenkontakt einen Kombobonus.
 - In „Team & Spieler“ lässt sich die Figur durch Ziehen oder per Knopf drehen. Acht Frisuren stehen zur Auswahl. Die Auswahl wird lokal mit dem Spieler gespeichert.
 
 | Platz | 3+1 in Spieleinheiten | 1 gegen 1 |
 | --- | --- | --- |
-| Rasen | 1500 × 840 | 1080 × 605 |
-| Asche | 1380 × 776 | 994 × 559 |
-| Halle | 1160 × 652 | 835 × 469 |
-| Käfig | 960 × 540 | 691 × 389 |
+| Rasen | 1680 × 960 | 1260 × 720 |
+| Asche | 1540 × 880 | 1155 × 660 |
+| Halle | 1316 × 752 | 987 × 564 |
+| Käfig | 1120 × 640 | 840 × 480 |
 
 Die Übungen nutzen weiterhin 870 × 488 Einheiten. Bei fehlendem WebGL steht eine vereinfachte 2D-Ansicht mit den klassischen Bedienelementen bereit. Die direkte Platzsteuerung und die gepunktete Flugbahn erfordern WebGL.
 

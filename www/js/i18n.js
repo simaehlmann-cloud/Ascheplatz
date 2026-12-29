@@ -39,7 +39,7 @@ Kopf oder Volley?|Header or volley?
 PASS & LAUF!|GIVE AND GO!
 DOPPELPASS!|ONE-TWO!
 ZURÜCK|RETURN
-Pass halten für eine Flanke. Dann Kopf oder Volley drücken. Sprint + Pass startet den Doppelpass. Erneut drücken für den Rückball.|Hold pass to cross. Choose header or volley. Sprint + pass starts a one-two. Press again to return the ball.
+Pass halten für eine Flanke. Dann Kopf, Flugkopf, Volley oder Fallrück drücken. Sprint + Pass startet den Doppelpass. Erneut drücken für den Rückball.|Hold pass to cross. Choose a header, diving header, scissor kick or bicycle kick. Sprint + pass starts a one-two. Press again to return the ball.
 Jagen halten und den Stick loslassen, um den Gegner zu stellen. Block wehrt Schüsse ab. Mit Rempeln holst du den Ball zurück.|Hold chase and release the stick to close down your opponent. Block stops shots. Bump to win the ball.
 Trick mit Stick nach vorn für einen Tunnel, seitlich für einen Übersteiger, zurück für einen Sohlenzieher.|Press skill with the stick forward for a nutmeg, sideways for a stepover or backwards for a drag back.
 MAUER! Neuer Versuch|BLOCKED! Try again
@@ -68,7 +68,17 @@ Spielzeit|Match length
 3 Minuten|3 minutes
 Steuerung|Controls
 Einfach|Simple
-Pro · Effet & Bande|Pro · curl & banks
+Pro · 2 Sticks|Pro · 2 sticks
+Pro · 2 Sticks ✓|Pro · 2 sticks ✓
+Dein Platz|Your pitch
+Anpfiff|Kick-off
+GEHALTEN!|SAVED!
+FLUGKOPF|DIVING
+FALLRÜCK|BICYCLE
+FLUGKOPFBALL!|DIVING HEADER!
+FALLRÜCKZIEHER!|BICYCLE KICK!
+Schuss bis POWER! halten und loslassen.|Hold shoot until POWER! appears, then release.
+Rechter Stick · ↑ Rainbow · ↗ ↖ Tunnel · ← → Elastico · ↘ ↙ Roulette · ↓ Sohlenzieher. Nach einer Flanke ↑ Flugkopfball · ← → Seitfallzieher · ↓ Fallrückzieher.|Right stick · ↑ Rainbow · ↗ ↖ Nutmeg · ← → Elastico · ↘ ↙ Roulette · ↓ Drag back. On a cross ↑ Diving header · ← → Scissor kick · ↓ Bicycle kick.
 Taktik|Tactics
 Ausgeglichen|Balanced
 Angriff|Attack

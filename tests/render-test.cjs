@@ -24,7 +24,7 @@ for(const field of ['grass','ash','hall','cage'])for(const format of ['team','du
  assert(hero.getObjectByName('cast-shadow').skeleton===kit.skeleton,'projected athlete shadow');
  assert(scene.getObjectByName('goal-frame').getObjectByName('Latte'),'exported goal');
  assert(scene.getObjectByName('supporters').children.some(m=>m.isInstancedMesh&&m.geometry.attributes.iM),'animated stands');
- assert(lastCamera.fov>=42&&lastCamera.fov<=85);g.cinematic={type:'goal',team:0,t:.5,x:935};assert(a.draw(g));p.x+=8;g.cinematic=null;for(const act of ['shot','power','slide','hook','trick','save','bump','pass']){p.action=act;p.actionT=.23;assert(a.draw(g))}g.cinematic={type:'goal',team:0,t:.45,x:935,replay:Array.from({length:20},(_,i)=>({x:700+i*12,y:300,p:true}))};assert(a.draw(g));a.end();assert(!a.ready)
+ assert(lastCamera.fov>=42&&lastCamera.fov<=85);g.cinematic={type:'goal',team:0,t:.5,x:935};assert(a.draw(g));p.x+=8;g.cinematic=null;for(const act of ['shot','power','slide','hook','trick','save','bump','pass','bicycle','plunge','elastic','roulette','rainbow','tumble']){p.action=act;p.actionT=.23;assert(a.draw(g))}g.cinematic={type:'goal',team:0,t:.45,x:935,replay:Array.from({length:20},(_,i)=>({x:700+i*12,y:300,p:true}))};assert(a.draw(g));a.end();assert(!a.ready)
 }
 let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,x:145,y:309,dx:1,dy:0,look:{},stats:[50,50,50,50,50],slide:0,skill:0}],active:0,cones:[{x:250,y:205},{x:365,y:409}],drillCount:0,ball:{x:165,y:309,vx:0,vy:0,power:0},elapsed:1,trail:[],particles:[]};assert(a.begin(g));assert(a.draw(g));a.end();
 // Choreography, true player replay and fixed-size GPU effects.

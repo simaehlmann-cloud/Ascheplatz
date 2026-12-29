@@ -501,6 +501,12 @@ const lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const swingAngle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
 const durations={shot:.32,pass:.32,power:.58,slide:.38,trick:.42,hook:.42,save:.45,bump:.28,recoil:.35};
 const tracks={
+ rainbow:[[0,{bx:.26,ry:.3,rk:1.04}],[.22,{bx:.58,ry:.45,rk:1.77,ly:-.32,lk:.55,laz:1.1,raz:-1.38}],[.43,{bx:-.19,by:.18,ly:-1.23,lk:.85,ry:.51,rk:1.4,laz:1.49,raz:-1.08}],[.68,{bx:.25,ly:-.66,ry:.52,rk:.52}],[1,{}]],
+ elastic:[[0,{bx:.24,ry:-.62,rk:.54}],[.24,{roll:-.28,spread:.59,ry:-.59,tw:-.45,laz:1.14,raz:-1.45}],[.49,{tw:.77,roll:.34,ry:-1.08,rk:.6,ly:.18,lk:.66,laz:1.19}],[1,{}]],
+ roulette:[[0,{bx:.23,ry:-.91,rk:.75}],[.35,{bx:.28,tw:.75,ly:-.86,lk:.6,ry:-.49,rk:.61,laz:1.45,raz:-1.29}],[.72,{tw:-.32,ly:.29,lk:.73,ry:-.87,rk:.54,laz:1.2,raz:-.66}],[1,{}]],
+ tumble:[[0,{bx:.23,ly:-.77}],[.31,{by:.17,bx:-.5,ly:-.86,ry:-1.3,lk:.76,rk:1.11,laz:1.83,raz:-1.8}],[.73,{bx:.4,ry:-.67,rk:1.36,ly:-.84,lk:1.26}],[1,{}]],
+ plunge:[[0,{bx:.42,ly:-.61,lk:1.18,ry:-.5,rk:1.06}],[.21,{laz:1.2,raz:-1.22,ry:.39,rk:.75,ly:.04,lk:.31}],[.55,{laz:1.25,raz:-1.33,ry:.32,rk:.84,ly:.11,lk:.35}],[.77,{bx:.56,ly:-.84,lk:1.33,ry:-.75,rk:1.3,lax:-.56,rax:-.56}],[1,{}]],
+ bicycle:[[0,{bx:.3,ry:-.48,rk:.87,ly:-.77,lk:1.1}],[.22,{ry:.23,rk:.75,ly:-1.71,lk:.41,laz:1.04,raz:-1.24}],[.42,{ly:.07,lk:.64,ry:-1.62,rk:.04,laz:1.27,raz:-1.53}],[.65,{ly:-.65,lk:1.18,ry:-1.12,rk:.95,laz:1.65,raz:-1.7}],[.87,{bx:.47,ly:-.7,ry:-.84,lk:1.42,rk:1.45}],[1,{}]],
  cross:[[0,{bx:.22,tw:-.45,ry:-.91,rk:.28,rax:.76,lax:-.62,raz:-.68,laz:.65}],[.34,{bx:-.19,tw:.41,ry:-1.6,rk:.15,ly:.26,roll:.18,laz:1.04,raz:-.85}],[1,{}]],
  pull:[[0,{bx:.22,tw:.28,ry:-.7,rk:.21}],[.32,{bx:.5,tw:.27,ry:-.86,rk:.68,raz:-.78,laz:.82}],[.67,{bx:-.12,tw:-.49,ry:.5,rk:1.06,ly:-.49,roll:-.15}],[1,{}]],
  nutmeg:[[0,{bx:.33,tw:-.31,ly:-.4,lk:.29}],[.24,{bx:.16,ry:-1.14,rk:.22,roll:-.25,laz:1,raz:-.86}],[.52,{bx:.48,tw:.46,ry:.49,rk:.8,ly:-.63,lk:.41}],[1,{}]],
@@ -550,8 +556,56 @@ function applyPose(a,v){
 }
 // For a scissor kick pivot around the pelvis, not the planted boot.
 // The free leg rises first and the kicking foot meets the descending ball at 21/60s.
-function airborne(a,act,u){
- const {hips,head}=a.rig.ch.J;
+function airborne(a,act,u,p){
+ const {hips,spine,head}=a.rig.ch.J;
+ const rise=(from,to)=>smooth(clamp((u-from)/(to-from),0,1));
+ const side=p.moveSide||1;
+ if(act==='roulette')hips.rotation.y-=side*2*PI*rise(.04,.94);
+ if(act==='elastic'){
+  hips.rotation.z*=side;spine.rotation.y*=side;
+  a.limbs[1].leg.rotation.z+=side*.58*Math.sin(u*2*PI);
+ }
+ if(act==='rainbow')head.rotation.x-=.8*Math.sin(PI*u);
+ if(act==='dive'&&p.dive){
+  const d=p.dive,t=p.actionDuration*u,flight=clamp(t/d.flight,0,1);
+  const land=clamp((t-d.flight)/.31,0,1),stand=smooth(clamp((t-d.flight-.26)/.31,0,1));
+  const push=smooth(flight)*(1-stand);
+  const roll=d.side*(p.team?-1:1)*lerp(d.tilt,1.44,land);
+  hips.rotation.set(.15*(1-push),0,roll*push);
+  spine.rotation.set(0,0,0);head.rotation.z=-roll*push*.31;
+  hips.position.y=lerp(.8,lerp(d.high?1.06:.51,.26,land*land),push)+.21*Math.sin(PI*flight);
+  for(const l of a.limbs){
+   l.arm.rotation.set(-.31*push,0,l.side*(.55+2.32*push));
+   l.elbow.rotation.x=-.19;
+   l.leg.rotation.x=-.26+l.side*.43*push;l.knee.rotation.x=.33+(l.side===1?.4:0)*push;
+  }
+  return;
+ }
+ if(act==='bicycle'||act==='tumble'){
+  const kick=act==='bicycle',k=rise(.04,.41)*(1-rise(.69,.98));
+  // Face away from the target. Hip inversion and the leg exchange peak at contact.
+  hips.rotation.y=0;hips.rotation.x=lerp(hips.rotation.x,-1.56,k);
+  if(kick)a.group.rotation.y+=PI*rise(0,.27)*(1-rise(.71,1));
+  head.rotation.x=.46*k;
+  hips.position.y=lerp(hips.position.y,.24+(kick?.97:.5)*(1-rise(.43,.69)),k);
+  a.body.position.z+=k*(kick?.06:.22);
+  return;
+ }
+ if(act==='plunge'){
+  const k=rise(.04,.4)*(1-rise(.65,.94));
+  hips.rotation.x=lerp(hips.rotation.x,1.41,k);head.rotation.x=-1*k;
+  hips.position.y=lerp(hips.position.y,1.51-1.22*rise(.4,.69),k);
+  a.body.position.z-=.64*k;
+  return;
+ }
+ if(act==='slide'){
+  const k=rise(0,.16)*(1-rise(.68,.97));
+  hips.position.y=lerp(hips.position.y,.22,k);
+  hips.rotation.x=lerp(hips.rotation.x,-1.14,k);
+  a.limbs[1].leg.rotation.x=lerp(a.limbs[1].leg.rotation.x,-.52,k);
+  a.limbs[0].leg.rotation.x=lerp(a.limbs[0].leg.rotation.x,-1.04,k);
+  a.body.position.y*=1-k;return;
+ }
  if(act==='header'){head.rotation.x+=.52*Math.sin(PI*clamp((u-.28)/.33,0,1));return}
  if(act!=='volley')return;
  const rising=smooth(clamp(u/.415,0,1)),landing=smooth(clamp((u-.45)/.43,0,1));
@@ -708,7 +762,7 @@ function draw(g){
    else if(actionT>0&&act&&cine?.type!=='intro'){
     v=keyPose(v,act,phase);
     if(phase<.65&&!['recoil'].includes(act)){
-     const strong=act==='power',skill=['trick','hook','nutmeg','pull','block'].includes(act),hit=p.impactSerial===p.actionSerial&&p.actionSerial!=null;
+     const strong=act==='power',skill=['rainbow','roulette','elastic','trick','hook','nutmeg','pull','block'].includes(act),hit=p.impactSerial===p.actionSerial&&p.actionSerial!=null;
      const color=strong?0xfff25d:skill?0x58e9dd:act==='slide'?0xeac498:act==='save'?0xf5ebd2:0xffa968;
      const amount=phase/.65,sz=(strong?1.22:skill?.72:.46)+amount*(strong?1.8:.72);
      const offset=act==='slide'?-.45:act==='save'?.2:.8;
@@ -720,7 +774,14 @@ function draw(g){
     v.ry=t*.98;v.rk=t*1.05;v.bx=.09+.25*t;v.laz=.86;v.raz=-.8;v.tw=-.4*t;
    }
    applyPose(a,v);
-   if(actionT>0&&!celebrating)airborne(a,act,phase);
+   if(actionT>0&&!celebrating)airborne(a,act,phase,p);
+   if(act==='slide'&&actionT>0&&phase<.72){
+    for(let i=0;i<11;i++){
+     const v=(phase*3+i*.211)%1,spread=(i%2?1:-1)*(.13+.89*v);
+     mote(X(p.x)-Math.sin(heading)*v*2.7+Math.cos(heading)*spread,.12+.53*Math.sin(PI*v),
+       Z(p.y)-Math.cos(heading)*v*2.7-Math.sin(heading)*spread,.045+.09*(1-v),i%3?0xffbe6e:0xfff1d0,v*3,v*5);
+    }
+   }
    const mood=celebrating?(p.team===cine.team?'cheer':'shock'):p.stun>0?'shock':'focus';
    if(a.rig.mood!==mood)a.rig.setFace(mood);
    if(!celebrating){
@@ -739,7 +800,7 @@ function draw(g){
   const height=.36+(b.z||0)*scale;ball.position.set(X(b.x),height,Z(b.y));if(ball.userData.prev){const dx=b.x-ball.userData.prev.x,dy=b.y-ball.userData.prev.y;if(Math.hypot(dx,dy)<90){ball.rotation.x+=dy*scale/.36;ball.rotation.z-=dx*scale/.36}}
   ball.userData.prev={x:b.x,y:b.y};shadow.position.set(X(b.x),.04,Z(b.y));shadow.material.opacity=.45/(1+height*.48);shadow.scale.setScalar(1+height*.13);halo.position.copy(ball.position);const charged=!cine&&b.owner===g.active&&(g.renderCharge||0)>.25;halo.visible=(b.power>0||charged)&&!celebrating;halo.material.color.setHex(b.power>0||g.power>=90?0xf8ff75:0x64e9d8);halo.material.opacity=b.power>0?.23:charged?.13:0;halo.scale.setScalar(1+Math.sin(g.elapsed*23)*.16+(charged?g.renderCharge*.28:0));
   const pts=celebrating?[]:[...trailData.slice(-14),b];const hot=b.power>0||trailData.some(a=>a.p);
-  ribbon(fx.outer,pts,hot?.34:.105,hot?0xff8b46:0xf0f6d5,hot?.82:.35);ribbon(fx.inner,pts,hot?.17:.048,hot?0xfff66e:0xffffff,hot?.95:.75);
+  ribbon(fx.outer,pts,hot?.53:.105,hot?0xff8b46:0xf0f6d5,hot?.82:.35);ribbon(fx.inner,pts,hot?.24:.048,hot?0xfff66e:0xffffff,hot?.95:.75);
   for(const e of (g.particles||[]).slice(0,32))mote(X(e.x),.15+Math.min(.5,e.t),Z(e.y),.075+.13*(1-clamp(e.t,0,1)),0xd7ac7c);
   const delivery=b.delivery;
   if(!cine&&delivery?.kind==='cross'){
@@ -813,12 +874,13 @@ function draw(g){
    const pull=camera.userData.pull=cut?extra:lerp(camera.userData.pull??0,extra,1-Math.exp(-dt*5));
    // Low three-quarter duels. On a turnover raise the view and bring
    // our own goal into frame; the attack axis never flips under the stick.
-   const focus=adjust('focus',one&&active.actionT>0&&['hook','nutmeg','trick','pull'].includes(active.action)?1:0,9);
+   const focus=adjust('focus',one&&active.actionT>0&&['rainbow','roulette','elastic','hook','nutmeg','trick','pull'].includes(active.action)?1:0,9);
    const air=adjust('air',b.delivery?.kind==='cross'&&b.delivery.remaining<34?1:0,7);
-   const mult=(1+pull)*(1-focus*.115-air*.165);
+   const save=adjust('save',!one&&visualPlayers.some(p=>p.action==='dive'&&p.actionT>.28)?1:0,10);
+   const mult=(1+pull*.87)*(1-focus*.15-air*.18-save*.21);
    const back=one?lerp(portrait?14.8:17.2,portrait?17:19.2,defense):portrait?18.4:22.3;
    const elevation=one?lerp(portrait?10.3:8.45,portrait?15.5:14.2,defense):portrait?14.3:12.45;
-   const shoulder=one?(portrait?1.3:3.35)*(1-defense)+focus*.75:air*(portrait?3:6);
+   const shoulder=one?(portrait?1.3:3.35)*(1-defense)+focus*.75:air*(portrait?3:6)+save*(portrait?2.1:5);
    at.set(anchor.x,1.2+.65*t+air*.45,anchor.y);
    pos.set(anchor.x-lerp(back*mult,9,t),lerp(elevation*mult,3.8,t),anchor.y+t*5+shoulder);
    // A small lateral move when aiming separates the flight path from

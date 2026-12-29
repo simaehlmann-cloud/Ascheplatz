@@ -72,6 +72,7 @@ assert(await page.evaluate(()=>{
  q.endGame();return ok;
 }),'losing possession clears aim and cancels release');
 // A real pointer press in Simple 3+1 and keyboard-triggered airborne finish.
+for(const [button,move] of [['c','volley'],['x','bicycle'],['Shift','plunge']]){
 await page.evaluate(()=>{
  const q=AscheplatzQA;
  q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'simple',tactic:'balanced',formation:'triangle'});
@@ -85,15 +86,28 @@ await page.evaluate(()=>{
 });
 assert(await page.locator('#trick').isVisible());
 assert.equal(await page.locator('#trick').textContent(),'VOLLEY');
-assert(await page.evaluate(()=>{
+assert(await page.evaluate(({button,move})=>{
  const q=AscheplatzQA,g=q.game;g.paused=false;
- window.dispatchEvent(new KeyboardEvent('keydown',{key:'c'}));
- window.dispatchEvent(new KeyboardEvent('keyup',{key:'c'}));
+ window.dispatchEvent(new KeyboardEvent('keydown',{key:button}));
+ window.dispatchEvent(new KeyboardEvent('keyup',{key:button}));
  for(let i=0;i<110&&g.ball.delivery?.kind==='cross';i++){q.step(1/60);if(i%6===0)q.render()}
  g.paused=true;q.render();
- return g.shotCount===1&&g.players[2].action==='volley'&&window.Arena3D.ready;
-}));
-await page.screenshot({path:path.join(__dirname,'volley-contact.png')});await page.evaluate(()=>AscheplatzQA.endGame());
+ return g.shotCount===1&&g.players[2].action===move&&window.Arena3D.ready;
+},{button,move}));
+await page.screenshot({path:path.join(__dirname,move+'-contact.png')});await page.evaluate(()=>AscheplatzQA.endGame());
+}
+assert(await page.evaluate(()=>{
+ const q=AscheplatzQA;q.startGame({format:'team',field:'cage',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
+ const g=q.game;g.cinematic=null;g.restart=0;
+ const keeper=g.players.find(u=>u.gk&&u.team===1),p=g.players[0];
+ for(const u of g.players)if(!u.gk)u.y=120;
+ Object.assign(p,{x:keeper.x-262,y:309});
+ q.give(p);q.release(p,262,49,618,false,'shot',150);
+ for(let i=0;i<32&&g.ball.last===0;i++){q.step(1/60);if(i%3===0)q.render()}
+ g.paused=true;q.render();
+ return keeper.action==='dive'&&g.ball.last===keeper.id&&g.ball.vx<0&&window.Arena3D.ready;
+}),'real keeper parry');
+await page.screenshot({path:path.join(__dirname,'dive.png')});await page.evaluate(()=>AscheplatzQA.endGame());
 await page.evaluate(()=>{
  const q=AscheplatzQA;q.startGame({format:'duel',field:'cage',difficulty:1,seconds:90,control:'simple',tactic:'balanced',formation:'triangle'});
  const g=q.game;g.cinematic=null;g.restart=0;
@@ -120,7 +134,7 @@ await page.evaluate(()=>AscheplatzQA.endGame());
 await page.evaluate(()=>{const q=AscheplatzQA;q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;g.cinematic=null;g.restart=0;const p=g.players[0];q.release(p,1,0,700,true,'shot',95);g.powerFlash=.7;for(let i=0;i<8;i++)q.step(1/60);g.paused=true;q.render()});assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'power-shot.png')});
 await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.paused=false;g.restart=0;for(let i=0;i<12;i++)q.step(1/60);if(!g.cinematic)q.scoreGoal(0);g.cinematic.t=.45;g.paused=true;q.render()});assert(await page.locator('#cinematic.replay-only').isVisible());assert(await page.evaluate(()=>AscheplatzQA.game.cinematic.replay.some(f=>f.players?.length===8)));await page.screenshot({path:path.join(__dirname,'goal-replay.png')});
 await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.cinematic.t=1.16;q.render()});assert(await page.locator('#cinematic.goal-celebration').isVisible());assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'goal-cinematic.png')});await page.evaluate(()=>AscheplatzQA.endGame());
-const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});const mp=await mobile.newPage();mp.on('console',shaderErrors);mp.on('pageerror',e=>errors.push(String(e)));await mp.goto(process.env.ASCHE_URL||'http://127.0.0.1:8765/');await mp.screenshot({path:path.join(__dirname,'mobile.png')});assert(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await mp.selectOption('#controlsMode','pro');await mp.tap('#start');await ready(mp);assert(await mp.locator('#trick').isVisible());await mp.screenshot({path:path.join(__dirname,'mobile-match.png')});
+const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});const mp=await mobile.newPage();mp.on('console',shaderErrors);mp.on('pageerror',e=>errors.push(String(e)));await mp.goto(process.env.ASCHE_URL||'http://127.0.0.1:8765/');await mp.screenshot({path:path.join(__dirname,'mobile.png')});assert(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await mp.tap('#togglePro');assert.equal(await mp.inputValue('#controlsMode'),'pro');await mp.tap('#start');await ready(mp);assert(await mp.locator('#trick').isVisible());await mp.screenshot({path:path.join(__dirname,'mobile-match.png')});
 assert(await mp.evaluate(()=>{
  const rect=id=>document.getElementById(id).getBoundingClientRect();
  const view=rect('webgl'),map=rect('radar'),stick=rect('stick'),shot=rect('shoot');
@@ -134,5 +148,30 @@ await mp.screenshot({path:path.join(__dirname,'mobile-side.png')});
 await mp.tap('#cameraView');assert.equal(await mp.evaluate(()=>AscheplatzQA.game.chase),true);
 await mp.tap('#pause');await mp.screenshot({path:path.join(__dirname,'mobile-pause.png')});await mp.tap('#resume');await ready(mp);
 const box=await mp.locator('#stick').boundingBox();const mobileBefore=await mp.evaluate(()=>AscheplatzQA.game.players[0].x);await mp.mouse.move(box.x+box.width/2,box.y+5);await mp.mouse.down();try{await mp.waitForFunction(x=>AscheplatzQA.game.players[0].x>x+20,mobileBefore,{timeout:15000,polling:100})}finally{await mp.mouse.up()}await mp.setViewportSize({width:844,height:390});await mp.waitForFunction(()=>window.Arena3D.ready&&document.querySelector('#webgl canvas').width>document.querySelector('#webgl canvas').height);
-assert(!(await mp.locator('#radar').isVisible()));await mp.screenshot({path:path.join(__dirname,'mobile-landscape.png')});assert(await mp.evaluate(()=>{const r=document.getElementById('shoot').getBoundingClientRect();const b=document.getElementById('shoot');const c=document.createElement('canvas').getContext('2d'),style=getComputedStyle(b);c.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&Math.ceil(c.measureText('GRÄTSCHE').width)<=b.clientWidth-4}),'landscape controls visible');assert.equal(errors.length,0,errors.join('\n'));console.log('navigation, persistence, league promotion, demo purchase and mobile input OK; uncaught errors:',errors.length);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
+assert(!(await mp.locator('#radar').isVisible()));await mp.screenshot({path:path.join(__dirname,'mobile-landscape.png')});assert(await mp.evaluate(()=>{const r=document.getElementById('shoot').getBoundingClientRect();const b=document.getElementById('shoot');const c=document.createElement('canvas').getContext('2d'),style=getComputedStyle(b);c.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&Math.ceil(c.measureText('GRÄTSCHE').width)<=b.clientWidth-4}),'landscape controls visible');for(const [width,height] of [[844,390],[320,640],[390,844]]){
+ await mp.setViewportSize({width,height});
+ assert(await mp.evaluate(()=>{
+  const rect=id=>document.getElementById(id).getBoundingClientRect();
+  const a=rect('skills'),b=rect('shoot'),c=rect('stick'),d=rect('pass');
+  return c.right<=d.left&&a.left>=b.right&&a.width>60&&a.right<=innerWidth&&a.bottom<=innerHeight;
+ }),'dual stick layout '+width);
+}
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA;
+ q.startGame({format:'duel',field:'cage',control:'pro',difficulty:1,seconds:90});
+ const g=q.game;g.restart=0;g.cinematic=null;
+ function touch(id,type,pointerId,up){
+  const el=document.getElementById(id),r=el.getBoundingClientRect();
+  el.dispatchEvent(new PointerEvent(type,{pointerId,pointerType:'touch',clientX:r.left+r.width/2,clientY:r.top+r.height*(up?.13:.5)}));
+ }
+ touch('stick','pointerdown',31,true);touch('skills','pointerdown',32,false);
+ touch('skills','pointermove',32,true);
+ for(let i=0;i<24;i++){q.step(1/60);if(i%3===0)q.render()}
+ const ok=g.players[0].action==='rainbow'&&g.ball.z>75&&g.players[0].x>530;
+ touch('skills','pointercancel',32,false);touch('stick','pointerup',31,false);
+ g.paused=true;q.render();
+ return ok&&document.getElementById('skillKnob').style.transform==='none'&&window.Arena3D.ready;
+}),'both thumb controllers');
+await mp.screenshot({path:path.join(__dirname,'rainbow.png')});
+assert.equal(errors.length,0,errors.join('\n'));console.log('navigation, persistence, league promotion, demo purchase and mobile input OK; uncaught errors:',errors.length);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
 

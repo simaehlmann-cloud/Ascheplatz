@@ -248,3 +248,87 @@ input,select{border:2px solid #506d78;border-radius:2px;background-color:#102631
  .controls .actions button.active{transform:translateY(3px) skew(-4deg)}
  .controls .keyhint{font-size:11px;line-height:1.55}
 }
+
+/* Street poster, match tickets and turf samples */
+body:has(#play:not([hidden])){
+ background:linear-gradient(180deg,#06162aaa,#081630bf 44%,#0a1a31 85%),url(../berlin.webp) center top / auto max(72vh,550px) no-repeat,#0a1a31;
+}
+.app .brand{font-weight:1000;transform:rotate(-2deg);color:#fff3ce;text-shadow:3px 4px #07111c,5px 6px #eb5233}
+.nav button{transform:skew(-6deg);border-width:3px;background:#152947}
+.nav button.selected{background:#ffbc31;box-shadow:3px 4px #071328,5px 6px #f96441}
+.nav button.selected:after{display:none}
+#play .hero{
+ background:#081c36 url(../kick.webp) right center / auto 100% no-repeat;
+ aspect-ratio:2.84;border:4px solid #060f1c;box-shadow:0 0 0 2px #f9eacc,7px 9px #060e20;
+ margin:22px 2px;transform:rotate(-.65deg);padding:3% 3.5%;
+}
+#play.one .hero{background-image:url(../volley.webp)}
+#play .hero:after{background:linear-gradient(100deg,#081c36 9%,#081c36dc 26%,transparent 55%)}
+#play .hero:before{z-index:0;background:radial-gradient(#54ccdd66 1.5px,transparent 1.9px) 0 0/7px 7px}
+#play .hero .copy{transform:rotate(-3.3deg)}
+.hero .eyebrow{background:#ffb930;letter-spacing:.02em}
+#play h1{font-size:clamp(38px,6.2vw,81px);line-height:.96;color:#fff4d3;letter-spacing:-.065em;paint-order:stroke fill;-webkit-text-stroke:.07em #071326;text-shadow:.03em .05em #071326,.065em .08em #eb5534}
+#play h1 em{color:#ffcb33}
+#play #quickPlay,#play #start{background:#57f8da;box-shadow:4px 5px #071326,6px 7px #fbe4b7;transform:skew(-8deg)}
+#play #quickPlay:before,#start:before{content:"";display:inline-block;border-block:.42em solid transparent;border-left:.63em solid currentColor}
+#play #start:before{margin-right:10px}
+.modeRail{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:0 2px 24px;transform:skew(-4deg)}
+#formats button,#togglePro{overflow:hidden;padding:13px 15px;position:relative;isolation:isolate;border:3px solid #071423;box-shadow:4px 5px #071423;background:#19446b;color:#fff1ce;border-radius:1px}
+#formats button:before,#togglePro:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 180deg at 88% 40%,#fff2e527 0deg 7deg,transparent 8deg 18deg);mask-image:linear-gradient(100deg,transparent 8%,black)}
+#formats b,#togglePro{font-size:clamp(23px,3vw,39px);line-height:1;font-style:italic;letter-spacing:-.04em;font-weight:1000}
+#formats small{font-weight:800;color:inherit}
+#formats [data-format=duel]{background:#92324d}
+#formats button.selected,#togglePro.selected{background:#ffbd30;color:#0b1528;border-color:#0a132a;box-shadow:0 0 0 2px #ffefbf,5px 7px #091528}
+#formats button.selected:after{content:"✓";top:4px;right:9px;font-size:21px;font-weight:1000;border:none}
+#togglePro{font-size:clamp(15px,2.1vw,26px);background:#123d4c;color:#64ffeb;text-transform:uppercase}
+#play .panel{border:3px solid #060f1c;padding:18px 20px 24px;background:radial-gradient(#effeff0e 1px,transparent 1.4px) 0 0/6px 6px,#122845}
+#play .panel h2{display:inline-block;transform:rotate(-2deg) skew(-7deg);color:#091628;background:#ff7946;border:2px solid #071326;padding:4px 14px;box-shadow:3px 4px #071326;margin:-4px 0 13px;font-size:clamp(18px,2vw,25px)}
+#play .matchstart h2{background:#64f3df}
+#fields{gap:12px}
+#fields button{min-height:130px;justify-content:flex-end;isolation:isolate;overflow:hidden;padding:12px;border:3px solid #081627;background:linear-gradient(15deg,#091326 15%,transparent 85%),repeating-linear-gradient(110deg,#fff1 0 24px,transparent 24px 48px),var(--tone)}
+#fields button:before{content:"";position:absolute;width:85%;height:78%;left:30%;top:-10%;z-index:-1;transform:skew(-29deg) rotate(8deg);border:3px solid #ffeacc96;background:radial-gradient(circle at center,transparent 21%,#ffeacc96 22% 24%,transparent 25%),linear-gradient(to right,transparent 49%,#ffeacc96 49% 51%,transparent 51%)}
+#fields button.selected{border-color:#ffce40;color:#ffce40}
+#fields button.selected:after{border-top-color:#ffce40}
+#fields b{font-size:clamp(15px,1.7vw,22px);text-shadow:2px 2px #091326}
+#fields small{color:#fff0d4}
+@media(max-width:700px){
+ #play .hero{min-height:0;aspect-ratio:1.55;background-position:75% center;margin:15px 2px 19px}
+ #play .hero:after{background:linear-gradient(75deg,#061428de,transparent 79%)}
+ #play h1{font-size:8.1vw}
+ #play .hero .eyebrow{font-size:clamp(8px,2.1vw,12px)}
+ #play #quickPlay{font-size:clamp(11px,3vw,15px);gap:7px;min-height:38px;padding:8px 10px}
+ .modeRail{grid-template-columns:1fr;gap:10px;margin-bottom:17px}
+ #formats button,#togglePro{padding:10px}
+ #togglePro{min-height:39px}
+ #formats small,#fields small{font-size:11px}
+ #play .panel{padding:14px}
+ #fields button{min-height:97px;padding:8px}
+ #fields{gap:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .modeRail button:hover,#fields button:hover{transform:translateY(-3px)}
+ #play .hero .copy{animation:poster-in .36s ease-out}
+ @keyframes poster-in{from{transform:translateX(-22px) rotate(-8deg);opacity:.4}}
+}
+/* Thumb zones stay apart even on compact displays. */
+#skills[hidden]{display:none}
+#skills{background:radial-gradient(#453145 32%,#ffd486 34%,#532f3b 38%,#142436);border:3px solid #ffa55c;color:#ffdb91;touch-action:none;user-select:none;pointer-events:auto}
+#skills i{position:absolute;font:bold 13px system-ui;line-height:1;pointer-events:none}
+#skills i:nth-child(1){top:2%}#skills i:nth-child(2){right:2%}#skills i:nth-child(3){bottom:2%}#skills i:nth-child(4){left:2%}
+#skillKnob{display:grid;place-items:center;width:47%;height:47%;font-weight:1000;font-style:italic;color:#0a1935;background:#ffa751;box-shadow:1px 3px #081626;border-color:#ffe8b7}
+#skills.recovering #skillKnob{background:#bd9176}
+.dual .controls{gap:clamp(4px,1vw,15px)}
+.dual .controls .keyhint{flex:1}
+@media(max-width:960px){.dual .keyhint{display:none}}
+@media(max-width:900px) and (orientation:portrait){
+ .dual .controls{padding-inline:1vw}
+ .dual .controls .joystick{height:min(23vw,106px);width:min(23vw,106px)}
+ .dual .controls .actions{grid-template-columns:repeat(2,min(20vw,90px));gap:6px}
+ .dual .controls .actions button,.dual .controls .actions button.strong{padding:1px;font-size:clamp(9px,2.4vw,12px)}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .dual .controls .actions{margin-left:auto;margin-right:5px}
+ .dual #skills{height:min(21vh,84px);width:min(21vh,84px)}
+}
+@media(max-height:500px){#pauseHelp{font-size:12px}#pauseHelp p{margin:5px 0}}
+.overlay .panel{overflow-y:auto;overscroll-behavior:contain}

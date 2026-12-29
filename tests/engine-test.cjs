@@ -87,7 +87,7 @@ for(const field of ['grass','ash','cage','hall']){
 q.startGame({...base,format:'duel',field:'ash',drill:'tackle'});g=q.game;g.restart=0;let actor=g.players[0],victim=g.players[1];actor.x=victim.x-46;actor.y=victim.y;q.slide(actor);check(actor.actionT>0&&g.restart>0,'tackle begins a restart with active pose');const poseTime=actor.actionT;q.step(1/60);check(actor.actionT<poseTime,'visual pose clock runs during a gameplay restart');q.endGame();
 // Match play follows the forward camera. The two-dimensional fallback remains side-on.
 q.startGame({...base});g=q.game;g.chase=true;g.restart=0;a=g.players[0];
-check(g.bounds.r-g.bounds.l===1500&&g.bounds.b-g.bounds.t===840,'expanded grass surface');
+check(g.bounds.r-g.bounds.l===1680&&g.bounds.b-g.bounds.t===960,'expanded grass surface');
 code("keys.w=true");q.step(1/60);const initialV=a.vx;
 for(let i=0;i<15;i++)q.step(1/60);
 check(initialV>0&&a.vx>initialV&&a.x>522&&Math.abs(a.y-309)<.01,'attack up with acceleration');
@@ -195,7 +195,7 @@ for(const field of ['cage','grass','hall','ash'])for(const difficulty of [0,1,2]
  q.endGame();
  q.startGame({...base,format:'duel',field,difficulty});g=q.game;g.restart=0;
  let started=0,hit=0;
- for(let tick=1;tick<=680;tick++){
+ for(let tick=1;tick<=750;tick++){
   q.step(1/60);
   if(!started&&g.ball.owner===10)started=tick;
   if(!wind&&g.duel.wind)wind=tick;
@@ -218,7 +218,7 @@ q.trickAction();q.step(1/60);
 check(g.players[0].action==='block'&&g.ball.owner===0,'block widens reach for a moving shot');q.endGame();
 // High crosses use the real 60 Hz flight integration. Check contact timing,
 // trapping, loss of possession, and tapping versus holding pass.
-for(const field of ['grass','ash','cage','hall'])for(const move of ['chest','header','volley']){
+for(const field of ['grass','ash','cage','hall'])for(const move of ['chest','header','volley','bicycle','plunge']){
  q.startGame({...base,field,control:'simple'});g=q.game;g.restart=0;g.chase=true;
  const [p,r,s]=g.players;Object.assign(p,{x:g.bounds.r-288,y:115});Object.assign(r,{x:g.bounds.r-462,y:310});Object.assign(s,{x:g.bounds.r-249,y:373});
  for(const u of g.players)if(u.team===1&&!u.gk){u.x=g.bounds.l+55;u.y=300}
@@ -227,6 +227,8 @@ for(const field of ['grass','ash','cage','hall'])for(const move of ['chest','hea
  check(delivery?.kind==='cross'&&delivery.to===s.id,'cross to runner '+field);
  if(move==='header')code('charge();fire()');
  if(move==='volley')q.trickAction();
+ if(move==='bicycle')code('passDown();passUp()');
+ if(move==='plunge')code('sprintDown()');
  for(let i=0;i<110&&g.ball.delivery===delivery;i++)q.step(1/60);
  check(s.action===move&&Math.hypot(s.x-g.ball.x,s.y-g.ball.y)<13,'meet '+move+' on '+field);
  if(move==='chest')check(g.ball.owner===s.id&&g.shotCount===0,'control unplayed cross');
@@ -253,4 +255,60 @@ for(const control of ['simple','pro']){
  check(!g.awaitKick&&me.action==='trick','restart by trick');
  q.endGame();
 }
+// Second thumb works independently from the player's direction.
+for(const [x,y,move] of [[0,-1,'rainbow'],[1,-1,'nutmeg'],[1,0,'elastic'],[1,1,'roulette'],[0,1,'pull'],[-1,1,'roulette'],[-1,0,'elastic'],[-1,-1,'nutmeg']]){
+ q.startGame({...base,format:'duel'});g=q.game;g.restart=0;
+ const me=g.players[0],rival=g.players[1];rival.x=572;
+ code('keys.a=true;flick('+x+','+y+')');
+ check(me.action===move&&g.tricks===1,'gesture '+x+','+y);
+ let peak=0;for(let i=0;i<53;i++){q.step(1/60);peak=Math.max(peak,g.ball.z)}
+ check(g.ball.owner===0&&g.ball.z===0,'control after '+move);
+ check(move==='rainbow'?peak>80:peak===0,'actual lift only on rainbow');
+ q.endGame();
+}
+for(const format of ['duel','team']){
+ q.startGame({...base,format});g=q.game;g.restart=0;
+ code('charge()');for(let i=0;i<48;i++)q.step(1/60);code('fire()');
+ check(g.ball.power>0&&g.players[0].action==='power','full hold power without meter '+format);
+ q.endGame();
+}
+// A dive commits before impact, changes position and can miss the corner.
+for(const team of [0,1])for(const side of [-1,1])for(const near of [true,false]){
+ q.startGame(base);g=q.game;g.restart=0;
+ const dir=team?-1:1,keeper=g.players.find(u=>u.gk&&u.team===team);
+ const shooter=g.players.find(u=>!u.gk&&u.team!==team);
+ for(const u of g.players)if(!u.gk)u.y=120;
+ const gap=near?262:83;
+ Object.assign(shooter,{x:keeper.x+dir*gap,y:309});
+ q.give(shooter);q.release(shooter,-dir*gap,side*(near?49:55),near?618:875,false,'shot',near?150:30);
+ let jump=0,parry=0,stretch=0;
+ for(let i=1;i<=53&&!g.cinematic;i++){
+  q.step(1/60);
+  if(!jump&&keeper.dive)jump=i;
+  stretch=Math.max(stretch,side*(keeper.y-309));
+  if(g.ball.last===keeper.id&&g.ball.vx*dir>0){parry=i;break}
+ }
+ check(jump>0,'keeper commits on a shot');
+ if(near)check(stretch>15&&parry>jump+10&&!g.cinematic,'dive and deflect on correct side');
+ else check(g.score[1-team]===1,'out of reach shot scores');
+ q.endGame();
+}
+q.startGame({...base,format:'duel',field:'cage'});g=q.game;g.restart=0;
+q.give(g.players[1]);Object.assign(g.players[1],{x:622,y:309,protect:0});
+q.slide(g.players[0]);check(g.ball.owner===10,'slide begins out of reach');
+for(let i=0;i<30&&g.ball.owner!==0;i++)q.step(1/60);
+check(g.ball.owner===0&&g.players[1].action==='tumble','slide makes contact while moving');q.endGame();
+// Gamepad
+q.startGame({...base,format:'duel'});g=q.game;g.restart=0;g.chase=true;
+const hardware={index:1,mapping:'standard',axes:[0,-1,.88,.84],buttons:Array.from({length:6},()=>({pressed:false}))};
+sandbox.navigator={getGamepads:()=>[null,hardware]};
+code('controller()');q.step(1/60);
+check(g.players[0].action==='roulette'&&code('controls()[0]')===1,'gamepad axes');
+for(let i=0;i<80;i++){code('controller()');q.step(1/60)}
+check(g.players[0].actionT===0,'held stick does not repeat');
+hardware.axes=[.13,.01,0,0];code('controller()');
+check(code('hypot(...controls())')===0,'controller drift dead zone');
+hardware.buttons[2].pressed=true;code('controller()');check(code('shotHeld'),'gamepad shoot');
+sandbox.navigator.getGamepads=()=>[];code('controller()');check(!code('shotHeld'),'disconnect cancels shot');
+delete sandbox.navigator;q.endGame();
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')
