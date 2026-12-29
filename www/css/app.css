@@ -12,3 +12,6 @@
 #trainingTarget{margin-top:5px}
 
 @media (max-width:700px) and (orientation:portrait){.match{justify-content:center;gap:12px}.arena{border-color:#73886a}.gameinfo{font-size:10px;gap:4px}.controls{min-height:110px}.gameinfo #goalInfo{max-width:42%;overflow:hidden;text-overflow:ellipsis}}
+
+@media (max-height:500px) and (orientation:landscape){.controls .actions{display:grid;grid-template-columns:repeat(2,62px);width:130px;gap:6px;justify-content:end;align-items:end}.actions button{width:62px;min-width:0;height:52px;padding:2px;font-size:9px;white-space:nowrap;line-height:1}.actions button.strong{height:60px;width:62px;font-size:10px;padding:2px}.actions button[hidden]{display:none!important}}
+@media (max-height:500px) and (max-width:660px) and (orientation:landscape){.controls .actions{grid-template-columns:repeat(2,54px);width:113px;gap:5px}.actions button{width:54px;height:48px;font-size:8px}.actions button.strong{width:54px;height:54px;font-size:8px}}

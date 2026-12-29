@@ -178,6 +178,7 @@ Eigener Spieler|Custom player
 Trainingsspieler|Training player
 Bestzeit|Best time
 Erfolge|successes
+Erfolg|success
 Silber|Silver
 Gold|Gold
 Bronze|Bronze
