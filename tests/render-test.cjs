@@ -20,6 +20,22 @@ for(const field of ['grass','ash','hall','cage'])for(const format of ['team','du
  assert(a.begin(g));assert(a.draw(g));assert(scene.children.length>15);assert(lastCamera.aspect>1);let toon=0,ink=0;scene.traverse(o=>{if(o.material?.isMeshToonMaterial)toon++;if(o.material?.side===T.BackSide)ink++});assert(toon>40&&ink>20,'articulated comic models');assert(lastCamera.fov>=42&&lastCamera.fov<=85);g.cinematic={type:'goal',team:0,t:.5,x:935};assert(a.draw(g));p.x+=8;g.cinematic=null;for(const act of ['shot','power','slide','hook','trick','save','bump','pass']){p.action=act;p.actionT=.23;assert(a.draw(g))}g.cinematic={type:'goal',team:0,t:.45,x:935,replay:Array.from({length:20},(_,i)=>({x:700+i*12,y:300,p:true}))};assert(a.draw(g));a.end();assert(!a.ready)
 }
 let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,x:145,y:309,dx:1,dy:0,look:{},stats:[50,50,50,50,50],slide:0,skill:0}],active:0,cones:[{x:250,y:205},{x:365,y:409}],drillCount:0,ball:{x:165,y:309,vx:0,vy:0,power:0},elapsed:1,trail:[],particles:[]};assert(a.begin(g));assert(a.draw(g));a.end();
+// Choreography, true player replay and fixed-size GPU effects.
+{
+ const p={id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,run:0},q={...p,id:10,team:1,x:620,dx:-1};
+ const match={cfg:{field:'ash',format:'team'},players:[p,q],ball:{x:390,y:309,z:0,power:1,owner:0},active:0,trail:[{x:340,y:309,z:0,p:true},{x:370,y:309,z:4,p:true}],particles:[],elapsed:0};
+ assert(a.begin(match));assert(a.draw(match));const body=()=>scene.getObjectByName('player-0').getObjectByName('athlete-body');const right=()=>body().getObjectByName('leg-1');const fxR=()=>scene.getObjectByName('action-rings');const core=()=>scene.getObjectByName('ball-trail-core');let meshCount=0;scene.traverse(o=>{if(o.isMesh)meshCount++});
+ assert(core().visible&&core().geometry.drawRange.count===12,'continuous power ribbon');const pos0=right().rotation.x;match.renderCharge=.8;match.elapsed+=1/60;assert(a.draw(match));assert.notEqual(right().rotation.x,pos0,'charge pose');assert(fxR().count>0,'charge ring');
+ match.renderCharge=0;let previousPose=null;for(const act of ['shot','power','slide','hook','trick','save','bump','recoil','pass']){
+   p.action=act;p.actionDuration=.5;p.actionSerial=(p.actionSerial||0)+1;p.actionT=.5;p.actionDx=0;p.actionDy=1;match.elapsed+=1/60;assert(a.draw(match));const first=[body().rotation.x,body().rotation.y,right().rotation.x];
+   p.actionT=.30;match.elapsed+=1/60;assert(a.draw(match));const mid=[body().rotation.x,body().rotation.y,right().rotation.x];assert(first.some((n,i)=>Math.abs(n-mid[i])>.015),act+' distinct keyframes');
+   if(previousPose)assert(mid.some((n,i)=>Math.abs(n-previousPose[i])>.015),act+' distinct from prior action');previousPose=mid;
+ }
+ p.actionT=0;match.elapsed+=1/60;assert(a.draw(match));assert.equal(fxR().count,0,'impact cleared after action');let meshAfter=0;scene.traverse(o=>{if(o.isMesh)meshAfter++});assert.equal(meshAfter,meshCount,'GPU mesh pool reused');
+ const snapshot=JSON.stringify(match.players);match.cinematic={type:'goal',team:0,t:.475,duration:1.85,x:935,scorer:0,replay:Array.from({length:7},(_,i)=>({x:700+i*20,y:280,z:i,p:true,players:[{...p,x:500+i*10,y:290},{...q,x:850-i*6,y:330}]}))};
+ match.elapsed+=1/60;assert(a.draw(match));assert(Math.abs(scene.getObjectByName('player-0').position.x-(530-500)*.045)<.01,'replay interpolates player history');assert(Math.abs(scene.getObjectByName('match-ball').position.x-(760-500)*.045)<.01,'replay interpolates ball');assert.equal(JSON.stringify(match.players),snapshot,'renderer never mutates simulation players');
+ match.cinematic.t=1.16;match.elapsed+=1/60;assert(a.draw(match));assert(body().position.y>.1,'scorer jumps');assert(scene.getObjectByName('dust-and-confetti').count>0,'goal confetti');assert(!core().visible,'trail cleared on celebration');assert.equal(scene.getObjectByName('player-0').position.x,(p.x-500)*.045);a.end();
+}
 const look={skin:'#a47d61',hair:'#392615',shirt:'#37d7c6',type:'Jugendlich',body:'Schlank',appearance:'Mädchen / Frau'};
 assert(a.preview(look));let first=scene;let avatar;scene.traverse(o=>{if(o.isGroup&&!avatar)avatar=o});assert(avatar);const old=avatar.rotation.y;a.turnPreview(Math.PI/4);assert.notEqual(avatar.rotation.y,old);assert(a.preview({...look,shirt:'#e8a127'}));assert.equal(scene,first);a.closePreview();
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');

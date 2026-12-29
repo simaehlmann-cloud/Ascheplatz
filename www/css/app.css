@@ -119,3 +119,22 @@ input,select{border:2px solid #506d78;border-radius:2px;background-color:#102631
 @media(max-width:700px){.app{padding-inline:13px}.top .chip{display:none}.brand{font-size:22px}.mark{width:36px;height:36px}.nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 8px;margin-bottom:13px}.nav button{grid-column:span 2;font-size:11px;min-height:39px;padding:7px 4px}.nav button:nth-child(4),.nav button:nth-child(5){grid-column:span 3}.hero{min-height:220px;aspect-ratio:1.9;margin-bottom:17px;padding:20px 14px;background-position:68% center}.hero::after{background:linear-gradient(90deg,#0b1725e8,#0b1725a0 33%,transparent 75%)}.hero .eyebrow{display:block;font-size:9px;max-width:max-content;padding:4px 7px}.hero h1{font-size:clamp(29px,7vw,45px);margin:12px 0 17px}.hero .copy{max-width:none}.layout{gap:12px;margin-top:12px}.panel{padding:15px}.hero #quickPlay{font-size:13px;min-height:42px;padding:10px 12px}.choices button{padding:10px}.profile{gap:14px}.portrait{width:115px;height:167px}.hud{padding:3px 7px}}
 @media(max-width:365px){.brand{font-size:19px}.hero{min-height:200px}.hero h1{font-size:27px}.hero .eyebrow{font-size:8px}.nav button{font-size:10px}.portrait{width:100px;height:150px}.profile{gap:10px}}
 @media(prefers-reduced-motion:reduce){.nav button,button.primary{transition:none}}
+
+/* A replay label leaves the ball visible. Only the celebration gets the comic
+   burst, and the framing keeps the animated scorer near the centre of view. */
+.cinematic.replay-only{inset:10px auto auto 12px;max-width:70%;padding:7px 14px;align-items:flex-start;justify-content:center;transform:skewX(-7deg);background:#102332e8;border:2px solid #071622;border-left:5px solid var(--orange);box-shadow:4px 4px #071622;gap:2px;text-shadow:none}
+.cinematic.replay-only strong{font-size:clamp(16px,3vw,27px);line-height:1;color:var(--paper);letter-spacing:.015em;-webkit-text-stroke:0;text-shadow:1px 2px #071622;transform:none;animation:none}
+.cinematic.replay-only #cineKicker{display:none}
+.cinematic.replay-only #cineDetail{font-size:12px;line-height:1;color:var(--lime);margin:4px 0 0}
+.cinematic.goal-celebration{inset:0;justify-content:flex-end;align-items:flex-start;padding:clamp(12px,4%,35px);background:radial-gradient(ellipse at 50% 42%,transparent 40%,#101d3659 100%);isolation:isolate}
+.cinematic.goal-celebration::before,.cinematic.intro-cinematic::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-conic-gradient(from 6deg at 52% 43%,transparent 0deg 8deg,#ffeec73d 8.5deg 9.5deg,transparent 11deg 19deg);mask-image:radial-gradient(ellipse at 52% 43%,transparent 48%,#000 85%);opacity:.8}
+.cinematic.goal-celebration strong{font-size:clamp(32px,8.2vw,102px);letter-spacing:-.075em;line-height:1;transform-origin:left center;text-shadow:3px 4px #081521,6px 6px #081521}
+.cinematic.goal-celebration #cineKicker{background:var(--orange);color:#142431;padding:4px 8px;transform:skewX(-8deg);border:2px solid #071622;box-shadow:3px 3px #071622;text-shadow:none;letter-spacing:.08em}
+.cinematic.goal-celebration #cineDetail{color:var(--paper);font-weight:1000;font-style:italic;font-size:clamp(17px,3vw,30px);margin-top:0}
+.cinematic.intro-cinematic{background:linear-gradient(100deg,#15283b60,transparent,#15283b60);isolation:isolate}
+.cinematic.intro-cinematic strong{color:var(--paper);text-shadow:3px 4px #13222f,6px 6px #13222f}
+.cinematic.power-only{inset:5% auto auto 50%;background:#102331;border:2px solid #090f1a;border-left:5px solid var(--orange);border-right:5px solid var(--orange);border-radius:1px;box-shadow:4px 4px #081621;transform:translateX(-50%) skewX(-5deg);padding:7px 16px}
+.cinematic.power-only strong{color:var(--lime);font-size:clamp(18px,3.8vw,40px);text-shadow:2px 3px #071622;-webkit-text-stroke:0;white-space:nowrap;animation:power-pop .25s ease-out}
+@keyframes power-pop{from{transform:scale(.88) skewX(-6deg);opacity:.4}to{transform:scale(1) skewX(-6deg);opacity:1}}
+@media(max-width:600px){.cinematic.replay-only{inset:6px auto auto 7px;padding:5px 9px}.cinematic.goal-celebration{padding:9px 12px}.cinematic.goal-celebration #cineKicker{font-size:9px;letter-spacing:.03em}.cinematic.goal-celebration strong{font-size:clamp(27px,8vw,52px)}.cinematic.goal-celebration #cineDetail{font-size:16px}.cinematic.power-only{padding:5px 10px}}
+@media(prefers-reduced-motion:reduce){.cinematic strong,.cinematic.power-only strong{animation:none}.cinematic.goal-celebration::before,.cinematic.intro-cinematic::before{opacity:.35}}
