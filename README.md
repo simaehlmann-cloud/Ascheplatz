@@ -7,6 +7,9 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 
 - Im Torblick führt der Weg nach oben zum gegnerischen Tor. „Seite“ wechselt zur Seitenkamera. Im Querformat zeigt sie das gesamte Feld, im Hochformat folgt sie dem Ball. Im Training bleibt die seitliche Ausrichtung erhalten.
 - Auf eine freie Stelle tippen, um dorthin zu laufen. Stick oder Tastatur übernehmen sofort. Ein Tipp auf einen Mitspieler spielt einen Pass in den Lauf oder wechselt in der Defensive die aktive Figur. Mit Ball kann man zum Zielen direkt ins gegnerische Tor tippen.
+- Für einen Doppelpass Sprint halten und passen. Der erste Spieler startet nach vorn und bekommt einen türkisen Ring. Für das Rückspiel noch einmal auf dieselbe Taste drücken. Das geht bereits, während der erste Pass unterwegs ist. Ein abgefangener Ball beendet den Laufweg.
+- Die Leiste unter „Sprint“ zeigt die Reserve der aktiven Figur. Nach rund drei Sekunden Dauersprint sinkt das Tempo auf Laufgeschwindigkeit. Loslassen lädt die Reserve wieder auf. Das Training bleibt davon ausgenommen.
+- Auf Mittel und Schwer merken sich Verteidiger bei wiederholten Finten kurz die Seite und den Trick. Die Reaktion schließt den erwarteten Laufweg. Wechsle die Richtung oder die Aktion, um den Gegner zu überraschen.
 - Schuss halten, um den Ball anzuheben. Die Punkte folgen der simulierten Flugbahn bis zur nächsten Begrenzung oder maximal 1,2 Sekunden. Gegner können den Schuss abfangen. Im Pro-Modus beeinflusst seitliches Zielen den Effet. Bei gefüllter Power-Leiste löst längeres Halten den Kraftschuss aus.
 - Ein naher Verteidiger kann nach Ballverlust automatisch übernehmen. Manuelle Spielerwechsel werden drei Sekunden lang respektiert. Kurze Zuspiele über maximal 52 Einheiten geben nur mit Bandenkontakt einen Kombobonus.
 - In „Team & Spieler“ lässt sich die Figur durch Ziehen oder per Knopf drehen. Acht Frisuren stehen zur Auswahl. Die Auswahl wird lokal mit dem Spieler gespeichert.

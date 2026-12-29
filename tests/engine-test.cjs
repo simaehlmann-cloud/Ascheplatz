@@ -132,4 +132,44 @@ q.give(g.players[4]);g.players[4].x=1100;close.x=1080;g.active=0;
 g.keepSelection=3;code('helpDefend()');check(g.active===0,'keep manual selection');
 g.elapsed=4;code('helpDefend()');check(g.active===close.id,'nearer defender after loss');
 q.endGame();
+// A buffered give-and-go with sprint held must not send the receiver
+// running away from the inbound pass. Contest the lane in a separate test.
+for(const field of ['grass','ash','cage','hall']){
+ q.startGame({...base,field});g=q.game;g.restart=0;g.chase=true;
+ for(const u of g.players)if(u.team===1){u.x=g.bounds.r-16;u.y=g.bounds.b-16}
+ code('keys.w=true;keys.shift=true');q.passAction();
+ check(g.oneTwo?.from===0&&g.oneTwo?.to===g.active,'passer overlaps '+field);
+ q.passAction();check(g.oneTwo.queued,'buffer the return '+field);
+ let touch=false;
+ for(let i=0;i<56;i++){
+  q.step(1/60);
+  if(g.ball.owner===2)touch=true;
+ }
+ check(touch&&g.active===0&&g.ball.owner===0&&g.players[0].x>550&&!g.oneTwo,'return received in stride '+field);
+ q.endGame();
+}
+q.startGame({...base});g=q.game;g.restart=0;
+code('keys.shift=true');q.passAction();q.passAction();q.give(g.players[4]);
+check(g.oneTwo===null&&g.ball.owner===10,'interception cancels buffered return');q.endGame();
+q.startGame({...base});g=q.game;g.restart=0;
+code('keys.shift=true;keys.d=true');q.passAction();code('keys.w=true;keys.d=false');q.step(1/60);
+check(g.ball.delivery?.held===null&&g.players.find(u=>u.id===g.active).vy<0,'new direction takes over immediately');
+q.endGame();
+q.startGame({...base});g=q.game;g.restart=0;a=g.players[0];
+code('for(let n=0;n<200;n++)burst(getActive(),1/60,true)');
+check(a.energy===0&&code('burst(getActive(),1/60,true)')===1,'sprint returns to running speed');
+code('for(let n=0;n<160;n++)burst(getActive(),1/60,false)');
+check(a.energy===1&&code('burst(getActive(),1/60,true)')>1.3,'reserve recovers');q.endGame();
+for(const difficulty of [0,1,2]){
+ q.startGame({...base,format:'duel',difficulty});g=q.game;g.restart=0;
+ const me=g.players[0],def=g.players[1];def.x=me.x+56;def.y=me.y;
+ for(let i=0;i<3;i++){
+  me.trickCD=def.stun=0;g.elapsed+=2;q.trickAction();
+  const fooled=difficulty===0||i<(difficulty===2?1:2);
+  check((def.stun>0)===fooled,'individual feint memory '+difficulty+' '+i);
+ }
+ const n=g.tricks;
+ me.trickCD=def.stun=0;q.trickAction('hook');
+ check(g.tricks===n+1,'change move to beat the defender');q.endGame();
+}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

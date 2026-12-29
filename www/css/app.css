@@ -224,3 +224,9 @@ input,select{border:2px solid #506d78;border-radius:2px;background-color:#102631
 
 /* Keep the goal mouth and the central pass lane unobstructed. */
 .arena #toast{top:8px;left:8px;transform:skew(-4deg);font-size:clamp(11px,1.4vw,16px);max-width:calc(100% - 20px);padding:5px 9px;white-space:normal}
+
+#sprint{position:relative}
+#sprint::after{content:'';position:absolute;bottom:20%;left:25%;width:50%;height:3px;border-radius:4px;background:linear-gradient(to right,#dcff69 var(--energy,100%),#0b2637 var(--energy,100%));box-shadow:0 1px #0e222c}
+
+#pauseHelp{max-height:min(39dvh,290px);overflow-y:auto;overscroll-behavior:contain}
+#giveAndGo{color:#ebff78}

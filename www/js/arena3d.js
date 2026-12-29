@@ -421,9 +421,9 @@ function draw(g){
   const live=new Set(g.players.map(p=>p.id));for(const [id,p] of players)if(!live.has(id)){scene.remove(p.group);disposeObject(p.group);players.delete(id)}
   fx.ringN=fx.rayN=fx.dustN=0;
   const guide=cine?[]:g.guide||[];
-  fx.guide.count=guide.length;
+  fx.guide.count=guide.length;fx.guide.material.depthTest=false;fx.guide.renderOrder=6;
   guide.forEach((v,i)=>{
-   const r=.155-.045*i/18;
+   const r=.19-.045*i/18;
    instance(fx.guide,i,X(v.x),.36+v.z*scale,Z(v.y),r,r,r,0,0,0,g.power>=90&&g.renderCharge>.47?0xecff36:0xfffcd3);
   });
   fx.guide.instanceMatrix.needsUpdate=true;
@@ -481,6 +481,10 @@ function draw(g){
   const pts=celebrating?[]:[...trailData.slice(-14),b];const hot=b.power>0||trailData.some(a=>a.p);
   ribbon(fx.outer,pts,hot?.34:.105,hot?0xff8b46:0xf0f6d5,hot?.82:.35);ribbon(fx.inner,pts,hot?.17:.048,hot?0xfff66e:0xffffff,hot?.95:.75);
   for(const e of (g.particles||[]).slice(0,32))mote(X(e.x),.15+Math.min(.5,e.t),Z(e.y),.075+.13*(1-clamp(e.t,0,1)),0xd7ac7c);
+  if(!cine&&g.oneTwo){
+   const runner=visualPlayers.find(p=>p.id===g.oneTwo.from);
+   if(runner)groundFx(X(runner.x),Z(runner.y),1.25+.1*Math.sin(13*g.elapsed),0x38f9ff,.16,false);
+  }
   if(!cine&&g.destination)groundFx(X(g.destination.x),Z(g.destination.y),.52+.08*Math.sin(6*g.elapsed),0xddff75,.16,false);
   endEffects();
   // The radar always shows both goals; its orientation follows the selected camera.
@@ -531,6 +535,13 @@ function draw(g){
    const duel=(g.cfg.format==='duel'?.85:1)*(1+pull);
    at.set(anchor.x,1.08+(.6*t),anchor.y);
    pos.set(anchor.x-lerp((portrait?18.4:23.4)*duel,9,t),lerp((portrait?15.7:14.2)*duel,3.8,t),anchor.y+t*5);
+   // A small lateral move when aiming separates the flight path from
+   // the player's head. Keep stick axes stable and return after the kick.
+   if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+    const shoulder=g.renderCharge>0?(portrait?3.4:5)*Math.min(1,g.renderCharge*3):0;
+    const d=camera.userData.aim=cut?shoulder:lerp(camera.userData.aim??0,shoulder,1-Math.exp(-dt*9));
+    pos.z+=d;pos.y+=d*.32;
+   }
    wantFov=portrait?54:42;
   }
   const blend=cut||portrait||g.chase?1:1-Math.exp(-(celebrating?13:replay?12:7)*dt);

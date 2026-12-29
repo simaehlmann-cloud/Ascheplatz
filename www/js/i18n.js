@@ -14,11 +14,16 @@ Angriff nach vorn ↑|Attack upfield ↑
 Seite|Side
 Torblick|Goal view
 Tippe auf freie Fläche zum Laufen, auf einen Mitspieler zum Passen oder Wechseln und ins gegnerische Tor zum Schießen.|Tap open space to run, a teammate to pass or switch, or the opposing goal to shoot.
+FINTE DURCHSCHAUT!|SAW IT COMING!
+PASS & LAUF!|GIVE AND GO!
+DOPPELPASS!|ONE-TWO!
+ZURÜCK|RETURN
+Sprint + Pass startet den Doppelpass. Drücke erneut Pass für den Rückball.|Sprint + pass starts a one-two. Press pass again to return the ball.
 MAUER! Neuer Versuch|BLOCKED! Try again
 Neuer Versuch|Try again
 Oben/unten zielen|Aim up/down
 Bewegen mit Stick, WASD oder Pfeiltasten. Halte den Schussknopf für einen hohen Ball. Die Punkte zeigen die Flugbahn.|Move with the stick, WASD or arrow keys. Hold shoot to lift the ball. The dots show the flight path.
-Leertaste für Schuss oder Grätsche, X für Pass oder Wechsel, C für Tricks im Pro-Modus. Shift zum Sprinten.|Space to shoot or slide, X to pass or switch, C for pro skills. Hold Shift to sprint.
+Leertaste für Schuss oder Grätsche, X für Pass oder Wechsel, C für Tricks im Pro-Modus. Shift zum Sprinten. Lass Sprint los, um wieder Kraft zu sammeln.|Space to shoot or slide, X to pass or switch, C for pro skills. Hold Shift to sprint. Release sprint to recover.
 DEIN PLATZ.|YOUR PITCH.
 DEIN SPIEL.|YOUR GAME.
 Keine Stars nötig. Nur ein Ball, ein Tor und dein Können.|No superstars needed. Just a ball, a goal and your skill.

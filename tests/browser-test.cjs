@@ -33,6 +33,19 @@ for(const [field,format] of [['grass','team'],['ash','team'],['hall','team'],['c
   }),'wide tactical camera');await page.screenshot({path:path.join(__dirname,'ash-overview.png')});
  }await page.evaluate(()=>AscheplatzQA.endGame());
 }
+// Exercise keyboard combinations and the HUD before the next animation frame.
+assert(await page.evaluate(()=>{
+ const q=AscheplatzQA;q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
+ const g=q.game;g.cinematic=null;g.restart=0;
+ const key=(key,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key}));
+ key('Shift',true);key('w',true);key('x',true);key('x',false);
+ q.render();
+ const label=document.getElementById('pass').textContent;
+ key('x',true);key('x',false);key('Shift',false);key('w',false);
+ g.paused=true;return label==='ZURÜCK'&&g.oneTwo?.queued&&window.Arena3D.ready;
+}),'buffered keyboard one-two');
+await page.screenshot({path:path.join(__dirname,'give-and-go.png')});
+await page.evaluate(()=>AscheplatzQA.endGame());
 await page.evaluate(()=>{
  const q=AscheplatzQA;q.startGame({format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
  const g=q.game;g.cinematic=null;g.restart=0;g.players[0].x=g.bounds.r-340;
