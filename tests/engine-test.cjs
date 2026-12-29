@@ -232,7 +232,11 @@ for(const field of ['grass','ash','cage','hall'])for(const move of ['chest','hea
  for(let i=0;i<110&&g.ball.delivery===delivery;i++)q.step(1/60);
  check(s.action===move&&Math.hypot(s.x-g.ball.x,s.y-g.ball.y)<13,'meet '+move+' on '+field);
  if(move==='chest')check(g.ball.owner===s.id&&g.shotCount===0,'control unplayed cross');
- else check(g.ball.z>56&&g.ball.vx>0&&g.shotCount===1,'finish in the air');
+ else {
+  check(g.ball.z>56&&g.ball.vx>0&&g.shotCount===1,'finish in the air');
+  for(let i=0;i<32&&!g.cinematic;i++)q.step(1/60);
+  check(move==='header'?g.ball.last===g.players[7].id:g.score[0]===1,'open far corner vs keeper '+move+' '+field);
+ }
  q.endGame();
 }
 q.startGame(base);g=q.game;g.restart=0;code('passDown();passUp()');
@@ -298,6 +302,11 @@ q.give(g.players[1]);Object.assign(g.players[1],{x:622,y:309,protect:0});
 q.slide(g.players[0]);check(g.ball.owner===10,'slide begins out of reach');
 for(let i=0;i<30&&g.ball.owner!==0;i++)q.step(1/60);
 check(g.ball.owner===0&&g.players[1].action==='tumble','slide makes contact while moving');q.endGame();
+q.startGame({...base,format:'duel',field:'cage'});g=q.game;g.restart=0;
+q.give(g.players[1]);Object.assign(g.players[1],{x:546,y:309,protect:0});
+code("keys.a=true");q.slide(g.players[0]);
+for(let i=0;i<28;i++)q.step(1/60);
+check(g.players[0].x<425&&g.ball.owner===10,'slide away from carrier misses');q.endGame();
 // Gamepad
 q.startGame({...base,format:'duel'});g=q.game;g.restart=0;g.chase=true;
 const hardware={index:1,mapping:'standard',axes:[0,-1,.88,.84],buttons:Array.from({length:6},()=>({pressed:false}))};

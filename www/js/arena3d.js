@@ -886,6 +886,15 @@ function draw(g){
    // A small lateral move when aiming separates the flight path from
    // the player's head. Keep stick axes stable and return after the kick.
    if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+    // Turn toward the receiver's flank only for the final part of the jump.
+    // Once the ball leaves, keep the focus on the shot, then ease back.
+    const overhead=['bicycle','plunge','volley'].includes(active.action)&&active.actionT>.28;
+    const orbit=adjust('orbit',overhead&&Math.abs(bx-X(active.x))<5?1:0,overhead?9:5);
+    if(orbit>.01){
+     const x=lerp(X(active.x),bx,.55),z=lerp(Z(active.y),bz,.55);
+     at.lerp(new T.Vector3(x,1.85,z),orbit);
+     pos.lerp(new T.Vector3(x-(portrait?10.3:8.1),portrait?6.6:5.7,z+(portrait?8.7:11.5)),orbit);
+    }
     const aimOffset=g.renderCharge>0?(portrait?3.4:5)*Math.min(1,g.renderCharge*3):0;
     const d=camera.userData.aim=cut?aimOffset:lerp(camera.userData.aim??0,aimOffset,1-Math.exp(-dt*9));
     pos.z+=d;pos.y+=d*.32;

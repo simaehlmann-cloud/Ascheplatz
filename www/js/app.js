@@ -140,7 +140,11 @@ function controller(){
 function controls(){const x=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+pad.x+device.x,y=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+pad.y+device.y;const len=hypot(x,y);const norm=Math.max(1,len);return g?.chase?[-y/norm,x/norm]:[x/norm,y/norm]}
 function shotPlan(p,aimY){
  const [mx,my]=controls(),gh=goalHalf(),tap=Number.isFinite(aimY);
- const targetY=tap?clamp(aimY,CY-gh+8,CY+gh-8):CY+clamp(my,-1,1)*gh*.78;
+ // Without lateral aim, open the far corner for an uncontested close shot.
+ const keeper=!g.cfg.drill&&bigGoal()&&g.players.find(u=>u.gk&&u.team===1);
+ const auto=keeper&&Math.abs(my)<.11&&R-p.x<310;
+ const lane=auto?(Math.sign(CY-keeper.y)||Math.sign(CY-p.y)||1)*(g.cfg.control==='simple'?.78:.66):clamp(my,-1,1);
+ const targetY=tap?clamp(aimY,CY-gh+8,CY+gh-8):CY+lane*gh*.88;
  let dx=R-p.x,dy=targetY-p.y;
  if(mx<-.55&&!g.cfg.drill&&!tap){dx=-200;dy=my*150}
  const pow=!g.cfg.drill&&((g.power>=90&&hold>.4)||hold>=.74);
@@ -199,7 +203,9 @@ function slide(p){if(!g||g.done||g.paused||g.restart>0||g.cinematic||p.slideCD>0
  if(hypot(x,y)>.29)[p.actionDx,p.actionDy]=vec(x,y);
  else if(target!==p&&dist(p,target)<190)[p.actionDx,p.actionDy]=vec(target.x-p.x,target.y-p.y);
 }
-if(own&&own.team!==p.team&&dist(p,own)<=tackleReach(p)&&own.protect<=0){p.actionDx=own.x-p.x;p.actionDy=own.y-p.y;captureBall(p,own,'slide')}else if(!own&&groundReach(b)&&dist(p,b)<52&&!g.cfg.drill){give(p);notify('BALL EROBERT!')}else if(g.cfg.drill==='tackle')notify('Näher an den Ballführer!',.8);if(g.cfg.field==='ash'){p.stun=FIELDS.ash.slide;if(p.team===0)notify('SCHÜRFWUNDE · langsamer!',1.4);for(let i=0;i<16;i++)g.particles.push({x:p.x,y:p.y,vx:(rnd()-.5)*95,vy:(rnd()-.5)*95,t:.5+rnd()*.3})}else p.stun=FIELDS[g.cfg.field].slide}
+const inReach=own&&own.team!==p.team&&dist(p,own)<=tackleReach(p)&&own.protect<=0;
+const facing=inReach&&((own.x-p.x)*p.actionDx+(own.y-p.y)*p.actionDy>=0||g.cfg.drill);
+if(facing){p.actionDx=own.x-p.x;p.actionDy=own.y-p.y;captureBall(p,own,'slide')}else if(!own&&groundReach(b)&&dist(p,b)<52&&!g.cfg.drill){give(p);notify('BALL EROBERT!')}else if(g.cfg.drill==='tackle')notify('Näher an den Ballführer!',.8);if(g.cfg.field==='ash'){p.stun=FIELDS.ash.slide;if(p.team===0)notify('SCHÜRFWUNDE · langsamer!',1.4);for(let i=0;i<16;i++)g.particles.push({x:p.x,y:p.y,vx:(rnd()-.5)*95,vy:(rnd()-.5)*95,t:.5+rnd()*.3})}else p.stun=FIELDS[g.cfg.field].slide}
 function bump(p){if(!g||!p||g.done||g.paused||g.restart>0||g.cinematic||p.stun>0||p.bumpCD>0)return;p.bumpCD=.65;pose(p,"bump",.28);const own=g.players.find(x=>x.id===g.ball.owner);if(!own||own.team===p.team||dist(p,own)>bumpReach(p)||own.protect>0){notify('REMPELN · näher heran!',.65);return}p.actionDx=own.x-p.x;p.actionDy=own.y-p.y;captureBall(p,own,'bump');p.skill=.18;}
 // Sprint + pass sends the passer upfield. A second press can be buffered
 // while the first pass travels. No automatic return unless it was requested.
@@ -251,7 +257,7 @@ function requestFinish(move){
  const f=inFlight();
  if(!f||f.started||f.remaining<=1)return;
  f.finish=move;notify(airLabels[move],.55);f.aim=controls()[1];
- if(Math.abs(f.aim)<.15)f.aim=f.target.y<CY?.78:-.78;
+ if(Math.abs(f.aim)<.15)f.aim=f.target.y<CY?.94:-.94;
 }
 function meetCross(p,f,dt){
  move(p,f.target.x,f.target.y,dt,speed(p)*1.12);
@@ -275,7 +281,7 @@ function crossContact(b,f){
  }
  const volley=f.finish==='volley'||f.finish==='bicycle';
  const speed={volley:773,bicycle:860,header:567,plunge:704}[f.finish];
- const goalY=CY+clamp(f.aim,-1,1)*goalHalf()*.79;
+ const goalY=CY+clamp(f.aim,-1,1)*goalHalf()*.87;
  const [nx,ny]=vec(R-b.x,goalY-b.y);
  const t=Math.max(.08,hypot(R-b.x,goalY-b.y)/speed);
  b.vx=speed*nx;b.vy=speed*ny;b.vz=Math.min(34,(13-b.z)/t+215*t);
@@ -640,7 +646,7 @@ function block(){
  d.block=.54;d.blockCD=.94;
  pose(p,'block',.54,1,0);notify('BLOCK!',.4);
 }
-function keeperDive(p,b,dir,dt){
+function keeperDive(p,b,dir){
  if(p.dive&&p.action==='dive'&&p.actionT>0){
   const d=p.dive,t=p.actionDuration-p.actionT;
   const u=clamp(t/d.flight,0,1);
@@ -661,7 +667,8 @@ function keeperDive(p,b,dir,dt){
  if(time>.39||Math.abs(pred.y-CY)>goalHalf()+22||pred.z>70)return false;
  if(Math.abs(diff)<17&&!high)return false;
  const flight=clamp(time,.15,.39),side=Math.sign(diff)||1;
- const reach=(p.stats[2]*.63+96)*flight;
+ // A rushed attempt cannot cover as much of the goal as a set dive.
+ const reach=(p.stats[2]*.62+51)*Math.max(0,flight-.065);
  const travel=side*clamp(Math.abs(diff)-24,0,reach);
  p.dive={flight,start:p.y,travel,side,high,tilt:Math.abs(diff)<17?.24:high?1.12:1.41};
  pose(p,'dive',flight+.57,dir,0);p.vx=p.vy=0;p.dx=dir;p.dy=0;
@@ -670,9 +677,9 @@ function keeperDive(p,b,dir,dt){
 function stopShot(p,b,speed){
  const d=p.dive,t=p.actionDuration-p.actionT;
  const reach=d?clamp(t/d.flight,0,1):0;
- if(d&&(t>d.flight+.19||Math.abs(b.x-p.x)>15||
-    Math.abs(b.y-p.y-d.side*reach*15)>17+reach*6||
-    b.z>(d.high?29+reach*27:24)||b.z<0))return false;
+ if(d&&(t>d.flight+.19||Math.abs(b.x-p.x)>10||
+    Math.abs(b.y-p.y-d.side*reach*14)>14+reach*6||
+    b.z>(d.high?19+reach*35:24)||b.z<0))return false;
  if(!d&&(dist(p,b)>21||b.z>42))return false;
  if(d||b.power>0||speed>725){
   if(!d)pose(p,'save',.46,p.team?-1:1,0);
@@ -687,7 +694,7 @@ function stopShot(p,b,speed){
  }
  return true;
 }
-function ai(p,dt){if(isDuel())return duelOpponent(p,dt);const b=g.ball,owner=g.players.find(x=>x.id===b.owner),dir=p.team===0?1:-1;const opponents=g.players.filter(q=>q.team!==p.team),mates=g.players.filter(q=>q.team===p.team&&!q.gk),targetX=p.team===0?R:L;let tx=p.homeX,ty=p.homeY;let v=speed(p)*(p.team===1?(.72+g.cfg.difficulty*.11):.88);if(p.gk){if(!g.cfg.drill&&keeperDive(p,b,dir,dt))return;const gx=p.team===0?L+29:R-29;tx=gx;ty=clamp(b.y,CY-goalHalf()+12,CY+goalHalf()-12);if(b.owner===p.id){const q=mates.reduce((a,x)=>!a||dist(x,p)<dist(a,p)?x:a,null);if(p.cool<=0){if(q)release(p,q.x-p.x,q.y-p.y,270+p.stats[3]*1.4,false,"pass");else release(p,dir,0,420);p.cool=.8}return}if(!g.cfg.drill&&b.owner===null&&dir*b.vx<-90){
+function ai(p,dt){if(isDuel())return duelOpponent(p,dt);const b=g.ball,owner=g.players.find(x=>x.id===b.owner),dir=p.team===0?1:-1;const opponents=g.players.filter(q=>q.team!==p.team),mates=g.players.filter(q=>q.team===p.team&&!q.gk),targetX=p.team===0?R:L;let tx=p.homeX,ty=p.homeY;let v=speed(p)*(p.team===1?(.72+g.cfg.difficulty*.11):.88);if(p.gk){if(!g.cfg.drill&&keeperDive(p,b,dir))return;const gx=p.team===0?L+29:R-29;tx=gx;ty=clamp(b.y,CY-goalHalf()+12,CY+goalHalf()-12);if(b.owner===p.id){const q=mates.reduce((a,x)=>!a||dist(x,p)<dist(a,p)?x:a,null);if(p.cool<=0){if(q)release(p,q.x-p.x,q.y-p.y,270+p.stats[3]*1.4,false,"pass");else release(p,dir,0,420);p.cool=.8}return}if(!g.cfg.drill&&b.owner===null&&dir*b.vx<-90){
  const eta=(gx-b.x)/b.vx;
  if(eta>0&&eta<.6){const lead=clamp((p.stats[3]-30)/75,.2,.79);ty=clamp(b.y+b.vy*eta*lead,CY-goalHalf()+8,CY+goalHalf()-8)}
  }
@@ -902,7 +909,7 @@ const rf=cine?.type==='goal'&&cine.t<.95&&cine.replay?.length>5?cine.replay[Math
  $('trick').classList.toggle('finish-ready',!!f&&f.finish!=='header');
  if(f){
   $('shoot').textContent=tr('KOPF');$('trick').textContent=tr('VOLLEY');$('pass').textContent=tr('FALLRÜCK');$('sprint').textContent=tr('FLUGKOPF');
- }else if(g.passHold)$('pass').textContent=tr('FALLRÜCK');$('sprint').textContent=tr('FLUGKOPF');
+ }else if(g.passHold)$('pass').textContent=tr('FLANKE');
  if(isDuel()){
   const d=g.duel;
   if(d.wind||d.pressure>.02){

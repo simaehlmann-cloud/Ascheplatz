@@ -3,7 +3,17 @@ const ready=page=>page.waitForFunction(()=>{const g=AscheplatzQA.game;return g&&
 (async()=>{const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const page=await browser.newPage({viewport:{width:1000,height:780}});const errors=[];
 const shaderErrors=msg=>{if(msg.type()==='error'&&/shader|WebGLProgram|VALIDATE_STATUS/i.test(msg.text()))errors.push(msg.text())};
 page.on('console',shaderErrors);
-page.on('pageerror',e=>errors.push(String(e)));await page.goto(process.env.ASCHE_URL||'http://127.0.0.1:8765/');await page.click('#langEN');assert.equal(await page.locator('[data-page=play]').textContent(),'Play');await page.reload();assert.equal(await page.locator('html').getAttribute('lang'),'en');await page.click('#langDE');await page.waitForFunction(()=>document.querySelector('#quickInfo').textContent.includes('Rasen'));await page.screenshot({path:path.join(__dirname,'menu.png'),fullPage:true});
+page.on('pageerror',e=>errors.push(String(e)));await page.goto(process.env.ASCHE_URL||'http://127.0.0.1:8765/');await page.click('#langEN');assert.equal(await page.locator('[data-page=play]').textContent(),'Play');await page.reload();assert.equal(await page.locator('html').getAttribute('lang'),'en');await page.click('#langDE');await page.waitForFunction(()=>document.querySelector('#quickInfo').textContent.includes('Rasen'));assert(await page.evaluate(async()=>{
+ const views=[document.body,document.querySelector('#play .hero')];
+ for(const view of views){
+  const url=getComputedStyle(view).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+  if(!url)return false;
+  const image=new Image();image.src=url;await image.decode();
+  if(image.naturalWidth<1000)return false;
+ }
+ return true;
+}),'illustrated poster and city loaded');
+await page.screenshot({path:path.join(__dirname,'menu.png'),fullPage:true});
 await page.click('#quickPlay');await ready(page);assert.equal(await page.locator('#match').isVisible(),true);assert.equal(await page.evaluate(()=>AscheplatzQA.game.players.length),8);const before=await page.evaluate(()=>AscheplatzQA.game.players[0].x);await page.keyboard.down('w');try{await page.waitForFunction(x=>AscheplatzQA.game.players[0].x>x+20,before,{timeout:15000,polling:100})}finally{await page.keyboard.up('w')}await page.keyboard.press('Space');await page.waitForTimeout(150);await page.screenshot({path:path.join(__dirname,'match.png')});await page.click('#pause');const paused=await page.evaluate(()=>AscheplatzQA.game.time);await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>AscheplatzQA.game.time),paused);await page.click('#resume');await page.waitForFunction(t=>AscheplatzQA.game.time<t,paused);await page.click('#pause');await page.click('#exit');
 let results=await page.evaluate(()=>{const q=AscheplatzQA,base={format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'};let result=[];for(const format of ['team','duel'])for(const field of ['grass','hall','cage','ash']){q.startGame({...base,format,field});const g=q.game;g.cinematic=null;g.restart=0;let start=g.players.length;for(let i=0;i<600;i++)q.step(1/60);result.push({format,field,start,time:g.time,finite:g.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),ball:Number.isFinite(g.ball.x)&&Number.isFinite(g.ball.y)});q.endGame()}return result});assert.equal(results.length,8);for(const r of results){assert(r.finite&&r.ball);assert.equal(r.start,r.format==='team'?8:2);assert(r.time<86)}console.log('8 mode/pitch engine combinations',results);
 const checks=await page.evaluate(()=>{const q=AscheplatzQA,c={format:'duel',field:'ash',difficulty:0,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'};q.startGame({...c,drill:'slalom'});let g=q.game;g.cinematic=null;g.restart=0;let p=g.players[0];q.slide(p);let injury=p.stun;for(let i=0;i<60;i++)q.step(1/60);let recovery=p.stun;q.endGame();q.startGame({...c,field:'cage'});g=q.game;g.cinematic=null;g.restart=0;Object.assign(g.ball,{x:500,y:g.bounds.t+3,vx:0,vy:-600,owner:null,last:null,lock:0});q.step(1/60);let bounce=g.ball.vy;q.endGame();q.startGame({...c,field:'grass'});g=q.game;g.cinematic=null;g.restart=0;Object.assign(g.ball,{x:g.bounds.r-6,y:309,vx:600,vy:0,owner:null,last:0,lock:0});q.step(1/60);let goal=g.score[0];q.endGame();q.startGame({...c,field:'grass',drill:'penalty'});const old=q.state.player.trained[1];q.scoreGoal(0);q.scoreGoal(0);q.scoreGoal(0);let training=q.state.player.trained[1]-old;let finished=q.game.done;q.endGame();return {injury,recovery,bounce,goal,training,finished}});assert(checks.injury>2&&checks.recovery<checks.injury&&checks.recovery>0);assert(checks.bounce>0);assert.equal(checks.goal,1);assert.equal(checks.training,1);assert(checks.finished);console.log('physics & training',checks);
@@ -86,6 +96,8 @@ await page.evaluate(()=>{
 });
 assert(await page.locator('#trick').isVisible());
 assert.equal(await page.locator('#trick').textContent(),'VOLLEY');
+assert.equal(await page.locator('#sprint').textContent(),'FLUGKOPF');
+assert.equal(await page.locator('#pass').textContent(),'FALLRÜCK');
 assert(await page.evaluate(({button,move})=>{
  const q=AscheplatzQA,g=q.game;g.paused=false;
  window.dispatchEvent(new KeyboardEvent('keydown',{key:button}));
@@ -94,6 +106,7 @@ assert(await page.evaluate(({button,move})=>{
  g.paused=true;q.render();
  return g.shotCount===1&&g.players[2].action===move&&window.Arena3D.ready;
 },{button,move}));
+assert.equal(await page.locator('#sprint').textContent(),'SPRINT');
 await page.screenshot({path:path.join(__dirname,move+'-contact.png')});await page.evaluate(()=>AscheplatzQA.endGame());
 }
 assert(await page.evaluate(()=>{
@@ -115,7 +128,7 @@ await page.evaluate(()=>{
  for(let i=0;i<12;i++){q.step(1/60);q.render()}
  g.paused=true;q.render();
 });
-assert.equal(await page.locator('#trick').textContent(),'BLOCK');
+assert.equal(await page.locator('#trick').textContent(),'BLOCK');assert.equal(await page.locator('#sprint').textContent(),'JAGEN');
 assert(await page.evaluate(()=>!!AscheplatzQA.game.duel.wind&&window.Arena3D.ready));
 await page.screenshot({path:path.join(__dirname,'duel-block.png')});await page.evaluate(()=>AscheplatzQA.endGame());
 // Let the actual opening finish and verify that time and the computer wait.
