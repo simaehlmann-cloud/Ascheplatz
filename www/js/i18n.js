@@ -9,6 +9,7 @@ Karriere|Career
 Team & Spieler|Team & player
 Vollversion|Full game
 Sofort spielen|Play now
+Drehen|Rotate
 MAUER! Neuer Versuch|BLOCKED! Try again
 Neuer Versuch|Try again
 Oben/unten zielen|Aim up/down
@@ -257,3 +258,4 @@ function update(){document.documentElement.lang=lang;document.title=tr('Aschepla
 function set(l){lang=l==='en'?'en':'de';try{localStorage.setItem('ascheplatz-language',lang)}catch{}update();window.dispatchEvent(new CustomEvent('aschelanguage',{detail:lang}))}
 capture();update();window.tr=tr;window.I18N={get language(){return lang},set,tr};document.getElementById('langDE').onclick=()=>set('de');document.getElementById('langEN').onclick=()=>set('en');
 })();
+
