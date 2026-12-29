@@ -36,6 +36,35 @@ let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,
  match.elapsed+=1/60;assert(a.draw(match));assert(Math.abs(scene.getObjectByName('player-0').position.x-(530-500)*.045)<.01,'replay interpolates player history');assert(Math.abs(scene.getObjectByName('match-ball').position.x-(760-500)*.045)<.01,'replay interpolates ball');assert.equal(JSON.stringify(match.players),snapshot,'renderer never mutates simulation players');
  match.cinematic.t=1.16;match.elapsed+=1/60;assert(a.draw(match));assert(body().position.y>.1,'scorer jumps');assert(scene.getObjectByName('dust-and-confetti').count>0,'goal confetti');assert(!core().visible,'trail cleared on celebration');assert.equal(scene.getObjectByName('player-0').position.x,(p.x-500)*.045);a.end();
 }
+// Test the actual projection at the edges, under rapid changes in possession
+// and immediately after an orientation switch.
+{
+ const p={id:0,team:0,i:0,x:500,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,run:0};
+ const m={cfg:{field:'ash',format:'team'},bounds:{l:65,r:935,t:65,b:553},players:[p],active:0,ball:{x:500,y:309,z:0,power:0,owner:null},elapsed:1,trail:[],particles:[]};
+ const project=(x,y,z)=>new T.Vector3((x-500)*.045,z,(y-309)*.045).project(lastCamera);
+ const visible=v=>Math.abs(v.x)<1&&Math.abs(v.y)<1&&Math.abs(v.z)<1;
+ assert(a.begin(m));
+ for(const [w,h] of [[370,442],[302,350],[365,510],[416,363]]){
+  Object.assign(container,{clientWidth:w,clientHeight:h});
+  for(const x of [65,935,500])for(const y of [65,553,309]){
+   Object.assign(m.ball,{x,y,vx:x>500?720:-720});m.elapsed+=1/60;
+   assert(a.draw(m));
+   const v=project(x,y,.36);assert(visible(v),'tracked ball '+[w,h,x,y,v.x,v.y]);
+  }
+  assert(Math.abs(project(500,309,3.2).y-project(500,309,0).y)*h/2>32,'larger mobile players');
+ }
+ m.cinematic={type:'goal',team:0,scorer:0,t:1.2};assert(a.draw(m));
+ assert(visible(project(500,309,3.6))&&visible(project(500,309,0)),'scorer fits in frame');
+ const poses=new Set();
+ for(const i of [0,1,2]){
+  p.i=i;assert(a.draw(m));const arm=scene.getObjectByName('player-0').getObjectByName('arm-1');
+  poses.add(arm.rotation.z.toFixed(2));
+ }
+ assert.equal(poses.size,3,'distinct celebrations');
+ m.cinematic=null;Object.assign(container,{clientWidth:960,clientHeight:590});assert(a.draw(m));
+ for(const x of [35,965])for(const y of [65,553])assert(visible(project(x,y,0)),'both goals in landscape');
+ a.end();
+}
 const look={skin:'#a47d61',hair:'#392615',shirt:'#37d7c6',type:'Jugendlich',body:'Schlank',appearance:'Mädchen / Frau'};
 assert(a.preview(look));let first=scene;let avatar;scene.traverse(o=>{if(o.isGroup&&!avatar)avatar=o});assert(avatar);const old=avatar.rotation.y;a.turnPreview(Math.PI/4);assert.notEqual(avatar.rotation.y,old);assert(a.preview({...look,shirt:'#e8a127'}));assert.equal(scene,first);a.closePreview();
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');

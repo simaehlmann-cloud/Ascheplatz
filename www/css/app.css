@@ -138,3 +138,53 @@ input,select{border:2px solid #506d78;border-radius:2px;background-color:#102631
 @keyframes power-pop{from{transform:scale(.88) skewX(-6deg);opacity:.4}to{transform:scale(1) skewX(-6deg);opacity:1}}
 @media(max-width:600px){.cinematic.replay-only{inset:6px auto auto 7px;padding:5px 9px}.cinematic.goal-celebration{padding:9px 12px}.cinematic.goal-celebration #cineKicker{font-size:9px;letter-spacing:.03em}.cinematic.goal-celebration strong{font-size:clamp(27px,8vw,52px)}.cinematic.goal-celebration #cineDetail{font-size:16px}.cinematic.power-only{padding:5px 10px}}
 @media(prefers-reduced-motion:reduce){.cinematic strong,.cinematic.power-only strong{animation:none}.cinematic.goal-celebration::before,.cinematic.intro-cinematic::before{opacity:.35}}
+
+/* Ink-edged scoreboard and match sheets. */
+#radar{display:none}
+.match{background:radial-gradient(#9be2e513 1px,transparent 1.4px) 0 0/7px 7px,radial-gradient(ellipse at 50% 20%,#284b59,#0b1926 76%)}
+.hud{border:2px solid var(--comic-ink);box-shadow:3px 4px var(--comic-ink);background:linear-gradient(112deg,#244957 20%,#183342 20% 65%,#102839 65%);gap:8px}
+.score{gap:9px;min-width:0;font-size:clamp(12px,2.5vw,17px);font-style:italic}
+.score b{flex:none;padding:2px 10px 3px;background:var(--paper);color:var(--comic-ink);box-shadow:3px 3px var(--comic-ink);transform:skewX(-7deg);text-shadow:none;font-size:clamp(18px,4vw,25px);white-space:nowrap;line-height:1.15}
+#time{font-size:clamp(15px,3vw,20px);color:var(--paper);font-style:italic;white-space:nowrap}
+#pause{background:var(--orange);color:var(--comic-ink);border:2px solid var(--comic-ink);box-shadow:2px 2px var(--comic-ink);border-radius:4px;padding:0;min-width:40px;min-height:38px;font-weight:1000}
+.overlay{background:radial-gradient(#ffffff12 1px,transparent 1.3px) 0 0/6px 6px,#071622ca}
+.overlay .panel{border:3px solid var(--comic-ink);box-shadow:7px 8px var(--comic-ink);border-radius:4px;background:linear-gradient(118deg,#244958 0 21%,#1a3748 21% 80%,#142f40 80%);padding:clamp(14px,4vw,28px);max-height:calc(100dvh - 40px)}
+#overlayKicker{justify-self:center;transform:rotate(-3deg) skewX(-5deg);color:var(--comic-ink);background:var(--orange);padding:4px 11px;box-shadow:3px 3px var(--comic-ink);max-width:100%}
+#overlayKicker:empty{display:none}
+#overlayTitle{font-size:clamp(26px,6vw,42px);line-height:1.07;font-weight:1000;text-transform:uppercase;font-style:italic;letter-spacing:-.045em;color:var(--paper);text-shadow:3px 4px var(--comic-ink);overflow-wrap:anywhere}
+#pauseHelp{background:#0d2435b8;border-left:4px solid var(--lime);padding:10px 14px;text-align:left}
+#resume,#exit{transform:skew(-4deg);font-style:italic;font-weight:950;border-radius:3px;border:2px solid var(--comic-ink);box-shadow:3px 4px var(--comic-ink)}
+#exit{background:#315665;color:var(--paper)}
+@media(max-height:500px) and (orientation:landscape){
+ .hud{height:39px;padding:1px 5px}
+ #pause{min-height:31px}
+ .score b{font-size:18px}
+ .overlay .panel{gap:9px;padding:12px}
+}
+/* Only a live 3D camera can crop the pitch. The fallback keeps its full 2D aspect. */
+@media(orientation:portrait) and (max-width:900px){
+ .match{gap:10px;padding-inline:clamp(6px,2vw,14px)}
+ .match .hud{flex:none;min-height:49px}
+ .match .hud .chip,.match .keyhint{display:none}
+ .arena:has(#webgl.ready){flex:1 1 0;aspect-ratio:auto;width:100%;min-height:0;max-height:118vw}
+ .match:has(#webgl.ready) .gameinfo{display:grid;grid-template-columns:34% max-content minmax(0,1fr);grid-template-rows:auto auto auto;gap:3px 10px;flex:none;padding:6px 10px;background:#142e40;border:2px solid var(--comic-ink);box-shadow:3px 3px var(--comic-ink);font-size:clamp(11px,3vw,14px)}
+ .match:has(#webgl.ready) #radar{display:block;width:100%;height:auto;max-height:86px;object-fit:contain;grid-area:1/1/4/2}
+ .gameinfo #gameStatus{grid-area:1/2/2/4;font-weight:950;color:var(--paper);font-style:italic;font-size:1.18em}
+ .match:has(#webgl.ready) #goalInfo{grid-area:2/2/3/4;max-width:none;white-space:normal;line-height:1.2;color:#b8d5d9}
+ #meterLabel{grid-area:3/2;color:var(--lime);font-style:italic}
+ .gameinfo .bar{grid-area:3/3;width:100%;max-width:none}
+ .controls{min-height:0;flex:none;gap:6px;justify-content:space-between;padding:2px 2vw 5px}
+ .controls .actions{display:grid;grid-template-columns:repeat(2,clamp(72px,21vw,94px));gap:7px 9px}
+ .controls .actions button,.controls .actions button.strong{min-width:0;min-height:42px;width:100%;height:clamp(43px,7dvh,65px);font-size:clamp(10px,2.7vw,13px);padding:2px;border-radius:40% 10px;transform:skew(-4deg);letter-spacing:-.035em}
+ .controls .actions button.active{transform:translateY(3px) skew(-4deg);box-shadow:1px 1px var(--comic-ink)}
+ #shoot{grid-column:2;grid-row:2}
+ #pass{grid-column:1;grid-row:2}
+ .joystick{height:clamp(84px,26vw,114px);width:clamp(84px,26vw,114px);border:3px solid #63939b;box-shadow:0 0 0 4px #071622,0 6px 0 4px #071622;background:radial-gradient(#142e40 37%,#315369 39%,#142e40 42%,#234152)}
+ .joystick .knob{background:var(--lime);border:2px solid var(--comic-ink);box-shadow:1px 3px var(--comic-ink)}
+}
+@media(orientation:portrait) and (max-height:690px){
+ .match{gap:7px}
+ .match:has(#webgl.ready) .gameinfo{padding:3px 6px}
+ .match:has(#webgl.ready) #radar{max-height:59px}
+ .joystick{height:82px;width:82px}
+}
