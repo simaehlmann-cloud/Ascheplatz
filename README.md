@@ -1,7 +1,24 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
 **Entwicklungsstand 0.7.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
-Ein eigenständiges Spiel von Wisdompeak Apps, inspiriert von schnellen Arcade-Matches und Straßenfußball. KickMind bleibt unverändert. Der Spielkern der Version 0.2 wurde übernommen, der Renderer auf Three.js/WebGL erweitert (eigene stilisierte Figuren, animierte Läufe, Grätschen, Torjubel, Kamerafahrten, Kraftschuss-Spur, vier Arenen). Automatischer 2D-Fallback für WebGL-Probleme. Originale kurze, lokal erzeugte Soundeffekte; keine Musik oder externen Assets.
+Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Kurze Soundeffekte entstehen lokal.
+
+## 3D-Match und Bedienung
+
+- Im Torblick führt der Weg nach oben zum gegnerischen Tor. „Seite“ wechselt zur Seitenkamera. Im Querformat zeigt sie das gesamte Feld, im Hochformat folgt sie dem Ball. Im Training bleibt die seitliche Ausrichtung erhalten.
+- Auf eine freie Stelle tippen, um dorthin zu laufen. Stick oder Tastatur übernehmen sofort. Ein Tipp auf einen Mitspieler spielt einen Pass in den Lauf oder wechselt in der Defensive die aktive Figur. Mit Ball kann man zum Zielen direkt ins gegnerische Tor tippen.
+- Schuss halten, um den Ball anzuheben. Die Punkte folgen der simulierten Flugbahn bis zur nächsten Begrenzung oder maximal 1,2 Sekunden. Gegner können den Schuss abfangen. Im Pro-Modus beeinflusst seitliches Zielen den Effet. Bei gefüllter Power-Leiste löst längeres Halten den Kraftschuss aus.
+- Ein naher Verteidiger kann nach Ballverlust automatisch übernehmen. Manuelle Spielerwechsel werden drei Sekunden lang respektiert. Kurze Zuspiele über maximal 52 Einheiten geben nur mit Bandenkontakt einen Kombobonus.
+- In „Team & Spieler“ lässt sich die Figur durch Ziehen oder per Knopf drehen. Acht Frisuren stehen zur Auswahl. Die Auswahl wird lokal mit dem Spieler gespeichert.
+
+| Platz | 3+1 in Spieleinheiten | 1 gegen 1 |
+| --- | --- | --- |
+| Rasen | 1500 × 840 | 1080 × 605 |
+| Asche | 1380 × 776 | 994 × 559 |
+| Halle | 1160 × 652 | 835 × 469 |
+| Käfig | 960 × 540 | 691 × 389 |
+
+Die Übungen nutzen weiterhin 870 × 488 Einheiten. Bei fehlendem WebGL steht eine vereinfachte 2D-Ansicht mit den klassischen Bedienelementen bereit. Die direkte Platzsteuerung und die gepunktete Flugbahn erfordern WebGL.
 
 ## Neu in 0.7.0
 - „Sofort spielen“ startet die aktuelle Partie direkt vom Titelbild. Die Pause enthält die Steuerungshilfe.
@@ -60,10 +77,11 @@ node tests/serve.cjs
 # zweites Terminal:
 npm run test:browser
 ```
-243 Engine-Assertions einschließlich Spielstandmigration, sechs Trainingsübungen, fünf Attributen, lokaler Liga, Kaufgrenze, Torsequenz und aller 24 Spielart-/Arena-/KI-Kombinationen. Renderer-Smoke-Test verwendet echte Three.js-Szenegraphen und einen gemockten WebGL-Renderer (keine GPU-Verifikation). Browser- und Android-Debug-Build für 0.3.0 erfolgreich; 0.7.0 wird erneut in GitHub Actions geprüft. Reale Geräte- und Store-Sandboxprüfung stehen aus.
+Die Engine-Tests prüfen unter anderem alle 24 Kombinationen aus Spielart, Arena und KI-Stufe, den Abgleich von Zielhilfe und Flugbahn, Treffer am Pfosten, Fortschritt und Training. Der lokale Test des Three.js-Szenegraphen ersetzt den WebGL-Renderer durch eine Testimplementierung. Der separate Browserlauf nutzt WebGL mit Chromium und SwiftShader. Eine Messung auf realen Mobilgeräten und Tests der Store-Anbindung stehen aus.
 
 ## Dateien
 - `www/js/app.js` – Regelmodell, Menüs, Eingabe, KI und Fortschritt
+- `www/js/street-models.js` und `www/js/street-rig.js` – lokale GLB-Daten, Skelett, Frisuren, Comic-Konturen und Tribünen
 - `www/js/arena3d.js` – animierte 3D-Arenen und Figuren, Ballspur, Kamera
 - `www/js/i18n.js` – DE/EN (Startbildschirm, Menüs, Spielmeldungen)
 - `www/js/platform.js` – native Store-Anbindung und lokaler Backup-Adapter

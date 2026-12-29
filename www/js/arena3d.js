@@ -45,28 +45,56 @@ function texture(id,format){const c=document.createElement('canvas');c.width=102
 if(id==='ash'||id==='grass')streetSurface(g,id,rnd);
 g.strokeStyle='#f7ecd4';g.lineWidth=3.5;g.strokeRect(2,2,1020,572);g.beginPath();g.moveTo(512,0);g.lineTo(512,576);g.stroke();g.beginPath();g.ellipse(512,288,78,78,0,0,PI*2);g.stroke();g.fillStyle='#eee6cf';g.beginPath();g.arc(512,288,4,0,PI*2);g.fill();for(const x of [0,1024]){if(format==='duel'){g.strokeRect(x===0?0:950,230,74,116)}else{g.strokeRect(x===0?0:874,131,150,314);g.strokeRect(x===0?0:970,210,54,156)}}const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex}
 let crowdStep=null;
+const nets=[];
 function makeGoal(x,z,half){
  const h=half<2.8?1.125:2.205;
  const goal=window.Street3D.prop('tor',scene,x,0,z,1,-Math.sign(x)*PI/2);
  goal.name='goal-frame';
  goal.scale.set(half,h/1.2,1.58);
- // Transparent diamond cord instead of solid exported net planes.
+ // Subdivide both sets of cords at the same knots so a strike can flex
+ // only its local patch of net. The crossbar, uprights and base stay fixed.
  const points=[];
  goal.traverse(m=>{if(m.material?.name==='netz')m.visible=false});
- for(let n=0;n<=20;n++){
-  const u=n/10-1;
-  points.push(u,0,-.85,u,1.104,-.45,u,1.104,-.45,u,1.2,0);
+ const knot=(i,j)=>[i/10-1,1.104*j/10,-.85+.04*j];
+ for(let i=0;i<=20;i++){
+  for(let j=0;j<=10;j++){
+   if(j<10)points.push(...knot(i,j),...knot(i,j+1));
+   if(i<20)points.push(...knot(i,j),...knot(i+1,j));
+  }
+  points.push(...knot(i,10),i/10-1,1.2,0);
  }
  for(let n=0;n<=10;n++){
   const v=n/10,y=1.104*v,b=-.85+.4*v;
-  points.push(-1,y,b,1,y,b);
   for(const s of [-1,1])points.push(s,y,b,s,v*1.2,0);
  }
  for(const s of [-1,1])for(let n=1;n<5;n++){
   const t=n/5;points.push(s,0,-.85*t,s,1.2-.096*t,-.45*t);
  }
- const meshNet=new T.BufferGeometry();meshNet.setAttribute('position',new T.Float32BufferAttribute(points,3));
- goal.add(new T.LineSegments(meshNet,new T.LineBasicMaterial({color:0xe9f9ff,transparent:true,opacity:.43,depthWrite:false})));
+ const meshNet=new T.BufferGeometry(),pos=new T.Float32BufferAttribute(points,3);
+ meshNet.setAttribute('position',pos.setUsage(T.DynamicDrawUsage));
+ const cord=new T.LineSegments(meshNet,new T.LineBasicMaterial({color:0xe9f9ff,transparent:true,opacity:.48,depthWrite:false}));
+ cord.name='goal-net';goal.add(cord);
+ nets.push({pos,base:pos.array.slice(),sign:Math.sign(x),half,h,flex:false});
+}
+function billow(cine,replay,b){
+ for(const net of nets){
+  const hit=replay&&cine.impact&&cine.t>=cine.impact.start&&net.sign===(cine.team? -1:1);
+  if(!hit&&!net.flex)continue;
+  const {pos,base,sign,half,h}=net;
+  pos.array.set(base);net.flex=!!hit;
+  if(hit){
+   const t=clamp((cine.t-cine.impact.start)/(.95-cine.impact.start),0,1);
+   const cx=sign*Z(b.y)/half,cy=(.36+b.z*scale)*1.2/h;
+   const amp=.59*Math.sin(PI*t)*Math.sin(PI*t);
+   for(let i=0;i<base.length;i+=3){
+    const u=base[i],v=base[i+1];
+    if(base[i+2]>=0||v<=0||v>=1.103||Math.abs(u)>=.999)continue;
+    const d=((u-cx)*half)**2+((v-cy)*h)**2;
+    pos.array[i+2]-=amp*Math.exp(-d*.56)*Math.min(1,v*3,(1.104-v)*4,4*(1-Math.abs(u)));
+   }
+  }
+  pos.needsUpdate=true;
+ }
 }
 function matchBall(){
  const g=new T.IcosahedronGeometry(.36,4),p=g.attributes.position,colors=[];
@@ -84,7 +112,16 @@ function matchBall(){
   for(let k=0;k<3;k++)colors.push(col.r,col.g,col.b);
  }
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- return mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.5}),0,.36,0);
+ const o=mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.5}),0,.36,0);
+ // A second pass appears only where nearer geometry obscures the ball.
+ // The ball remains readable even behind the dribbler in the forward view.
+ const ghost=mesh(g,new T.MeshBasicMaterial({
+  transparent:true,opacity:.72,depthWrite:false,depthFunc:T.GreaterDepth,
+  color:0xfffcde,toneMapped:false
+ }),0,0,0,o);
+ ghost.name='occluded-ball';ghost.renderOrder=5;
+
+ return o;
 }
 // End stand is visible in the forward camera. Leave the near end clear.
 function terrace(id,bounds,shirt){
@@ -180,7 +217,7 @@ function disposeObject(root){
  for(const m of materials){if(m.map)textures.add(m.map);if(m.gradientMap)textures.add(m.gradientMap);m.dispose()}
  for(const t of textures)t.dispose();for(const g of geometries)g.dispose();
 }
-function disposeWorld(){if(!scene)return;disposeObject(scene);scene=null;players.clear();cones=[];tackleRing=null;fx=null;lastDraw=null;crowdStep=null}
+function disposeWorld(){nets.length=0;if(!scene)return;disposeObject(scene);scene=null;players.clear();cones=[];tackleRing=null;fx=null;lastDraw=null;crowdStep=null}
 // The editor uses the same mesh, materials and customisation as the pitch.
 let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null,previewAngle=.42;
 function preview(look){
@@ -189,7 +226,19 @@ function preview(look){
  try{
   if(!previewRenderer){
    previewRenderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));previewRenderer.outputEncoding=T.sRGBEncoding;
-   target.appendChild(previewRenderer.domElement);previewRenderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();closePreview();const b=document.getElementById('rotateAvatar');if(b)b.hidden=true});previewScene=new T.Scene();previewCamera=new T.PerspectiveCamera(33,1,.1,30);
+   target.appendChild(previewRenderer.domElement);
+   const canvas=previewRenderer.domElement;
+   let drag=null;
+   canvas.addEventListener('pointerdown',e=>{
+    if(e.button!==0||drag)return;
+    canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX};
+   });
+   canvas.addEventListener('pointermove',e=>{
+    if(drag?.id!==e.pointerId)return;
+    turnPreview((e.clientX-drag.x)*PI/Math.max(90,canvas.clientWidth));drag.x=e.clientX;
+   });
+   canvas.addEventListener('lostpointercapture',()=>{drag=null});
+   previewRenderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();closePreview();const b=document.getElementById('rotateAvatar');if(b)b.hidden=true});previewScene=new T.Scene();previewCamera=new T.PerspectiveCamera(33,1,.1,30);
    previewScene.add(new T.HemisphereLight(0xfff7f2,0x96a7c7,1.63));const key=new T.DirectionalLight(0xffeed9,1.98);key.position.set(3,6,5);previewScene.add(key);
   }
   if(previewModel){previewScene.remove(previewModel.group);disposeObject(previewModel.group)}
@@ -289,7 +338,7 @@ function makeEffects(){
  for(let i=0;i<10;i++){let a=i*PI/5,b=a+.07,c=a-.07;pts.push(.65*Math.cos(c),.65*Math.sin(c),0,1.42*Math.cos(a),1.42*Math.sin(a),0,.65*Math.cos(b),.65*Math.sin(b),0)}
  burstG.setAttribute('position',new T.Float32BufferAttribute(pts,3));
  const inst=(geo,name,cap,opacity)=>{const o=new T.InstancedMesh(geo,new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,transparent:true,opacity,depthWrite:false}),cap);o.name=name;o.count=0;o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(o);return o};
- fx={inner,outer,rings:inst(ringG,'action-rings',12,.76),rays:inst(burstG,'comic-impact-rays',12,.92),dust:inst(new T.IcosahedronGeometry(1,0),'dust-and-confetti',64,.62),dummy:new T.Object3D(),color:new T.Color(),ringN:0,rayN:0,dustN:0};
+ fx={inner,outer,guide:inst(new T.IcosahedronGeometry(1,1),'aim-dots',18,.94),rings:inst(ringG,'action-rings',12,.76),rays:inst(burstG,'comic-impact-rays',12,.92),dust:inst(new T.IcosahedronGeometry(1,0),'dust-and-confetti',64,.62),dummy:new T.Object3D(),color:new T.Color(),ringN:0,rayN:0,dustN:0};
 }
 function instance(o,index,x,y,z,sx,sy,sz,rx,ry,rz,color){
  const d=fx.dummy;d.position.set(x,y,z);d.scale.set(sx,sy,sz);d.rotation.set(rx,ry,rz);d.updateMatrix();o.setMatrixAt(index,d.matrix);o.setColorAt(index,fx.color.setHex(color));
@@ -368,11 +417,27 @@ function draw(g){
   const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return false;const size=renderer.getSize(new T.Vector2());const resized=size.x!==w||size.y!==h;if(resized){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   const firstDraw=lastDraw===null;const dt=firstDraw?1/60:clamp(g.elapsed-lastDraw,0,.1);lastDraw=g.elapsed;
   const cine=g.cinematic,{replay,b,players:visualPlayers,trail:trailData,scorer}=replayState(g),celebrating=cine?.type==='goal'&&!replay;
-  crowdStep?.(g,dt);
+  crowdStep?.(g,dt);billow(cine,replay,b);
   const live=new Set(g.players.map(p=>p.id));for(const [id,p] of players)if(!live.has(id)){scene.remove(p.group);disposeObject(p.group);players.delete(id)}
   fx.ringN=fx.rayN=fx.dustN=0;
+  const guide=cine?[]:g.guide||[];
+  fx.guide.count=guide.length;
+  guide.forEach((v,i)=>{
+   const r=.155-.045*i/18;
+   instance(fx.guide,i,X(v.x),.36+v.z*scale,Z(v.y),r,r,r,0,0,0,g.power>=90&&g.renderCharge>.47?0xecff36:0xfffcd3);
+  });
+  fx.guide.instanceMatrix.needsUpdate=true;
+  if(fx.guide.instanceColor)fx.guide.instanceColor.needsUpdate=true;
   for(const p of visualPlayers){
    let a=players.get(p.id);if(!a){a=character(p);players.set(p.id,a)}
+   // Cut away any player in the close-up's sight line, and restore
+   // everybody immediately when the broadcast returns to play.
+   a.group.visible=true;
+   if(celebrating&&scorer&&scorer.id!==p.id){
+    const dx=X(p.x)-X(scorer.x),dz=Z(p.y)-Z(scorer.y);
+    const depth=dx*.207+dz*.978,side=dx*.978-dz*.207;
+    if(depth>-.3&&depth<9.5&&Math.abs(side)<1.9+.38*depth)a.group.visible=false;
+   }
    const dx=p.x-a.x,dy=p.y-a.y,m=Math.hypot(dx,dy),teleported=m>70;
    if(Number.isFinite(p.run))a.walk=p.run;else if(!teleported&&m>0)a.walk+=m*.069;
    if(dt>0)a.pace+=(clamp((teleported?0:m)/(Math.max(dt,.001)*235),0,1.15)-a.pace)*(1-Math.exp(-14*dt));
@@ -381,7 +446,7 @@ function draw(g){
    let heading=Math.atan2(actionT>0?(p.actionDx??p.dx):p.dx,actionT>0?(p.actionDy??p.dy):p.dy);
    if(!Number.isFinite(heading))heading=a.heading;
    if(celebrating&&p.team===cine.team)heading=p.id===scorer?.id?0:Math.atan2(X(scorer?.x??p.x)-X(p.x),Z(scorer?.y??p.y)-Z(p.y));
-   a.heading=celebrating&&p.id===scorer?.id?.21:teleported||replay?heading:swingAngle(a.heading,heading,1-Math.exp(-23*dt));a.group.rotation.y=a.heading;
+   a.heading=(celebrating&&p.id===scorer?.id) ? .21 : teleported||replay?heading:swingAngle(a.heading,heading,1-Math.exp(-23*dt));a.group.rotation.y=a.heading;
    const moveRate=celebrating||cine?.type==='intro'?0:replay?clamp((p.visualSpeed||0)/235,0,1.15):a.pace;
    let v=basePose(moveRate,replay?(p.run||0):a.walk,g.elapsed,p,a,!cine&&g.active===p.id?g.renderCharge||0:0);
    if(celebrating){const t=Math.max(0,cine.t-(cine.replay?.length>5?.95:0));v=celebrationPose(v,p,cine,scorer,t);if(p.id===scorer?.id&&t<.53){const k=t/.53;groundFx(X(p.x),Z(p.y),.8+k*2.35,cine.team===0?0xcdf96a:0xff9a5c,k);for(let j=0;j<20;j++){const a=j*2.399,k=t/.65;const radius=1.3+2.6*k;const height=.8+Math.sin(k*PI)*1.85+(j%4)*.17;mote(X(p.x)+Math.cos(a)*radius,height,Z(p.y)+Math.sin(a)*radius,.052+(j%3)*.019,j%3===0?0xff9a5b:j%3===1?0xeaff70:0xffe6bd,a+t*5,t*4,2)}}}
@@ -410,6 +475,7 @@ function draw(g){
    a.ring.visible=!cine;a.ring.material.opacity=p.id===g.active?.95:.40;a.ring.scale.setScalar(p.id===g.active?1.18:.81);a.marker.visible=!cine&&p.id===g.active;a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
   }
   for(let i=0;i<cones.length;i++)cones[i].halo.visible=i===g.drillCount;if(tackleRing){const opponent=g.players.find(p=>p.team===1),me=g.players.find(p=>p.team===0);tackleRing.visible=!!opponent&&!g.done&&!g.tackleReset;if(opponent&&me){tackleRing.position.set(X(opponent.x),.06,Z(opponent.y));const d=(g.drillCount%2===0?54+(me.stats[2]-40)*.47:33+(me.stats[2]-40)*.24)*scale;tackleRing.scale.setScalar(d)}}
+  ball.visible=!celebrating;shadow.visible=!celebrating;
   const height=.36+(b.z||0)*scale;ball.position.set(X(b.x),height,Z(b.y));if(ball.userData.prev){const dx=b.x-ball.userData.prev.x,dy=b.y-ball.userData.prev.y;if(Math.hypot(dx,dy)<90){ball.rotation.x+=dy*scale/.36;ball.rotation.z-=dx*scale/.36}}
   ball.userData.prev={x:b.x,y:b.y};shadow.position.set(X(b.x),.04,Z(b.y));shadow.material.opacity=.45/(1+height*.48);shadow.scale.setScalar(1+height*.13);halo.position.copy(ball.position);const charged=!cine&&b.owner===g.active&&(g.renderCharge||0)>.25;halo.visible=(b.power>0||charged)&&!celebrating;halo.material.color.setHex(b.power>0||g.power>=90?0xf8ff75:0x64e9d8);halo.material.opacity=b.power>0?.23:charged?.13:0;halo.scale.setScalar(1+Math.sin(g.elapsed*23)*.16+(charged?g.renderCharge*.28:0));
   const pts=celebrating?[]:[...trailData.slice(-14),b];const hot=b.power>0||trailData.some(a=>a.p);
@@ -440,7 +506,7 @@ function draw(g){
    at.set(center,0,depth);pos.set(center,21.5*frame,depth+18*frame);
   }
   if(replay){at.set(X(b.x),1.05+(b.z||0)*scale*.2,Z(b.y));pos.set(at.x-4*(cine.team===0?1:-1),at.y+11.5*fit,at.z+15.2*fit);wantFov=44}
-  else if(celebrating&&scorer){at.set(X(scorer.x),1.68,Z(scorer.y));pos.set(at.x+1.6,at.y+1.32*fit,at.z+7.55*fit);wantFov=39}
+  else if(celebrating&&scorer){at.set(X(scorer.x),1.68,Z(scorer.y));pos.set(at.x+1.6*fit,at.y+1.32*fit,at.z+7.55*fit);wantFov=portrait?46:39}
   else if(cine?.type==='intro'){const t=smooth(clamp(cine.t/(cine.duration||1.05),0,1));at.y=lerp(1,0,t);pos.lerp(new T.Vector3(-8,15*fit,21*fit),1-t)}
   else if(g.powerFlash>0&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){pos.x+=Math.sin(g.elapsed*38)*.17;pos.y+=Math.sin(g.elapsed*30)*.10}
   // Follow from behind our goal. Screen up is the attack axis; right is +Z.
@@ -457,7 +523,12 @@ function draw(g){
    anchor.x=clamp(lerp(anchor.x,targetX,damp),bx-6.2,bx+6.2);
    anchor.y=clamp(lerp(anchor.y,targetZ,damp),bz-(portrait?4.7:8),bz+(portrait?4.7:8));
    const t=mode==='intro'?1-smooth(clamp(cine.t/cine.duration,0,1)):0;
-   const duel=g.cfg.format==='duel'?.85:1;
+   // Long passes can carry the focus far beyond the selected player.
+   // Widen smoothly, and return to the tight dribbling view after the catch.
+   const behind=bx-X(active.x),across=Math.abs(bz-Z(active.y));
+   const extra=clamp(Math.max((behind-7)/19,(across-(portrait?7:12))/18),0,.68);
+   const pull=camera.userData.pull=cut?extra:lerp(camera.userData.pull??0,extra,1-Math.exp(-dt*5));
+   const duel=(g.cfg.format==='duel'?.85:1)*(1+pull);
    at.set(anchor.x,1.08+(.6*t),anchor.y);
    pos.set(anchor.x-lerp((portrait?18.4:23.4)*duel,9,t),lerp((portrait?15.7:14.2)*duel,3.8,t),anchor.y+t*5);
    wantFov=portrait?54:42;

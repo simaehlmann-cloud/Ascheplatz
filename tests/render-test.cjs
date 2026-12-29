@@ -72,6 +72,46 @@ let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,
  for(const x of [35,965])for(const y of [65,553])assert(visible(project(x,y,0)),'both goals in landscape');
  a.end();
 }
+// Confirm attack-axis orientation, pointer projection, and a visible ball during
+// fast changes of direction. These are geometric checks, independent of WebGL.
+{
+ const p={id:0,team:0,i:0,x:500,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,run:0};
+ const q={...p,i:1,id:1,x:424,y:410};
+ const m={chase:true,cfg:{field:'grass',format:'team'},bounds:{l:-250,r:1250,t:-111,b:729},players:[p,q],active:0,ball:{x:520,y:309,z:0,power:0,owner:0},elapsed:1,trail:[],particles:[]};
+ const project=(x,y,z)=>new T.Vector3((x-500)*.045,z,(y-309)*.045).project(lastCamera);
+ container.getBoundingClientRect=()=>({left:0,top:0,width:container.clientWidth,height:container.clientHeight});
+ assert(a.begin(m));
+ for(const [width,height] of [[370,456],[960,590],[570,300],[340,473],[940,410]]){
+  Object.assign(container,{clientWidth:width,clientHeight:height});
+  Object.assign(m.ball,{x:520,y:309,z:0,vx:0,vy:0});m.elapsed+=1/60;assert(a.draw(m));
+  const cast=(x,y,z)=>{const pt=project(x,y,z);return a.pick(m,(1+pt.x)*width/2,(1-pt.y)*height/2)};
+  assert(project(600,309,0).y>project(500,309,0).y);
+  assert(project(500,359,0).x>project(500,309,0).x);
+  assert.equal(cast(q.x,q.y,1.5).mate?.id,q.id);
+  assert(cast(m.bounds.r,341,1).goal);
+  const target=cast(650,330,0);
+  assert(Math.hypot(target.x-650,target.y-330)<.01,'ground tap round trip');
+  for(let n=0;n<80;n++){
+    const x=500+750*Math.sin(n*.09),y=309+420*Math.cos(n*.10);
+    Object.assign(m.ball,{x,y,vx:730*Math.cos(n*.09),vy:-750*Math.sin(n*.1),z:46*Math.abs(Math.sin(n*.2))});m.elapsed+=1/60;
+    assert(a.draw(m));const v=project(x,y,.36+m.ball.z*.045);
+    assert(Math.max(Math.abs(v.x),Math.abs(v.y))<.96,'ball in forward camera');
+  }
+ }
+ m.guide=[{x:655,y:317,z:20},{x:735,y:325,z:22}];
+ assert(a.draw(m));assert.equal(scene.getObjectByName('aim-dots').count,2);
+ const net=scene.children.flatMap(n=>n.children).find(n=>n.name==='goal-frame'&&n.position.x>0).getObjectByName('goal-net');
+ const xyz=net.geometry.attributes.position.array,rest=xyz.slice();
+ m.cinematic={type:'goal',team:0,scorer:0,t:.85,impact:{start:.75},replay:Array.from({length:15},()=>({x:1267,y:309,z:3}))};
+ assert(a.draw(m));assert.notDeepEqual(xyz,rest,'cords respond to a strike');
+ assert.equal(scene.getObjectByName('aim-dots').count,0);
+ q.x=p.x+22;q.y=p.y+100;m.cinematic.t=1.15;
+ assert(a.draw(m));assert.deepEqual(xyz,rest);
+ assert(!scene.getObjectByName('player-1').visible,'clear close-up');
+ m.cinematic=null;m.guide=null;
+ assert(a.draw(m));assert(scene.getObjectByName('player-1').visible);
+ a.end();Object.assign(container,{clientWidth:960,clientHeight:590});
+}
 const look={skin:'#a47d61',hair:'#392615',shirt:'#37d7c6',type:'Jugendlich',body:'Schlank',appearance:'Mädchen / Frau'};
 assert(a.preview(look));let first=scene;let avatar;scene.traverse(o=>{if(o.isGroup&&!avatar)avatar=o});assert(avatar);const old=avatar.rotation.y;a.turnPreview(Math.PI/4);assert.notEqual(avatar.rotation.y,old);assert(a.preview({...look,shirt:'#e8a127'}));assert.equal(scene,first);a.closePreview();
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');

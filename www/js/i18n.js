@@ -17,7 +17,7 @@ Tippe auf freie Fläche zum Laufen, auf einen Mitspieler zum Passen oder Wechsel
 MAUER! Neuer Versuch|BLOCKED! Try again
 Neuer Versuch|Try again
 Oben/unten zielen|Aim up/down
-Bewegen mit Stick, WASD oder Pfeiltasten. Halte den Schussknopf für einen hohen Ball.|Move with the stick, WASD or arrow keys. Hold shoot to lift the ball.
+Bewegen mit Stick, WASD oder Pfeiltasten. Halte den Schussknopf für einen hohen Ball. Die Punkte zeigen die Flugbahn.|Move with the stick, WASD or arrow keys. Hold shoot to lift the ball. The dots show the flight path.
 Leertaste für Schuss oder Grätsche, X für Pass oder Wechsel, C für Tricks im Pro-Modus. Shift zum Sprinten.|Space to shoot or slide, X to pass or switch, C for pro skills. Hold Shift to sprint.
 DEIN PLATZ.|YOUR PITCH.
 DEIN SPIEL.|YOUR GAME.

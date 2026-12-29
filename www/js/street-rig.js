@@ -436,7 +436,7 @@ class StreetRig {
       width:look.body==='Kräftig'?1.16:look.body==='Schlank'?.88:1,keeper:gk,number:gk?1:i===0?10:4+i};
     HAARE.low=!preview;
     try{this.build(fig)}finally{HAARE.low=false}
-    this.root=this.ch.root;this.bake();this.setFace('focus');
+    this.root=this.ch.root;this.bake(!preview&&i!==0);this.setFace('focus');
   }
   mat(color, o) { return new this.T.MeshStandardMaterial(Object.assign({ color, roughness: 0.62, metalness: 0 }, o || {})); }
   add(parent, geo, material, pos, rot, scl) {
@@ -496,7 +496,9 @@ class StreetRig {
       add(e, new T.SphereGeometry(0.041, 16, 12), inkM, null, null, [0.85, 1.15, 0.5]);
       add(e, new T.SphereGeometry(0.012, 8, 8), new T.MeshBasicMaterial({ color: '#ffffff' }), [-0.011, 0.018, 0.02]);
       face.eyes.push(e);
-      face.brows.push(add(head, new T.CapsuleGeometry(0.011, 0.055, 4, 6), mat(F.hairCol), [s * 0.092, 0.115, r * 0.92], [0, 0, Math.PI / 2 + s * 0.15]));
+      const brow=this.grp(head,[s*.092,.115,r*.92]);
+      add(brow,new T.CapsuleGeometry(.011,.055,4,6),mat(F.hairCol),null,[0,0,Math.PI/2+s*.15]);
+      face.brows.push(brow);
       if (fem) for (let k = 0; k < 2; k++) add(head, new T.BoxGeometry(0.032, 0.008, 0.01), inkM, [s * (0.128 + k * 0.006), 0.072 - k * 0.02, r * 0.86], [0, -s * 0.5, s * (0.5 - k * 0.35)]);
       add(head, new T.SphereGeometry(0.042, 12, 8), new T.MeshStandardMaterial({ color: '#ff7b8c', transparent: true, opacity: 0.4 }), [s * 0.152, -0.055, r * 0.83], null, [1, 0.6, 0.3]);
     }
@@ -528,10 +530,10 @@ class StreetRig {
     this.ch={root,J,Lg,Rg,La,Ra,head,face,hair};
   }
   setFace(m) { const f = this.ch.face; f.smile.visible = m === 'focus'; f.open.visible = m === 'cheer'; f.o.visible = m === 'shock'; for (const e of f.eyes) e.scale.set(1, m === 'cheer' ? 0.32 : m === 'shock' ? 1.25 : 1, 1); f.brows.forEach((b) => { b.position.y = m === 'shock' ? 0.14 : 0.115; }); this.mood = m; }
-  bake() {
+  bake(compact) {
     const T = THREE, ch = this.ch, root = this.root;
     root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.updateMatrixWorld(true);
-    const bones = [root, ch.J.hips, ch.Lg.hip, ch.Lg.knee, ch.Lg.ank, ch.Rg.hip, ch.Rg.knee, ch.Rg.ank, ch.J.spine, ch.La.sh, ch.La.el, ch.Ra.sh, ch.Ra.el, ch.J.head, ...ch.hair.sway];
+    const bones = [root, ch.J.hips, ch.Lg.hip, ch.Lg.knee, ch.Lg.ank, ch.Rg.hip, ch.Rg.knee, ch.Rg.ank, ch.J.spine, ch.La.sh, ch.La.el, ch.Ra.sh, ch.Ra.el, ch.J.head, ...ch.hair.sway, ...ch.face.eyes, ...ch.face.brows];
     const keep = new Set([ch.face.smile, ch.face.open, ch.face.o]);
     const boneOf = (o) => { for (let p = o; p; p = p.parent) { const i = bones.indexOf(p); if (i >= 0) return i; } return 0; };
     const parts = { body: [], hull: [] }, drop = [], skin = new T.Color(this.fig.skin);
@@ -578,8 +580,8 @@ class StreetRig {
       s.frustumCulled=false;root.add(s);s.bind(skel,new T.Matrix4());
     };
     const solid=merge(parts.body),edges=merge(parts.hull);
-    put(solid,rimLight(new T.MeshStandardMaterial({vertexColors:true,roughness:.71}), '#afcef7'),'street-kit');
-    put(thin(edges,.016,false),new T.MeshBasicMaterial({color:'#161425',side:T.BackSide}),'ink-outline');
+    put(compact?thin(solid,.018,true):solid,rimLight(new T.MeshStandardMaterial({vertexColors:true,roughness:.71}), '#afcef7'),'street-kit');
+    put(thin(edges,compact?.026:.016,false),new T.MeshBasicMaterial({color:'#161425',side:T.BackSide}),'ink-outline');
     edges.dispose();
     // A reduced, skinned silhouette on the pitch follows each foot and arm.
     // Equal-depth fragments are discarded to avoid darkening overlapping limbs.
@@ -594,6 +596,7 @@ class StreetRig {
         gl_Position=projectionMatrix*mvPosition;`);
     };
     put(thin(solid,.069,false),shadow,'cast-shadow');
+    if(compact)solid.dispose();
     for(const m of drop)m.removeFromParent();
     const back=num.clone();back.rotation.y=Math.PI;back.position.set(0,.26,-.125);back.scale.setScalar(1.43);num.parent.add(back);
   }

@@ -85,4 +85,51 @@ for(const field of ['grass','ash','cage','hall']){
  check(g.time<90,'mixed input stress on '+field);q.endGame()
 }
 q.startGame({...base,format:'duel',field:'ash',drill:'tackle'});g=q.game;g.restart=0;let actor=g.players[0],victim=g.players[1];actor.x=victim.x-46;actor.y=victim.y;q.slide(actor);check(actor.actionT>0&&g.restart>0,'tackle begins a restart with active pose');const poseTime=actor.actionT;q.step(1/60);check(actor.actionT<poseTime,'visual pose clock runs during a gameplay restart');q.endGame();
+// Match play follows the forward camera. The two-dimensional fallback remains side-on.
+q.startGame({...base});g=q.game;g.chase=true;g.restart=0;a=g.players[0];
+check(g.bounds.r-g.bounds.l===1500&&g.bounds.b-g.bounds.t===840,'expanded grass surface');
+code("keys.w=true");q.step(1/60);const initialV=a.vx;
+for(let i=0;i<15;i++)q.step(1/60);
+check(initialV>0&&a.vx>initialV&&a.x>522&&Math.abs(a.y-309)<.01,'attack up with acceleration');
+const offset=g.ball.x-a.x;for(let i=0;i<4;i++)q.step(1/60);
+check(Math.abs(offset-(g.ball.x-a.x))>.05,'dribble is not a rigid offset');
+code('keys.w=false;keys.d=true');for(let i=0;i<14;i++)q.step(1/60);
+check(a.y>324&&a.vy>a.vx,'right stick goes across field');
+code('keys.d=false');g.destination={x:a.x+90,y:a.y,id:a.id};
+for(let i=0;i<45;i++)q.step(1/60);
+check(!g.destination,'tap movement brakes at destination');
+q.endGame();
+// Aiming just outside the post should still place a tap shot inside.
+for(const format of ['duel','team'])for(const sign of [-1,1]){
+ q.startGame({...base,format});g=q.game;g.restart=0;
+ const hero=g.players[0];hero.x=g.bounds.r-158;
+ for(const u of g.players.slice(1)){u.x=300;u.y=120}
+ q.shotAction(309+sign*99);
+ for(let i=0;i<32&&!g.cinematic;i++)q.step(1/60);
+ check(g.score[0]===1&&g.cinematic.impact,'near-post tap inside '+format+' '+sign);
+ const replay=g.cinematic.replay;
+ check(replay.some(f=>f.x>g.bounds.r+15)&&replay.length<=37,'bounded net impact');
+ q.endGame();
+}
+// The dotted guide must agree with the live kick, including curl and bounce.
+for(const field of ['ash','hall','cage','grass']){
+ q.startGame({...base,field});g=q.game;g.restart=0;
+ for(const u of g.players.slice(1)){u.x=50;u.y=80}
+ code('charge();hold=.48;keys.s=true');q.render();
+ const guide=g.guide;check(guide.length>=10&&guide[3].z>0,'charged aim '+field);
+ code('fire();keys.s=false');
+ for(const point of guide.slice(0,10)){
+  for(let i=0;i<4;i++)q.step(1/60);
+  check(Math.hypot(g.ball.x-point.x,g.ball.y-point.y,g.ball.z-point.z)<1e-5,'physical kick follows preview '+field);
+ }
+ q.render();check(!g.guide,'guide clears on release');q.endGame();
+}
+q.startGame(base);g=q.game;g.restart=0;
+const close=g.players[1];close.x=530;close.y=309;
+q.release(g.players[0],1,0,360,false,'pass');q.give(close);
+check(g.combos===0&&g.power===40,'no short-pass farming');
+q.give(g.players[4]);g.players[4].x=1100;close.x=1080;g.active=0;
+g.keepSelection=3;code('helpDefend()');check(g.active===0,'keep manual selection');
+g.elapsed=4;code('helpDefend()');check(g.active===close.id,'nearer defender after loss');
+q.endGame();
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

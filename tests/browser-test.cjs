@@ -10,6 +10,9 @@ const checks=await page.evaluate(()=>{const q=AscheplatzQA,c={format:'duel',fiel
 await page.click('[data-page=training]');assert.equal(await page.locator('[data-drill]').count(),6);await page.click('[data-drill=tackle]');assert.equal(await page.locator('#pass').textContent(),'REMPELN');assert.equal(await page.locator('#shoot').textContent(),'GRÄTSCHE');await page.evaluate(()=>{const g=AscheplatzQA.game;g.players[0].x=g.players[1].x-46;g.players[0].y=g.players[1].y});await page.keyboard.press('Space');assert.equal(await page.evaluate(()=>AscheplatzQA.game.drillCount),1);await page.click('#pause');await page.click('#exit');
 await page.click('[data-page=training]');assert.equal(await page.locator('#trainingTarget option').count(),4);await page.selectOption('#trainingTarget','0');await page.click('[data-drill=penalty]');assert.equal(await page.evaluate(()=>AscheplatzQA.game.cfg.trainingTarget),'0');await page.evaluate(()=>{const q=AscheplatzQA;q.game.time=44;q.scoreGoal(0);q.scoreGoal(0);q.scoreGoal(0)});await page.click('#resume');assert.equal(await page.evaluate(()=>AscheplatzQA.state.rosterTrained[0][1]),1);assert(await page.locator('[data-drill=penalty]').textContent().then(x=>x.includes('Gold')));await page.screenshot({path:path.join(__dirname,'training-records.png')});await page.selectOption('#trainingTarget','own');await page.click('[data-page=team]');assert.equal(await page.locator('#alloc input').count(),5);assert(await page.locator('#avatar3d.ready canvas').isVisible(),'real 3D player editor');assert.equal(await page.locator('#hairCut option').count(),8);
 await page.selectOption('#hairCut','locken');
+const portrait=await page.locator('#avatar3d canvas').boundingBox();
+await page.mouse.move(portrait.x+portrait.width*.6,portrait.y+portrait.height*.5);await page.mouse.down();
+await page.mouse.move(portrait.x+portrait.width*.32,portrait.y+portrait.height*.5,{steps:3});await page.mouse.up();
 await page.click('#rotateAvatar');await page.locator('#shirt').fill('#55c8d0');assert(await page.locator('#avatar3d.ready canvas').isVisible());await page.screenshot({path:path.join(__dirname,'player-editor.png')});await page.fill('#playerName','QA Alex');await page.click('#savePlayer');await page.reload();await page.click('[data-page=team]');assert.equal(await page.inputValue('#playerName'),'QA Alex');assert.equal(await page.inputValue('#hairCut'),'locken');assert.equal(await page.evaluate(()=>AscheplatzQA.state.player.trained[1]),1);
 const career=await page.evaluate(()=>{const q=AscheplatzQA;for(let i=0;i<6;i++)q.leagueResult(8,0);let c=q.state.career;return {done:c.done,day:c.day,first:q.rank(c)[0].i,points:c.rows[0].pts}});assert.deepEqual(career,{done:true,day:6,first:0,points:18});await page.click('[data-page=career]');await page.click('#newSeason');assert.equal(await page.evaluate(()=>AscheplatzQA.state.career.league),2);
 await page.click('[data-page=full]');await page.click('#unlock');assert.equal(await page.evaluate(()=>AscheplatzQA.state.unlock),true);await page.click('#resetDemo');assert.equal(await page.evaluate(()=>AscheplatzQA.state.unlock),false);
@@ -24,9 +27,21 @@ for(const [field,format] of [['grass','team'],['ash','team'],['hall','team'],['c
    document.elementFromPoint(x,y).dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true}));
    const ok=g.destination||g.ball.delivery;g.paused=true;return !!ok;
   });assert(picked,'direct tap on turf');
-  await page.click('#cameraView');await page.screenshot({path:path.join(__dirname,'ash-overview.png')});
+  assert(await page.evaluate(()=>{
+   const g=AscheplatzQA.game;g.paused=false;
+   document.getElementById('cameraView').click();g.paused=true;return !g.chase;
+  }),'wide tactical camera');await page.screenshot({path:path.join(__dirname,'ash-overview.png')});
  }await page.evaluate(()=>AscheplatzQA.endGame());
 }
+await page.evaluate(()=>{
+ const q=AscheplatzQA;q.startGame({format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
+ const g=q.game;g.cinematic=null;g.restart=0;g.players[0].x=g.bounds.r-340;
+ Object.assign(g.ball,{x:g.players[0].x+21,y:319});
+ window.dispatchEvent(new KeyboardEvent('keydown',{key:' '}));
+ for(let i=0;i<31;i++)q.step(1/60);g.paused=true;q.render();
+});
+assert(await page.evaluate(()=>window.Arena3D.ready&&AscheplatzQA.game.guide?.length>2));
+await page.screenshot({path:path.join(__dirname,'shot-guide.png')});await page.evaluate(()=>AscheplatzQA.endGame());
 // Real WebGL: capture a powered kick, the replay with historical poses, and celebration.
 await page.evaluate(()=>{const q=AscheplatzQA;q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;g.cinematic=null;g.restart=0;const p=g.players[0];q.release(p,1,0,700,true,'shot',95);g.powerFlash=.7;for(let i=0;i<8;i++)q.step(1/60);g.paused=true;q.render()});assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'power-shot.png')});
 await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.paused=false;g.restart=0;for(let i=0;i<12;i++)q.step(1/60);if(!g.cinematic)q.scoreGoal(0);g.cinematic.t=.45;g.paused=true;q.render()});assert(await page.locator('#cinematic.replay-only').isVisible());assert(await page.evaluate(()=>AscheplatzQA.game.cinematic.replay.some(f=>f.players?.length===8)));await page.screenshot({path:path.join(__dirname,'goal-replay.png')});
