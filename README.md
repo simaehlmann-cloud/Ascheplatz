@@ -1,7 +1,15 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.6.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.7.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ein eigenständiges Spiel von Wisdompeak Apps, inspiriert von schnellen Arcade-Matches und Straßenfußball. KickMind bleibt unverändert. Der Spielkern der Version 0.2 wurde übernommen, der Renderer auf Three.js/WebGL erweitert (eigene stilisierte Figuren, animierte Läufe, Grätschen, Torjubel, Kamerafahrten, Kraftschuss-Spur, vier Arenen). Automatischer 2D-Fallback für WebGL-Probleme. Originale kurze, lokal erzeugte Soundeffekte; keine Musik oder externen Assets.
+
+## Neu in 0.7.0
+- „Sofort spielen“ startet die aktuelle Partie direkt vom Titelbild. Die Pause enthält die Steuerungshilfe.
+- Die KI bewertet Passwege, läuft freien Bällen entgegen und berücksichtigt beim Torwart die Flugrichtung. Mitspieler bieten einen offensiven Laufweg und eine Anspielstation für Rückpässe an.
+- Gelenke für Knie und Ellenbogen, deutlichere Figurenvarianten und eigener Schatten für die Ballhöhe. Auf dem Startbild ist eine separate, eigens erstellte Illustration zu sehen.
+- Freistöße und Elfmeter bleiben am Schusspunkt. Mit oben/unten zielen und mit der Leertaste oder dem Schussknopf schießen. Geblockte Bälle kehren zum Schusspunkt zurück.
+- Ballverlust bricht den geladenen Schuss ab. Im Pausenmenü ruht die Render-Schleife.
+- Für den Web-Test die Dateien aus www statisch ausliefern und den nativen Script-Tag für cordova.js aus der Browserkopie weglassen. Spielstände sind je Browser und Adresse getrennt.
 
 ## Neu in 0.6.0 · Ballphysik und Spielfeldgrößen
 - Vier echte Spielfeldgrößen (Rasen 870 × 488 Spieleinheiten, Asche 830 × 458, Halle 750 × 418, Käfig 660 × 368). Training bleibt auf dem bekannten Referenzfeld.
@@ -52,7 +60,7 @@ node tests/serve.cjs
 # zweites Terminal:
 npm run test:browser
 ```
-229 Engine-Assertions einschließlich Spielstandmigration, sechs Trainingsübungen, fünf Attributen, lokaler Liga, Kaufgrenze, Torsequenz und aller 24 Spielart-/Arena-/KI-Kombinationen. Renderer-Smoke-Test verwendet echte Three.js-Szenegraphen und einen gemockten WebGL-Renderer (keine GPU-Verifikation). Browser- und Android-Debug-Build für 0.3.0 erfolgreich; 0.6.0 wird erneut in GitHub Actions geprüft. Reale Geräte- und Store-Sandboxprüfung stehen aus.
+243 Engine-Assertions einschließlich Spielstandmigration, sechs Trainingsübungen, fünf Attributen, lokaler Liga, Kaufgrenze, Torsequenz und aller 24 Spielart-/Arena-/KI-Kombinationen. Renderer-Smoke-Test verwendet echte Three.js-Szenegraphen und einen gemockten WebGL-Renderer (keine GPU-Verifikation). Browser- und Android-Debug-Build für 0.3.0 erfolgreich; 0.7.0 wird erneut in GitHub Actions geprüft. Reale Geräte- und Store-Sandboxprüfung stehen aus.
 
 ## Dateien
 - `www/js/app.js` – Regelmodell, Menüs, Eingabe, KI und Fortschritt

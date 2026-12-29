@@ -57,4 +57,31 @@ q.startGame({...base,field:'grass'});g=q.game;g.restart=0;a=g.players[0];vm.runI
 for(const format of ['team','duel']){q.startGame({...base,format});g=q.game;g.restart=0;const limit=format==='team'?49:25;Object.assign(g.ball,{x:929,y:309,z:limit,vz:0,vx:600,vy:0,owner:null,last:0,lock:0,spin:0});q.step(1/60);check(g.score[0]===0&&g.ball.vx<0,'crossbar rebounds '+format);q.endGame();q.startGame({...base,format});g=q.game;g.restart=0;Object.assign(g.ball,{x:929,y:309,z:limit+18,vz:0,vx:600,vy:0,owner:null,last:0,lock:0,spin:0});q.step(1/60);check(g.score[0]===0,'high shot cannot score '+format);q.endGame()}
 q.startGame({...base});g=q.game;g.restart=0;a=g.players[0];Object.assign(g.ball,{x:a.x,y:a.y,z:35,vz:0,vx:0,vy:0,owner:null,last:10,lock:0,spin:0});q.step(1/60);check(g.ball.owner===null,'field player cannot capture high ball');q.give(a);check(g.ball.z===0&&g.ball.vz===0&&g.ball.spin===0,'possession resets physics');q.endGame();
 let bounce=[];for(const field of ['ash','grass','hall']){q.startGame({...base,field});g=q.game;g.restart=0;Object.assign(g.ball,{x:550,y:250,z:.1,vz:-110,vx:120,vy:0,owner:null,last:0,lock:0,spin:0});q.step(1/60);bounce.push(g.ball.vz);check(g.ball.z===0&&g.ball.vz>0,'ground impact '+field);q.endGame()}check(bounce[0]<bounce[1]&&bounce[1]<bounce[2],'distinct bounce restitution');
+// Fixed set pieces, ball loss while charging and accurate lane choices.
+const code=src=>vm.runInContext(src,sandbox);
+q.startGame({...base,format:'duel',drill:'free'});g=q.game;a=g.players[0];
+code("keys.w=true");q.step(1/60);q.trickAction();check(a.x===635&&a.y===400,'set piece aim does not dribble or trick past wall');
+code("keys.w=false");let wall=g.players[2];Object.assign(g.ball,{x:wall.x-5,y:wall.y,vx:300,vy:0,owner:null,last:0});q.step(1/60);
+check(g.restart>0&&g.ball.owner===0&&g.drillCount===0,'wall block returns free kick');
+g.restart=0;Object.assign(g.ball,{x:500,y:160,vx:1,vy:0,owner:null,last:0});q.step(1/60);check(g.restart>0&&g.ball.owner===0,'stalled practice ball recovers');q.endGame();
+q.startGame({...base,field:'ash'});g=q.game;g.restart=0;a=g.players[0];opp=g.players[4];
+code('charge()');q.give(opp);code('fire()');check(a.stun===0&&a.slide===0&&g.ball.owner===opp.id,'losing possession cancels charged shot');
+code('charge()');check(a.slide>0&&a.stun===2.6,'tackle fires on press');code('fire()');q.endGame();
+q.startGame({...base});g=q.game;g.restart=0;
+check(code('choosePass({x:0,y:0},[{x:150,y:0,id:1},{x:0,y:90,id:2}],[{x:70,y:0}],1).id')===2,'prefer clear passing lane');
+check(code('choosePass({x:0,y:0},[{x:150,y:0}],[{x:70,y:0}],1)')===null,'avoid pass straight into defender');
+a=g.players[0];a.x=530;a.y=300;
+for(let i=0;i<32;i++)q.step(1/60);
+check(g.players[2].x>465&&g.players[1].x<440,'one runner and one supporting player');
+q.pauseGame();code('loop(1000)');check(code('raf')===0,'paused renderer sleeps');q.pauseGame();check(code('raf')!==0,'resuming schedules frame');q.endGame();
+for(const field of ['grass','ash','cage','hall']){
+ q.startGame({...base,field});g=q.game;g.restart=0;
+ for(let i=0;i<1200;i++){
+  if(i%71===0)q.passAction();if(i%130===0)q.shotAction();if(i%57===0)q.trickAction();
+  q.step(1/60);
+  assert([g.ball.x,g.ball.y,g.ball.z,g.ball.vz,g.ball.vx,g.ball.vy].every(Number.isFinite));
+  assert(g.ball.z>=0);assert(g.players.every(u=>[u.x,u.y].every(Number.isFinite)));
+ }
+ check(g.time<90,'mixed input stress on '+field);q.endGame()
+}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

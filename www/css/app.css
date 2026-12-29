@@ -19,3 +19,28 @@
 @media (max-height:500px) and (orientation:landscape) and (min-width:661px){.controls .actions{grid-template-columns:repeat(2,69px);width:144px}.actions button,.actions button.strong{width:69px;font-size:9px;padding:2px}}
 
 .actions button.strong.charging{background:conic-gradient(#fff 0 var(--charge,0%),var(--lime) 0);box-shadow:0 0 15px #e5ff8399;transform:scale(.97)}
+/* Match-day artwork and quick launch */
+body{font-size:16px;background:radial-gradient(ellipse at 60% -30%,#2b3c2a,transparent 58%),#0b1410}
+.app{max-width:1180px;padding-top:12px}
+.top{margin-bottom:13px;padding-bottom:13px}.mark{font-style:italic;box-shadow:3px 3px #0005}
+.nav{margin-bottom:6px;scrollbar-width:thin}
+.nav button{font-size:14px;min-height:44px}
+.hero{background:#102418 url(../volley.webp) right top/82% 100% no-repeat;min-height:0;aspect-ratio:3.56;border-radius:16px;border-color:#516347;padding:clamp(16px,3vw,38px)}
+.hero:after{background:linear-gradient(90deg,#0d2417 2%,#102418 17.9%,#102418b3 24%,transparent 42%)}
+.hero h1{font-size:clamp(38px,5.25vw,64px);line-height:.96;margin:.22em 0 .36em;letter-spacing:-.055em;white-space:nowrap;transform:skewX(-4deg);text-shadow:3px 3px #0008}
+.hero h1 em{color:var(--lime)}.hero .eyebrow{font-size:12px;color:#f7ecd9;letter-spacing:.13em}
+#quickPlay{display:inline-flex;align-items:center;gap:14px;padding:13px 18px;font-size:17px;box-shadow:0 4px 0 #748e32;border-radius:9px}
+#quickInfo{font-size:13px;border-left:1px solid #27391473;padding-left:13px;font-weight:650}
+#quickPlay:active{transform:translateY(3px);box-shadow:none}
+#pauseHelp{font-size:14px;line-height:1.5;color:#dadfd5}#pauseHelp p+p{margin-top:8px}
+.label{font-size:14px}.choices small{font-size:13px}
+.choices button{padding:14px;min-height:72px}
+.choices .fieldbtn{border-left-width:6px}
+select{appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,#b5ccaf 50%),linear-gradient(135deg,#b5ccaf 50%,transparent 50%);background-repeat:no-repeat;background-size:6px 6px;background-position:calc(100% - 17px) 52%,calc(100% - 11px) 52%}
+.cinematic.power-only{inset:5% auto auto 50%;transform:translateX(-50%);padding:6px 18px;background:#142018de;border-radius:8px;white-space:nowrap}
+.cinematic.power-only strong{font-size:clamp(18px,3vw,34px);letter-spacing:-.025em}
+.power-only #cineKicker,.power-only #cineDetail{display:none}
+@media(max-width:850px){.hero{background-size:86% 100%}.hero h1{font-size:5.5vw}.hero .eyebrow{font-size:11px;letter-spacing:.06em}#quickPlay{font-size:15px;padding:10px 12px;gap:8px}#quickInfo{font-size:12px;padding-left:8px}.nav button{padding:10px}}
+@media(max-width:700px){.hero{aspect-ratio:2.45;background-size:auto 100%;background-position:78% top;padding:16px}.hero:after{background:linear-gradient(90deg,#0c2118 0%,#0c2118bc 31%,transparent 70%)}.hero h1{font-size:clamp(29px,7vw,43px)}.hero .eyebrow{display:none}#quickInfo{display:none}#quickPlay{font-size:14px;min-height:40px;padding:8px 13px}.nav button{font-size:14px}.nav{margin-bottom:0}.choices button{padding:10px}.app{padding-inline:12px}.hero .copy{margin-left:0}.gameinfo{font-size:11px}.actions button.strong{font-size:10px}.actions button{font-size:9px}}
+@media(max-width:450px){.hero{background-position:80% center;aspect-ratio:2.12}.hero h1{font-size:7.6vw}.brand{font-size:18px}.mark{height:31px;width:31px}.fieldbtn b{font-size:14px}.choices small{font-size:12px}.layout{margin-top:10px}.formgrid{gap:7px}.actions button.strong{padding:1px;font-size:9px}}
+@media(max-width:365px){.actions button.strong{font-size:8px}.brand{font-size:16px;gap:5px}}

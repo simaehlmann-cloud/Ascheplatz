@@ -8,6 +8,12 @@ Training|Training
 Karriere|Career
 Team & Spieler|Team & player
 Vollversion|Full game
+Sofort spielen|Play now
+MAUER! Neuer Versuch|BLOCKED! Try again
+Neuer Versuch|Try again
+Oben/unten zielen|Aim up/down
+Bewegen mit Stick, WASD oder Pfeiltasten. Halte den Schussknopf für einen hohen Ball.|Move with the stick, WASD or arrow keys. Hold shoot to lift the ball.
+Leertaste für Schuss oder Grätsche, X für Pass oder Wechsel, C für Tricks im Pro-Modus. Shift zum Sprinten.|Space to shoot or slide, X to pass or switch, C for pro skills. Hold Shift to sprint.
 DEIN PLATZ.|YOUR PITCH.
 DEIN SPIEL.|YOUR GAME.
 Keine Stars nötig. Nur ein Ball, ein Tor und dein Können.|No superstars needed. Just a ball, a goal and your skill.
@@ -37,7 +43,7 @@ Defensiv|Defensive
 Aufstellung|Formation
 1–2 (offensive Flügel)|1–2 (attacking wings)
 2–1 (Doppelabsicherung)|2–1 (double cover)
-Anstoß →|Kick off →
+Anstoß|Kick off
 Dein Spieler|Your player
 Bolzplatz-Akademie|Street academy
 Erfolgreiche Übungen verbessern dauerhaft die jeweilige Fähigkeit. Jede komplett bestandene Einheit bringt +1, maximal 95 je Attribut.|Complete a drill to improve its attribute permanently by +1, up to 95.
@@ -49,7 +55,7 @@ Pkt.|Pts
 Nächstes Spiel|Next match
 Eine Saison: sechs Spieltage, Hin- und Rückrunde. Platz 1 steigt auf, Platz 4 steigt ab (soweit möglich). Meisterschaft in Liga 1 ist das große Ziel.|Six fixtures per season, home and away. First place promotes, fourth relegates where possible. Win League 1 to become champion.
 Trainiere zuerst deinen Spieler, wenn die nächste Liga zu stark wird.|Train your player if the next league is too difficult.
-Ligaspiel starten →|Start league match →
+Ligaspiel starten|Start league match
 Neue Saison|New season
 Erstelle deinen Spieler|Create your player
 Spielername|Player name
@@ -102,7 +108,7 @@ Geplant: 1 gegen 1 auf demselben Gerät mit zwei Controllern oder lokal im WLAN.
 Impressum|Legal notice
 Datenschutz|Privacy
 Lizenzen|Licences
-← Zurück|← Back
+Zurück|Back
 DU|YOU
 KI|AI
 Angriff nach rechts →|Attack right →
