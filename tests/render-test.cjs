@@ -10,14 +10,21 @@ class FakeRenderer {
 T.WebGLRenderer=FakeRenderer;
 const paint=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 const container={clientWidth:960,clientHeight:590,appendChild(){},classList:{add(){},remove(){}}};
-const sandbox={window:{THREE:T,devicePixelRatio:1},document:{getElementById:()=>container,createElement:()=>({getContext:()=>paint})},console};
-vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'../www/js/arena3d.js'),'utf8'),sandbox);
+const sandbox={atob,TextDecoder,window:{THREE:T,devicePixelRatio:1},document:{getElementById:()=>container,createElement:()=>({getContext:()=>paint})},console};
+vm.createContext(sandbox);for(const file of ['street-models','street-rig','arena3d'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../www/js/'+file+'.js'),'utf8'),sandbox,{filename:file+'.js'});
 const a=sandbox.window.Arena3D;
 for(const field of ['grass','ash','hall','cage'])for(const format of ['team','duel']){
  const p={id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{skin:'#c78962',shirt:'#d4fc61'},stats:[50,50,54,50,50],slide:0,skill:0,gk:false};
  const q={...p,id:10,team:1,x:620,dx:-1};
  const g={cfg:{field,format},players:[p,q],ball:{x:390,y:309,vx:90,vy:0,power:1},active:0,trail:[{x:380,y:309,p:true}],particles:[],elapsed:1};
- assert(a.begin(g));assert(a.draw(g));assert(scene.children.length>15);assert(lastCamera.aspect>1);let toon=0,ink=0;scene.traverse(o=>{if(o.material?.isMeshToonMaterial)toon++;if(o.material?.side===T.BackSide)ink++});assert(toon>40&&ink>20,'articulated comic models');assert(lastCamera.fov>=42&&lastCamera.fov<=85);g.cinematic={type:'goal',team:0,t:.5,x:935};assert(a.draw(g));p.x+=8;g.cinematic=null;for(const act of ['shot','power','slide','hook','trick','save','bump','pass']){p.action=act;p.actionT=.23;assert(a.draw(g))}g.cinematic={type:'goal',team:0,t:.45,x:935,replay:Array.from({length:20},(_,i)=>({x:700+i*12,y:300,p:true}))};assert(a.draw(g));a.end();assert(!a.ready)
+ assert(a.begin(g));assert(a.draw(g));assert(scene.children.length>15);assert(lastCamera.aspect>1);const hero=scene.getObjectByName('player-0'),kit=hero.getObjectByName('street-kit');
+ assert(kit?.isSkinnedMesh&&kit.skeleton.bones.length>=14,'articulated Blender player');
+ assert(kit.geometry.index.count>24000&&kit.geometry.attributes.color,'full model with hair colours');
+ assert(hero.getObjectByName('ink-outline').skeleton===kit.skeleton,'moving comic outline');
+ assert(hero.getObjectByName('cast-shadow').skeleton===kit.skeleton,'projected athlete shadow');
+ assert(scene.getObjectByName('goal-frame').getObjectByName('Latte'),'exported goal');
+ assert(scene.getObjectByName('supporters').children.some(m=>m.isInstancedMesh&&m.geometry.attributes.iM),'animated stands');
+ assert(lastCamera.fov>=42&&lastCamera.fov<=85);g.cinematic={type:'goal',team:0,t:.5,x:935};assert(a.draw(g));p.x+=8;g.cinematic=null;for(const act of ['shot','power','slide','hook','trick','save','bump','pass']){p.action=act;p.actionT=.23;assert(a.draw(g))}g.cinematic={type:'goal',team:0,t:.45,x:935,replay:Array.from({length:20},(_,i)=>({x:700+i*12,y:300,p:true}))};assert(a.draw(g));a.end();assert(!a.ready)
 }
 let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,x:145,y:309,dx:1,dy:0,look:{},stats:[50,50,50,50,50],slide:0,skill:0}],active:0,cones:[{x:250,y:205},{x:365,y:409}],drillCount:0,ball:{x:165,y:309,vx:0,vy:0,power:0},elapsed:1,trail:[],particles:[]};assert(a.begin(g));assert(a.draw(g));a.end();
 // Choreography, true player replay and fixed-size GPU effects.
@@ -27,8 +34,8 @@ let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,
  assert(a.begin(match));assert(a.draw(match));const body=()=>scene.getObjectByName('player-0').getObjectByName('athlete-body');const right=()=>body().getObjectByName('leg-1');const fxR=()=>scene.getObjectByName('action-rings');const core=()=>scene.getObjectByName('ball-trail-core');let meshCount=0;scene.traverse(o=>{if(o.isMesh)meshCount++});
  assert(core().visible&&core().geometry.drawRange.count===12,'continuous power ribbon');const pos0=right().rotation.x;match.renderCharge=.8;match.elapsed+=1/60;assert(a.draw(match));assert.notEqual(right().rotation.x,pos0,'charge pose');assert(fxR().count>0,'charge ring');
  match.renderCharge=0;let previousPose=null;for(const act of ['shot','power','slide','hook','trick','save','bump','recoil','pass']){
-   p.action=act;p.actionDuration=.5;p.actionSerial=(p.actionSerial||0)+1;p.actionT=.5;p.actionDx=0;p.actionDy=1;match.elapsed+=1/60;assert(a.draw(match));const first=[body().rotation.x,body().rotation.y,right().rotation.x];
-   p.actionT=.30;match.elapsed+=1/60;assert(a.draw(match));const mid=[body().rotation.x,body().rotation.y,right().rotation.x];assert(first.some((n,i)=>Math.abs(n-mid[i])>.015),act+' distinct keyframes');
+   p.action=act;p.actionDuration=.5;p.actionSerial=(p.actionSerial||0)+1;p.actionT=.5;p.actionDx=0;p.actionDy=1;match.elapsed+=1/60;assert(a.draw(match));const first=[body().getObjectByName('spine').rotation.x,body().getObjectByName('spine').rotation.y,right().rotation.x];
+   p.actionT=.30;match.elapsed+=1/60;assert(a.draw(match));const mid=[body().getObjectByName('spine').rotation.x,body().getObjectByName('spine').rotation.y,right().rotation.x];assert(first.some((n,i)=>Math.abs(n-mid[i])>.015),act+' distinct keyframes');
    if(previousPose)assert(mid.some((n,i)=>Math.abs(n-previousPose[i])>.015),act+' distinct from prior action');previousPose=mid;
  }
  p.actionT=0;match.elapsed+=1/60;assert(a.draw(match));assert.equal(fxR().count,0,'impact cleared after action');let meshAfter=0;scene.traverse(o=>{if(o.isMesh)meshAfter++});assert.equal(meshAfter,meshCount,'GPU mesh pool reused');

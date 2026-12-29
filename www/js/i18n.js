@@ -10,6 +10,10 @@ Team & Spieler|Team & player
 Vollversion|Full game
 Sofort spielen|Play now
 Drehen|Rotate
+Angriff nach vorn ↑|Attack upfield ↑
+Seite|Side
+Torblick|Goal view
+Tippe auf freie Fläche zum Laufen, auf einen Mitspieler zum Passen oder Wechseln und ins gegnerische Tor zum Schießen.|Tap open space to run, a teammate to pass or switch, or the opposing goal to shoot.
 MAUER! Neuer Versuch|BLOCKED! Try again
 Neuer Versuch|Try again
 Oben/unten zielen|Aim up/down
@@ -74,6 +78,14 @@ Schlank|Slim
 Kräftig|Stocky
 Hautfarbe|Skin tone
 Haarfarbe|Hair colour
+Frisur|Hairstyle
+Seitenscheitel|Side part
+Kurzschnitt|Buzz cut
+Locken|Curls
+Pferdeschwanz|Ponytail
+Dutt|Bun
+Zöpfe|Braids
+Irokesenschnitt|Mohawk
 Trikotfarbe|Shirt colour
 Spielertyp|Player type
 Allrounder|All-rounder

@@ -188,3 +188,36 @@ input,select{border:2px solid #506d78;border-radius:2px;background-color:#102631
  .match:has(#webgl.ready) #radar{max-height:59px}
  .joystick{height:82px;width:82px}
 }
+
+/* A full-length changing-room portrait. */
+#team .profile{display:grid;grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:18px}
+#team .profile>div{min-width:0}
+#team .profile .label:not(:first-child){margin-top:13px!important}
+#team .portrait{width:100%;height:clamp(275px,29vw,350px);background:radial-gradient(ellipse at 50% 77%,#102939a6 0 15%,transparent 16%) center bottom 31px/95% 22% no-repeat,linear-gradient(119deg,transparent 58%,#13bac637 58% 67%,transparent 67% 71%,#13bac629 71% 75%,transparent 75%),radial-gradient(ellipse at 50% 42%,#549198,#16394b 72%)}
+#team #avatar3d{inset:1px 0 43px;touch-action:pan-y;cursor:grab}
+#team #avatar3d:active{cursor:grabbing}
+#team #rotateAvatar{bottom:6px;min-height:37px;font-weight:900;font-style:italic;letter-spacing:.04em}
+#team #rotateAvatar:before{content:"↻";display:inline-block;font-size:17px;margin-right:6px}
+@media(max-width:500px){
+ #team .profile{gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+ #team .portrait{height:258px}
+ #team .profile select,#team .profile input{font-size:13px;padding:8px 4px;min-width:0;width:100%}
+}
+#cameraView{min-height:36px;padding:3px 9px;font-size:12px;font-style:italic;line-height:1;font-weight:900;color:var(--paper);border:1px solid #66919a;border-radius:4px;background:#224757}
+#cameraView:hover{background:#386378}
+#cinematic{pointer-events:none}
+@media(orientation:landscape) and (max-height:500px){
+ .match .arena{width:min(calc(100vw - 219px),calc((100dvh - 74px)*2.18));height:calc(100dvh - 73px);max-height:calc(100dvh - 73px);aspect-ratio:auto;margin-right:50px}
+ .match .gameinfo{width:calc(100vw - 280px);margin-right:50px;font-size:9px}
+ .gameinfo #goalInfo{overflow:hidden;text-overflow:ellipsis;max-width:38%}
+ #cameraView{min-height:30px}
+ .match .arena:not(:has(#webgl.ready)){margin:0;width:min(70vw,calc((100dvh - 88px)*1.62));height:auto;aspect-ratio:1.62}
+}
+@media(orientation:portrait) and (max-width:900px){
+ .match:has(#webgl.ready) #radar[height="264"]{height:clamp(72px,10dvh,98px);object-fit:contain}
+ #cameraView{min-height:35px;font-size:11px;padding:3px 6px}
+ .score{gap:5px}
+ .score b{padding-inline:6px}
+}
+.arena #webgl.ready+canvas,#toast{pointer-events:none}
+#webgl.ready{cursor:crosshair}
