@@ -17,7 +17,7 @@ for(const field of ['grass','ash','hall','cage'])for(const format of ['team','du
  const p={id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{skin:'#c78962',shirt:'#d4fc61'},stats:[50,50,54,50,50],slide:0,skill:0,gk:false};
  const q={...p,id:10,team:1,x:620,dx:-1};
  const g={cfg:{field,format},players:[p,q],ball:{x:390,y:309,vx:90,vy:0,power:1},active:0,trail:[{x:380,y:309,p:true}],particles:[],elapsed:1};
- assert(a.begin(g));assert(a.draw(g));assert(scene.children.length>15);assert(lastCamera.aspect>1);g.cinematic={type:'goal',team:0,t:.5,x:935};assert(a.draw(g));p.x+=8;g.cinematic=null;assert(a.draw(g));a.end();assert(!a.ready)
+ assert(a.begin(g));assert(a.draw(g));assert(scene.children.length>15);assert(lastCamera.aspect>1);g.cinematic={type:'goal',team:0,t:.5,x:935};assert(a.draw(g));p.x+=8;g.cinematic=null;for(const act of ['shot','power','slide','hook','trick','save','bump','pass']){p.action=act;p.actionT=.23;assert(a.draw(g))}g.cinematic={type:'goal',team:0,t:.45,x:935,replay:Array.from({length:20},(_,i)=>({x:700+i*12,y:300,p:true}))};assert(a.draw(g));a.end();assert(!a.ready)
 }
 let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,x:145,y:309,dx:1,dy:0,look:{},stats:[50,50,50,50,50],slide:0,skill:0}],active:0,cones:[{x:250,y:205},{x:365,y:409}],drillCount:0,ball:{x:165,y:309,vx:0,vy:0,power:0},elapsed:1,trail:[],particles:[]};assert(a.begin(g));assert(a.draw(g));a.end();
 console.log('Real Three.js scene graph: '+rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');

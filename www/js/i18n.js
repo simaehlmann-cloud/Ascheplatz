@@ -171,6 +171,11 @@ Saison abgeschlossen.|Season completed.
 Trainingsziel →|Training goal →
 ANSTOSS!|KICK OFF!
 KRAFTSCHUSS!|POWER SHOT!
+BANDEN-KOMBO!|WALL COMBO!
+PARADE!|GREAT SAVE!
+Kombinationen|combinations
+TORSPUR|GOAL TRAIL
+Bandenpass: Stick zur Bande + Pass|Wall pass: aim stick at wall + pass
 SCHÜRFWUNDE · langsamer!|GRAVEL BURN · slowed!
 BALL EROBERT!|BALL WON!
 GRÄTSCHE · BALL EROBERT!|TACKLE · BALL WON!

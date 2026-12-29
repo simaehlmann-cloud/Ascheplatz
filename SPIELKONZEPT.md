@@ -138,3 +138,7 @@ Simulation von Rendering und Eingabe trennen, gemeinsames Ereignissystem bei Tor
 ### 12 · Prototyp starten
 
 `Ascheplatz.html` auf dem Rechner lokal ablegen und im Browser öffnen; keine Installation und kein Server sind nötig. Alternativ per lokalem Entwicklungsserver ausführen (`python3 -m http.server 8765`, danach im Browser den Pfad zur HTML-Datei öffnen). Als native App folgt später die Cordova-Verpackung. Die Browser-Datei ist noch keine APK/IPA und lädt keine externen Ressourcen.
+
+### Entwicklungsstand 0.4.0 — Arcade-Update
+
+Power steigt erst bei angekommenem Pass, zusätzlich bei einem gelungenen Bandenpass (Pro, Stick vertikal zur Bande + Pass). Acht unterschiedliche Aktionsposen, kurze Torballspur, Kamerafahrten und instanzierte Zuschauer. Schwierige KI grätscht, die Asche bremst beide Seiten gleich. Zentral getroffene Torwarte können Kraftschüsse abwehren. Es handelt sich noch um stilisierte prozedurale Figuren, nicht um vollständige Motion-Capture-Animationen oder ein komplettes Replay-System.
