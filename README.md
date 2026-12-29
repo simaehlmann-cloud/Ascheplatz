@@ -1,0 +1,49 @@
+# Ascheplatz – Fußball auf dem Bolzplatz
+**Entwicklungsstand 0.3.0 · eigenständige Offline-Arcade-App für iOS und Android**
+
+Ein eigenständiges Spiel von Wisdompeak Apps, inspiriert von schnellen Arcade-Matches und Straßenfußball. KickMind bleibt unverändert. Der Spielkern der Version 0.2 wurde übernommen, der Renderer auf Three.js/WebGL erweitert (eigene stilisierte Figuren, animierte Läufe, Grätschen, Torjubel, Kamerafahrten, Kraftschuss-Spur, vier Arenen). Automatischer 2D-Fallback für WebGL-Probleme. Originale kurze, lokal erzeugte Soundeffekte; keine Musik oder externen Assets.
+
+## Spielen
+```sh
+node tests/serve.cjs
+# http://127.0.0.1:8765 im Browser öffnen
+```
+Touch: Stick, Sprint, Pass/Wechsel, Schuss/Grätsche; Pro: zusätzlicher Trick-/Rempelknopf.
+Tastatur: WASD/Pfeile, Leertaste, X, C, Shift, P/Escape. Querformat empfohlen.
+DE/EN direkt im Hauptmenü. Die Browserfassung bietet unbegrenzte Tests und eine reine Demo-Freischaltung ohne Geld. Die App lädt keine Internet-Ressourcen.
+
+## Native Entwicklung
+```sh
+npm install
+npx cordova platform add android@15.0.0
+npx cordova build android --debug
+# auf einem Mac mit Xcode:
+npx cordova platform add ios
+npx cordova build ios
+```
+App-ID: `de.ascheplatz.app` (vor Store-Anlage bestätigen). Produkt: `de.ascheplatz.app.vollversion`, nicht verbrauchbar, Zielpreis 1,99 €. Native Freischaltung bleibt von Browser-Demo getrennt. Gratis: dauerhaft 3+1 auf Rasen in allen Schwierigkeitsstufen, Slalom; je andere Spielart/Platz-Kombination, Übung und Karriere eine Proberunde. Store-Preisabfrage, Wiederherstellung und Pending-Handling sind im Adapter vorbereitet; kein tatsächlicher Kauf oder Store-Test in diesem Entwicklungsstand.
+
+Die GitHub-Prüfkette testet Engine, Szenegraph, Struktur und Browser und versucht danach einen Android-Debug-Build. APK nur verfügbar, wenn der Workflow erfolgreich ist. iOS setzt macOS/Xcode und später Signierung voraus. Kein Store-Upload.
+
+## Qualitätssicherung
+```sh
+npm test
+npx playwright install chromium
+node tests/serve.cjs
+# zweites Terminal:
+npm run test:browser
+```
+190 Engine-Assertions einschließlich Spielstandmigration, sechs Trainingsübungen, fünf Attributen, lokaler Liga, Kaufgrenze, Torsequenz und aller 24 Spielart-/Arena-/KI-Kombinationen. Renderer-Smoke-Test verwendet echte Three.js-Szenegraphen und einen gemockten WebGL-Renderer (keine GPU-Verifikation). Browser- und Geräteprüfung sowie Store-Sandboxprüfung sind noch nicht lokal möglich/abgeschlossen.
+
+## Dateien
+- `www/js/app.js` – Regelmodell, Menüs, Eingabe, KI und Fortschritt
+- `www/js/arena3d.js` – animierte 3D-Arenen und Figuren, Ballspur, Kamera
+- `www/js/i18n.js` – DE/EN (Startbildschirm, Menüs, Spielmeldungen)
+- `www/js/platform.js` – native Store-Anbindung und lokaler Backup-Adapter
+- `www/js/legal.js` – deutsche/englische Rechtstext-Entwürfe auf Basis von KickMind
+- `www/js/sfx.js` – optionale Original-Soundeffekte
+- `www/vendor/` – lokal gebündeltes Three.js r149 mit MIT-Lizenz
+- `SPIELKONZEPT.md` – Produktkonzept inkl. Arcade, Ausbau und Mehrspieler-Idee
+
+## Vor Veröffentlichung
+Rechtstexte sind Entwürfe. Bestätigung des Betreibers und Vervollständigung der gesetzlich erforderlichen Angaben, Geräte-/GPU-/Multitouch-Tests, vollständige visuelle Politur, native Kauf- & Wiederherstellungstests, Speicherbackup/Crash-Recovery, App-Store-Signierung, endgültige Lizenz- und Datenschutzprüfung. Lokales Multiplayer-Spiel bleibt geplant; derzeit Einzelspieler. Keine Nutzerkonten, Werbung oder Tracking. Noch kein fertiges Store-Produkt.
