@@ -49,12 +49,22 @@ await page.evaluate(()=>AscheplatzQA.endGame());
 await page.evaluate(()=>{
  const q=AscheplatzQA;q.startGame({format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
  const g=q.game;g.cinematic=null;g.restart=0;g.players[0].x=g.bounds.r-340;
+ // Isolate a clear shot from the random tackle check. Verify loss separately below.
+ for(const defender of g.players)if(defender.team===1&&!defender.gk)defender.x=590;
  Object.assign(g.ball,{x:g.players[0].x+21,y:319});
  window.dispatchEvent(new KeyboardEvent('keydown',{key:' '}));
  for(let i=0;i<31;i++)q.step(1/60);g.paused=true;q.render();
 });
 assert(await page.evaluate(()=>window.Arena3D.ready&&AscheplatzQA.game.guide?.length>2));
-await page.screenshot({path:path.join(__dirname,'shot-guide.png')});await page.evaluate(()=>AscheplatzQA.endGame());
+await page.screenshot({path:path.join(__dirname,'shot-guide.png')});
+assert(await page.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=false;
+ const defender=g.players.find(u=>u.team===1&&!u.gk);
+ q.give(defender);q.render();
+ window.dispatchEvent(new KeyboardEvent('keyup',{key:' '}));
+ const ok=window.Arena3D.ready&&g.guide===null&&g.ball.owner===defender.id&&g.shotCount===0;
+ q.endGame();return ok;
+}),'losing possession clears aim and cancels release');
 // Real WebGL: capture a powered kick, the replay with historical poses, and celebration.
 await page.evaluate(()=>{const q=AscheplatzQA;q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;g.cinematic=null;g.restart=0;const p=g.players[0];q.release(p,1,0,700,true,'shot',95);g.powerFlash=.7;for(let i=0;i<8;i++)q.step(1/60);g.paused=true;q.render()});assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'power-shot.png')});
 await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.paused=false;g.restart=0;for(let i=0;i<12;i++)q.step(1/60);if(!g.cinematic)q.scoreGoal(0);g.cinematic.t=.45;g.paused=true;q.render()});assert(await page.locator('#cinematic.replay-only').isVisible());assert(await page.evaluate(()=>AscheplatzQA.game.cinematic.replay.some(f=>f.players?.length===8)));await page.screenshot({path:path.join(__dirname,'goal-replay.png')});
