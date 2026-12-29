@@ -21,6 +21,12 @@ jobs:
           node tests/serve.cjs &
           sleep 2
           npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ascheplatz-browser-screenshots
+          path: tests/*.png
+          if-no-files-found: ignore
   android-debug:
     needs: quality
     runs-on: ubuntu-latest
