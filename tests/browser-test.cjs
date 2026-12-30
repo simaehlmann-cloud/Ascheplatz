@@ -270,6 +270,7 @@ await mp.tap('#moreOptions > summary');
 assert(await mp.locator('#difficulty').isVisible()&&await mp.locator('#tactic').isHidden());
 await mp.tap('#setupBack');await mp.tap('#modeBack');
 await mp.tap('#quickPlay');await mp.tap('[data-format=team]');
+assert(await mp.locator('#quickInfo').isVisible()&&(await mp.textContent('#quickInfo')).includes('3+1'));
 await mp.screenshot({path:path.join(__dirname,'mobile-setup.png')});
 await mp.tap('#togglePro');assert.equal(await mp.inputValue('#controlsMode'),'pro');await mp.tap('#start');await ready(mp);assert(await mp.locator('#app').isHidden());assert(await mp.locator('#trick').isHidden());await mp.screenshot({path:path.join(__dirname,'mobile-match.png')});
 assert(await mp.evaluate(()=>{
@@ -411,7 +412,15 @@ for(const corner of [false,true]){
   Object.assign(g.ball,{x:corner?g.bounds.r-4:g.bounds.l+4,y:136,z:4,vx:dir*660,vy:0,owner:null,last:corner?13:10});
   q.step(1/60);
   if(!g.out||g.ball.owner!==null)return false;
-  for(let i=0;i<114;i++){q.step(1/60);if(i%8===0)q.render()}
+  for(let i=0;i<47;i++){q.step(1/60);if(i%8===0)q.render()}
+  g.paused=true;q.render();
+  const wipe=document.getElementById('outWipe');
+  return !wipe.hidden&&getComputedStyle(wipe).opacity==='1'&&!g.out.placed;
+ },corner),'ball rolls out before the on-screen transition');
+ if(!corner)await mp.screenshot({path:path.join(__dirname,'mobile-out.png')});
+ assert(await mp.evaluate(corner=>{
+  const q=AscheplatzQA,g=q.game;g.paused=false;
+  for(let i=47;i<114;i++){q.step(1/60);if(i%8===0)q.render()}
   g.paused=true;q.render();
   return Arena3D.ready&&g.deadBall?.corner===corner&&g.deadBall.team===0&&g.ball.owner===null;
  },corner),'dead ball restart');
@@ -443,7 +452,7 @@ assert(await mp.evaluate(()=>{
  const q=AscheplatzQA;q.endGame();
  q.startGame({format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
  const g=q.game;g.cinematic=null;g.awaitKick=false;g.restart=0;g.chase=true;
- q.shotAction();for(let i=0;i<4;i++)q.step(1/60);g.paused=true;q.render();
+ q.render();q.shotAction();for(let i=0;i<4;i++){q.step(1/60);q.render()}g.paused=true;q.render();
  return !!g.strike&&g.ball.owner===0;
 }),'draw back before a kick');
 await mp.screenshot({path:path.join(__dirname,'mobile-windup.png')});

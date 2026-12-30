@@ -224,5 +224,25 @@ for(const type of ['Kind','Jugendlich','Erwachsen'])for(const power of [false,tr
  assert(Math.abs(hit.distanceTo(ball)-.36)<.02,'boot reaches the ball surface');
  a.end();
 }
+// The torso must not cover the ball in the portrait camera on a straight kick.
+{
+ const p={id:0,team:0,i:0,x:500,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,run:0};
+ const m={chase:true,cfg:{field:'grass',format:'team'},players:[p],active:0,ball:{x:523,y:309,z:0,power:0,owner:0},elapsed:1,trail:[],particles:[]};
+ Object.assign(container,{clientWidth:344,clientHeight:423});
+ assert(a.begin(m)&&a.draw(m));
+ m.strike={id:0};p.action='windUp';p.actionDuration=10/60;
+ for(let i=1;i<=10;i++){
+  p.actionT=(10-i)/60;
+  if(i===10){m.strike=null;m.ball.owner=null;p.action='shot';p.actionDuration=p.actionT=.32}
+  m.elapsed+=1/60;assert(a.draw(m));
+  if(i===4||i===10){
+   const hip=scene.getObjectByName('street-kit').skeleton.bones[1].getWorldPosition(new T.Vector3()).project(lastCamera);
+   const center=scene.getObjectByName('match-ball').position.clone().project(lastCamera);
+   const separation=Math.abs(center.x-hip.x)*container.clientWidth/2;
+   assert(separation>=9,'lateral separation from hips, px '+separation);
+  }
+ }
+ a.end();
+}
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
 

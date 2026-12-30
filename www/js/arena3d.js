@@ -983,6 +983,7 @@ function airborne(a,act,u,p){
 const instep=new T.Vector3(),strikePoint=new T.Vector3();
 // Plant over the support boot and solve the kicking leg in the player's
 // sagittal plane. All three builds meet the same world-sized ball.
+const kickAxis=new T.Vector3(0,0,1);
 function groundKick(a,act,u){
  const loading=act==='windUp'||act==='loadPower';
  const strength=act==='loadPower'||act==='power';
@@ -998,12 +999,16 @@ function groundKick(a,act,u){
  const angle=Math.atan2(.36*Math.sin(knee),.37+.36*Math.cos(knee));
  hips.position.y=lerp(hips.position.y,root,support);
  hips.rotation.y*=1-support;move(hips,0);
- a.body.position.x=lerp(a.body.position.x,-.095,support);
+ // Shift the weight over the planted side, so the instep swings beside
+ // the hips. Solve the extra sideways reach in the plane of the leg.
+ const lateral=.28/a.group.scale.x;
+ a.body.position.x=lerp(a.body.position.x,-.095-lateral,support);
  a.body.position.z*=1-support;a.body.position.y*=1-support;
  move(plant.leg,-angle);move(plant.knee,knee);move(plant.ankle,angle-knee);
  const size=a.group.scale.x;
  const forward=(23*scale-.32)/size-.104;
- const down=root-.02-(.195/size+.015);
+ const vertical=root-.02-(.195/size+.015);
+ const down=Math.hypot(vertical,lateral);
  const bend=Math.acos(clamp((forward*forward+down*down-.37*.37-.36*.36)/(2*.37*.36),-1,1));
  const hit=-Math.atan2(forward,down)-Math.atan2(.36*Math.sin(bend),.37+.36*Math.cos(bend));
  // The thigh leads the knee. The lower leg snaps straight just before contact.
@@ -1012,6 +1017,7 @@ function groundKick(a,act,u){
  const hip=loading?lerp(strength?.78:.51,hit,sweep):lerp(hit,strength?-1.91:-1.55,sweep);
  const flex=loading?lerp(strength?1.57:1.32,bend,extend):lerp(bend,.14,extend);
  move(boot.leg,hip);move(boot.knee,flex);
+ boot.leg.rotateOnWorldAxis(kickAxis,Math.atan2(lateral,vertical)*support);
  move(boot.ankle,loading?lerp(.22,-hit-bend,extend):lerp(-hit-bend,.39,sweep));
 }
 
@@ -1542,9 +1548,12 @@ function draw(g){
      at.lerp(new T.Vector3(x,1.85,z),orbit);
      pos.lerp(new T.Vector3(x-(portrait?10.3:8.1),portrait?6.6:5.7,z+(portrait?8.7:11.5)),orbit);
     }
-    const aimOffset=g.strike?.id===active.id?(portrait?3.4:5):g.renderCharge>0?(portrait?3.4:5)*Math.min(1,g.renderCharge*3):0;
+    // Look past the striking leg. Stay on that shoulder through
+    // contact, including the first frame after the ball is released.
+    const impact=active.actionT>0&&['shot','power'].includes(active.action)&&active.actionDuration-active.actionT<.07;
+    const aimOffset=(portrait?5.4:6.5)*(g.strike?.id===active.id||impact?1:clamp((g.renderCharge||0)*3,0,1));
     const d=camera.userData.aim=cut?aimOffset:lerp(camera.userData.aim??0,aimOffset,1-Math.exp(-dt*9));
-    pos.z+=d;pos.y+=d*.32;
+    pos.z-=d;pos.y+=d*.25;
    }
    wantFov=(portrait?55:one?44:42)+dash*2.7;
   }

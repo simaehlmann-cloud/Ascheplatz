@@ -421,6 +421,7 @@ body:has(#play:not([hidden])){
 #play .flow{max-width:980px;margin:26px auto;width:100%}
 .flowHead{display:flex;gap:22px;align-items:center;margin-bottom:26px}
 .flowHead h2{color:#fff3d4;line-height:1.04;font-size:clamp(22px,4.2vw,50px);font-weight:1000;font-style:italic;letter-spacing:-.04em;margin:0;text-shadow:3px 3px #071426}
+#play .flowHead #quickInfo{display:block;color:#fff4d6;font-size:clamp(21px,4.2vw,44px);border:0;padding:0;font-weight:950}
 .flowHead button{padding:10px 14px;flex-shrink:0;transform:skew(-6deg);font-weight:900;color:#0b1c2b;background:#ffbc46;border:2px solid #071426;box-shadow:3px 4px #071426}
 .flowHead button:before{content:'‹ ';font-size:1.14em}
 #play #formats.modeCards{display:grid;grid-template-columns:1fr 1fr;gap:20px;transform:none;padding:0 3px}
