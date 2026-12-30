@@ -582,15 +582,23 @@ for(const field of ['hall','cage'])for(const side of [-1,1])for(const gap of [26
  check(g.boardFlash&&g.power===18&&g.ball.owner===p.id&&!g.throwIn,'bank return '+field+' '+gap);
  q.endGame();
 }
-for(const field of ['hall','cage','grass','ash'])for(const duration of [0,.10,.27,'wall']){
+for(const field of ['hall','cage','grass','ash'])for(const duration of [0,.10,.14,.27,'wall']){
  if(duration==='wall'&&!['hall','cage'].includes(field))continue;
  q.startGame({...base,format:'duel',field});g=q.game;g.restart=0;g.chase=false;
  Object.assign(g.players[1],{x:g.bounds.r-28,y:152,stun:8});
- if(duration==='wall')code('keys.shift=keys.s=true');else code('hold='+duration);
+ if(duration===.14)g.players[0].stats[1]=95;
+ if(duration==='wall')code('hold=.27;keys.shift=keys.s=true');else code('hold='+duration);
  q.shotAction();for(let i=0;i<190&&!g.cinematic&&g.ball.owner===null;i++)q.step(1/60);
  if(duration==='wall')check(g.boardFlash&&g.score[0]===1,'directed bank shot');
  else if(duration<.2)check(!g.score[0]&&g.ball.x<g.bounds.r-28,'tap does not score from midfield');
  else check(g.score[0]===1,'placed shot into empty net');
+ q.endGame();
+}
+for(const control of ['simple','pro'])for(const field of ['hall','cage','grass','ash']){
+ q.startGame({...base,control,field});g=q.game;g.restart=0;
+ Object.assign(g.players[0],{x:g.bounds.r-214,y:g.bounds.t+50});
+ q.render();check(node('pass').textContent==='FLANKE','show context cross');
+ code('passDown();passUp()');check(g.ball.delivery?.kind==='cross','wing cross on tap');
  q.endGame();
 }
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

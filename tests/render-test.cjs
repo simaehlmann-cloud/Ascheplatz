@@ -151,5 +151,26 @@ for(const team of [0,1]){
 }
 const look={skin:'#a47d61',hair:'#392615',shirt:'#37d7c6',type:'Jugendlich',body:'Schlank',appearance:'Mädchen / Frau'};
 assert(a.preview(look));let first=scene;let avatar;scene.traverse(o=>{if(o.isGroup&&!avatar)avatar=o});assert(avatar);const old=avatar.rotation.y;a.turnPreview(Math.PI/4);assert.notEqual(avatar.rotation.y,old);assert(a.preview({...look,shirt:'#e8a127'}));assert.equal(scene,first);a.closePreview();
+// The hand path in the simulation must match both animated palms at release.
+{
+ const gameCode=fs.readFileSync(path.join(__dirname,'../www/js/app.js'),'utf8');
+ const pathAt=vm.runInNewContext('('+gameCode.slice(gameCode.indexOf('function throwPath('),gameCode.indexOf('function placeInHands('))+')');
+ for(const type of ['Kind','Jugendlich','Erwachsen']){
+  const p={id:0,team:0,i:0,x:500,y:309,dx:0,dy:1,look:{type},stats:[50,50,54,50,50],slide:0,skill:0,run:0,action:'throwIn',actionDuration:.78};
+  const m={chase:true,cfg:{field:'grass',format:'team'},players:[p],active:0,ball:{x:500,y:309,z:0,power:0,owner:0},elapsed:1,trail:[],particles:[]};
+  assert(a.begin(m));
+  for(let i=0;i<=10;i++){
+   const u=i/10,point=pathAt(u,type);p.actionT=.78-.44*u;
+   m.ball.y=309+point.reach;m.ball.z=point.height;
+   m.elapsed+=.044;assert(a.draw(m));
+   const ball=scene.getObjectByName('match-ball').position;
+   for(const side of [0,1]){
+    const hand=scene.getObjectByName('player-0').getObjectByName('elbow-'+side).localToWorld(new T.Vector3(0,-.254,.01));
+    assert(Math.abs(hand.distanceTo(ball)-.36)<.065,'palm on ball '+type+' '+i);
+   }
+  }
+  a.end();
+ }
+}
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
 

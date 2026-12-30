@@ -99,7 +99,7 @@ function pitchMaterial(id,format){
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const i=(y*size+x)*4,v=sample(x,y),dx=sample(x-1,y)-sample(x+1,y),dy=sample(x,y-1)-sample(x,y+1);
   n[i]=128+dx*(hall?4:52);n[i+1]=128+dy*(grass?28:hall?15:52);n[i+2]=n[i+3]=255;
-  r[i+1]=hall?63+22*v:id==='cage'?94+62*v:175+76*v;r[i+3]=255;
+  r[i+1]=hall?63+22*v:id==='cage'?171+43*v:175+76*v;r[i+3]=255;
  }
  function tile(data){
   const t=new T.DataTexture(data,size,size,T.RGBAFormat);
@@ -107,6 +107,7 @@ function pitchMaterial(id,format){
   t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.needsUpdate=true;return t;
  }
  const m=new T.MeshStandardMaterial({map:texture(id,format),normalMap:tile(n),roughnessMap:tile(r),roughness:1});
+ m.normalScale.setScalar(id==='cage'?.32:.65);
  m.color.setScalar(id==='hall'?.36:.45);return m;
 }
 function softDisc(){
@@ -694,7 +695,7 @@ function present(cut,resized){
 }
 function setup(g){disposeWorld();const col=palette[g.cfg.field]||palette.grass;scene=new T.Scene();scene.background=new T.Color(g.cfg.field==='hall'?0x25303a:g.cfg.field==='grass'?0xa8d7e5:g.cfg.field==='ash'?0xffb875:0xac6c95);scene.fog=new T.Fog(scene.background,32,89);
  if(canHDR()&&quality!=='fast')scene.environment=radiance(g.cfg.field);
- camera=new T.PerspectiveCamera(42,1.62,.1,180);camera.position.set(0,30,29);camera.lookAt(0,0,0);scene.add(new T.HemisphereLight(0xfff5ea,0x8094ac,scene.environment?1.18:1.51));const light=new T.DirectionalLight(col.light,1.68);light.position.set(-16,25,11);scene.add(light);if(['ash','cage'].includes(g.cfg.field)){
+ camera=new T.PerspectiveCamera(42,1.62,.38,180);camera.position.set(0,30,29);camera.lookAt(0,0,0);scene.add(new T.HemisphereLight(0xfff5ea,0x8094ac,scene.environment?1.18:1.51));const light=new T.DirectionalLight(col.light,1.68);light.position.set(-16,25,11);scene.add(light);if(['ash','cage'].includes(g.cfg.field)){
  const sunset=new T.DirectionalLight(g.cfg.field==='ash'?0xffa65b:0xff7f89,1.59);
  sunset.position.set(26,12,-8);scene.add(sunset);light.intensity=1.18;
 }const before=new Set(scene.children);fieldDetails(g.cfg.field,g.cfg.drill&&['penalty','shot','free'].includes(g.cfg.drill)?'team':g.cfg.format,g.players[0]?.look?.shirt,g.bounds?(g.bounds.b-g.bounds.t)/488:1);if(g.bounds){const arena=new T.Group();for(const item of scene.children.slice())if(!before.has(item)){scene.remove(item);arena.add(item)}arena.scale.set((g.bounds.r-g.bounds.l)/870,1,(g.bounds.b-g.bounds.t)/488);for(const el of arena.children){
@@ -760,6 +761,10 @@ function applyPose(a,v){
  hips.rotation.set(v.bx*full,v.tw*.32,v.roll*.55);
  spine.rotation.set(v.bx*(1-full),v.tw*.68,v.roll*.45);
  head.rotation.set(-v.bx*.46,-v.tw*.34,-v.roll*.25);
+ // Exaggerate the overhead reach so the ball clears the oversized hair.
+ const reach=v.reach||0;
+ head.position.y=.54-.052*reach;
+ head.rotation.x+=.22*reach;
  hips.position.y=.80;
  let floor=Infinity;
  for(const [i,l] of a.limbs.entries()){
@@ -767,6 +772,8 @@ function applyPose(a,v){
   l.leg.rotation.set(hip,0,l.side*(v.spread||.05));
   l.knee.rotation.x=knee;
   l.ankle.rotation.x=clamp(-hip-knee-v.bx*full,-.42,.34);
+  l.arm.position.y=.39+.052*reach;
+  l.arm.scale.y=1+.39*reach;
   l.arm.rotation.set(i?v.rax:v.lax,0,-(i?v.raz:v.laz));
   l.elbow.rotation.set(i?v.rey:v.ley,0,l.side*.1);
   for(const z of [-.045,.136]){
@@ -1077,7 +1084,7 @@ function draw(g){
    let heading=Math.atan2(actionT>0?(p.actionDx??p.dx):p.dx,actionT>0?(p.actionDy??p.dy):p.dy);
    if(!Number.isFinite(heading))heading=a.heading;
    if(celebrating&&p.team===cine.team)heading=p.id===scorer?.id?0:Math.atan2(X(scorer?.x??p.x)-X(p.x),Z(scorer?.y??p.y)-Z(p.y));
-   a.heading=(celebrating&&p.id===scorer?.id) ? .21 : teleported||replay?heading:swingAngle(a.heading,heading,1-Math.exp(-23*dt));a.group.rotation.y=a.heading;
+   a.heading=(celebrating&&p.id===scorer?.id) ? .21 : teleported||replay||act==='throwIn'&&actionT>0?heading:swingAngle(a.heading,heading,1-Math.exp(-23*dt));a.group.rotation.y=a.heading;
    const moveRate=celebrating||cine?.type==='intro'?0:replay?clamp((p.visualSpeed||0)/235,0,1.15):a.pace;
    let v=basePose(moveRate,replay?(p.run||0):a.walk,g.elapsed,p,a,!cine&&g.active===p.id?g.renderCharge||0:0);
    if(celebrating){const t=Math.max(0,cine.t-(cine.replay?.length>5?.95:0));v=celebrationPose(v,p,cine,scorer,t);if(p.id===scorer?.id&&t<.53){const k=t/.53;groundFx(X(p.x),Z(p.y),.8+k*2.35,cine.team===0?0xcdf96a:0xff9a5c,k);for(let j=0;j<20;j++){const a=j*2.399,k=t/.65;const radius=1.3+2.6*k;const height=.8+Math.sin(k*PI)*1.85+(j%4)*.17;mote(X(p.x)+Math.cos(a)*radius,height,Z(p.y)+Math.sin(a)*radius,.052+(j%3)*.019,j%3===0?0xff9a5b:j%3===1?0xeaff70:0xffe6bd,a+t*5,t*4,2)}}}
@@ -1112,6 +1119,7 @@ function draw(g){
     const t=1-g.duel.wind.remaining/g.duel.wind.duration;
     v.ry=t*.98;v.rk=t*1.05;v.bx=.09+.25*t;v.laz=.86;v.raz=-.8;v.tw=-.4*t;
    }
+   if(act==='throwIn'&&actionT>0)v.reach=1-smooth(clamp((phase-.57)/.29,0,1));
    applyPose(a,v);
    if(actionT>0&&!celebrating){airborne(a,act,phase,p);meetInstep(a,p)}
    if(!cine&&act==='dive'&&p.dive&&actionT>0){
@@ -1145,14 +1153,14 @@ function draw(g){
    if(!celebrating){
     const toward=Math.atan2(b.x-p.x,b.y-p.y)-a.heading;
     a.rig.ch.J.head.rotation.y+=clamp(Math.atan2(Math.sin(toward),Math.cos(toward)),-.62,.62);
-    a.rig.ch.J.head.rotation.x+=b.owner===p.id?.26:.07;
+    if(act!=='throwIn'||actionT<=0)a.rig.ch.J.head.rotation.x+=b.owner===p.id?.26:.07;
    }
    if(!cine&&g.active===p.id&&(g.renderCharge||0)>.16&&actionT<=0)groundFx(X(p.x),Z(p.y),.85+(g.renderCharge||0)*.64,g.power>=90?0xf9fc65:0x5de9dc,g.renderCharge,false);
    if(!cine&&moveRate>.60&&g.cfg.field!=='hall'&&(g.cfg.field==='ash'||moveRate>.91)){
     for(let i=0;i<3;i++){const q=(g.elapsed*3.5+i/3+p.id*.19)%1,d=.45+1.24*q,spread=(i-1)*.27;mote(X(p.x)-Math.sin(heading)*d+Math.cos(heading)*spread,.09+.35*q,Z(p.y)-Math.cos(heading)*d-Math.sin(heading)*spread,.12+.17*q,g.cfg.field==='ash'?0xd69d76:0x9ca78b,0,heading,1.35)}
    }
    a.contact.material.opacity=.62/(1+Math.max(0,a.body.position.y)*4);
-   a.ring.visible=!cine;a.ring.material.opacity=p.id===g.active?.95:.40;a.ring.scale.setScalar(p.id===g.active?1.18:.81);a.marker.visible=!cine&&p.id===g.active&&act!=='throwIn';a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
+   a.ring.visible=!cine;a.ring.material.opacity=p.id===g.active?.95:.40;a.ring.scale.setScalar(p.id===g.active?1.18:.81);a.marker.visible=!cine&&p.id===g.active&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
   }
   for(let i=0;i<cones.length;i++)cones[i].halo.visible=i===g.drillCount;if(tackleRing){const opponent=g.players.find(p=>p.team===1),me=g.players.find(p=>p.team===0);tackleRing.visible=!!opponent&&!g.done&&!g.tackleReset;if(opponent&&me){tackleRing.position.set(X(opponent.x),.06,Z(opponent.y));const d=(g.drillCount%2===0?54+(me.stats[2]-40)*.47:33+(me.stats[2]-40)*.24)*scale;tackleRing.scale.setScalar(d)}}
   ball.visible=!celebrating;shadow.visible=!celebrating;

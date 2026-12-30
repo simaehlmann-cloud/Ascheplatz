@@ -186,7 +186,7 @@ function shotPlan(p,aimY){
  let spin=g.cfg.control==='pro'&&loft&&!pow?my*.32:0,bank=0,brake=0;
  if(isDuel()&&dx>0){
   const range=hypot(dx,dy),pace=hypot(p.vx,p.vy);
-  const reach=clamp((range-112)/240,0,1),settled=clamp((load-.09)/.18,0,1);
+  const reach=clamp((range-112)/240,0,1),settled=clamp((load-.13)/.14,0,1);
   const quick=1-settled;
   const drift=clamp((p.vy*dx-p.vx*dy)/(range*175),-1,1);
   const foot=p.boot||Math.sign(Math.sin(p.run))||1;
@@ -195,10 +195,10 @@ function shotPlan(p,aimY){
   dy+=reach*(drift*52+offAxis*25+foot*stride*47)*(1-.83*settled);
   if(!tap)dy+=reach*my*14;
   speed*=1-.19*quick;
-  brake=quick*quick*(260+stride*71);
+  brake=quick*quick*(260+stride*71+Math.max(0,p.stats[1]-50)*3);
   if((keys.shift||sprint)&&Math.abs(my)>.70&&FIELDS[g.cfg.field].wall&&!tap){
    bank=Math.sign(my);dy=mirrorLane(p,{y:CY-bank*16},bank);
-   speed=Math.max(speed,clamp(hypot(dx,dy)*1.24,480,1080));loft=spin=brake=0;
+   speed=Math.max(speed,clamp(hypot(dx,dy)*1.24,480,1080)*(1-.46*quick));loft=spin=0;
   }
  }
  const heading=Math.atan2(dy,dx)-spin*Math.min(1.2,hypot(dx,dy)/speed)*.30;
@@ -327,12 +327,20 @@ function touchline(team,x,side){
  placeInHands(thrower,g.throwIn);
  notify(team?'EINWURF · KI':'EINWURF',1);sfx('whistle');
 }
+// Follow the shoulder keyframes in arena3d. The ball radius stays constant
+// while the reach scales with the model, including the youth kits.
+function throwPath(u,type){
+ const scale=type==='Kind'?.79:type==='Jugendlich'?.90:1;
+ const ease=n=>n*n*(3-2*n);
+ const back=ease(Math.min(1,u/.532)),forward=ease(Math.max(0,(u-.532)/.468));
+ const y=(-.24-.30*back+1.18*forward)*scale;
+ const z=(3.32-.07*back+.11*Math.sin(Math.PI*forward))*scale+.27+(1-scale)*.11;
+ return {reach:y/.045,height:(z-.36)/.045};
+}
 function placeInHands(p,r){
- const u=r.wind/.44;
+ const path=throwPath(r.wind/.44,p.look?.type);
  p.actionT=.78-r.wind;
- const height=p.look?.type==='Kind'?57:p.look?.type==='Jugendlich'?65:72;
- g.ball.x=p.x;g.ball.y=p.y-r.side*(-9+25*u*u);
- g.ball.z=height+6*Math.sin(Math.PI*u)-6*u;
+ g.ball.x=p.x;g.ball.y=p.y-r.side*path.reach;g.ball.z=path.height;
 }
 function chooseThrow(high){
  const r=g.throwIn;
