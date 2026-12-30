@@ -206,5 +206,23 @@ assert(a.preview(look));let first=scene;let avatar;scene.traverse(o=>{if(o.isGro
   a.end();
  }
 }
+for(const type of ['Kind','Jugendlich','Erwachsen'])for(const power of [false,true]){
+ const p={id:0,team:0,i:0,x:500,y:309,dx:0,dy:1,look:{type},stats:[50,50,54,50,50],slide:0,skill:0,run:0};
+ const m={chase:true,cfg:{field:'grass',format:'team'},players:[p],active:0,ball:{x:500,y:332,z:0,power:0,owner:0},elapsed:1,trail:[],particles:[]};
+ assert(a.begin(m));
+ function feet(action,duration,time){
+  Object.assign(p,{action,actionDuration:duration,actionT:time});m.elapsed+=.05;assert(a.draw(m));
+  const bones=scene.getObjectByName('street-kit').skeleton.bones;
+  return [4,7].map(i=>bones[i].localToWorld(new T.Vector3(0,-.015,.104)));
+ }
+ const [back,plant]=feet(power?'loadPower':'windUp',.2,.12);
+ const [hit,still]=feet(power?'power':'shot',.32,.32);
+ const ball=scene.getObjectByName('match-ball').position.clone();
+ const [through]=feet(power?'power':'shot',.32,.26);
+ assert(back.z<-.35&&through.z>hit.z&&through.y>hit.y,'swing through the ball');
+ assert(still.distanceTo(plant)<.02,'plant foot stationary');
+ assert(Math.abs(hit.distanceTo(ball)-.36)<.02,'boot reaches the ball surface');
+ a.end();
+}
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
 

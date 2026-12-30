@@ -7,17 +7,30 @@ try{const {createCanvas}=require('@napi-rs/canvas');const canvas=createCanvas(10
 function node(id){if(!byId.has(id)){const o={id,value:'',hidden:false,innerHTML:'',textContent:'',style:{setProperty(){}},dataset:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},querySelector(){return node('head')},getBoundingClientRect(){return {left:0,top:0,width:96,height:96}},setPointerCapture(){},getContext(){return ctx}};byId.set(id,o)}return byId.get(id)}
 const sandbox={document:{getElementById:node,querySelectorAll:()=>[],addEventListener(){},hidden:false},window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},performance:{now:()=>1},requestAnimationFrame:()=>1,cancelAnimationFrame(){},console};vm.createContext(sandbox);vm.runInContext(src,sandbox);const q=sandbox.window.AscheplatzQA;const realStart=q.startGame;q.startGame=(cfg)=>{realStart(cfg);if(q.game)q.game.cinematic=null};
 const base={format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'};
+function contact17(){
+ const game=q.game;
+ check(game.strike&&game.ball.owner===game.strike.id,'wind-up before a live shot');
+ const n=game.strike.ticks;
+ for(let i=0;i<n;i++)q.step(1/60);
+ check(!game.strike,'wind-up ends at impact');
+}
+function waitRestart(){
+ const game=q.game,time=game.time;
+ check(game.out&&game.ball.owner===null,'ball keeps moving out of play');
+ for(let i=0;i<120&&game.out;i++)q.step(1/60);
+ check(!game.out&&game.time===time,'restart set without losing match time');
+}
 for(const format of ['team','duel'])for(const field of ['grass','hall','cage','ash'])for(const difficulty of [0,1,2]){q.startGame({...base,format,field,difficulty});const g=q.game;check(g.players.length===(format==='team'?8:2),'player count');for(let i=0;i<1800;i++)q.step(1/60);check(g.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=g.bounds.l+12&&p.x<=g.bounds.r-12&&p.y>=g.bounds.t+12&&p.y<=g.bounds.b-12),'valid players');check(Number.isFinite(g.ball.x)&&Number.isFinite(g.ball.y),'finite ball');check(g.time<86&&g.time>59,'timer');check(g.ball.owner===null||g.players.some(p=>p.id===g.ball.owner),'valid possession');q.render();q.endGame()}
 q.startGame({...base,format:'duel',field:'ash',drill:'slalom'});q.game.restart=0;let p=q.game.players[0];q.slide(p);check(p.stun===2.6,'ash slide');for(let i=0;i<60;i++)q.step(1/60);check(p.stun>1.5&&p.stun<1.7,'recovery');q.endGame();
 q.startGame({...base,field:'grass'});q.game.restart=0;q.slide(q.game.players[0]);check(q.game.players[0].stun===.65,'grass slide');q.endGame();
 q.startGame({...base,format:'duel',field:'cage'});let g=q.game;g.restart=0;Object.assign(g.ball,{x:500,y:g.bounds.t+3,vx:0,vy:-600,owner:null,last:null,lock:0});q.step(1/60);check(g.ball.vy>0,'cage bounce');q.endGame();
 for(const format of ['team','duel'])for(const dir of [1,-1]){q.startGame({...base,format});g=q.game;g.restart=0;Object.assign(g.ball,{x:dir===1?g.bounds.r-6:g.bounds.l+6,y:309,vx:dir*600,vy:0,owner:null,last:0,lock:0});q.step(1/60);check(g.score[dir===1?0:1]===1,'goal both ends');q.endGame()}
-q.startGame({...base,format:'duel'});g=q.game;g.restart=0;Object.assign(g.ball,{x:g.bounds.r-6,y:400,vx:600,vy:0,owner:null,last:0,lock:0});q.step(1/60);check(g.score[0]===0&&g.deadBall?.team===1&&g.ball.owner===null,'mini goal outside restart');q.endGame();
+q.startGame({...base,format:'duel'});g=q.game;g.restart=0;Object.assign(g.ball,{x:g.bounds.r-6,y:400,vx:600,vy:0,owner:null,last:0,lock:0});q.step(1/60);waitRestart();check(g.score[0]===0&&g.deadBall?.team===1&&g.ball.owner===null,'mini goal outside restart');q.endGame();
 for(const [id,count,i] of [['slalom',5,0],['penalty',3,1],['shot',3,1],['tricks',3,4],['free',2,3]]){q.startGame({...base,format:'duel',drill:id});g=q.game;const old=q.state.player.trained[i];if(id==='slalom'){for(const c of g.cones){g.restart=0;g.players[0].x=c.x;g.players[0].y=c.y;q.step(1/60)}}else if(id==='tricks'){g.drillCount=count;q.checkDrill()}else for(let j=0;j<count;j++)q.scoreGoal(0);check(g.done&&g.drillCount===count,'completed '+id);check(q.state.player.trained[i]===old+1,'reward '+id);q.finish(true);check(q.state.player.trained[i]===old+1,'no reward duplication');q.endGame()}
 for(let i=0;i<6;i++)q.leagueResult(8,0);check(q.state.career.done&&q.state.career.day===6,'season complete');check(q.rank(q.state.career)[0].i===0&&q.state.career.rows[0].pts===18,'table');node('newSeason').onclick();check(q.state.career.league===2&&q.state.career.day===0,'promotion');for(let i=0;i<6;i++)q.leagueResult(0,8);node('newSeason').onclick();check(q.state.career.league===3,'relegation');
 node('unlock').onclick();check(q.state.unlock,'demo unlock');node('resetDemo').onclick();check(!q.state.unlock,'demo reset');check(JSON.parse(storage.get('ascheplatz-v1')).player.trained[1]===2,'stored progress');q.startGame({...base,format:'duel',field:'cage',drill:'tricks'});q.game.restart=0;q.trickAction();check(q.game.drillCount===1&&q.game.players[1].stun>0,'actual trick action');q.endGame();
 q.startGame({...base});q.game.restart=0;let active=q.game.active;q.passAction();check(q.game.ball.owner===null&&q.game.active!==active&&Math.hypot(q.game.ball.vx,q.game.ball.vy)>0,'actual passing');q.endGame();
-q.startGame({...base,format:'duel'});q.game.restart=0;q.shotAction();check(q.game.ball.owner===null&&q.game.ball.vx>0,'actual shot');q.pauseGame();let t=q.game.time;q.step(1/60);check(q.game.paused&&t===q.game.time,'pause freezes timer');q.pauseGame();q.step(1/60);check(q.game.time<t,'resume advances timer');q.endGame();
+q.startGame({...base,format:'duel'});q.game.restart=0;q.shotAction();contact17();check(q.game.ball.owner===null&&q.game.ball.vx>0,'actual shot');q.pauseGame();let t=q.game.time;q.step(1/60);check(q.game.paused&&t===q.game.time,'pause freezes timer');q.pauseGame();q.step(1/60);check(q.game.time<t,'resume advances timer');q.endGame();
 // New defending drill: wrong technique, too far, cooldown, four alternating correct captures.
 q.startGame({...base,format:'duel',field:'grass',drill:'tackle'});g=q.game;
 check(g.ball.owner===10&&g.players.length===2,'tackle opponent begins in possession');
@@ -36,12 +49,12 @@ q.startGame({...base,field:'ash'});q.render();shot();q.game.restart=0;q.game.tim
 realStart({...base});check(q.game.cinematic.type==='intro','intro starts');let clock=q.game.time;for(let i=0;i<70;i++)q.step(1/60);check(!q.game.cinematic&&q.game.time===clock,'intro ends without consuming match time');q.game.restart=0;q.scoreGoal(0);check(q.game.cinematic.type==='goal'&&q.game.score[0]===1,'goal cinematic');clock=q.game.time;for(let i=0;i<120;i++)q.step(1/60);check(!q.game.cinematic&&q.game.ball.owner===10&&q.game.time===clock,'goal sequence resumes correct kickoff');q.endGame();
 const prior=JSON.parse(storage.get('ascheplatz-v1'));prior.player.alloc=[12,10,8,10];prior.player.trained=[1,2,3,4];prior.player.name='Alter Spielstand';storage.set('ascheplatz-v1',JSON.stringify(prior));vm.runInContext('state=load();settings=state.settings',sandbox);check(q.state.player.alloc.join(',')==='12,10,8,10,10','v0.1 allocation migration');check(q.state.player.trained.join(',')==='1,2,3,4,0','v0.1 training migration');check(q.state.player.name==='Alter Spielstand'&&q.state.career.day===prior.career.day,'v0.1 name and career retained');
 sandbox.window.cordova={platformId:'android'};q.state.unlock=true;q.state.nativeFull=false;q.state.trials={};q.startGame({...base,format:'duel'});check(!!q.game,'first native preview');q.endGame();q.startGame({...base,format:'duel'});check(!q.game,'second native preview gated');q.startGame({...base,format:'team',field:'grass'});check(!!q.game,'free grass match always available');q.endGame();sandbox.window.AppPlatform.grant();q.startGame({...base,format:'duel'});check(!!q.game,'native entitlement unlocks paid match');q.endGame();
-sandbox.window.cordova=null;q.startGame({...base});q.game.restart=0;q.game.power=100;vm.runInContext('hold=.65',sandbox);q.shotAction();check(q.game.ball.power>0&&q.game.power===0&&q.game.powerFlash>0,'charged power shot consumes meter');q.endGame();
+sandbox.window.cordova=null;q.startGame({...base});q.game.restart=0;q.game.power=100;vm.runInContext('hold=.65',sandbox);q.shotAction();contact17();check(q.game.ball.power>0&&q.game.power===0&&q.game.powerFlash>0,'charged power shot consumes meter');q.endGame();
 // Passing economy, original wall combo, symmetry, shot poses and bounded replay history.
 q.startGame({...base,field:'hall'});g=q.game;g.restart=0;let a=g.players[0],mate=g.players[1],opp=g.players[4];g.power=40;q.passAction();check(g.power===40&&g.ball.delivery.kind==='pass','attempt does not charge meter');q.give(opp);check(g.power===40&&g.combos===0,'intercepted pass not rewarded');q.give(a);q.release(a,1,0,320,false,'pass');q.give(mate);check(g.power===50&&g.combos===1,'arriving pass rewarded once');q.give(mate);check(g.power===50,'repeat possession not rewarded');
 q.give(a);vm.runInContext('keys.w=true',sandbox);q.passAction();vm.runInContext('keys.w=false',sandbox);check(g.ball.vy<0&&g.ball.delivery.kind==='pass','pro wall pass aims toward sideboard');Object.assign(g.ball,{x:500,y:g.bounds.t+3,vx:0,vy:-600,owner:null,lock:0});for(const u of g.players){u.x=u.homeX;u.y=u.homeY}q.step(1/60);check(g.ball.delivery.banks===1&&g.ball.vy>0,'wall pass records a real rebound');let powerBefore=g.power;q.give(mate);check(g.power>=powerBefore+21&&g.combos===2,'completed wall pass gives bonus');q.endGame();
 q.startGame({...base,field:'ash',difficulty:2});g=q.game;g.restart=0;a=g.players[0];opp=g.players[4];q.give(a);a.protect=0;opp.x=a.x+35;opp.y=a.y;let energy=g.power;q.slide(opp);check(opp.stun===2.6&&g.power===energy&&g.ball.owner===opp.id,'AI sliding has same ash penalty and no home power credit');check(opp.action==='slide'&&opp.actionT>0,'slide pose');q.endGame();
-q.startGame({...base});g=q.game;g.restart=0;a=g.players[0];q.shotAction();check(a.action==='shot'&&a.actionT>0,'kick pose');for(let i=0;i<48;i++)q.step(1/60);check(a.actionT===0&&g.replayFrames.length<=84,'pose expires and history bounded');q.scoreGoal(0);check(g.cinematic.replay.length<=37&&g.cinematic.replay.length>1,'goal trail snapshot');const savedFrame=g.cinematic.replay[0];check(savedFrame.players.length===g.players.length,'replay stores every player');const savedX=savedFrame.players[0].x;g.players[0].x+=20;check(savedFrame.players[0].x===savedX,'replay history independent of live state');check(savedFrame.players.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y)&&Number.isFinite(q.run)),'replay player data finite');q.endGame();
+q.startGame({...base});g=q.game;g.restart=0;a=g.players[0];q.shotAction();contact17();check(a.action==='shot'&&a.actionT>0,'kick pose');for(let i=0;i<48;i++)q.step(1/60);check(a.actionT===0&&g.replayFrames.length<=84,'pose expires and history bounded');q.scoreGoal(0);check(g.cinematic.replay.length<=37&&g.cinematic.replay.length>1,'goal trail snapshot');const savedFrame=g.cinematic.replay[0];check(savedFrame.players.length===g.players.length,'replay stores every player');const savedX=savedFrame.players[0].x;g.players[0].x+=20;check(savedFrame.players[0].x===savedX,'replay history independent of live state');check(savedFrame.players.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y)&&Number.isFinite(q.run)),'replay player data finite');q.endGame();
 // Individual roster development: selected player, capped attribute, records, persistence and actual match stats.
 const ownBefore=q.state.player.trained[1],idx=String(q.state.roster[0]),rosterBefore=q.state.rosterTrained[Number(idx)][1];
 q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;check(g.cfg.trainingTarget===idx&&g.players[0].stats[1]===49+rosterBefore,'selected roster member actually plays training');g.time=44;for(let j=0;j<3;j++)q.scoreGoal(0);check(q.state.rosterTrained[Number(idx)][1]===rosterBefore+1&&q.state.player.trained[1]===ownBefore,'only selected roster member improved');check(q.state.trainingRecords[idx+':penalty'].best===16&&q.state.trainingRecords[idx+':penalty'].passes===1,'first medal record');q.finish(true);check(q.state.trainingRecords[idx+':penalty'].passes===1,'medal not duplicated');q.endGame();
@@ -53,7 +66,7 @@ vm.runInContext('state=load();settings=state.settings',sandbox);check(q.state.tr
 let widths=[],heights=[];
 for(const field of ['grass','ash','hall','cage']){q.startGame({...base,field});g=q.game;let bounds=g.bounds;widths.push(bounds.r-bounds.l);heights.push(bounds.b-bounds.t);for(let n=0;n<240;n++)q.step(1/60);check(g.players.every(p=>p.x>=bounds.l&&p.x<=bounds.r&&p.y>=bounds.t&&p.y<=bounds.b),'players inside '+field+' boundaries');q.endGame()}
 check(widths[0]>widths[1]&&widths[1]>widths[2]&&widths[2]>widths[3]&&heights[0]>heights[3],'four distinct pitch sizes');
-q.startGame({...base,field:'grass'});g=q.game;g.restart=0;a=g.players[0];vm.runInContext('hold=.65;keys.w=true',sandbox);q.shotAction();vm.runInContext('keys.w=false;hold=0',sandbox);check(g.ball.vz>100&&g.ball.spin!==0,'charged pro shot has vertical velocity and spin');q.step(1/60);check(g.ball.z>0,'shot visibly airborne');q.endGame();
+q.startGame({...base,field:'grass'});g=q.game;g.restart=0;a=g.players[0];vm.runInContext('hold=.65;keys.w=true',sandbox);q.shotAction();contact17();vm.runInContext('keys.w=false;hold=0',sandbox);check(g.ball.vz>100&&g.ball.spin!==0,'charged pro shot has vertical velocity and spin');q.step(1/60);check(g.ball.z>0,'shot visibly airborne');q.endGame();
 for(const format of ['team','duel']){q.startGame({...base,format});g=q.game;g.restart=0;const limit=format==='team'?49:25;Object.assign(g.ball,{x:g.bounds.r-6,y:309,z:limit,vz:0,vx:600,vy:0,owner:null,last:0,lock:0,spin:0});q.step(1/60);check(g.score[0]===0&&g.ball.vx<0,'crossbar rebounds '+format);q.endGame();q.startGame({...base,format});g=q.game;g.restart=0;Object.assign(g.ball,{x:g.bounds.r-6,y:309,z:limit+18,vz:0,vx:600,vy:0,owner:null,last:0,lock:0,spin:0});q.step(1/60);check(g.score[0]===0,'high shot cannot score '+format);q.endGame()}
 q.startGame({...base});g=q.game;g.restart=0;a=g.players[0];Object.assign(g.ball,{x:a.x,y:a.y,z:35,vz:0,vx:0,vy:0,owner:null,last:10,lock:0,spin:0});q.step(1/60);check(g.ball.owner===null,'field player cannot capture high ball');q.give(a);check(g.ball.z===0&&g.ball.vz===0&&g.ball.spin===0,'possession resets physics');q.endGame();
 let bounce=[];for(const field of ['ash','grass','hall']){q.startGame({...base,field});g=q.game;g.restart=0;Object.assign(g.ball,{x:550,y:250,z:.1,vz:-110,vx:120,vy:0,owner:null,last:0,lock:0,spin:0});q.step(1/60);bounce.push(g.ball.vz);check(g.ball.z===0&&g.ball.vz>0,'ground impact '+field);q.endGame()}check(bounce[0]<bounce[1]&&bounce[1]<bounce[2],'distinct bounce restitution');
@@ -104,13 +117,13 @@ for(const format of ['duel','team'])for(const sign of [-1,1]){
  q.startGame({...base,format});g=q.game;g.restart=0;
  const hero=g.players[0];hero.x=g.bounds.r-158;
  for(const u of g.players.slice(1)){u.x=300;u.y=120}
- q.shotAction(309+sign*99);
+ q.shotAction(309+sign*99);contact17();
  for(let i=0;i<42&&!g.cinematic&&g.ball.owner===null;i++)q.step(1/60);
  check(!g.score[0],'wide tap is never pulled in '+format+' '+sign);
  q.endGame();q.startGame({...base,format});g=q.game;g.restart=0;
  g.players[0].x=g.bounds.r-158;
  for(const u of g.players.slice(1)){u.x=300;u.y=120}
- q.shotAction(309+sign*(format==='duel'?33:73));
+ q.shotAction(309+sign*(format==='duel'?33:73));contact17();
  for(let i=0;i<32&&!g.cinematic;i++)q.step(1/60);
  check(g.score[0]===1&&g.cinematic.impact,'near-post tap inside '+format+' '+sign);
  const replay=g.cinematic.replay;
@@ -123,7 +136,7 @@ for(const field of ['ash','hall','cage','grass']){
  for(const u of g.players.slice(1)){u.x=50;u.y=80}
  code('charge();hold=.48;keys.s=true');q.render();
  const guide=g.guide;check(guide.length>=10&&guide[3].z>0,'charged aim '+field);
- code('fire();keys.s=false');
+ code('fire();keys.s=false');contact17();
  for(const point of guide.slice(0,10)){
   for(let i=0;i<4;i++)q.step(1/60);
   check(Math.hypot(g.ball.x-point.x,g.ball.y-point.y,g.ball.z-point.z)<1e-5,'physical kick follows preview '+field);
@@ -281,7 +294,7 @@ for(const [x,y,move] of [[0,-1,'rainbow'],[1,-1,'nutmeg'],[1,0,'elastic'],[1,1,'
 }
 for(const format of ['duel','team']){
  q.startGame({...base,format});g=q.game;g.restart=0;
- code('charge()');for(let i=0;i<48;i++)q.step(1/60);code('fire()');
+ code('charge()');for(let i=0;i<48;i++)q.step(1/60);code('fire()');contact17();
  check(g.ball.power>0&&g.players[0].action==='power','full hold power without meter '+format);
  q.endGame();
 }
@@ -473,7 +486,7 @@ for(const side of [-1,1])for(const special of ['double','vcut']){
  check(!g.chain&&g.ball.delivery?.kind==='pass','pass breaks chain');q.endGame();
 }
 {
- chainSetup();q.trickAction();q.trickAction();ticks11(33);code('charge()');ticks11(48);code('fire()');
+ chainSetup();q.trickAction();q.trickAction();ticks11(33);code('charge()');ticks11(48);code('fire()');contact17();
  check(!g.chain&&g.players[0].action==='power'&&!g.ball.delivery.self,'hold still charges power shot');q.endGame();
 }
 {
@@ -563,7 +576,7 @@ for(const field of ['grass','ash'])for(const side of [-1,1])for(const finish of 
  const b=g.ball,ai=finish==='ai';
  Object.assign(b,{owner:null,x:g.bounds.r-333,y:side<0?g.bounds.t+1:g.bounds.b-1,vx:0,vy:side*190,last:ai?0:10});
  q.step(1/60);
- const clock=g.time,r=g.throwIn;
+ waitRestart();const clock=g.time,r=g.throwIn;
  check(r?.team===Number(ai)&&r.side===side&&b.z>50,'correct throw and raised ball');
  ticks11(16);q.render();
  check(g.time===clock&&b.owner===r.id&&node('trick').hidden,'throw-in stops the game clock');
@@ -598,7 +611,7 @@ for(const field of ['hall','cage','grass','ash'])for(const duration of [0,.10,.1
  Object.assign(g.players[1],{x:g.bounds.r-28,y:152,stun:8});
  if(duration===.14)g.players[0].stats[1]=95;
  if(duration==='wall')code('hold=.27;keys.shift=true;[pad.x,pad.y]=vec(R-getActive().x,mirrorLane(getActive(),{y:CY-16},1))');else code('hold='+duration);
- q.shotAction();for(let i=0;i<190&&!g.cinematic&&g.ball.owner===null;i++)q.step(1/60);
+ q.shotAction();contact17();for(let i=0;i<190&&!g.cinematic&&g.ball.owner===null;i++)q.step(1/60);
  if(duration==='wall')check(g.boardFlash&&g.score[0]===1,'directed bank shot');
  else if(duration<.2)check(!g.score[0]&&g.ball.x<g.bounds.r-28,'tap does not score from midfield');
  else check(g.score[0]===1,'placed shot into empty net');
@@ -641,14 +654,14 @@ for(const format of ['duel','team'])for(const chase of [true,false])for(const ai
  code('charge()');ticks11(16);
  const guide=code('shotGuide(getActive())');
  check(guide.end?.onTarget===aimed,'preview off-axis '+format+' '+chase);
- code('fire()');
+ code('fire()');contact17();
  check(Math.abs(g.ball.vy/g.ball.vx-slope)<1e-6,'no shot magnet');
  for(let i=0;i<72&&g.ball.owner===null&&!g.cinematic;i++)q.step(1/60);
  check(g.score[0]===Number(aimed),'real off-axis shot '+format+' '+chase);q.endGame();
 }
 q.startGame({...base});g=q.game;g.restart=0;g.chase=true;
 code('charge();keys.a=true');ticks11(12);code('keys.a=false');
-const yaw=g.aimAngle;ticks11(5);code('fire()');
+const yaw=g.aimAngle;ticks11(5);code('fire()');contact17();
 check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard fine aim freezes until kick');q.endGame();
 // Exercise the actual sound mixer with deterministic Web Audio gain nodes.
 {
@@ -679,7 +692,7 @@ for(const field of ['grass','ash'])for(const end of [0,1])for(const side of [-1,
  const edge=end?g.bounds.r:g.bounds.l,dir=end?1:-1,b=g.ball,team=corner?1-end:end;
  const last=corner?end*10+3:(1-end)*10;
  Object.assign(b,{owner:null,x:edge-dir*2,y:309+side*144,last,vx:dir*660,vy:0,lock:.33});
- ticks11(1);const r=g.deadBall;
+ ticks11(1);waitRestart();const r=g.deadBall;
  check(r?.corner===corner&&r.team===team&&b.owner===null&&b.last===last,'actual last touch at either end');
  check(g.players.find(p=>p.id===r.id).gk===!corner,'keeper takes goal kick');
  const clock=g.time,spot=[b.x,b.y];
@@ -704,7 +717,7 @@ for(const field of ['grass','ash'])for(const end of [0,1])for(const side of [-1,
 for(const end of [0,1]){
  q.startGame(base);g=q.game;g.restart=0;
  Object.assign(g.ball,{owner:null,x:end?g.bounds.r-1:g.bounds.l+1,y:309,z:88,last:(1-end)*10,vx:end?455:-455});
- ticks11(1);check(g.deadBall?.id===end*10+3&&!g.deadBall.corner,'over the bar is a goal kick');q.endGame();
+ ticks11(1);waitRestart();check(g.deadBall?.id===end*10+3&&!g.deadBall.corner,'over the bar is a goal kick');q.endGame();
 }
 q.startGame({...base,format:'duel',difficulty:2});g=q.game;g.restart=0;
 {
@@ -722,7 +735,7 @@ q.endGame();
   q.state.player.role=role;q.startGame(base);g=q.game;g.restart=0;g.power=100;
   for(const p of g.players.slice(1))if(!p.gk){p.x=300;p.y=120;p.stun=5}
   code('charge();hold=.66;g.aimAngle=.18');q.render();const guide=g.guide;
-  code('fire()');
+  code('fire()');contact17();
   check(g.ball.delivery.signature===role&&g.power===0&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-.18)<1e-6,'manual initial vector '+role);
   for(let i=0;i<7;i++){
    ticks11(4);const b=g.ball,pt=guide[i];
@@ -816,5 +829,41 @@ for(const source of ['pad','touch'])for(const format of ['team','duel']){
   check(g.ball.x<runner.x&&runner.vx<0,'runner gathers the ball after a hard cut');q.endGame();
  }
  check(recovery.ash>recovery.grass&&recovery.grass>recovery.hall,'turning grip depends on surface');
+}
+for(const format of ['team','duel']){
+ for(const intercept of [false,true]){
+  q.startGame({...base,format});
+  const g=q.game;g.cinematic=null;g.awaitKick=false;g.restart=0;
+  q.shotAction();
+  const shot=g.strike,actor=g.players[0];
+  check(shot?.total>=7&&actor.action==='windUp','visible backswing');
+  g.paused=true;ticks11(12);g.paused=false;
+  check(shot.ticks===shot.total,'pause holds the leg');
+  ticks11(shot.total-1);
+  check(g.ball.owner===actor.id&&!g.shotCount&&!g.ball.delivery,'no release before contact');
+  if(intercept)q.give(g.players.find(u=>u.team));
+  ticks11(1);
+  check(!g.strike&&(intercept?(!g.shotCount&&g.ball.owner===10):
+   g.shotCount===1&&g.ball.owner===null&&actor.action==='shot'&&
+   Math.abs(Math.hypot(g.ball.x-actor.x,g.ball.y-actor.y)-23)<.01),'interruption cancels release, contact launches once');
+  q.endGame();
+ }
+ for(const side of [true,false]){
+  q.startGame({...base,format});
+  const g=q.game,b=g.ball;g.cinematic=null;g.awaitKick=false;g.restart=0;
+  Object.assign(b,{owner:null,x:side?500:g.bounds.l+1,y:side?g.bounds.t+1:150,z:0,vx:side?0:-190,vy:side?-190:0,last:10});
+  ticks11(1);
+  const time=g.time,axis=side?'y':'x',position=b[axis];
+  ticks11(20);
+  check(g.out&&!g.out.placed&&b.owner===null&&b[axis]<position-10,'roll on beyond the line');
+  q.shotAction();q.passAction();ticks11(33);
+  check(g.out?.placed&&b.owner===null&&g.time===time,'formation changes during the wipe');
+  const spot=b[axis];ticks11(42);
+  check(b.owner===null&&g.out&&g.time===time&&(g.throwIn?b.z>0:b[axis]!==spot),'staging before restart');
+  ticks11(18);
+  check(!g.out&&(g.throwIn?g.ball.owner===g.throwIn.id:g.deadBall&&b.owner===null),'thrower picks up or taker waits');
+  if(format==='duel'){ticks11(52);check(!g.deadBall&&b.owner===0,'duel returns to play')}
+  q.endGame();
+ }
 }
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

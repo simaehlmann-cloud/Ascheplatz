@@ -8,7 +8,13 @@ Training|Training
 Karriere|Career
 Team & Spieler|Team & player
 Vollversion|Full game
-Sofort spielen|Play now
+Schnelles Spiel|Quick match
+Mit Torwart · große Tore|Goalkeeper · full-size goals
+Spieleinstellungen|Match settings
+Ton & Grafik|Sound & graphics
+AUS!|OUT!
+EINKICK|KICK-IN
+Schuss|Shot
 Drehen|Rotate
 Angriff nach vorn ↑|Attack upfield ↑
 Seite|Side

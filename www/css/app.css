@@ -408,3 +408,61 @@ body:has(#play:not([hidden])){
 #skills.juggling{border-color:#64ffdd;box-shadow:0 0 18px #25e3b944}
 #skills.juggling #skillKnob{background:#75ffde;color:#17233c}
 @media(max-width:700px){#play .hero:has(#streetStage.ready) h1{font-size:7.8vw}}
+
+/* Quick match has three independent steps. No settings on the title card. */
+#app[hidden],#play [hidden],#outWipe[hidden]{display:none!important}
+.app:has(#play:not([hidden])){display:flex;flex-direction:column}
+.app:has(#play:not([hidden])) .nav{order:2;grid-template-columns:repeat(4,1fr);margin:7px 3px 4px;gap:12px}
+.app:has(#play:not([hidden])) .nav button{grid-column:auto;min-width:0;padding:16px 7px;font-size:clamp(13px,1.8vw,22px)}
+.app:has(#play:not([hidden])) .nav [data-page="play"],
+.app:has(#play:not([hidden]):not([data-step="home"])) .nav{display:none}
+.app:has(#play:not([hidden])) .footer{order:3}
+#play #quickPlay{font-size:clamp(16px,2.4vw,36px);padding:14px 22px}
+#play .flow{max-width:980px;margin:26px auto;width:100%}
+.flowHead{display:flex;gap:22px;align-items:center;margin-bottom:26px}
+.flowHead h2{color:#fff3d4;line-height:1.04;font-size:clamp(22px,4.2vw,50px);font-weight:1000;font-style:italic;letter-spacing:-.04em;margin:0;text-shadow:3px 3px #071426}
+.flowHead button{padding:10px 14px;flex-shrink:0;transform:skew(-6deg);font-weight:900;color:#0b1c2b;background:#ffbc46;border:2px solid #071426;box-shadow:3px 4px #071426}
+.flowHead button:before{content:'‹ ';font-size:1.14em}
+#play #formats.modeCards{display:grid;grid-template-columns:1fr 1fr;gap:20px;transform:none;padding:0 3px}
+#play #formats.modeCards button{
+ position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+ gap:8px;isolation:isolate;aspect-ratio:1.47;padding:6%;overflow:hidden;
+ transform:rotate(-1deg);border:4px solid #061427;border-radius:4px;
+ box-shadow:0 0 0 2px #ffeecc,6px 8px #081529;
+ background:linear-gradient(20deg,#06162ff5 10%,#10223890 36%,transparent 71%),url(../kick.webp) center/cover;
+}
+#play #formats.modeCards [data-format=duel]{transform:rotate(1deg);background-image:linear-gradient(20deg,#2c142bf0 10%,#10163096 36%,transparent 71%),url(../volley.webp)}
+#play #formats.modeCards button:before{display:none}
+#play #formats.modeCards button:after{content:'›';position:absolute;inset:auto 6% 10% auto;color:#fff4ce;font-size:48px;line-height:1;background:none;clip-path:none;opacity:1}
+#play #formats.modeCards b{color:#ffc041;font-size:clamp(46px,6.6vw,82px);text-shadow:3px 4px #0e162a;line-height:.98;font-style:italic}
+#play #formats.modeCards [data-format=duel] b{color:#78ffed}
+#play #formats.modeCards small{color:#fff5d5;text-transform:none;font-weight:850;font-size:clamp(13px,1.75vw,20px)}
+#play #formats.modeCards button:is(:hover,:focus-visible){outline:4px solid #dcff68;outline-offset:3px}
+#play #setupStep .layout{margin:0;gap:18px;align-items:stretch}
+#play #setupStep .panel{min-width:0}
+#play #togglePro{font-size:17px;width:100%;margin:12px 0;padding:10px;border:2px solid #061427;transform:skew(-3deg)}
+#play.one .formgrid>div:has(#formation),#play.one .formgrid>div:has(#tactic){display:none}
+#moreOptions summary,#preferences summary{cursor:pointer;list-style:none;padding:11px 14px;font-weight:850;border-radius:4px;background:#1a3c50;color:#ffefcd}
+#moreOptions summary:after,#preferences summary:after{content:' +';color:#72ffef}
+#moreOptions[open] summary:after,#preferences[open] summary:after{content:' −'}
+#moreOptions[open] summary{margin-bottom:13px}
+#moreOptions select{width:100%;min-width:0}
+#preferences[open]{flex-basis:100%}
+.optionsRow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+#preferences summary{font-size:13px}
+#outWipe{position:absolute;inset:0;z-index:10;pointer-events:none;display:grid;place-items:center;
+background:linear-gradient(111deg,#ffac41 0 6%,#071426 6% 8%,transparent 8% 91%,#072333 91% 93%,#50e7c7 93%),repeating-conic-gradient(from 25deg at 40% 50%,#132f48 0deg 7deg,#183a52 7deg 12deg)}
+#outWord{transform:skew(-10deg) rotate(-5deg);color:#061427;background:#ffbd45;font:italic 1000 clamp(28px,6.8vw,86px)/1 system-ui;padding:.12em .36em .2em;box-shadow:5px 6px #05131e;border:3px solid #05131e}
+@media(max-width:700px){
+ .app:has(#play:not([hidden])) .nav{grid-template-columns:1fr 1fr;gap:10px}
+ .app:has(#play:not([hidden])) .nav button{padding:15px 6px;font-size:clamp(12px,3.55vw,18px)}
+ #play #quickPlay{font-size:clamp(11px,3.3vw,16px);padding:9px 10px}
+ #play #formats.modeCards{grid-template-columns:1fr;gap:19px}
+ #play #formats.modeCards button{aspect-ratio:1.95}
+ #play .flow{margin:12px auto}
+ #play .flowHead{gap:13px;margin:0 0 17px}
+ #play #setupStep .panel{padding:14px}
+ #play #setupStep .layout{grid-template-columns:1fr;gap:14px}
+ #play #setupStep #fields button{min-height:78px}
+ #play #setupStep #fields small{font-size:10px}
+}

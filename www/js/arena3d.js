@@ -782,9 +782,21 @@ const tracks={
  chest:[[0,{bx:-.29,by:.18,tw:.23,laz:1,raz:-1,ry:-.8,rk:1.25}],[.46,{bx:.27,ry:-.87,rk:1.18}],[1,{}]],
  header:[[0,{bx:.35,ly:-.54,ry:-.63,lk:1,rk:.97}],[.27,{by:.35,bx:-.32,ly:.41,ry:-.54,lk:.8,rk:1.21,laz:.98,raz:-1.05}],[.43,{by:.43,bx:.16,tw:.13,laz:.86,raz:-.76,lk:.63,rk:.81}],[.73,{by:.02,bx:.47,ly:-.45,ry:-.64,lk:1.06,rk:.91}],[1,{}]],
  volley:[[0,{bx:.26,ly:-.47,ry:-.34,lk:.77,rk:.62}],[.22,{bx:.1,tw:.32,ly:-1.02,lk:.65,ry:.24,rk:1.01,raz:-.92,laz:.74}],[.42,{bx:.04,tw:.07,ry:-.18,rk:.09,ly:-.62,lk:1.2,raz:-1.08,laz:1.32}],[.69,{bx:.21,tw:-.23,ry:-.98,rk:.47,ly:.17,lk:.75,raz:-.54,laz:1.42}],[.84,{bx:.53,ry:-.5,rk:.97,ly:-.79,lk:1.4}],[1,{}]],
- shot:[[0,{bx:.22,by:.03,ry:-1.12,rk:.28,ly:.18,lk:.32,rax:.68,lax:-.62,raz:-.68,laz:.65,rey:-.55,ley:-.7}],[.22,{bx:.13,ry:-1.62,rk:.19,ly:.23,lk:.35,rax:.48,lax:-.35,raz:-.80,laz:.74}],[.62,{bx:.06,ry:-.40,rk:.7,ly:.03,lk:.25,raz:-.25,laz:.25}],[1,{}]],
+ pickUp:[[0,{bx:.41,lax:-.56,rax:-.56,lk:.57,rk:.57,ly:-.35,ry:-.35}],
+  [.27,{bx:1.14,lk:1.91,rk:1.91,ly:-2,ry:-2,lax:-.08,rax:-.08,laz:.16,raz:-.16,ley:-.29,rey:-.29}],
+  [.61,{bx:.42,lk:.79,rk:.79,ly:-.52,ry:-.52,lax:-.84,rax:-.84,ley:-1.15,rey:-1.15}],
+  [1,{bx:-.12,ly:-.21,ry:.22,lk:.24,rk:.10,lax:-2.95,rax:-2.95,ley:-.54,rey:-.54,laz:-.12,raz:.12}]],
+ windUp:[[0,{bx:.14,tw:-.11,laz:.54,raz:-.32}],
+  [.43,{bx:.18,tw:-.74,roll:.13,ry:.52,rk:1.32,lax:-1.07,rax:.7,laz:1.18,raz:-.62}],
+  [.78,{bx:.33,tw:-.11,ry:-.56,rk:1.19,lax:-.88,rax:.56,laz:.95,raz:-.74}],
+  [1,{bx:.27,tw:.31,ry:-1.08,rk:.56,lax:-.62,rax:.68,laz:.65,raz:-.68}]],
+ loadPower:[[0,{bx:.23,tw:-.24,ry:.57,rk:1.02,laz:.43,raz:-.38}],
+  [.46,{bx:.05,tw:-.91,roll:.17,ry:.76,rk:1.5,lax:-1.06,rax:.91,laz:1.52,raz:-.92}],
+  [.82,{bx:.38,tw:-.16,ry:-.65,rk:.79,lax:-.84,rax:.77,laz:1.25,raz:-.84}],
+  [1,{bx:.25,tw:.38,ry:-1.13,rk:.58,lax:-.9,rax:.52,laz:.90,raz:-.87}]],
+ shot:[[0,{bx:.27,tw:.31,by:0,ry:-1.12,rk:.28,ly:.18,lk:.32,rax:.68,lax:-.62,raz:-.68,laz:.65,rey:-.55,ley:-.7}],[.22,{bx:.13,ry:-1.62,rk:.19,ly:.23,lk:.35,rax:.48,lax:-.35,raz:-.80,laz:.74}],[.62,{bx:.06,ry:-.40,rk:.7,ly:.03,lk:.25,raz:-.25,laz:.25}],[1,{}]],
  pass:[[0,{bx:.12,ry:-.73,rk:.22,ly:.13,lk:.18,rax:.35,lax:-.35,raz:-.32,laz:.38}],[.38,{ry:-.93,rk:.24,ly:.08,lk:.24,raz:-.45,laz:.45}],[1,{}]],
- power:[[0,{bx:-.12,by:.38,ry:-1.55,rk:.25,ly:.48,lk:.75,rax:.52,lax:-.9,raz:-.87,laz:.90}],[.24,{bx:.28,by:.64,ry:-1.87,rk:.20,ly:.54,lk:1.04,rax:.9,lax:-.74,raz:-1.03,laz:1.03}],[.58,{bx:.25,by:.36,ry:-.65,rk:.72,ly:.13,lk:.64,raz:-.58,laz:.5}],[.80,{bx:.24,by:.04,ry:-.28,rk:.55,ly:-.18,lk:.56,raz:-.24,laz:.3}],[1,{}]],
+ power:[[0,{bx:.25,tw:.38,by:0,ry:-1.55,rk:.25,ly:.48,lk:.75,rax:.52,lax:-.9,raz:-.87,laz:.90}],[.24,{bx:.28,by:.64,ry:-1.87,rk:.20,ly:.54,lk:1.04,rax:.9,lax:-.74,raz:-1.03,laz:1.03}],[.58,{bx:.25,by:.36,ry:-.65,rk:.72,ly:.13,lk:.64,raz:-.58,laz:.5}],[.80,{bx:.24,by:.04,ry:-.28,rk:.55,ly:-.18,lk:.56,raz:-.24,laz:.3}],[1,{}]],
  slide:[[0,{bx:-.28,by:.01,ry:-.65,rk:.14,ly:-.22,lk:.75,raz:-.65,laz:.65}],[.19,{bx:-1.02,by:.12,bz:.2,ry:-.34,rk:.14,ly:-.14,lk:.84,rax:-.30,lax:-.12,raz:-.86,laz:.76}],[.62,{bx:-.92,by:.14,bz:.21,ry:-.35,rk:.14,ly:-.13,lk:.75,raz:-.65,laz:.63}],[.88,{bx:.34,by:.03,ry:-.56,rk:1.18,ly:-.50,lk:1.18,rax:-.42,lax:-.44}],[1,{}]],
  trick:[[0,{bx:.15,tw:-.5,ly:-.72,lk:.6,ry:.2,rk:.45,raz:-.65,laz:.65}],[.32,{tw:.95,roll:.25,ly:-1.03,lk:.7,ry:.18,rk:.48,raz:-1.1,laz:.74}],[.70,{tw:-.55,roll:-.2,ry:-.77,rk:.66,ly:.16,lk:.48,raz:-.5,laz:.75}],[1,{}]],
  hook:[[0,{bx:.18,tw:.75,ry:-.55,rk:.45,ly:.12,lk:.45,raz:-.5,laz:.68}],[.38,{tw:1.42,roll:-.24,ry:-.85,rk:1.0,ly:-.15,lk:.65,raz:-.85,laz:.48}],[.77,{tw:.4,ry:.22,rk:.52,ly:-.35,lk:.66}],[1,{}]],
@@ -969,6 +981,40 @@ function airborne(a,act,u,p){
 // Only aerial self-sets carry a contact point. Align the airborne pelvis
 // in the athlete's own space, leaving both physics and ring on the pitch.
 const instep=new T.Vector3(),strikePoint=new T.Vector3();
+// Plant over the support boot and solve the kicking leg in the player's
+// sagittal plane. All three builds meet the same world-sized ball.
+function groundKick(a,act,u){
+ const loading=act==='windUp'||act==='loadPower';
+ const strength=act==='loadPower'||act==='power';
+ const support=loading?smooth(clamp(u/.32,0,1)):1-smooth(clamp((u-.17)/.54,0,1));
+ if(!support)return;
+ const {hips}=a.rig.ch.J,[plant,boot]=a.limbs;
+ const move=(bone,x,z=0)=>{
+  bone.rotation.x=lerp(bone.rotation.x,x,support);
+  bone.rotation.z=lerp(bone.rotation.z,z,support);
+ };
+ const root=.75,drop=root-.02-.072;
+ const knee=Math.acos(clamp((drop*drop-.37*.37-.36*.36)/(2*.37*.36),-1,1));
+ const angle=Math.atan2(.36*Math.sin(knee),.37+.36*Math.cos(knee));
+ hips.position.y=lerp(hips.position.y,root,support);
+ hips.rotation.y*=1-support;move(hips,0);
+ a.body.position.x=lerp(a.body.position.x,-.095,support);
+ a.body.position.z*=1-support;a.body.position.y*=1-support;
+ move(plant.leg,-angle);move(plant.knee,knee);move(plant.ankle,angle-knee);
+ const size=a.group.scale.x;
+ const forward=(23*scale-.32)/size-.104;
+ const down=root-.02-(.195/size+.015);
+ const bend=Math.acos(clamp((forward*forward+down*down-.37*.37-.36*.36)/(2*.37*.36),-1,1));
+ const hit=-Math.atan2(forward,down)-Math.atan2(.36*Math.sin(bend),.37+.36*Math.cos(bend));
+ // The thigh leads the knee. The lower leg snaps straight just before contact.
+ const sweep=loading?smooth(clamp((u-.39)/.61,0,1)):smooth(clamp(u/.26,0,1));
+ const extend=loading?smooth(clamp((u-.57)/.43,0,1)):sweep;
+ const hip=loading?lerp(strength?.78:.51,hit,sweep):lerp(hit,strength?-1.91:-1.55,sweep);
+ const flex=loading?lerp(strength?1.57:1.32,bend,extend):lerp(bend,.14,extend);
+ move(boot.leg,hip);move(boot.knee,flex);
+ move(boot.ankle,loading?lerp(.22,-hit-bend,extend):lerp(-hit-bend,.39,sweep));
+}
+
 function meetInstep(a,p){
  const aim=p.contactAim;
  if(!aim)return;
@@ -1202,7 +1248,7 @@ function draw(g){
    let heading=Math.atan2(actionT>0?(p.actionDx??p.dx):p.dx,actionT>0?(p.actionDy??p.dy):p.dy);
    if(!Number.isFinite(heading))heading=a.heading;
    if(celebrating&&p.team===cine.team)heading=p.id===scorer?.id?0:Math.atan2(X(scorer?.x??p.x)-X(p.x),Z(scorer?.y??p.y)-Z(p.y));
-   a.heading=(celebrating&&p.id===scorer?.id) ? .21 : teleported||replay||act==='throwIn'&&actionT>0?heading:swingAngle(a.heading,heading,1-Math.exp(-23*dt));a.group.rotation.y=a.heading;
+   a.heading=(celebrating&&p.id===scorer?.id) ? .21 : teleported||replay||['throwIn','shot','power'].includes(act)&&actionT>0?heading:swingAngle(a.heading,heading,1-Math.exp(-23*dt));a.group.rotation.y=a.heading;
    const moveRate=celebrating||cine?.type==='intro'?0:replay?clamp((p.visualSpeed||0)/235,0,1.15):p.sprinting?Math.min(1.13,a.pace*1.14):a.pace;
    let v=basePose(moveRate,replay?(p.run||0):a.walk,g.elapsed,p,a,!cine&&g.active===p.id?g.renderCharge||0:0);
    if(celebrating){const t=Math.max(0,cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0));v=celebrationPose(v,p,cine,scorer,t);if(p.id===scorer?.id&&t<.53){const k=t/.53;groundFx(X(p.x),Z(p.y),.8+k*2.35,cine.team===0?0xcdf96a:0xff9a5c,k);for(let j=0;j<20;j++){const a=j*2.399,k=t/.65;const radius=1.3+2.6*k;const height=.8+Math.sin(k*PI)*1.85+(j%4)*.17;mote(X(p.x)+Math.cos(a)*radius,height,Z(p.y)+Math.sin(a)*radius,.052+(j%3)*.019,j%3===0?0xff9a5b:j%3===1?0xeaff70:0xffe6bd,a+t*5,t*4,2)}}}
@@ -1237,10 +1283,11 @@ function draw(g){
      v.raz-=u;v.laz+=u*.55;
     }
    }
-   if(g.duel?.wind&&p.team===1&&!cine){
+   if(g.duel?.wind&&p.team===1&&!cine&&!g.out){
     const t=1-g.duel.wind.remaining/g.duel.wind.duration;
     v.ry=t*.98;v.rk=t*1.05;v.bx=.09+.25*t;v.laz=.86;v.raz=-.8;v.tw=-.4*t;
    }
+   if(act==='pickUp'&&actionT>0)v.reach=smooth(clamp((phase-.56)/.44,0,1));
    if(act==='throwIn'&&actionT>0)v.reach=1-smooth(clamp((phase-.57)/.29,0,1));
    applyPose(a,v);
    if(!cine&&!actionT&&p.toe>0&&p.instep){
@@ -1255,6 +1302,8 @@ function draw(g){
      mote(X(b.x)+(.42+.33*k)*Math.sin(rad),.22+.56*k,Z(b.y)+(.42+.33*k)*Math.cos(rad),.066*(1-k),0xfff472,0,rad,3);
     }
    }
+   if(!celebrating&&actionT>0&&(act==='windUp'||act==='loadPower'||act==='shot'||act==='power'))
+    groundKick(a,act,phase);
    if(celebrating&&p.id===scorer?.id&&p.i===0){
     const t=cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0);
     const k=smooth(clamp((t-.42)/.26,0,1));
@@ -1334,7 +1383,7 @@ function draw(g){
    groundFx(X(g.bounds.l+10),Z(wind.y),.66+.22*Math.sin(22*g.elapsed),0xff8049,k,false);
   }
   const rush=g.duel?.rush;
-  if(!cine&&rush&&rush.t<rush.wait){
+  if(!cine&&!g.out&&rush&&rush.t<rush.wait){
    const rival=visualPlayers.find(p=>p.team===1);
    const ratio=rush.t/rush.wait;
    if(rival){
@@ -1363,7 +1412,7 @@ function draw(g){
    }
   }
   const restart=g.throwIn||g.deadBall;
-  if(!cine&&restart&&!restart.team&&restart.near!=null){
+  if(!cine&&!g.out&&restart&&!restart.team&&restart.near!=null){
    for(const id of [restart.near,restart.far]){
     const q=visualPlayers.find(p=>p.id===id);
     const color=id===restart.far?0xefff72:0x65ffe3;
@@ -1403,7 +1452,7 @@ function draw(g){
   const frame=Math.max(.82,(bounds.r-bounds.l)/870);
   const fit=portrait?1:Math.max(1,1.62/camera.aspect);
   const mode=replay?'replay':celebrating?'goal':cine?.type==='intro'?'intro':'play';
-  const cut=firstDraw||resized||camera.userData.mode!==mode||camera.userData.chase!==g.chase;camera.userData.chase=g.chase;
+  const cut=firstDraw||resized||!!(g.out?.placed&&g.out.t<.98)||camera.userData.mode!==mode||camera.userData.chase!==g.chase;camera.userData.chase=g.chase;
   camera.userData.mode=mode;
   let at=new T.Vector3(clamp(X(b.x)*.09,-2.5,2.5),0,clamp(Z(b.y)*.07,-.75,.75));
   let pos=new T.Vector3(clamp(X(b.x)*.14,-3.6,3.6),25*frame*fit,28*frame*fit);
@@ -1493,7 +1542,7 @@ function draw(g){
      at.lerp(new T.Vector3(x,1.85,z),orbit);
      pos.lerp(new T.Vector3(x-(portrait?10.3:8.1),portrait?6.6:5.7,z+(portrait?8.7:11.5)),orbit);
     }
-    const aimOffset=g.renderCharge>0?(portrait?3.4:5)*Math.min(1,g.renderCharge*3):0;
+    const aimOffset=g.strike?.id===active.id?(portrait?3.4:5):g.renderCharge>0?(portrait?3.4:5)*Math.min(1,g.renderCharge*3):0;
     const d=camera.userData.aim=cut?aimOffset:lerp(camera.userData.aim??0,aimOffset,1-Math.exp(-dt*9));
     pos.z+=d;pos.y+=d*.32;
    }
