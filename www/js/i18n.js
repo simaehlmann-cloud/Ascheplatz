@@ -33,6 +33,7 @@ Haken oder Trick|Cut or use a skill
 AUSGETANZT!|WRONG-FOOTED!
 PERFEKT!|PERFECT!
 BALL FREI!|LOOSE BALL!
+SEITLICH STELLEN!|GET ALONGSIDE!
 Ausgewogen bei Antritt, Ballführung und Kontakt.|Balanced acceleration, control and strength.
 Engere Ballführung und schnellere Richtungswechsel.|Closer touches and quicker turns.
 Stärkerer Sprint, aber der Ball liegt weiter vor dem Fuß.|Faster sprint with longer touches.

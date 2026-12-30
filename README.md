@@ -7,7 +7,8 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 
 - Den linken Stick leicht bewegen, um den Ball eng zu führen. Im Sprint rollt der Ball weiter vor. Beim Abdrehen ohne Sprint wechselt er auf den vom Gegner abgewandten Fuß.
 - Der Verteidiger zeigt im 1 gegen 1 vor einem Vorstoß kurz seine Laufrichtung. Er kann die Richtung während des Vorstoßes nicht mehr ändern. Jetzt quer ausweichen oder einen Trick einsetzen. Eine gelungene Finte in diesem Moment gibt zusätzliche 14 Style-Punkte und die nächste Finte ist früher bereit.
-- Die Druckanzeige in beiden Spielarten zeigt, wer gerade Zugriff hat. Stellung und Kontaktzeit ersetzen die zufälligen Ballwechsel im 3+1. Bei Schulterkontakt zählen auch Zweikampfstärke und Spielertyp. Wer im Sprint direkt auf den ausgestreckten Fuß zuläuft, riskiert einen freien Ball. Beide Spieler können ihn zurückholen.
+- Die Druckanzeige in beiden Spielarten zeigt, wer gerade Zugriff hat. Stellung und Kontaktzeit ersetzen die zufälligen Ballwechsel im 3+1. Bei Schulterkontakt zählen auch Zweikampfstärke und Spielertyp. Wer im Sprint direkt auf den ausgestreckten Fuß zuläuft, riskiert einen freien Ball. Beide Spieler können ihn zurückholen. Rempeln hilft aus seitlicher Position. Ein abgeschirmter Ball ist von hinten schwer erreichbar.
+- Auf Mittel und Schwer reagiert der Gegner beim eigenen Anstoß auf direktes Anrennen mit einer Körpertäuschung und unterschiedlichen Laufwegen. Wer den Weg zum Tor zustellt, kann ihn zum Abdrehen zwingen.
 - Unter „Team & Spieler“ lässt sich der Spielertyp ändern. Techniker wenden schneller und führen enger, Sprinter legen sich den Ball beim Antritt weiter vor, Abwehrchefs stehen stabiler und Torjäger laden ihren Powerschuss schneller. Die bisherigen Spielstände bleiben erhalten.
 
 ## Zwei Sticks und mehr Platz

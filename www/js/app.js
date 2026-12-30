@@ -95,6 +95,7 @@ function give(p){
  g.passHold=null; if(isDuel()&&p.id!==g.ball.owner){
   const d=g.duel;
   d.since=g.elapsed;d.wind=null;d.pressure=0;d.shield=false;d.block=0;
+  if(p.team===0){d.restartAttack=false;d.escape=null;d.breakUntil=0}
   if(g.ball.owner!==null){
    g.destination=null;
    if(p.team===1){
@@ -109,7 +110,7 @@ function release(p,dx,dy,speed,power=false,kind="shot",loft=0,spin=0){
  g.passHold=null;g.oneTwo=null;if(shotHeld)cancelShot();const b=g.ball;let [nx,ny]=vec(dx,dy);if(!nx&&!ny)nx=p.team===0?1:-1;b.x=clamp(p.x+nx*23,L+1,R-1);b.y=clamp(p.y+ny*23,T+1,B-1);b.vx=nx*speed;b.vy=ny*speed;b.z=0;b.vz=loft;b.spin=spin;b.owner=null;b.last=p.id;b.scramble=0;b.lock=.28;b.power=power?1.1:0;b.delivery={team:p.team,from:p.id,kind,banks:0,origin:{x:p.x,y:p.y}};p.cool=.35;pose(p,kind==="pass"?"pass":power?"power":"shot",power?.58:.32,nx,ny);g.trail=[]}
 function kickoff(team){
  g.awaitKick=!!g.liveMatch&&team===0;
- g.duel={pressure:0,opened:g.elapsed,wind:null,since:g.elapsed,shield:false,block:0,blockCD:0};
+ g.duel={pressure:0,opened:g.elapsed,restartAttack:team===1,wind:null,since:g.elapsed,shield:false,block:0,blockCD:0};
  g.oneTwo=null;g.destination=null;g.keepSelection=0;g.msgTime=0;for(const p of g.players){p.x=p.homeX;p.y=p.homeY;p.vx=p.vy=0;p.feint=p.cover=p.dive=p.touch=null;p.brake=p.lean=p.guard=p.shoulder=0;p.energy=1;p.slideCD=p.bumpCD=p.trickCD=p.skill=p.cutUntil=p.cool=0;p.stun=p.slide=p.protect=p.actionT=0;p.action=null;p.dx=p.team===0?1:-1;p.dy=0}// Start with two passing lanes in view, even on a narrow phone.
  for(const mate of g.players)if(mate.team===team&&!mate.gk&&mate.i>0){
   mate.x=CX+(team?1:-1)*(mate.i===2?26:116);
@@ -227,7 +228,14 @@ function slide(p){if(!g||g.done||g.paused||g.restart>0||g.cinematic||p.slideCD>0
 const inReach=own&&own.team!==p.team&&dist(p,own)<=tackleReach(p)&&own.protect<=0;
 const facing=inReach&&((own.x-p.x)*p.actionDx+(own.y-p.y)*p.actionDy>=0||g.cfg.drill);
 if(facing){p.actionDx=own.x-p.x;p.actionDy=own.y-p.y;captureBall(p,own,'slide')}else if(!own&&!(b.scramble>0)&&groundReach(b)&&dist(p,b)<52&&!g.cfg.drill){give(p);notify('BALL EROBERT!')}else if(g.cfg.drill==='tackle')notify('Näher an den Ballführer!',.8);if(g.cfg.field==='ash'){p.stun=FIELDS.ash.slide;if(p.team===0)notify('SCHÜRFWUNDE · langsamer!',1.4);for(let i=0;i<16;i++)g.particles.push({x:p.x,y:p.y,vx:(rnd()-.5)*95,vy:(rnd()-.5)*95,t:.5+rnd()*.3})}else p.stun=FIELDS[g.cfg.field].slide}
-function bump(p){if(!g||!p||g.done||g.paused||g.restart>0||g.cinematic||p.stun>0||p.bumpCD>0)return;p.bumpCD=.65;pose(p,"bump",.28);const own=g.players.find(x=>x.id===g.ball.owner);if(!own||own.team===p.team||dist(p,own)>bumpReach(p)||own.protect>0){notify('REMPELN · näher heran!',.65);return}p.actionDx=own.x-p.x;p.actionDy=own.y-p.y;captureBall(p,own,'bump');p.skill=.18;}
+function bump(p){if(!g||!p||g.done||g.paused||g.restart>0||g.cinematic||p.stun>0||p.bumpCD>0)return;p.bumpCD=.65;pose(p,"bump",.28);const own=g.players.find(x=>x.id===g.ball.owner);if(!own||own.team===p.team||dist(p,own)>bumpReach(p)||own.protect>0){notify('REMPELN · näher heran!',.65);return}p.actionDx=own.x-p.x;p.actionDy=own.y-p.y;
+ if(!g.cfg.drill&&own.guard&&p.actionDx*own.dx+p.actionDy*own.dy>dist(own,p)*.86){
+  // A shoulder check from directly behind meets the body, not the ball.
+  own.shoulder=.21;own.brace=own.guard;
+  if(!p.team)notify('SEITLICH STELLEN!',.5);
+  return;
+ }
+ captureBall(p,own,'bump');p.skill=.18;}
 // Sprint + pass sends the passer upfield. A second press can be buffered
 // while the first pass travels. No automatic return unless it was requested.
 function passDown(){
@@ -730,7 +738,10 @@ function duelOpponent(p,dt){
  const toGoal=p.x-L;
  const ready=age>=[2.65,2.12,1.66][level]&&toGoal<[164,189,213][level]&&Math.abs(p.y-CY)<136;
  if(d.wind){
-  move(p,p.x,p.y,dt,0);
+  // Let the striker take two final strides on a breakaway. A planted
+  // shot after a turnover keeps the original recovery window.
+  if(d.wind.running)move(p,L+52,d.wind.lane,dt,run*.73);
+  else move(p,p.x,p.y,dt,0);
   [p.dx,p.dy]=vec(-toGoal,d.wind.y-p.y);
   d.wind.remaining-=dt;
   if(d.wind.remaining<=0){
@@ -745,8 +756,39 @@ function duelOpponent(p,dt){
   const lane=laneSpace(p,{x:L,y},[me]);
   if(lane>32||age>4.65||toGoal<68){
    const duration=[.88,.69,.52][level];
-   d.wind={remaining:duration,duration,y};notify('SCHUSS · BLOCKEN!',duration);return;
+   d.wind={remaining:duration,duration,y,running:!!d.breakUntil&&dx>40,lane:p.y};notify('SCHUSS · BLOCKEN!',duration);return;
   }
+ }
+ // On the opponent's own restart, punish a straight charge. A defender
+ // who holds their ground or closes the exit lane can meet the next touch.
+ if(d.restartAttack&&level>0){
+  if(!d.escape&&gap<146&&dx< -28&&me.vx>55&&age>.65){
+   const lane=Math.abs(dy)>12?-Math.sign(dy):(g.score[0]%2?1:-1);
+   g.attackNumber=(g.attackNumber||0)+1;
+   const width=[146,105,167][(g.attackNumber-1)%3];
+   d.escape={start:g.elapsed,lane,y:p.y,width};
+   p.trickCD=2.2;
+  }
+  const exit=d.escape;
+  if(exit){
+   const t=g.elapsed-exit.start;
+   if(t<.18){
+    move(p,p.x-22,exit.y-34*exit.lane,dt,run*.64);return;
+   }
+   if(!exit.committed){
+    exit.committed=true;pose(p,'hook',.41,-1,exit.lane);
+    p.skill=.41;p.protect=.23;
+   }
+   if(t<.59){
+    move(p,p.x-68,exit.y+exit.lane*exit.width,dt,run*1.52);return;
+   }
+   d.restartAttack=false;
+   if(dx>0&&gap>47)d.breakUntil=g.elapsed+(level===2?2.05:1.80);
+  }
+  if(age>2.65)d.restartAttack=false;
+ }
+ if(g.elapsed<d.breakUntil&&p.x-L>170){
+  move(p,L+68,CY,dt,run*burst(p,dt,true));return;
  }
  let tx=L+58,ty=CY+clamp((p.y-CY)*.44,-48,48);
  if(age<.64){

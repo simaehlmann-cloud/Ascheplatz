@@ -390,4 +390,23 @@ const [still,charger]=g.players;
 Object.assign(charger,{x:still.x+27,y:still.y,vx:-165});
 code('bodyContact(g.players[0],g.players[1]);steer(getActive(),0,0,1/60,23)');
 check(still.dx===1&&still.shoulder>0&&charger.vx> -165,'body impact preserves heading and transfers momentum');q.endGame();
+// The opponent only counters an aggressive approach on their own restart.
+for(const difficulty of [0,1,2])for(const rush of [false,true]){
+ q.startGame({...base,format:'duel',difficulty});g=q.game;g.restart=0;g.chase=true;
+ code('kickoff(1)');g.restart=0;
+ const [runner,op]=g.players;
+ const keys=code('keys');keys.w=rush;
+ for(let n=0;n<126;n++)q.step(1/60);
+ check(!!g.duel.escape?.committed===(rush&&difficulty>0),'react to straight charge only '+difficulty+' '+rush);
+ check(!g.score[1],'no immediate goal on restart');
+ q.endGame();
+}
+q.startGame({...base,format:'duel'});g=q.game;g.restart=0;
+const [defender,holder]=g.players;
+q.give(holder);
+Object.assign(holder,{x:500,y:309,dx:-1,dy:0,protect:0});
+Object.assign(defender,{x:532,y:309});code('contest(1/60)');
+q.bump(defender);check(g.ball.owner===holder.id&&holder.guard,'rear challenge hits shoulder');
+Object.assign(defender,{x:500,y:341,bumpCD:0});code('contest(1/60)');q.bump(defender);
+check(g.ball.owner===defender.id,'side challenge can win the ball');q.endGame();
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')
