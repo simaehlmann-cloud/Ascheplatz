@@ -243,7 +243,7 @@ for(const field of ['grass','ash','cage','hall'])for(const move of ['chest','hea
  for(const u of g.players)if(u.team===1&&!u.gk){u.x=g.bounds.l+55;u.y=300}
  code('passDown()');for(let i=0;i<20;i++)q.step(1/60);code('passUp()');
  const delivery=g.ball.delivery;
- check(delivery?.kind==='cross'&&delivery.to===s.id,'cross to runner '+field);
+ check(delivery?.kind==='cross'&&Number.isFinite(delivery.z)&&delivery.to===s.id,'cross to runner '+field);
  // Aim explicitly at the far corner with the left thumb.
  const tx=g.bounds.r-delivery.target.x,ty=309-.94*86*.87-delivery.target.y;
  code('pad.y=-1;pad.x='+ty/tx);
@@ -461,6 +461,34 @@ for(const field of ['grass','ash','cage','hall'])for(const count of [2,3]){
  check(g.shotCount===1&&g.ball.vx>0&&g.ball.delivery.kind==='shot'&&g.ball.power>0,'one actual shot at contact');
  check(g.replayFrames.at(-1).players[0].contactAim?.z===g.ball.z,'contact saved for the replay');
  q.endGame();
+}
+// The second tap is optional. Only the first attempt counts. The
+// contact tick, direction, and number of shots never depend on the bonus.
+for(const format of ['duel','team'])for(const count of [2,3]){
+ let direction;
+ for(const when of [0,12,11,1]){
+  chainSetup(format);q.trickAction();ticks11(13);q.trickAction();ticks11(36);
+  if(count===3){q.trickAction();ticks11(37)}
+  code('pad.x=.24;pad.y=-1;charge();fire();pad.x=pad.y=0');
+  for(let i=0;i<60&&!g.ball.delivery;i++)q.step(1/60);
+  const f=g.ball.delivery;
+  check(f?.self&&f.window===11,'the timed strike opens on a self-set');
+  ticks11(f.remaining-(when||1));q.render();
+  if(when){
+   check((node('shoot').textContent==='JETZT!')===(when<=11),'timing cue matches the contact clock');
+   code('charge();fire()');
+   if(when===12){ticks11(2);code('charge();fire()')}
+  }
+  check(!g.shotCount,'timing tap cannot launch a shot');
+  ticks11(f.remaining);
+  const b=g.ball,success=when===11||when===1;
+  check(g.shotCount===1&&b.delivery.timed===success&&g.replayFrames.at(-1).timed===success,'one strike saved in the replay');
+  const speed=Math.hypot(b.vx,b.vy);
+  check(Math.abs(speed-(count===2?773:860)*(success?1.16:1))<.01,'only a well-timed shot accelerates');
+  if(!when)direction=b.vy/b.vx;
+  check(Math.abs(b.vy/b.vx-direction)<.001,'manual aim retained');
+  q.endGame();
+ }
 }
 for(const side of [-1,1])for(const special of ['double','vcut']){
  const [player]=chainSetup();

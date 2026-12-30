@@ -409,19 +409,47 @@ function fanFlags(o, flags, homeC) {
 }
 const tint = (v) => Math.max(0, Math.min(12, Math.round(v * 12)));
 function thin(g, z, colors) {
-  const A = g.attributes, P = A.position, N = A.normal, C = A.color, S = A.skinIndex, ix = g.index, map = new Map(), to = new Uint32Array(P.count), pos = [], nor = [], col = [], si = [], cnt = [];
+  const A = g.attributes, P = A.position, N = A.normal, C = A.color, S = A.skinIndex, ix = g.index, map = new Map(), to = new Uint32Array(P.count), pos = [], nor = [], col = [], si = [], cnt = [], finish = [];
   for (let i = 0; i < P.count; i++) {
     /* Schlüssel als eine Zahl (unter 2^53), viel schneller als Text: Ort je 10 Bit, Gelenk, Farbe, Richtung */
     let k = (((Math.round(P.getX(i) / z) + 512) * 1024 + Math.round(P.getY(i) / z) + 512) * 1024 + Math.round(P.getZ(i) / z) + 512) * 40 + S.getX(i);
     if (colors) k = ((((k * 13 + tint(C.getX(i))) * 13 + tint(C.getY(i))) * 13 + tint(C.getZ(i))) * 27) + (Math.round(N.getX(i)) + 1) * 9 + (Math.round(N.getY(i)) + 1) * 3 + Math.round(N.getZ(i)) + 1;
-    let n = map.get(k); if (n == null) { n = cnt.length; map.set(k, n); cnt.push(0); pos.push(0, 0, 0); nor.push(0, 0, 0); col.push(C.getX(i), C.getY(i), C.getZ(i)); si.push(S.getX(i), 0, 0, 0); }
+    let n = map.get(k); if (n == null) { n = cnt.length; map.set(k, n); cnt.push(0); if(colors)finish.push(A.uv.getX(i),A.uv.getY(i)); pos.push(0, 0, 0); nor.push(0, 0, 0); col.push(C.getX(i), C.getY(i), C.getZ(i)); si.push(S.getX(i), 0, 0, 0); }
     to[i] = n; cnt[n]++; pos[n * 3] += P.getX(i); pos[n * 3 + 1] += P.getY(i); pos[n * 3 + 2] += P.getZ(i); nor[n * 3] += N.getX(i); nor[n * 3 + 1] += N.getY(i); nor[n * 3 + 2] += N.getZ(i);
   }
   const m = cnt.length, idx = [], w = new Float32Array(m * 4);
   for (let n = 0; n < m; n++) { w[n * 4] = 1; const l = Math.hypot(nor[n * 3], nor[n * 3 + 1], nor[n * 3 + 2]) || 1; for (let j = 0; j < 3; j++) { pos[n * 3 + j] /= cnt[n]; nor[n * 3 + j] /= l; } }
   for (let i = 0; i < ix.count; i += 3) { const a = to[ix.getX(i)], b = to[ix.getX(i + 1)], c = to[ix.getX(i + 2)]; if (a !== b && b !== c && a !== c) idx.push(a, b, c); }
   const q = new THREE.BufferGeometry(), F = (n, a, s) => q.setAttribute(n, new THREE.BufferAttribute(a, s)); q.setIndex(m > 65535 ? new THREE.BufferAttribute(new Uint32Array(idx), 1) : new THREE.BufferAttribute(new Uint16Array(idx), 1));
+  if(colors)F('uv',new Float32Array(finish),2);
   F('position', new Float32Array(pos), 3); F('normal', new Float32Array(nor), 3); F('color', new Float32Array(col), 3); F('skinIndex', new Uint8Array(si), 4); F('skinWeight', w, 4); return q;
+}
+
+// The batched skin has no image texture: carry the original roughness
+// and metalness through its two UV components, including the low LOD.
+// Keep the shirt numbers on their own textured geometry.
+function comicKit(){
+  const m=rimLight(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.71}), '#afcef7');
+  const rim=m.onBeforeCompile;
+  m.onBeforeCompile=(sh,r)=>{
+    rim(sh,r);
+    sh.vertexShader='varying vec2 vKitFinish;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvKitFinish = uv;');
+    sh.fragmentShader='varying vec2 vKitFinish;\n'+sh.fragmentShader
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor = vKitFinish.x;')
+      .replace('#include <metalnessmap_fragment>','float metalnessFactor = vKitFinish.y;')
+      .replace('#include <output_fragment>',`
+        // A two-tone cool shadow, a narrow warm key and a small metal glint.
+        float keyBand = dot(normal,vec3(-.44,.78,.44));
+        float shadeBand = smoothstep(-.05,.075,keyBand);
+        float glintBand = smoothstep(.67,.75,keyBand);
+        outgoingLight *= mix(vec3(.77,.81,.94),vec3(1.055,1.04,1.02),shadeBand);
+        outgoingLight += diffuseColor.rgb * glintBand * vec3(.105,.076,.032);
+        outgoingLight += vKitFinish.y * (.33*diffuseColor.rgb + vec3(.56,.48,.31)*smoothstep(.88,.94,keyBand));
+        #include <output_fragment>`);
+  };
+  m.customProgramCacheKey=()=>'asche-comic-kit-v1';
+  return m;
 }
 
 class StreetRig {
@@ -547,11 +575,11 @@ class StreetRig {
     face.o = add(head, new T.TorusGeometry(0.02, 0.01, 8, 14), inkM, [0, -0.095, r * 0.95], [0.2, 0, 0]);
 
     hairM.dispose();
-        // Keep accessories in the same skinned draw as the kit. Under a hat
+    // Keep accessories in the same skinned draw as the kit. Under a hat
     // use cropped sides to avoid cutting the crown through long hair.
     const hat=F.hat,covered=['cap','reverse','beanie','bucket'].includes(hat);
     const hair=HAARE.build(this,covered?'buzz':F.hair,head,F,tieM,r);
-    const dark=mat('#122136'),cream=mat('#fff2c6'),gold=mat('#ffc64a'),silver=mat('#cceafa');
+    const dark=mat('#122136'),cream=mat('#fff2c6'),gold=mat('#ffc64a',{roughness:.24,metalness:.70}),silver=mat('#cceafa',{roughness:.20,metalness:.75});
     const metal=F.neck==='silver'?silver:gold;
     const piece=(parent,geometry,m,pos,rot,scale)=>{
      const obj=add(parent,geometry,m,pos,rot,scale);obj.userData.noHull=true;return obj;
@@ -648,7 +676,8 @@ class StreetRig {
           v.fromBufferAttribute(A.position, i).applyMatrix4(mw).toArray(pos, d * 3);
           v.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize().toArray(nor, d * 3);
           col[d * 3] = p.col.r * (vc ? vc.getX(i) : 1); col[d * 3 + 1] = p.col.g * (vc ? vc.getY(i) : 1); col[d * 3 + 2] = p.col.b * (vc ? vc.getZ(i) : 1);
-          if (A.uv) { uv[d * 2] = A.uv.getX(i); uv[d * 2 + 1] = A.uv.getY(i); }
+          uv[d*2]=p.m.material.roughness??.71;
+          uv[d*2+1]=p.m.material.metalness??0;
           si[d * 4] = p.bone; sw[d * 4] = 1;
         }
         for (let i = 0; i < ic; i++) { const s = flip ? (i % 3 === 1 ? i + 1 : i % 3 === 2 ? i - 1 : i) : i; idx[oi + i] = o + (gx ? gx.getX(s) : s); } /* gespiegelte Teile: Umlaufsinn drehen */
@@ -666,7 +695,7 @@ class StreetRig {
       s.frustumCulled=false;root.add(s);s.bind(skel,new T.Matrix4());
     };
     const solid=merge(parts.body),edges=merge(parts.hull);
-    put(compact?thin(solid,.018,true):solid,rimLight(new T.MeshStandardMaterial({vertexColors:true,roughness:.71}), '#afcef7'),'street-kit');
+    put(compact?thin(solid,.018,true):solid,comicKit(),'street-kit');
     put(thin(edges,compact?.026:.016,false),new T.MeshBasicMaterial({color:'#161425',side:T.BackSide}),'ink-outline');
     edges.dispose();
     // A reduced, skinned silhouette on the pitch follows each foot and arm.

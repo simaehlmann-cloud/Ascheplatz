@@ -96,6 +96,10 @@ JETZT VORBEI!|BEAT THEM NOW!
 Haken oder Trick|Cut or use a skill
 AUSGETANZT!|WRONG-FOOTED!
 PERFEKT!|PERFECT!
+Bei Grün erneut schießen|Tap shoot again on green
+Jetzt Schuss antippen!|Tap shoot now!
+ZU FRÜH|TOO EARLY
+JETZT!|NOW!
 BALL FREI!|LOOSE BALL!
 SEITLICH STELLEN!|GET ALONGSIDE!
 Ausgewogen bei Antritt, Ballführung und Kontakt.|Balanced acceleration, control and strength.

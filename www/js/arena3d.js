@@ -192,13 +192,19 @@ function billow(cine,replay,b){
   pos.array.set(base);net.flex=!!hit;
   if(hit){
    const t=clamp((cine.t-cine.impact.start)/((cine.replayTime||.95)-cine.impact.start),0,1);
-   const cx=sign*Z(b.y)/half,cy=(.36+b.z*scale)*1.2/h;
-   const amp=.59*Math.sin(PI*t)*Math.sin(PI*t);
+   const cx=sign*Z(cine.impact.y??b.y)/half,cy=(.36+(cine.impact.z??b.z)*scale)*1.2/h;
+   const amp=.24+.39*(cine.impact.force??.7);
    for(let i=0;i<base.length;i+=3){
     const u=base[i],v=base[i+1];
     if(base[i+2]>=0||v<=0||v>=1.103||Math.abs(u)>=.999)continue;
-    const d=((u-cx)*half)**2+((v-cy)*h)**2;
-    pos.array[i+2]-=amp*Math.exp(-d*.56)*Math.min(1,v*3,(1.104-v)*4,4*(1-Math.abs(u)));
+    const d=Math.hypot((u-cx)*half,(v-cy)*h/1.2);
+    // Tension reaches neighbouring knots later. The second, smaller lobe
+    // returns through the fabric. The attachments never move.
+    const age=clamp((t-.18-d*.115)/.82,0,1);
+    const pulse=Math.sin(PI*Math.pow(age,.74))+.19*Math.sin(3*PI*age);
+    const weight=Math.min(1,v*4,(1.104-v)*5,6*(1-Math.abs(u)));
+    const wake=Math.sin(PI*t)*Math.exp(-((d-4*age)**2)*3);
+    pos.array[i+2]-=amp*weight*(pulse*Math.exp(-d*d*.68)-.21*wake);
    }
   }
   pos.needsUpdate=true;
@@ -941,12 +947,37 @@ function airborne(a,act,u,p){
   spine.rotation.x+=.60*rise(.52,.75)*(1-rise(.76,1));
   return;
  }
+ // Load both knees, open the chest, then brace and roll through the
+ // landing. The contact solve below has full control at the strike.
+ if(['bicycle','plunge','volley','header'].includes(act)){
+  const set=Math.sin(PI*rise(0,.19)),brace=rise(.49,.67)*(1-rise(.74,.97));
+  const rebound=Math.sin(PI*rise(.69,.95));
+  hips.position.y-=.13*set;
+  spine.rotation.x+=.22*set+.31*rebound;
+  for(const l of a.limbs){
+   l.leg.rotation.x-=.33*set+.17*rebound;
+   l.knee.rotation.x+=.64*set+.35*rebound;
+   l.arm.rotation.x+=.78*set;
+   l.arm.rotation.z-=l.side*(.25*set+.46*brace);
+   l.elbow.rotation.x-=.64*brace;
+  }
+  if(act==='plunge'){
+   for(const l of a.limbs)l.arm.rotation.x-=1.06*brace;
+   head.rotation.x-=.21*brace;
+  }else if(act!=='header'){
+   const side=act==='bicycle'?1:-1;
+   spine.rotation.y+=side*.57*brace;
+   hips.rotation.z+=side*.30*brace;
+   a.body.position.x+=side*.17*rebound;
+   a.limbs[side===1?0:1].arm.rotation.x-=.85*brace;
+  }
+ }
  if(act==='bicycle'){
   const k=rise(.04,.41)*(1-rise(.69,.98));
   // Face away from the target. Hip inversion and the leg exchange peak at contact.
   hips.rotation.y=0;hips.rotation.x=lerp(hips.rotation.x,-1.56,k);
   a.group.rotation.y+=PI*rise(0,.27)*(1-rise(.71,1));
-  head.rotation.x=.46*k;
+  head.rotation.x=(.46+.33*rise(.47,.67))*k;
   hips.position.y=lerp(hips.position.y,.24+ .97*(1-rise(.43,.69)),k);
   a.body.position.z+=k*.06;
   return;
@@ -955,7 +986,7 @@ function airborne(a,act,u,p){
   const k=rise(.04,.4)*(1-rise(.65,.94));
   hips.rotation.x=lerp(hips.rotation.x,1.41,k);head.rotation.x=-1*k;
   hips.position.y=lerp(hips.position.y,1.51-1.22*rise(.4,.69),k);
-  a.body.position.z-=.64*k;
+  a.body.position.z-=.64*k-.30*rise(.46,.79)*(1-rise(.79,1));
   return;
  }
  if(act==='slide'){
@@ -980,13 +1011,14 @@ function airborne(a,act,u,p){
  const rising=smooth(clamp(u/.415,0,1)),landing=smooth(clamp((u-.45)/.43,0,1));
  const sideways=rising*(1-landing),snap=Math.sin(Math.PI*clamp((u-.19)/.5,0,1));
  hips.rotation.z+=1.62*sideways;
- hips.position.y=lerp(hips.position.y,1.26,sideways);
+ const drop=rise(.45,.69)*(1-rise(.71,.96));
+ hips.position.y=lerp(lerp(hips.position.y,1.26,sideways),.32,drop);
  a.limbs[1].leg.rotation.z+=snap*1.12;
  a.limbs[0].leg.rotation.z-=.85*sideways;
  head.rotation.z-=.44*sideways;
  a.body.position.x-=.40*sideways;
 }
-// Only aerial self-sets carry a contact point. Align the airborne pelvis
+// Both crosses and self-sets carry a contact point. Align the airborne pelvis
 // in the athlete's own space, leaving both physics and ring on the pitch.
 const instep=new T.Vector3(),strikePoint=new T.Vector3();
 // Plant over the support boot and solve the kicking leg in the player's
@@ -1117,14 +1149,16 @@ function groundKick(a,act,u){
  move(boot.ankle,loading?lerp(.22,-hit-bend,extend):lerp(-hit-bend,.39,sweep));
 }
 
-function meetInstep(a,p){
+function meetBall(a,p){
  const aim=p.contactAim;
  if(!aim)return;
  const t=p.actionDuration-p.actionT-aim.time;
  const w=smooth(clamp(1-Math.abs(t)/(t<0?.21:.17),0,1));
  if(!w)return;
- a.limbs[1].ankle.localToWorld(instep.set(0,-.015,.104));
- strikePoint.set(X(aim.x)-.29,.36+aim.z*scale-.16,Z(aim.y));
+ const header=p.action==='header'||p.action==='plunge';
+ if(header)a.rig.ch.J.head.localToWorld(instep.set(0,.32,.218));
+ else a.limbs[1].ankle.localToWorld(instep.set(0,-.015,.104));
+ strikePoint.set(X(aim.x)-(header?.35:.29),.36+aim.z*scale-(header?.045:.16),Z(aim.y));
  a.group.worldToLocal(instep);a.group.worldToLocal(strikePoint);
  a.body.position.addScaledVector(strikePoint.sub(instep).clampLength(0,1.35),w);
 }
@@ -1257,7 +1291,7 @@ function replayState(g){
  const c=g.cinematic,replay=c?.type==='goal'&&c.t<(c.replayTime||.95)&&c.replay?.length>5;
  if(!replay)return {replay:false,b:g.ball,players:g.players,trail:g.trail||[],scorer:c?.type==='goal'?(g.players.find(p=>p.id===c.scorer&&p.team===c.team)||g.players.find(p=>p.team===c.team&&!p.gk)):null};
  const cursor=clamp(c.t/(c.replayTime||.95),0,1)*(c.replay.length-1),index=Math.floor(cursor),t=cursor-index,l=c.replay[index],r=c.replay[Math.min(index+1,c.replay.length-1)];
- const b={...g.ball,x:lerp(l.x,r.x,t),y:lerp(l.y,r.y,t),z:lerp(l.z||0,r.z||0,t),signature:l.signature,power:l.p?1:0};
+ const b={...g.ball,x:lerp(l.x,r.x,t),y:lerp(l.y,r.y,t),z:lerp(l.z||0,r.z||0,t),timed:l.timed,signature:l.signature,power:l.p?1:0};
  const ps=g.players.map(p=>{
   const a=l.players?.find(q=>q.id===p.id),z=r.players?.find(q=>q.id===p.id);if(!a||!z)return p;
   const near=t<.5?a:z;return {...p,...near,x:lerp(a.x,z.x,t),y:lerp(a.y,z.y,t),dx:lerp(a.dx,z.dx,t),dy:lerp(a.dy,z.dy,t),run:lerp(a.run,z.run,t),actionT:a.actionSerial===z.actionSerial?lerp(a.actionT||0,z.actionT||0,t):near.actionT,visualSpeed:Math.hypot(z.x-a.x,z.y-a.y)*60};
@@ -1423,7 +1457,7 @@ function draw(g){
     a.rig.ch.J.hips.position.y=lerp(a.rig.ch.J.hips.position.y,.445,k);
     a.body.position.z+=.81*smooth(clamp((t-.46)/.72,0,1));
    }
-   if(actionT>0&&!celebrating){airborne(a,act,phase,p);meetInstep(a,p)}
+   if(actionT>0&&!celebrating){airborne(a,act,phase,p)}
    if(actionT>0&&!celebrating&&footSkills.has(act)&&(replay||b.owner===p.id))skillLegs(a,p,b,phase);
    if(!cine&&!actionT&&!p.gk&&!p.guard&&moveRate>.18&&!p.trap&&Number.isFinite(p.run))runningFeet(a,p,moveRate);
    if(!cine&&act==='dive'&&p.dive&&actionT>0){
@@ -1476,8 +1510,23 @@ function draw(g){
    if(!cine&&moveRate>.60&&g.cfg.field!=='hall'&&(g.cfg.field==='ash'||moveRate>.91)){
     for(let i=0;i<3;i++){const q=(g.elapsed*3.5+i/3+p.id*.19)%1,d=.45+1.24*q,spread=(i-1)*.27;mote(X(p.x)-Math.sin(heading)*d+Math.cos(heading)*spread,.09+.35*q,Z(p.y)-Math.cos(heading)*d-Math.sin(heading)*spread,.12+.17*q,g.cfg.field==='ash'?0xd69d76:0x9ca78b,0,heading,1.35)}
    }
-   a.contact.material.opacity=.62/(1+Math.max(0,a.body.position.y)*4);
-   a.ring.visible=!cine;a.ring.material.opacity=p.id===g.active?.95:.40;a.ring.scale.setScalar(p.id===g.active?1.18:.81);a.marker.visible=!cine&&p.id===g.active&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
+   const aerial=actionT>0&&!celebrating&&['bicycle','volley','plunge','header'].includes(act);
+   if(aerial){
+    meetBall(a,p);
+    const k=clamp((phase-.65)/.29,0,1);
+    if(k>0&&k<1&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+     const shade={grass:0xa9d655,ash:0xff9a55,hall:0x9feef3,cage:0xffdb73}[g.cfg.field];
+     for(let j=0;j<10;j++){
+      const angle=j*2.4,r=.51+k*(.8+.28*(j%4));
+      mote(X(p.x)+r*Math.sin(angle),.07+(.13+.09*(j%4))*Math.sin(PI*k),Z(p.y)+r*Math.cos(angle),
+       (act==='header'?.05:.102)*(1-k),shade,angle,angle+k*4,2.4);
+     }
+    }
+   }
+   const elevation=Math.max(0,a.body.position.y+(aerial?a.rig.ch.J.hips.position.y-.8:0));
+   a.contact.material.opacity=.62/(1+elevation*3);
+   a.contact.scale.set(1+.36*elevation,.76+.21*elevation,1);
+   a.ring.visible=!cine;a.ring.material.opacity=p.id===g.active?.95:.40;a.ring.scale.setScalar(p.id===g.active?1.18:.81);a.marker.visible=!cine&&p.id===g.active&&!aerial&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
   }
   for(let i=0;i<cones.length;i++)cones[i].halo.visible=i===g.drillCount;if(tackleRing){const opponent=g.players.find(p=>p.team===1),me=g.players.find(p=>p.team===0);tackleRing.visible=!!opponent&&!g.done&&!g.tackleReset;if(opponent&&me){tackleRing.position.set(X(opponent.x),.06,Z(opponent.y));const d=(g.drillCount%2===0?54+(me.stats[2]-40)*.47:33+(me.stats[2]-40)*.24)*scale;tackleRing.scale.setScalar(d)}}
   ball.visible=!celebrating;shadow.visible=!celebrating;
@@ -1485,6 +1534,15 @@ function draw(g){
   ball.userData.prev={x:b.x,y:b.y};shadow.position.set(X(b.x),.04,Z(b.y));shadow.material.opacity=.76/(1+height*.66);shadow.scale.setScalar(1+height*.13);halo.position.copy(ball.position);const charged=!cine&&b.owner===g.active&&(g.renderCharge||0)>.25;halo.visible=(b.power>0||charged)&&!celebrating;halo.material.color.setHex(b.power>0||g.power>=90?0xf8ff75:0x64e9d8);halo.material.opacity=b.power>0?.23:charged?.13:0;halo.scale.setScalar(1+Math.sin(g.elapsed*23)*.16+(charged?g.renderCharge*.28:0));
   // Comic bursts live in world space, shrinking away at the contact point.
   const beat=g.accent;
+  const turbo=replay?b.timed:b.delivery?.timed;
+  // A contracting ring and the button share the exact same contact window.
+  const lift=!cine&&b.delivery?.self?b.delivery:null;
+  if(lift&&lift.timing!=='early'&&fx.ringN<12){
+   const radius=.56+.72*(lift.remaining/lift.ticks);
+   const color=lift.timing==='perfect'?0xff4789:lift.remaining<=lift.window?0x50ff85:0xffc658;
+   const rot=camera.rotation;
+   instance(fx.rings,fx.ringN++,X(b.x),height,Z(b.y),radius,radius,1,rot.x,rot.y,rot.z,color);
+  }
   if(!cine&&!g.out&&beat&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
    const u=(g.elapsed-beat.at)/beat.life;
    if(u>=0&&u<1){
@@ -1492,6 +1550,13 @@ function draw(g){
     const color=skill?0x64ffec:save?0x88cfff:beat.kind==='power'?(shotColors[b.delivery?.signature]||0xff8e3b):0xffe256;
     const x=X(skill?b.x:beat.x),z=Z(skill?b.y:beat.y);
     const y=skill?height:.36+beat.z*scale;
+    if(beat.kind==='turbo'&&u<.72&&fx.rayN<11){
+     const rot=camera.rotation,size=.64+1.6*Math.sin(PI*Math.sqrt(u/.72));
+     for(const layer of [0,1]){
+      const r=size*(layer?.71:1);
+      instance(fx.rays,fx.rayN++,x,y,z,r,r,1,rot.x,rot.y,rot.z+layer*.314+u*.44,layer?0xfffb81:0xff3279);
+     }
+    }
     const n=skill?7:13;
     for(let i=0;i<n;i++){
      const a=PI*2*i/n+u*(skill?beat.side*2.7:.34),r=(skill?.55:.42)+u*(skill?.34:1.89);
@@ -1508,7 +1573,7 @@ function draw(g){
    }
   }
   const pts=celebrating||(!replay&&b.owner!=null)?[]:[...trailData.slice(-14),b];const hot=b.power>0||trailData.some(a=>a.p);
-  ribbon(fx.outer,pts,hot?.53:.105,hot?(shotColors[b.signature||b.delivery?.signature]||0xff8b46):0xf0f6d5,hot?.82:.35);ribbon(fx.inner,pts,hot?.24:.048,hot?(b.signature||b.delivery?.signature?0xffffef:0xfff66e):0xffffff,hot?.95:.75);
+  ribbon(fx.outer,pts,hot?.53:.105,hot?(turbo?0xff2974:shotColors[b.signature||b.delivery?.signature]||0xff8b46):0xf0f6d5,hot?.82:.35);ribbon(fx.inner,pts,hot?.24:.048,hot?(b.signature||b.delivery?.signature?0xffffef:0xfff66e):0xffffff,hot?.95:.75);
   for(const e of (g.particles||[]).slice(0,32))mote(X(e.x),.15+Math.min(.5,e.t),Z(e.y),.075+.13*(1-clamp(e.t,0,1)),0xd7ac7c);
   const delivery=b.delivery;
   if(!cine&&delivery?.kind==='cross'){
@@ -1765,6 +1830,10 @@ function draw(g){
    let extent=1;camera.fov=42;camera.updateProjectionMatrix();
    for(const x of [bounds.l-30,bounds.r+30])for(const y of [bounds.t,bounds.b]){const v=new T.Vector3(X(x),0,Z(y)).project(camera);extent=Math.max(extent,Math.abs(v.x)*1.035,Math.abs(v.y)*1.035)}
    wantFov=clamp(2*Math.atan(Math.tan(42*PI/360)*extent)*180/PI,42,85);
+  }
+  if(mode==='play'&&g.chase&&beat?.kind==='turbo'&&!g.out&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+   const k=clamp((g.elapsed-beat.at)/.30,0,1);
+   wantFov+=3.8*Math.sin(PI*Math.sqrt(k));
   }
   camera.fov=wantFov;camera.updateProjectionMatrix();present(cut,resized);return true;
  }catch(e){console.warn('Render fallback:',e.message);ready=false;container.classList.remove('ready');return false}

@@ -343,6 +343,22 @@ assert(await mp.evaluate(()=>{
  return Arena3D.ready&&me.action==='vcut'&&rect('chain').width>0&&rect('chain').right<=innerWidth&&rect('chain').left>rect('toast').right&&rect('shoot').right<=rect('skills').left;
 }),'mobile V-cut with a single pointer, visible chain and no overlap');
 await mp.screenshot({path:path.join(__dirname,'chain-mobile.png')});
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=false;
+ document.getElementById('shoot').click();
+ for(let i=0;i<96&&g.ball.delivery?.remaining!==9;i++){q.step(1/60);if(i%6===0)q.render()}
+ g.paused=true;q.render();
+ return Arena3D.ready&&g.ball.delivery?.self&&document.getElementById('shoot').textContent==='JETZT!';
+}),'second tap cue appears during the self-set');
+await mp.screenshot({path:path.join(__dirname,'timing-mobile.png')});
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=false;
+ document.getElementById('shoot').click();
+ for(let i=0;i<12;i++){q.step(1/60);q.render()}
+ g.paused=true;q.render();
+ return Arena3D.ready&&g.ball.delivery?.timed&&g.shotCount===1;
+}),'perfect tap drives a single boosted volley');
+await mp.screenshot({path:path.join(__dirname,'turbo-mobile.png')});
 // A continuous rotation should only fire once. Keep-ups require a steady
 // hold instead, and a shot at the top of the bounce arms a real air strike.
 for(const gesture of ['roulette','juggle']){

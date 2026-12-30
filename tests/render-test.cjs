@@ -48,6 +48,14 @@ let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,
   assert(gap>.24&&gap<.44,act+' instep at ball surface '+gap);
   p.contactAim=null;
  }
+ for(const [act,duration,lead] of [['header',.62,16],['plunge',.94,22]]){
+  Object.assign(p,{action:act,actionDuration:duration,actionT:duration-lead/60,actionDx:1,actionDy:0,contactAim:{x:p.x,y:p.y,z:65,time:lead/60}});
+  match.elapsed+=.1;assert(a.draw(match));
+  const head=body().getObjectByName('spine').children.find(o=>Math.abs(o.position.y-.54)<.002);
+  const gap=head.localToWorld(new T.Vector3(0,.32,.218)).distanceTo(new T.Vector3((p.x-500)*.045,.36+65*.045,0));
+  assert(Math.abs(gap-.353)<.02,act+' forehead meets the ball '+gap);
+  p.contactAim=null;
+ }
  p.actionT=0;match.elapsed+=1/60;assert(a.draw(match));assert.equal(fxR().count,0,'impact cleared after action');let meshAfter=0;scene.traverse(o=>{if(o.isMesh)meshAfter++});assert.equal(meshAfter,meshCount,'GPU mesh pool reused');
  const snapshot=JSON.stringify(match.players);match.cinematic={type:'goal',team:0,t:.475,duration:1.85,x:935,scorer:0,replay:Array.from({length:7},(_,i)=>({x:700+i*20,y:280,z:i,p:true,players:[{...p,x:500+i*10,y:290},{...q,x:850-i*6,y:330}]}))};
  match.elapsed+=1/60;assert(a.draw(match));assert(Math.abs(scene.getObjectByName('player-0').position.x-(530-500)*.045)<.01,'replay interpolates player history');assert(Math.abs(scene.getObjectByName('match-ball').position.x-(760-500)*.045)<.01,'replay interpolates ball');assert.equal(JSON.stringify(match.players),snapshot,'renderer never mutates simulation players');
@@ -117,7 +125,13 @@ let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,
  const net=scene.children.flatMap(n=>n.children).find(n=>n.name==='goal-frame'&&n.position.x>0).getObjectByName('goal-net');
  const xyz=net.geometry.attributes.position.array,rest=xyz.slice();
  m.cinematic={type:'goal',team:0,scorer:0,t:.85,impact:{start:.75},replay:Array.from({length:15},()=>({x:1267,y:309,z:3}))};
+ m.cinematic.impact.force=.26;
  assert(a.draw(m));assert.notDeepEqual(xyz,rest,'cords respond to a strike');
+ const bulge=()=>Math.max(...xyz.map((v,i)=>Math.abs(v-rest[i])));
+ const tap=bulge();m.cinematic.impact.force=1;assert(a.draw(m));
+ assert(bulge()>1.4*tap,'a hard shot pushes the net further');
+ for(let i=0;i<xyz.length;i+=3)if(rest[i+1]===0||Math.abs(rest[i])>=.999)
+  assert.equal(xyz[i+2],rest[i+2],'frame attachments remain fixed');
  assert.equal(scene.getObjectByName('aim-dots').count,0);
  q.x=p.x+22;q.y=p.y+100;m.cinematic.t=1.15;
  assert(a.draw(m));assert.deepEqual(xyz,rest);
@@ -273,6 +287,12 @@ a.end();
   const kit={...look,type,body,hat:['beanie','bucket','reverse'][i],neck:'gold',ears:'hoops',hair:'#f6cd65'};
   assert(a.preview(kit));
   const obj=scene.getObjectByName('street-kit');
+  const uv=obj.geometry.attributes.uv;
+  assert.equal(uv.count,obj.geometry.attributes.position.count);
+  assert(uv.array.some((v,i)=>i%2===1&&v>.6),'jewellery retains its metal finish');
+  const sh={...T.ShaderLib.standard,uniforms:{}};
+  obj.material.onBeforeCompile(sh);
+  assert(sh.vertexShader.includes('vKitFinish = uv;')&&sh.fragmentShader.includes('metalnessFactor = vKitFinish.y;'),'material channels linked');
   const root=obj.skeleton.bones[0];root.updateWorldMatrix(true,true);
   const height=obj.skeleton.bones[13].getWorldPosition(new T.Vector3()).y;
   result.push([height,obj.skeleton.bones[8].scale.x,lastCamera.position.z]);
