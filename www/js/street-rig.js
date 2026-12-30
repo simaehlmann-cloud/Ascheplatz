@@ -621,7 +621,7 @@ function crowd(parent,field,shirt,provided){
   if(goal&&last!==goal)mood.react(goal.team?'gast':'heim',2.2);
   if(!goal&&g.message==='ALUMINIUM!'&&g.msgTime>0&&mood.k!=='knapp')mood.react('knapp',.8);
   last=goal;mood.step(dt);
-  hype.value=goal?.92:g.powerFlash>0?.6:.10+.06*Math.sin(g.elapsed*2);
+  hype.value=goal?.92:g.applause>g.elapsed?.68:g.powerFlash>0?.6:.10+.06*Math.sin(g.elapsed*2);
  };
 }
 function prop(key,parent,x,y,z,scale=1,yaw=0){

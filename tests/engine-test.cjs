@@ -175,7 +175,7 @@ for(const difficulty of [0,1,2]){
 // Test the previously hidden action in the default quick-play controls.
 for(const control of ['simple','pro']){
  q.startGame({...base,control});g=q.game;g.restart=0;q.render();
- check(!node('trick').hidden&&node('trick').textContent==='TRICK','3+1 skill button '+control);
+ check(node('trick').hidden===(control==='pro')&&node('trick').textContent==='TRICK','3+1 skill button '+control);
  q.give(g.players[4]);q.render();
  check(node('trick').textContent==='REMPELN'&&node('pass').textContent==='WECHSEL','separate defensive actions');
  q.endGame();
@@ -546,5 +546,51 @@ check(slides.hall>slides.grass&&slides.grass>slides.cage&&slides.cage>slides.ash
  const [a,b]=g.players;q.give(b);Object.assign(b,{x:a.x-31,y:a.y,protect:0});
  code('keys.w=true');g.chase=true;q.slide(a);ticks11(4);
  check(g.ball.owner===b.id,'cannot slide through the back of the boot');q.endGame();
+}
+// Both touchlines, either last touch, all four aerial options.
+for(const field of ['grass','ash'])for(const side of [-1,1])for(const finish of ['header','plunge','volley','bicycle','short','ai']){
+ q.startGame({...base,field});g=q.game;g.restart=0;
+ const b=g.ball,ai=finish==='ai';
+ Object.assign(b,{owner:null,x:g.bounds.r-333,y:side<0?g.bounds.t+1:g.bounds.b-1,vx:0,vy:side*190,last:ai?0:10});
+ q.step(1/60);
+ const clock=g.time,r=g.throwIn;
+ check(r?.team===Number(ai)&&r.side===side&&b.z>50,'correct throw and raised ball');
+ ticks11(16);q.render();
+ check(g.time===clock&&b.owner===r.id&&node('trick').hidden,'throw-in stops the game clock');
+ if(ai){ticks11(80);check(!g.throwIn&&b.delivery?.thrown,'AI throws automatically');q.endGame();continue}
+ check(node('pass').textContent==='FLANKE'&&node('shoot').textContent==='KURZ','restart controls');
+ if(finish==='short')code('charge()');else code('passDown()');
+ ticks11(27);
+ check(!g.throwIn&&b.delivery?.thrown,'released from hands');
+ if(finish==='short'){
+  for(let i=0;i<60&&b.owner===null;i++)q.step(1/60);
+  check(b.owner===r.near,'short throw to feet');
+ }else{
+  code("requestFinish('"+finish+"')");
+  for(let i=0;i<120&&b.delivery?.kind==='cross';i++)q.step(1/60);
+  check(g.shotCount===1&&b.last===r.far&&g.players.find(p=>p.id===r.far).action===finish,'throw to '+finish);
+ }
+ q.endGame();
+}
+for(const field of ['hall','cage'])for(const side of [-1,1])for(const gap of [26,101,220]){
+ q.startGame({...base,format:'duel',field});g=q.game;g.restart=0;g.chase=false;
+ const [p,r]=g.players;r.x=g.bounds.r-28;r.stun=8;
+ p.y=side<0?g.bounds.t+gap:g.bounds.b-gap;
+ code('keys.'+(side>0?'s':'w')+'=true');q.render();
+ check(node('pass').textContent==='BANDE','signal the board lane');q.passAction();
+ for(let i=0;i<118&&g.ball.owner===null;i++)q.step(1/60);
+ check(g.boardFlash&&g.power===18&&g.ball.owner===p.id&&!g.throwIn,'bank return '+field+' '+gap);
+ q.endGame();
+}
+for(const field of ['hall','cage','grass','ash'])for(const duration of [0,.10,.27,'wall']){
+ if(duration==='wall'&&!['hall','cage'].includes(field))continue;
+ q.startGame({...base,format:'duel',field});g=q.game;g.restart=0;g.chase=false;
+ Object.assign(g.players[1],{x:g.bounds.r-28,y:152,stun:8});
+ if(duration==='wall')code('keys.shift=keys.s=true');else code('hold='+duration);
+ q.shotAction();for(let i=0;i<190&&!g.cinematic&&g.ball.owner===null;i++)q.step(1/60);
+ if(duration==='wall')check(g.boardFlash&&g.score[0]===1,'directed bank shot');
+ else if(duration<.2)check(!g.score[0]&&g.ball.x<g.bounds.r-28,'tap does not score from midfield');
+ else check(g.score[0]===1,'placed shot into empty net');
+ q.endGame();
 }
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

@@ -1,7 +1,15 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.12.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.13.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
-Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Kurze Soundeffekte entstehen lokal.
+Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Street-Update 0.13.0
+
+- Im 3+1 auf Rasen und Asche erhält das Team, das den Ball zuletzt nicht berührt hat, einen Einwurf an der Seitenlinie. FLANKE (X) wirft hoch, KURZ (Leertaste) zum nahen Mitspieler. Am Flügel im letzten Drittel genügt ein Tipp auf FLANKE. In der Mitte PASS halten.
+- In Halle und Käfig im 1 gegen 1 zur Bande lenken und BANDE (X) für den Selbstpass antippen. Sprint + Schuss zur Bande für den indirekten Abschluss. Der kurze Schuss reicht für den Nahbereich. Aus der Distanz etwa eine Viertelsekunde laden und sauber stehen.
+- Bei zwei Sticks übernimmt der rechte Stick Tricks und Luftabschlüsse. In der Abwehr bleibt Block oder Rempeln erreichbar.
+- Grafik im Menü wählen. Direkt nutzt Kantenglättung über den WebGL-Kontext und Materialkarten für den Untergrund. Kino ergänzt auf Geräten mit WebGL 2 und Float-Farbpuffern ein prozedurales HDR-Panorama, gefilterte Umgebungsreflexionen, zeitliche Kantenglättung, kamerabasierte Bewegungsunschärfe und Bloom. Auto reduziert bei anhaltend niedriger Bildrate die Nachbearbeitung. Reduzierte Bewegung deaktiviert Kamerawischen und temporale Abtastung.
+- Die Musik lässt sich im Menü und in der Pause separat schalten. Der Ton-Schalter im Menü steuert alle Klänge. Die vier Audioclips in `www/js/soundbank.js` wurden für das Spiel erzeugt und lokal bearbeitet.
 
 ## Torwart, Zweikämpfe und Spieltempo in 0.12.0
 
@@ -46,10 +54,10 @@ Alle vier Plätze sind größer. Das Grundtempo außerhalb des Trainings ist um 
 
 ## Straßenfußball und Zweikämpfe
 
-- **Trick** ist in jeder Partie in beiden Steuerungsmodi verfügbar. Stick nach vorn und Trick tunnelt einen nahen Gegner in Laufrichtung. Seitliches Ausweichen löst den Übersteiger aus, Zurückziehen den Sohlenzieher.
+- **Trick** ist bei einfacher Steuerung als Taste verfügbar. Stick nach vorn und Trick tunnelt einen nahen Gegner in Laufrichtung. Seitliches Ausweichen löst den Übersteiger aus, Zurückziehen den Sohlenzieher.
 - In beiden Formaten warten Spieluhr und KI beim eigenen Anstoß nach der Kamerafahrt auf die erste Bewegung oder Aktion. Das gilt auch nach Gegentoren.
 - **1 gegen 1** beginnt auf Abstand. Die KI stellt den Weg zum Tor zu. Wer unter Druck gerät, kann sich herausdrehen oder den Körper zwischen Ball und Gegner bringen. Nach einem Ballverlust Sprint („Jagen“) ohne Richtung halten, um den Gegner zu stellen. „Block“ deckt kurz mehr Raum ab, „Rempeln“ holt den Ball im direkten Kontakt. Die KI kündigt ihren Schuss an.
-- **3+1** hat eine eigene Taste für Trick und Rempeln neben dem Pass. Pass kurz antippen für ein flaches Zuspiel oder 0,32 Sekunden halten für die Flanke. Während des Fluges wählt die Schusstaste einen Kopfball und die Tricktaste einen Seitfallzieher. Ohne Abschluss versucht der Empfänger die Flanke zu kontrollieren.
+- **3+1** hat bei einfacher Steuerung eine Taste für Trick und Rempeln neben dem Pass. Pass kurz antippen für ein flaches Zuspiel oder 0,32 Sekunden halten für die Flanke. Während des Fluges wählt die Schusstaste einen Kopfball und die Tricktaste einen Seitfallzieher. Ohne Abschluss versucht der Empfänger die Flanke zu kontrollieren.
 - Im Torblick kommt die Kamera für Finten näher und zieht sich in der Abwehr zurück. Das Viertel um den Platz hat einen Förderturm, beleuchtete Fenster, Wimpel und einen eigenen Himmel je nach Platz.
 
 ## 3D-Match und Bedienung
@@ -104,7 +112,7 @@ Die Übungen nutzen weiterhin 870 × 488 Einheiten. Bei fehlendem WebGL steht ei
 node tests/serve.cjs
 # http://127.0.0.1:8765 im Browser öffnen
 ```
-Touch: Stick, Sprint, Pass/Wechsel, Schuss/Grätsche; Pro: zusätzlicher Trick-/Rempelknopf.
+Touch: Stick, Sprint, Pass/Wechsel, Schuss/Grätsche; Pro mit zweitem Stick für Tricks.
 Tastatur: WASD/Pfeile, Leertaste, X, C, Shift, P/Escape. Querformat empfohlen.
 DE/EN direkt im Hauptmenü. Die Browserfassung bietet unbegrenzte Tests und eine reine Demo-Freischaltung ohne Geld. Die App lädt keine Internet-Ressourcen.
 

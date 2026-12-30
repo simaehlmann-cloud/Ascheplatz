@@ -20,7 +20,7 @@ Ruhig · 72 %|Relaxed · 72 %
 Klassisch · 100 %|Classic · 100 %
 SPRUNGPARADE!|JUMP SAVE!
 GEBLOCKT!|BLOCKED!
-Bei der Schusswarnung zwischen Ball und Tor laufen. BLOCK antippen und den linken Stick loslassen, um die Schusslinie zu decken.|When the shot warning appears, get between the ball and the goal. Tap BLOCK and release the left stick to cover the shot lane.
+Kurz tippen für den Nahschuss. Für einen flachen Distanzschuss etwa eine Viertelsekunde halten. Zur Bande lenken und BANDE für einen Selbstpass drücken. Mit Sprint + Schuss über die Bande schießen. Bei Schusswarnung BLOCK drücken und den linken Stick loslassen.|Tap to shoot up close. Hold for a quarter second for a low shot from distance. Aim at a board and press BOARD to pass to yourself or sprint + shoot to bank a shot. When warned, tap BLOCK and release the left stick.
 TRICK WECHSELN!|SWITCH SKILLS!
 TRICK +|SKILL +
 TRICK / SCHUSS|SKILL / SHOOT
@@ -63,7 +63,7 @@ Kopf oder Volley?|Header or volley?
 PASS & LAUF!|GIVE AND GO!
 DOPPELPASS!|ONE-TWO!
 ZURÜCK|RETURN
-Pass halten für eine Flanke. Dann Kopf, Flugkopf, Volley oder Fallrück drücken. Sprint + Pass startet den Doppelpass. Erneut drücken für den Rückball.|Hold pass to cross. Choose a header, diving header, scissor kick or bicycle kick. Sprint + pass starts a one-two. Press again to return the ball.
+Einwurf mit FLANKE oder KURZ. Am Flügel wird PASS zur FLANKE, sonst PASS halten. Im Flug den Abschluss wählen. Sprint + Pass startet den Doppelpass.|Throw in with CROSS or SHORT. On the wing, PASS becomes CROSS. Elsewhere hold PASS. Choose a finish in the air. Sprint + pass for a one-two.
 Trick mit Stick nach vorn für einen Tunnel, seitlich für einen Übersteiger, zurück für einen Sohlenzieher.|Press skill with the stick forward for a nutmeg, sideways for a stepover or backwards for a drag back.
 MAUER! Neuer Versuch|BLOCKED! Try again
 Neuer Versuch|Try again
@@ -324,6 +324,20 @@ Sprache|Language
 Spiel pausieren|Pause match
 Virtueller Steuerknüppel|Virtual joystick
 Hauptmenü|Main menu
+Musik|Music
+Grafik|Graphics
+Kino|Cinema
+Direkt|Direct
+BANDE & LAUF!|WALL RUN!
+BANDENSCHUSS!|BANK SHOT!
+EINWURF · KI|AI THROW-IN
+EINWURF|THROW-IN
+KURZ|SHORT
+Hoch oder kurz?|Long or short?
+R ← → Seitfallzieher|R ← → Scissor kick
+Kurz · wenig Kraft|Tap · low power
+Flach · präzise|Low · accurate
+Hoher Schuss|Lofted shot
 Ton|Sound
 Ein|On
 Aus|Off
