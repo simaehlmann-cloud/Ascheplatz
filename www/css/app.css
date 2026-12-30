@@ -359,3 +359,9 @@ body:has(#play:not([hidden])){
  #chain:not([hidden]),#chain.maxed #chainCount{animation:chain-pop .18s ease-out}
  @keyframes chain-pop{from{scale:1.15}to{scale:1}}
 }
+
+#paceRow:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-weight:900;color:var(--lime)}
+#pauseTempo{width:auto;max-width:100%;font-size:14px;min-height:38px;padding:5px 8px}
+#tempo,#formation{max-width:100%}
+.matchstart .formgrid>div{min-width:0}
+@media(max-width:480px){.matchstart .section.formgrid{grid-template-columns:1fr}}

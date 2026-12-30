@@ -121,10 +121,36 @@ assert(await page.evaluate(()=>{
  return keeper.action==='dive'&&g.ball.last===keeper.id&&g.ball.vx<0&&window.Arena3D.ready;
 }),'real keeper parry');
 await page.screenshot({path:path.join(__dirname,'dive.png')});await page.evaluate(()=>AscheplatzQA.endGame());
+// Real GPU paths for a rising save, a low dive and a running slide.
+for(const [loft,side,type] of [[206,0,'rise'],[0,-49,'low'],[197,49,'fly']]){
+ assert(await page.evaluate(({loft,side,type})=>{
+  const q=AscheplatzQA;q.startGame({format:'team',field:'cage',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
+  const g=q.game;g.cinematic=null;g.restart=0;
+  const keeper=g.players.find(u=>u.gk&&u.team===1),p=g.players[0];
+  for(const u of g.players)if(!u.gk)u.y=120;
+  Object.assign(p,{x:keeper.x-262,y:309});q.give(p);q.release(p,262,side,618,false,'shot',loft);
+  for(let i=0;i<32&&g.ball.last===p.id;i++){q.step(1/60);if(i%3===0)q.render()}
+  g.paused=true;q.render();
+  return keeper.dive?.type===type&&g.ball.last===keeper.id&&g.ball.vx<0&&window.Arena3D.ready;
+ },{loft,side,type}),'controlled dive '+type);
+ await page.screenshot({path:path.join(__dirname,'keeper-'+type+'.png')});
+ await page.evaluate(()=>AscheplatzQA.endGame());
+}
+assert(await page.evaluate(()=>{
+ const q=AscheplatzQA;q.startGame({format:'duel',field:'ash',difficulty:1,seconds:90,control:'pro'});
+ const g=q.game;g.cinematic=null;g.restart=0;
+ const [p,o]=g.players;q.give(o);Object.assign(o,{x:p.x+132,y:p.y+18,protect:0});
+ p.vx=205;q.slide(p);
+ for(let i=0;i<14;i++){q.step(1/60);if(i%3===0)q.render()}
+ g.paused=true;q.render();
+ return p.action==='slide'&&p.x>540&&Arena3D.ready;
+}),'sliding boot and ground trail');
+await page.screenshot({path:path.join(__dirname,'running-slide.png')});await page.evaluate(()=>AscheplatzQA.endGame());
+
 await page.evaluate(()=>{
  const q=AscheplatzQA;q.startGame({format:'duel',field:'cage',difficulty:1,seconds:90,control:'simple',tactic:'balanced',formation:'triangle'});
  const g=q.game;g.cinematic=null;g.restart=0;
- for(let i=0;i<400&&!g.duel.wind;i++)q.step(1/60);
+ for(let i=0;i<570&&!g.duel.wind;i++)q.step(1/60);
  for(let i=0;i<12;i++){q.step(1/60);q.render()}
  g.paused=true;q.render();
 });
@@ -212,7 +238,11 @@ await mp.tap('#cameraView');
 assert.equal(await mp.evaluate(()=>AscheplatzQA.game.chase),false);
 await mp.screenshot({path:path.join(__dirname,'mobile-side.png')});
 await mp.tap('#cameraView');assert.equal(await mp.evaluate(()=>AscheplatzQA.game.chase),true);
-await mp.tap('#pause');await mp.screenshot({path:path.join(__dirname,'mobile-pause.png')});await mp.tap('#resume');await ready(mp);
+await mp.tap('#pause');
+assert.equal(await mp.inputValue('#pauseTempo'),'street');
+await mp.selectOption('#pauseTempo','relaxed');
+assert(await mp.evaluate(()=>AscheplatzQA.game.cfg.tempo==='relaxed'&&document.getElementById('tempo').value==='relaxed'));
+await mp.screenshot({path:path.join(__dirname,'mobile-pause.png')});await mp.tap('#resume');await ready(mp);
 assert(await mp.evaluate(()=>AscheplatzQA.game.awaitKick&&AscheplatzQA.game.time===90&&AscheplatzQA.game.ball.owner===0),'camera changes and pause leave the 3+1 kickoff untouched');
 const box=await mp.locator('#stick').boundingBox();const mobileBefore=await mp.evaluate(()=>AscheplatzQA.game.players[0].x);await mp.mouse.move(box.x+box.width/2,box.y+5);await mp.mouse.down();try{await mp.waitForFunction(x=>AscheplatzQA.game.players[0].x>x+20,mobileBefore,{timeout:15000,polling:100})}finally{await mp.mouse.up()}await mp.setViewportSize({width:844,height:390});await mp.waitForFunction(()=>window.Arena3D.ready&&document.querySelector('#webgl canvas').width>document.querySelector('#webgl canvas').height);
 assert(!(await mp.locator('#radar').isVisible()));await mp.screenshot({path:path.join(__dirname,'mobile-landscape.png')});assert(await mp.evaluate(()=>{const r=document.getElementById('shoot').getBoundingClientRect();const b=document.getElementById('shoot');const c=document.createElement('canvas').getContext('2d'),style=getComputedStyle(b);c.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&Math.ceil(c.measureText('GRÄTSCHE').width)<=b.clientWidth-4}),'landscape controls visible');for(const [width,height] of [[844,390],[320,640],[390,844]]){

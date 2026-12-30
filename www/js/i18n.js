@@ -15,6 +15,12 @@ Seite|Side
 Torblick|Goal view
 Tippe auf freie Fläche zum Laufen, auf einen Mitspieler zum Passen oder Wechseln und ins gegnerische Tor zum Schießen.|Tap open space to run, a teammate to pass or switch, or the opposing goal to shoot.
 Gegner mit TRICK ausspielen. Noch einmal TRICK für ×2, dann SCHUSS antippen für einen Seitfallzieher. Bei ×3 wird daraus ein Fallrückzieher. Schuss halten lädt wie gewohnt. Pro-Stick mit Rückkehr zur Mitte · ↓ dann ← oder → für den V-Cut, ← dann → oder umgekehrt für den Doppel-Elastico.|Beat a defender with SKILL. Press SKILL again for ×2, then tap SHOOT for a scissor kick. At ×3 you get a bicycle kick. Hold to charge a regular shot. Return the right stick to centre between flicks. ↓ then ← or → for a V-cut, ← then → or vice versa for a double elastico.
+Spieltempo|Game speed
+Ruhig · 72 %|Relaxed · 72 %
+Klassisch · 100 %|Classic · 100 %
+ÜBER KOPF!|OVERHEAD SAVE!
+GEBLOCKT!|BLOCKED!
+Bei der Schusswarnung zwischen Ball und Tor laufen. BLOCK antippen und den linken Stick loslassen, um die Schusslinie zu decken.|When the shot warning appears, get between the ball and the goal. Tap BLOCK and release the left stick to cover the shot lane.
 TRICK WECHSELN!|SWITCH SKILLS!
 TRICK +|SKILL +
 TRICK / SCHUSS|SKILL / SHOOT
@@ -58,7 +64,6 @@ PASS & LAUF!|GIVE AND GO!
 DOPPELPASS!|ONE-TWO!
 ZURÜCK|RETURN
 Pass halten für eine Flanke. Dann Kopf, Flugkopf, Volley oder Fallrück drücken. Sprint + Pass startet den Doppelpass. Erneut drücken für den Rückball.|Hold pass to cross. Choose a header, diving header, scissor kick or bicycle kick. Sprint + pass starts a one-two. Press again to return the ball.
-Jagen halten und den Stick loslassen, um den Gegner zu stellen. Block wehrt Schüsse ab. Mit Rempeln holst du den Ball zurück.|Hold chase and release the stick to close down your opponent. Block stops shots. Bump to win the ball.
 Trick mit Stick nach vorn für einen Tunnel, seitlich für einen Übersteiger, zurück für einen Sohlenzieher.|Press skill with the stick forward for a nutmeg, sideways for a stepover or backwards for a drag back.
 MAUER! Neuer Versuch|BLOCKED! Try again
 Neuer Versuch|Try again

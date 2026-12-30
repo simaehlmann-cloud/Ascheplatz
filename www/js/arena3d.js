@@ -562,6 +562,8 @@ function applyPose(a,v){
 }
 // For a scissor kick pivot around the pelvis, not the planted boot.
 // The free leg rises first and the kicking foot meets the descending ball at 21/60s.
+const glove=new T.Vector3(),armDown=new T.Vector3(0,-1,0),axisX=new T.Vector3(1,0,0);
+const aimQuat=new T.Quaternion(),bendQuat=new T.Quaternion();
 function airborne(a,act,u,p){
  const {hips,spine,head}=a.rig.ch.J;
  const rise=(from,to)=>smooth(clamp((u-from)/(to-from),0,1));
@@ -580,17 +582,43 @@ function airborne(a,act,u,p){
  if(act==='scoop')head.rotation.x-=.68*u;
  if(act==='rainbow')head.rotation.x-=.8*Math.sin(PI*u);
  if(act==='dive'&&p.dive){
-  const d=p.dive,t=p.actionDuration*u,flight=clamp(t/d.flight,0,1);
-  const land=clamp((t-d.flight)/.31,0,1),stand=smooth(clamp((t-d.flight-.26)/.31,0,1));
-  const push=smooth(flight)*(1-stand);
-  const roll=d.side*(p.team?-1:1)*lerp(d.tilt,1.44,land);
-  hips.rotation.set(.15*(1-push),0,roll*push);
-  spine.rotation.set(0,0,0);head.rotation.z=-roll*push*.31;
-  hips.position.y=lerp(.8,lerp(d.high?1.06:.51,.26,land*land),push)+.21*Math.sin(PI*flight);
+  const d=p.dive,t=p.actionDuration*u,vertical=d.type==='rise';
+  const launch=clamp((t-d.plant)/(d.flight-d.plant),0,1);
+  const load=Math.sin(PI*clamp(t/(d.plant*1.65),0,1));
+  const land=clamp((t-d.flight)/(vertical?.20:.30),0,1);
+  const stand=smooth(clamp((t-d.flight-(vertical?.15:.25))/(vertical?.24:.32),0,1));
+  const push=smooth(launch)*(1-stand),sign=d.side*(p.team?-1:1);
+  const tilt=vertical?.06:lerp(d.tilt,1.43,land);
+  const roll=sign*(tilt*push-.10*load);
+  const peak=vertical?.84+clamp((d.targetZ-32)*.016,0,.33):d.high?.99:.45;
+  const crouch=.15*load+(vertical?.16:0)*Math.sin(land*PI);
+  hips.position.y=lerp(.8,lerp(peak,vertical?.8:.25,land*land),push)-crouch+
+    (vertical?.09:.18)*Math.sin(PI*launch);
+  hips.rotation.set(.16*(1-push)+.28*load,0,roll);
+  spine.rotation.set(.15*load,-.18*sign*push,0);
+  head.rotation.z=-roll*.42;head.rotation.x=-.26*push;
   for(const l of a.limbs){
-   l.arm.rotation.set(-.31*push,0,l.side*(.55+2.32*push));
-   l.elbow.rotation.x=-.19;
-   l.leg.rotation.x=-.26+l.side*.43*push;l.knee.rotation.x=.33+(l.side===1?.4:0)*push;
+   const lead=l.side===-sign;
+   l.arm.rotation.set(-.31*push,0,l.side*(.55+(lead||vertical?2.36:1.55)*push));
+   l.elbow.rotation.x=-.18-.47*load;
+   l.leg.rotation.x=-.24-.46*load+(lead?-.56:.32)*push;
+   l.leg.rotation.z=l.side*(.17+.27*push);
+   l.knee.rotation.x=.36+.89*load+(lead?.94:.18)*push;
+  }
+  // Aim the leading glove at the predicted crossing. Short shots may pass
+  // outside its reach. The collision in the match model remains authoritative.
+  const blend=smooth(clamp((launch-.13)/.8,0,1))*(1-smooth(land));
+  if(blend>0){
+   const aimZ=d.gloveZ??d.targetZ,aimY=d.gloveY??d.targetY;
+   for(const l of a.limbs){
+    if(!vertical&&l.side!==-sign)continue;
+    glove.set(X(p.x)+(p.team?-1:1)*.16,.36+aimZ*scale,Z(aimY)+(vertical?l.side*.15:0));
+    spine.worldToLocal(glove);glove.sub(l.arm.position);
+    const reach=glove.length(),bend=Math.acos(clamp(reach/1.05,.20,1));
+    aimQuat.setFromUnitVectors(armDown,glove.normalize()).multiply(bendQuat.setFromAxisAngle(axisX,bend));
+    l.arm.quaternion.slerp(aimQuat,blend);
+    l.elbow.rotation.set(lerp(l.elbow.rotation.x,-2*bend,blend),0,0);
+   }
   }
   return;
  }
@@ -614,9 +642,18 @@ function airborne(a,act,u,p){
  if(act==='slide'){
   const k=rise(0,.16)*(1-rise(.68,.97));
   hips.position.y=lerp(hips.position.y,.22,k);
+  const foot=p.slideSide||1;
   hips.rotation.x=lerp(hips.rotation.x,-1.14,k);
+  hips.rotation.z+=foot*.38*k;
+  spine.rotation.y-=foot*.57*k;
+  head.rotation.x+=.23*k;
+  a.limbs[0].arm.rotation.z+=1.07*k;
+  a.limbs[1].arm.rotation.z-=.64*k;
   a.limbs[1].leg.rotation.x=lerp(a.limbs[1].leg.rotation.x,-.52,k);
-  a.limbs[0].leg.rotation.x=lerp(a.limbs[0].leg.rotation.x,-1.04,k);
+  a.limbs[0].leg.rotation.x=lerp(a.limbs[0].leg.rotation.x,-1.17,k);
+  a.limbs[0].knee.rotation.x=lerp(a.limbs[0].knee.rotation.x,1.58,k);
+  a.limbs[0].leg.rotation.z-=.57*k;
+  a.limbs[1].knee.rotation.x=lerp(a.limbs[1].knee.rotation.x,.06,k);
   a.body.position.y*=1-k;return;
  }
  if(act==='header'){head.rotation.x+=.52*Math.sin(PI*clamp((u-.28)/.33,0,1));return}
@@ -669,6 +706,17 @@ function ballWork(v,p){
 function basePose(run,phase,time,p,a,charging){
  const f=Math.sin(phase),c=Math.cos(phase);const breath=Math.sin(time*3+a.walk)*.013;
  let v={bx:.22*run,tw:f*.10*run,roll:f*.08*run,by:Math.abs(f)*run*.056+breath,bz:0,sway:f*.035*run,spread:.035,ly:-f*.90*run-.12*run,ry:f*.90*run-.12*run,lk:.11+Math.max(0,c)*1.03*run,rk:.11+Math.max(0,-c)*1.03*run,lax:f*.76*run+.09,rax:-f*.76*run+.09,laz:.19,raz:-.19,ley:-.22-.82*run,rey:-.22-.82*run};
+ // Longer airborne stride and heel recovery only above jogging speed.
+ const dash=smooth(clamp((run-.55)/.44,0,1));
+ if(dash&&!p.gk){
+  const drive=Math.sin(phase+.29),plant=Math.cos(phase);
+  v.bx+=.14*dash;v.tw+=.20*drive*dash;
+  v.by+=.095*drive*drive*dash;
+  v.ly-=.24*drive*dash;v.ry+=.24*drive*dash;
+  v.lk+=.49*Math.max(0,plant)*dash;v.rk+=.49*Math.max(0,-plant)*dash;
+  v.lax+=.32*drive*dash;v.rax-=.32*drive*dash;
+  v.ley-=.24*dash;v.rey-=.24*dash;
+ }
  if(p.gk&&!p.actionT){v.bx=.25;v.laz=.66;v.raz=-.66;v.spread=.21;v.lk+=.3;v.rk+=.3;v.ly-=.22;v.ry-=.22}
  if(p.stun>0&&!p.actionT){v.bx=.30;v.roll=.11;v.ly=v.ry=-.25;v.lk=v.rk=.52;v.laz=.32;v.raz=-.32}
  if(charging>0){const t=smooth(charging);v={...v,bx:lerp(v.bx,.29,t),tw:-.23*t,ly:-.25*t,lk:.48*t,ry:.61*t,rk:.92*t,lax:-.38*t,rax:.52*t,laz:.35,raz:-.48}}
@@ -841,7 +889,26 @@ function draw(g){
    }
    applyPose(a,v);
    if(actionT>0&&!celebrating){airborne(a,act,phase,p);meetInstep(a,p)}
+   if(!cine&&act==='dive'&&p.dive&&actionT>0){
+    const d=p.dive,hit=p.actionDuration-actionT-d.contact;
+    if(hit>=0&&hit<.23){
+     const u=hit/.23;
+     for(let j=0;j<12;j++){
+      const theta=j*PI/6,r=.39+1.15*u;
+      mote(X(p.x),Math.max(.06,.36+d.gloveZ*scale+r*Math.sin(theta)),Z(d.gloveY)+r*Math.cos(theta),
+       .077*(1-u),j%2?0xf9ff6b:0xffffff,theta,0,2.7);
+     }
+    }
+   }
    if(act==='slide'&&actionT>0&&phase<.72){
+    const tone=g.cfg.field==='grass'?0xa2ed5c:g.cfg.field==='ash'?0xff8e43:0x83edff;
+    for(const side of [-1,1]){
+     const gap=.50*side;
+     for(let j=0;j<3;j++){
+      const back=.56+j*.64;
+      mote(X(p.x)-back*Math.sin(heading)+gap*Math.cos(heading),.065,Z(p.y)-back*Math.cos(heading)-gap*Math.sin(heading),.046*(1-phase),tone,0,heading,8);
+     }
+    }
     for(let i=0;i<11;i++){
      const v=(phase*3+i*.211)%1,spread=(i%2?1:-1)*(.13+.89*v);
      mote(X(p.x)-Math.sin(heading)*v*2.7+Math.cos(heading)*spread,.12+.53*Math.sin(PI*v),
@@ -877,6 +944,11 @@ function draw(g){
   if(!cine&&g.duel?.wind){
    const wind=g.duel.wind,k=1-wind.remaining/wind.duration;
    groundFx(X(b.x),Z(b.y),.62+k*.95,0xff5541,k);
+   const striker=visualPlayers.find(q=>q.team===1);
+   if(striker)for(let i=1;i<13;i++){
+    const u=i/13;
+    mote(X(lerp(striker.x,g.bounds.l,u)),.09,Z(lerp(striker.y,wind.y,u)),.081+k*.04,i%2?0xff8049:0xffe26e);
+   }
    groundFx(X(g.bounds.l+10),Z(wind.y),.66+.22*Math.sin(22*g.elapsed),0xff8049,k,false);
   }
   const rush=g.duel?.rush;

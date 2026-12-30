@@ -34,7 +34,7 @@ q.startGame({...base,format:'duel'});g=q.game;g.restart=0;g.players[0].x=g.playe
 q.startGame({...base,format:'duel',drill:'tricks'});g=q.game;const oldTr=q.state.player.trained[4],oldZ=q.state.player.trained[2];for(let i=0;i<3;i++){g.players[0].trickCD=0;g.players[1].x=g.players[0].x+55;g.players[1].y=g.players[0].y;q.trickAction()}check(g.done&&q.state.player.trained[4]===oldTr+1,'three actual tricks improve Tricks');check(q.state.player.trained[2]===oldZ,'tricks do not reward Zweikampf');q.endGame();
 q.startGame({...base,field:'ash'});q.render();shot();q.game.restart=0;q.game.time=.01;q.step(1/60);check(q.game.done,'abpfiff');q.endGame();
 realStart({...base});check(q.game.cinematic.type==='intro','intro starts');let clock=q.game.time;for(let i=0;i<70;i++)q.step(1/60);check(!q.game.cinematic&&q.game.time===clock,'intro ends without consuming match time');q.game.restart=0;q.scoreGoal(0);check(q.game.cinematic.type==='goal'&&q.game.score[0]===1,'goal cinematic');clock=q.game.time;for(let i=0;i<120;i++)q.step(1/60);check(!q.game.cinematic&&q.game.ball.owner===10&&q.game.time===clock,'goal sequence resumes correct kickoff');q.endGame();
-const prior=JSON.parse(storage.get('ascheplatz-v1'));prior.player.alloc=[12,10,8,10];prior.player.trained=[1,2,3,4];prior.player.name='Alter Spielstand';storage.set('ascheplatz-v1',JSON.stringify(prior));vm.runInContext('state=load()',sandbox);check(q.state.player.alloc.join(',')==='12,10,8,10,10','v0.1 allocation migration');check(q.state.player.trained.join(',')==='1,2,3,4,0','v0.1 training migration');check(q.state.player.name==='Alter Spielstand'&&q.state.career.day===prior.career.day,'v0.1 name and career retained');
+const prior=JSON.parse(storage.get('ascheplatz-v1'));prior.player.alloc=[12,10,8,10];prior.player.trained=[1,2,3,4];prior.player.name='Alter Spielstand';storage.set('ascheplatz-v1',JSON.stringify(prior));vm.runInContext('state=load();settings=state.settings',sandbox);check(q.state.player.alloc.join(',')==='12,10,8,10,10','v0.1 allocation migration');check(q.state.player.trained.join(',')==='1,2,3,4,0','v0.1 training migration');check(q.state.player.name==='Alter Spielstand'&&q.state.career.day===prior.career.day,'v0.1 name and career retained');
 sandbox.window.cordova={platformId:'android'};q.state.unlock=true;q.state.nativeFull=false;q.state.trials={};q.startGame({...base,format:'duel'});check(!!q.game,'first native preview');q.endGame();q.startGame({...base,format:'duel'});check(!q.game,'second native preview gated');q.startGame({...base,format:'team',field:'grass'});check(!!q.game,'free grass match always available');q.endGame();sandbox.window.AppPlatform.grant();q.startGame({...base,format:'duel'});check(!!q.game,'native entitlement unlocks paid match');q.endGame();
 sandbox.window.cordova=null;q.startGame({...base});q.game.restart=0;q.game.power=100;vm.runInContext('hold=.65',sandbox);q.shotAction();check(q.game.ball.power>0&&q.game.power===0&&q.game.powerFlash>0,'charged power shot consumes meter');q.endGame();
 // Passing economy, original wall combo, symmetry, shot poses and bounded replay history.
@@ -48,7 +48,7 @@ q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx
 q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;g.time=20;for(let j=0;j<3;j++)q.scoreGoal(0);check(q.state.trainingRecords[idx+':penalty'].best===16&&q.state.trainingRecords[idx+':penalty'].passes===2,'best time retained after slower success');q.endGame();
 q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;g.time=.001;q.step(1/60);check(q.state.trainingRecords[idx+':penalty'].passes===2,'failed training does not award record');q.endGame();
 q.startGame({...base});g=q.game;check(g.players[1].stats[1]===49+rosterBefore+2,'developed squad attribute used in match');q.endGame();
-vm.runInContext('state=load()',sandbox);check(q.state.trainingRecords[idx+':penalty'].best===16&&q.state.rosterTrained[Number(idx)][1]===rosterBefore+2,'squad progression persists');q.state.rosterTrained[Number(idx)][1]=46;q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;check(g.players[0].stats[1]===95,'roster cap 95');for(let j=0;j<3;j++)q.scoreGoal(0);check(q.state.rosterTrained[Number(idx)][1]===46,'no increments past cap');q.endGame();
+vm.runInContext('state=load();settings=state.settings',sandbox);check(q.state.trainingRecords[idx+':penalty'].best===16&&q.state.rosterTrained[Number(idx)][1]===rosterBefore+2,'squad progression persists');q.state.rosterTrained[Number(idx)][1]=46;q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;check(g.players[0].stats[1]===95,'roster cap 95');for(let j=0;j<3;j++)q.scoreGoal(0);check(q.state.rosterTrained[Number(idx)][1]===46,'no increments past cap');q.endGame();
 // Distinct play areas, physical loft, height-aware goals and rebounds.
 let widths=[],heights=[];
 for(const field of ['grass','ash','hall','cage']){q.startGame({...base,field});g=q.game;let bounds=g.bounds;widths.push(bounds.r-bounds.l);heights.push(bounds.b-bounds.t);for(let n=0;n<240;n++)q.step(1/60);check(g.players.every(p=>p.x>=bounds.l&&p.x<=bounds.r&&p.y>=bounds.t&&p.y<=bounds.b),'players inside '+field+' boundaries');q.endGame()}
@@ -477,5 +477,74 @@ for(const side of [-1,1])for(const special of ['double','vcut']){
  Object.assign(def,{x:g.ball.x,y:g.ball.y,stun:0});code('ballStep(1/60)');
  check(g.ball.owner===def.id&&!g.ball.delivery&&!g.shotCount,'defender can interrupt lift');
  q.endGame();
+}
+// The tempo is a wall-clock preference. Physics and timed drills stay at 60 Hz.
+{
+ q.startGame({...base});g=q.game;g.cinematic=null;
+ check(code('matchRate()')===.85,'Street is the default');
+ q.pauseGame();
+ for(const [pace,rate] of [['classic',1],['relaxed',.72],['street',.85]]){
+  node('pauseTempo').value=pace;node('pauseTempo').onchange();
+  check(code('matchRate()')===rate&&g.paused&&node('tempo').value===pace&&
+   JSON.parse(storage.get('ascheplatz-v1')).settings.tempo===pace,'live pace and saved preference '+pace);
+ }
+ q.endGame();
+ q.startGame({...base,format:'duel',tempo:'relaxed',drill:'penalty'});
+ check(code('matchRate()')===1,'same timing in training');q.endGame();
+}
+for(const field of ['grass','ash','cage','hall'])for(const team of [0,1])for(const side of [-1,1]){
+ for(const [loft,style] of [[0,'low'],[197,'fly'],[206,'rise']]){
+  q.startGame({...base,field});g=q.game;g.restart=0;
+  const dir=team?-1:1,keeper=g.players.find(u=>u.gk&&u.team===team);
+  const shooter=g.players.find(u=>!u.gk&&u.team!==team);
+  for(const u of g.players)if(!u.gk)u.y=120;
+  Object.assign(shooter,{x:keeper.x+dir*262,y:309});
+  q.give(shooter);q.release(shooter,-dir*262,style==='rise'?0:49*side,618,false,'shot',loft);
+  for(let i=0;i<42&&g.ball.last===shooter.id;i++)q.step(1/60);
+  const d=keeper.dive;
+  check(d?.type===style&&d.contact>d.plant&&d.gloveZ>=0,'glove contact '+style+' '+field);
+  check(g.ball.last===keeper.id&&g.ball.vx*dir>0&&g.ball.owner===null&&!g.cinematic,'rebound away from goal');
+  check(style==='rise'?Math.abs(keeper.y-309)<2:side*g.ball.vy>0,'keeper reaches the correct side');
+  ticks11(45);
+  check(!keeper.dive&&keeper.actionT===0,'keeper recovery');q.endGame();
+ }
+}
+for(const drill of ['penalty','free','shot']){
+ q.startGame({...base,format:'duel',drill});g=q.game;g.restart=0;
+ const keeper=g.players.find(u=>u.gk),p=g.players[0];
+ for(const u of g.players)if(!u.gk)u.y=120;
+ Object.assign(p,{x:keeper.x-262,y:309});
+ q.release(p,262,46,618,false,'shot',160);ticks11(27);
+ check(keeper.dive?.type==='fly'&&g.keeperReset>0,'parry stays visible during '+drill);
+ ticks11(80);check(g.ball.owner===0&&g.drillCount===0&&g.ball.z===0,'practice restart '+drill);q.endGame();
+}
+for(const difficulty of [0,1,2])for(const offset of [55,200]){
+ q.startGame({...base,format:'duel',field:'cage',difficulty});g=q.game;g.restart=0;
+ const [p,r]=g.players;q.give(r);
+ Object.assign(r,{x:g.bounds.l+155,y:309});Object.assign(p,{x:r.x-105,y:309+offset});ticks11(10);
+ const duration=[.98,.80,.62][difficulty];
+ g.duel.wind={duration,remaining:duration,y:339,lane:r.y};
+ q.trickAction();
+ check(g.duel.block>duration,'a block at the cue covers release');
+ for(let i=0;i<130&&!g.cinematic&&g.ball.owner!==0;i++)q.step(1/60);
+ check(offset===55?g.ball.owner===0:g.score[1]===1,'block needs reachable lane '+difficulty);
+ q.endGame();
+}
+const slides={};
+for(const field of ['grass','cage','hall','ash']){
+ const reach=[];
+ for(const vx of [0,235]){
+  q.startGame({...base,format:'duel',field});g=q.game;g.restart=0;
+  const [runner,rival]=g.players;runner.vx=vx;q.give(rival);q.slide(runner);ticks11(28);
+  reach.push(runner.x-500);q.endGame();
+ }
+ check(reach[1]>reach[0]+22,'running start adds distance '+field);slides[field]=reach[1];
+}
+check(slides.hall>slides.grass&&slides.grass>slides.cage&&slides.cage>slides.ash,'pitch friction');
+{
+ q.startGame({...base,format:'duel',field:'cage'});g=q.game;g.restart=0;
+ const [a,b]=g.players;q.give(b);Object.assign(b,{x:a.x-31,y:a.y,protect:0});
+ code('keys.w=true');g.chase=true;q.slide(a);ticks11(4);
+ check(g.ball.owner===b.id,'cannot slide through the back of the boot');q.endGame();
 }
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

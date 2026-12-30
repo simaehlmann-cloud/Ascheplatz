@@ -121,6 +121,33 @@ let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,
  assert(a.draw(m));assert(scene.getObjectByName('player-1').visible);
  a.end();Object.assign(container,{clientWidth:960,clientHeight:590});
 }
+// Reach, compression and recovery use the live glove joints on both sides.
+for(const team of [0,1]){
+ const p={id:team?13:3,team,i:3,x:500,y:309,dx:team?-1:1,dy:0,gk:true,look:{},stats:[50,50,54,50,50],slide:0,skill:0,run:0};
+ const match={cfg:{field:'cage',format:'team'},players:[p],ball:{x:500,y:309,z:0,power:0,owner:null},active:p.id,trail:[],particles:[],elapsed:0};
+ assert(a.begin(match));assert(a.draw(match));
+ const body=scene.getObjectByName('player-'+p.id).getObjectByName('athlete-body');
+ const spine=body.getObjectByName('spine');
+ for(const side of [-1,1])for(const type of ['low','rise','fly']){
+  const y=309+(type==='rise'?0:24)*side,z=type==='low'?0:44;
+  Object.assign(p,{action:'dive',actionDuration:.93,actionDx:p.dx,actionDy:0,
+   dive:{side,type,high:type!=='low',targetY:y,targetZ:z,flight:.36,plant:.08,tilt:type==='low'?1.43:1.13}});
+  const levels=[];
+  for(const time of [.05,.36,.63,.925]){
+   p.actionT=p.actionDuration-time;match.elapsed+=.1;assert(a.draw(match));
+   levels.push(spine.parent.position.y);
+   if(time===.36){
+    const glove=body.getObjectByName('elbow-'+(side*(team?-1:1)>0?0:1));
+    const actual=glove.localToWorld(new T.Vector3(0,-.254,.01));
+    const gap=actual.distanceTo(new T.Vector3(0,.36+z*.045,(y-309)*.045));
+    assert(gap<.46,'leading glove reaches the surface of the ball '+type);
+   }
+  }
+  assert(levels[0]<.76&&levels[3]>.76,'push and recovery');
+  assert(type==='rise'?levels[1]>1:levels[1]>levels[2],'distinct jump and landing');
+ }
+ a.end();
+}
 const look={skin:'#a47d61',hair:'#392615',shirt:'#37d7c6',type:'Jugendlich',body:'Schlank',appearance:'Mädchen / Frau'};
 assert(a.preview(look));let first=scene;let avatar;scene.traverse(o=>{if(o.isGroup&&!avatar)avatar=o});assert(avatar);const old=avatar.rotation.y;a.turnPreview(Math.PI/4);assert.notEqual(avatar.rotation.y,old);assert(a.preview({...look,shirt:'#e8a127'}));assert.equal(scene,first);a.closePreview();
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');

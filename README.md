@@ -1,7 +1,14 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.11.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.12.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Kurze Soundeffekte entstehen lokal.
+
+## Torwart, Zweikämpfe und Spieltempo in 0.12.0
+
+- Unter **Anpfiff → Spieltempo** oder direkt in der Pause stellst du die Geschwindigkeit ein. **Street** (85 %) ist voreingestellt. **Ruhig** (72 %) gibt mehr Zeit zum Reagieren. **Klassisch** (100 %) entspricht dem früheren Grundtempo. Die Einstellung bleibt gespeichert und gilt auch in der Liga. Trainingsrekorde und Zwischensequenzen behalten ihr bisheriges Tempo.
+- Im 1 gegen 1 zeigt eine gepunktete Linie die angepeilte Ecke. Stelle dich zwischen Gegner und Tor und tippe bei der Schusswarnung auf **BLOCK**. Ohne Stickeingabe macht dein Spieler einen Schritt zur Linie. Mit dem linken Stick bestimmst du die Richtung selbst. Ein früher Block ohne Warnung bleibt kurz. Mit **JAGEN** und losgelassenem Stick läufst du dem Ballführer entgegen. Rücke zum Ball seitlich auf.
+- Beim Grätschen zählt der Anlauf in Rutschrichtung. Auf dem Hallenboden rutschst du weiter als auf Rasen, im Käfig oder auf Asche. Der Ball muss flach genug sein. Wer am Gegner vorbeirutscht, kann den Ball hinter sich nicht mit der Grätsche holen.
+- Im 3+1 decken die Feldspieler unterschiedliche Anspielstationen. Ballführer suchen unter Druck eine freie Passlinie. Die Torhüter setzen vor dem Absprung den Fuß auf und reagieren mit flacher Parade, seitlichem Hechtsprung oder Sprung nach oben. Harte Bälle können zur Seite abprallen. Auch im Schuss-, Elfmeter- und Freistoßtraining bleibt die Parade bis zur Landung sichtbar.
 
 ## Trickkombinationen in 0.11.0
 
