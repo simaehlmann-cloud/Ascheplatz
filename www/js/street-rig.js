@@ -436,7 +436,8 @@ class StreetRig {
     const fig=this.fig={skin,jersey,hair,hairCol:look.hair||['#25202b','#291a14','#431b13','#c08a47'][index],
       gender:look.appearance==='Mädchen / Frau'?'f':'m',shorts:team?'#291b45':'#102e46',
       shoe:{c:gk?'#182b4b':team?'#2a1743':'#132336',a:team?'#ffcb36':'#18dbd6'},
-      width:look.body==='Kräftig'?1.16:look.body==='Schlank'?.88:1,keeper:gk,number:gk?1:i===0?10:4+i};
+      hat:look.hat,neck:look.neck,ears:look.ears,age:look.type,
+      width:look.body==='Kräftig'?1.38:look.body==='Schlank'?.80:1,keeper:gk,number:gk?1:i===0?10:4+i};
     HAARE.low=!preview;
     try{this.build(fig)}finally{HAARE.low=false}
     this.root=this.ch.root;this.bake(!preview&&i!==0);this.setFace('focus');
@@ -453,6 +454,8 @@ class StreetRig {
     const add=this.add.bind(this),mat=this.mat.bind(this),fem=F.gender==='f';
     const skinM = mat(F.skin), jerM = mat(F.jersey), hairM = mat(F.hairCol, { roughness: 0.75 }), shortsM = mat(F.shorts);
     const torsoM=jerM;
+    const shape=F.width-1,depth=1+shape*.83;
+    const youth=F.age==='Kind'?1:F.age==='Jugendlich'?.42:0;
     const SH = F.shoe, bootM = mat(SH.c, { roughness: SH.shine ? 0.22 : 0.35, metalness: SH.shine ? 0.55 : 0 });
     if (SH.glow) { bootM.emissive = new T.Color(SH.glow); bootM.emissiveIntensity = 0.35; }
     const stripeM = SH.a ? mat(SH.a) : jerM, inkM = mat('#17131f', { roughness: 0.25 }), tieM = mat(F.jersey);
@@ -463,6 +466,10 @@ class StreetRig {
       const src = FG.getObjectByName(name); if (!src) return null;
       const o = src.clone(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set((mirror ? -1 : 1) * (scl ? scl[0] : 1), 1, 1);
       o.traverse((m) => { if (m.isMesh) { m.material = map[m.material.name] || skinM; m.castShadow = true; m.receiveShadow = true; m.userData.km = true; } });
+      if(/pelvis|thigh|shin|uarm/.test(name)){
+       const gain=1+shape*(name==='seg_pelvis'?.81:name==='seg_thigh'?.71:.40);
+       o.scale.x*=gain;o.scale.z*=gain;
+      }
       parent.add(o); return o;
     };
     const J = {};
@@ -540,13 +547,59 @@ class StreetRig {
     face.o = add(head, new T.TorusGeometry(0.02, 0.01, 8, 14), inkM, [0, -0.095, r * 0.95], [0.2, 0, 0]);
 
     hairM.dispose();
-    const hair=HAARE.build(this,F.hair,head,F,tieM,r);
+        // Keep accessories in the same skinned draw as the kit. Under a hat
+    // use cropped sides to avoid cutting the crown through long hair.
+    const hat=F.hat,covered=['cap','reverse','beanie','bucket'].includes(hat);
+    const hair=HAARE.build(this,covered?'buzz':F.hair,head,F,tieM,r);
+    const dark=mat('#122136'),cream=mat('#fff2c6'),gold=mat('#ffc64a'),silver=mat('#cceafa');
+    const metal=F.neck==='silver'?silver:gold;
+    const piece=(parent,geometry,m,pos,rot,scale)=>{
+     const obj=add(parent,geometry,m,pos,rot,scale);obj.userData.noHull=true;return obj;
+    };
+    if(covered){
+     const hatRoot=this.grp(head,[0,.096,0]);
+     hatRoot.rotation.y=hat==='reverse'?Math.PI:0;
+     if(hat==='cap'||hat==='reverse'){
+      piece(hatRoot,new T.SphereGeometry(.284,28,12,0,Math.PI*2,0,Math.PI/2),dark,[0,0,0],null,[1,.83,1.05]);
+      piece(hatRoot,new T.CylinderGeometry(.284,.282,.052,28),jerM,[0,.009,0]);
+      piece(hatRoot,new T.SphereGeometry(.227,24,8),jerM,[0,-.013,.248],[.11,0,0],[1,.084,.79]);
+      piece(hatRoot,new T.SphereGeometry(.028,10,8),jerM,[0,.234,0]);
+      piece(hatRoot,new T.BoxGeometry(.061,.061,.013),cream,[0,.097,.276],[-.35,0,Math.PI/4]);
+     }else if(hat==='beanie'){
+      piece(hatRoot,new T.SphereGeometry(.283,28,14,0,Math.PI*2,0,1.73),jerM,[0,.047,-.021],[-.2,0,0],[1,1.09,1.05]);
+      piece(hatRoot,new T.CylinderGeometry(.294,.29,.097,28),dark,[0,.021,0]);
+      piece(hatRoot,new T.BoxGeometry(.105,.055,.013),cream,[.05,.024,.285],[0,.16,0]);
+      piece(hatRoot,new T.SphereGeometry(.076,14,10),jerM,[0,.334,-.099]);
+     }else{
+      piece(hatRoot,new T.CylinderGeometry(.22,.29,.205,24),dark,[0,.104,0]);
+      piece(hatRoot,new T.CylinderGeometry(.277,.292,.061,24),jerM,[0,.024,0]);
+      piece(hatRoot,new T.CylinderGeometry(.294,.397,.077,32),dark,[0,-.047,0]);
+      piece(hatRoot,new T.CylinderGeometry(.397,.401,.013,32),jerM,[0,-.091,0]);
+     }
+    }
+    if(F.neck==='gold'||F.neck==='silver'){
+     const points=[[-.125,.443,.03],[-.108,.397,.116],[0,.306,.156],[.108,.397,.116],[.125,.443,.03]];
+     const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));
+     piece(J.spine,new T.TubeGeometry(curve,20,.009,6,false),metal,[0,0,0]);
+     piece(J.spine,new T.CylinderGeometry(.033,.033,.016,12),metal,[0,.293,.156],[Math.PI/2,0,0]);
+    }
+    for(const side of [-1,1]){
+     if(F.ears==='hoops')piece(head,new T.TorusGeometry(.045,.009,6,18),gold,[side*.249,-.096,.069],[0,side*.4,0]);
+     if(F.ears==='studs')piece(head,new T.OctahedronGeometry(.028),silver,[side*.249,-.055,.084]);
+    }
+
     // Team accents stay on the upper arm and wrist during every pose.
     const band=mat(F.number===10?'#ff922f':F.shorts);
     add(La.sh,new T.CylinderGeometry(.069,.065,.052,16),band,[0,-.083,0]);
     for(const arm of [La,Ra])add(arm.el,new T.CylinderGeometry(.038,.037,.046,14),trimM,[0,-.179,0]);
-    J.spine.scale.x=F.width;
-    J.head.scale.x=1/F.width;
+    J.spine.scale.set(F.width*(1-youth*.09),1,depth);
+    const headSize=1+.135*youth;
+    J.head.scale.set(headSize/J.spine.scale.x,headSize,headSize/depth);
+    for(const arm of [La,Ra]){
+      arm.sh.scale.x=1/J.spine.scale.x;arm.sh.scale.z=1/depth;
+    }
+    for(const eye of face.eyes)eye.position.x*=1+youth*.08;
+    face.smile.scale.x=1+youth*.21;
     const hull = new T.MeshBasicMaterial({ color: '#1a1424', side: T.BackSide }), list = [];
     root.traverse((o) => { if (o.isMesh && !o.material.transparent && o.material !== inkM && o.material.type !== 'MeshBasicMaterial' && !o.userData.noHull) { o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius > 0.035) list.push(o); } });
     for (const o of list) {
@@ -647,15 +700,19 @@ function crowd(parent,field,shirt,provided){
  const mood=new FanMood(),time={value:0},hype={value:0};
  const stand=new T.Group();stand.name='supporters';parent.add(stand);
  fanCrowd({parent:stand,time,hype,mood,col:shirt||'#d4fc61',gast:'#e83346',rim:'#ffe7bd',nah:24,mitte:64,fern:100,rang:p=>Math.abs(p.x)-p.z*2},seats,rnd);
- let last=null;
+ let last=null,lastAccent=null;
  return (g,dt)=>{
   time.value=g.elapsed;
   const goal=g.cinematic?.type==='goal'?g.cinematic:null;
   if(goal&&last!==goal)mood.react(goal.team?'gast':'heim',goal.duration||2.2);
   if(g.deadBall?.corner&&g.deadBall.age<.02)mood.react('knapp',1.05);
   if(!goal&&g.message==='ALUMINIUM!'&&g.msgTime>0&&mood.k!=='knapp')mood.react('knapp',.8);
+  if(!goal&&g.accent&&g.accent!==lastAccent){
+   lastAccent=g.accent;
+   mood.react(g.accent.kind==='save'?'knapp':g.accent.id<10?'heim':'gast',.72);
+  }
   last=goal;mood.step(dt);
-  hype.value=goal?.92:g.applause>g.elapsed?.68:g.powerFlash>0?.6:.10+.06*Math.sin(g.elapsed*2);
+  hype.value=goal?.98:g.accent&&g.elapsed-g.accent.at<1.1?.86:g.applause>g.elapsed?.68:g.powerFlash>0?.6:.10+.06*Math.sin(g.elapsed*2);
  };
 }
 function prop(key,parent,x,y,z,scale=1,yaw=0){

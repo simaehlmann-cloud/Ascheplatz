@@ -1,7 +1,15 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.18.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.19.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Spieler, Training und Straßenfußball in 0.19.0
+
+- Unter „Team & Spieler“ stehen sechs Haarfarben samt Blond sowie der Farbmischer zur Wahl. Zwei Farbfelder und der Regler bestimmen die Mischung. Der Farbwähler neben der Überschrift setzt direkt eine eigene Farbe. Alter und Statur lassen sich bei gleichbleibendem Kameraabstand vergleichen. Kappe vorwärts oder rückwärts, Bommelmütze, Fischerhut, Ketten und Ohrringe werden mit dem Spieler gespeichert. Unter einem Hut ist die Frisur kurz, beim Absetzen erscheint die gewählte Frisur wieder.
+- Die Bolzplatz-Akademie hat drei Trickfolgen und sieben Einzelübungen. Erst die geforderte Bewegung am rechten Stick zählt. Bei Doppelgesten den Stick kurz durch die Mitte führen. Am Computer ersetzen I, J, K und L die vier Richtungen, R löst die Halbkreisbewegung aus. Nach drei richtigen Versuchen gibt es einen Trainingspunkt wie bei den übrigen Übungen.
+- Beim Elfmeter blickst du über die Schulter des Schützen. Tippe auf die gewünschte Stelle im Tor oder ziele seitlich mit dem linken Stick und dosiere die Kraft mit der Schusstaste.
+- Im 3+1 hält ein Mitspieler die Tiefe, der andere bietet sich für einen Rückpass an. Sprint und Pass leiten den Doppelpass ein. Tippe während eines eigenen Passes auf „Direkt“, um beim Eintreffen abzuschließen. Bei einer abgefangenen Vorlage entfällt der Schuss.
+- Übersteiger, Elastico, Roulette und weitere Finten führen den Ball über eigene Bewegungsbahnen. Ab dem zweiten verbundenen Trick bekommst du beim Herauslaufen einen kurzen Antrittsbonus. Typabhängige Jubel, Schusseffekte, Paraden, Schulterduelle und die Reaktionen der Fans wurden überarbeitet.
 
 ## Dribbling, Einwürfe und Spielerwechsel in 0.18.0
 

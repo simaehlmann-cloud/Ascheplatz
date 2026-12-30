@@ -497,5 +497,61 @@ assert(await mp.evaluate(()=>{
  g.paused=true;q.render();return g.ball.owner===null&&g.shotCount===1;
 }),'impact');
 await mp.screenshot({path:path.join(__dirname,'mobile-shot.png')});
+// Mobile academy, camera and the saved player, seen at match size.
+await mp.evaluate(()=>AscheplatzQA.endGame());
+await mp.tap('[data-page=team]');
+await mp.tap('[data-hair="#f6cd65"]');
+assert.equal(await mp.inputValue('#hair'),'#f6cd65');
+await mp.selectOption('#playerType','Kind');
+await mp.selectOption('#bodyType','Schlank');
+await mp.selectOption('#hairCut','locken');
+await mp.evaluate(()=>window.scrollTo(0,0));
+await mp.screenshot({path:path.join(__dirname,'editor-child.png')});
+await mp.tap('#mix summary');await mp.tap('#blend');
+assert.equal(await mp.inputValue('#hair'),'#007fff');
+await mp.tap('[data-hair="#f6cd65"]');
+await mp.selectOption('#playerType','Jugendlich');await mp.selectOption('#bodyType','Durchschnittlich');
+await mp.selectOption('#headwear','beanie');await mp.evaluate(()=>window.scrollTo(0,0));
+await mp.screenshot({path:path.join(__dirname,'editor-youth.png')});
+await mp.selectOption('#playerType','Erwachsen');await mp.selectOption('#bodyType','Kräftig');
+await mp.selectOption('#necklace','gold');await mp.selectOption('#earrings','hoops');await mp.selectOption('#headwear','reverse');
+await mp.evaluate(()=>window.scrollTo(0,0));await mp.screenshot({path:path.join(__dirname,'editor-adult.png'),fullPage:true});
+await mp.tap('#savePlayer');await mp.reload();await mp.tap('[data-page=training]');
+assert(await mp.evaluate(()=>{
+ const p=AscheplatzQA.state.player;
+ return p.body==='Kräftig'&&p.hat==='reverse'&&p.neck==='gold'&&p.ears==='hoops'&&p.hair==='#f6cd65';
+}),'wardrobe survives reload');
+await mp.selectOption('#lesson','scissors');await mp.tap('[data-drill=tricks]');
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=true;q.render();
+ return Arena3D.ready&&g.cfg.lesson==='scissors'&&g.players[0].look.hat==='reverse'&&document.getElementById('skills').offsetWidth>0;
+}),'academy has a right stick and the equipped player');
+await mp.screenshot({path:path.join(__dirname,'coach-mobile.png')});
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=false;
+ const stick=document.getElementById('skills'),r=stick.getBoundingClientRect();
+ function swipe(type,x){stick.dispatchEvent(new PointerEvent(type,{pointerId:141,pointerType:'touch',clientX:r.left+r.width*x,clientY:r.top+r.height*.5}))}
+ swipe('pointerdown',.5);swipe('pointermove',.13);swipe('pointermove',.5);swipe('pointermove',.87);swipe('pointerup',.87);
+ for(let i=0;i<9;i++)q.step(1/60);
+ g.paused=true;q.render();
+ return g.drillCount===1&&g.players[0].action==='scissors'&&Arena3D.ready;
+}),'double flick succeeds in the academy');
+await mp.screenshot({path:path.join(__dirname,'stepover-mobile.png')});
+await mp.evaluate(()=>AscheplatzQA.endGame());await mp.tap('[data-drill=penalty]');
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=true;q.render();
+ return g.chase&&Arena3D.ready&&g.cfg.drill==='penalty'&&document.getElementById('coach').hidden;
+}),'behind the penalty taker');
+await mp.screenshot({path:path.join(__dirname,'spot-mobile.png')});
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game,el=document.getElementById('webgl'),rect=el.getBoundingClientRect();
+ g.paused=false;
+ for(let y=.12;y<.64&&!g.strike;y+=.02){
+  const x=rect.left+rect.width*.65,v=rect.top+rect.height*y;
+  if(Arena3D.pick(g,x,v)?.goal)el.dispatchEvent(new PointerEvent('pointerdown',{button:0,clientX:x,clientY:v}));
+ }
+ for(let i=0;i<30;i++)q.step(1/60);
+ g.paused=true;q.render();return g.shotCount===1&&g.ball.vx>0&&g.ball.vy>0;
+}),'tap the right side of the goal');
 assert.equal(errors.length,0,errors.join('\n'));console.log('navigation, persistence, league promotion, demo purchase and mobile input OK; uncaught errors:',errors.length);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
 

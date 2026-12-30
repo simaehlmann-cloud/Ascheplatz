@@ -4,6 +4,48 @@ const entries=`Ascheplatz – Fußball auf dem Bolzplatz|Ascheplatz – Street F
 Fußball auf dem Bolzplatz|Street football
 GRATIS|FREE
 Spielen|Play
+Alter|Age
+Mittel|Medium
+Blond|Blond
+Schwarz|Black
+Braun|Brown
+Rot|Red
+Grau|Grey
+Platin|Platinum
+Farbe mischen|Mix your colour
+Mischen|Mix
+Erste Farbe|First colour
+Zweite Farbe|Second colour
+Mischverhältnis|Colour balance
+Ohne|None
+Kopfbedeckung|Headwear
+Cap rückwärts|Backwards cap
+Bommelmütze|Pom beanie
+Fischerhut|Bucket hat
+Kette|Necklace
+Silber|Silver
+Ohrringe|Earrings
+Stecker|Studs
+Creolen|Hoops
+Tricktraining|Skill training
+Grundlagen|Basics
+Doppelte Gesten|Double flicks
+Drehungen|Turns
+Sohlenzieher|Drag back
+Doppelter Übersteiger|Double stepover
+Tunnel|Nutmeg
+DIREKT|FIRST TIME
+DIREKT!|FIRST TIME!
+Drei Aufgaben am rechten Stick|Three tasks on the right stick
+R kurz bewegen und loslassen|Flick R and release
+R zweimal über die Mitte|Two flicks via centre
+R im Halbkreis drehen|Roll R in a semicircle
+Noch mal|Try again
+Zu lange gehalten|Held too long
+Treffer!|Nice move!
+Ziel im Tor antippen|Tap a spot in the goal
+Rechter Stick|Right stick
+Tastatur|Keyboard
 Spielerwechsel|Player switching
 Unterstützt|Assisted
 Automatisch|Automatic

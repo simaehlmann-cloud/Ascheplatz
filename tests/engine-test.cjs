@@ -28,7 +28,7 @@ for(const format of ['team','duel'])for(const dir of [1,-1]){q.startGame({...bas
 q.startGame({...base,format:'duel'});g=q.game;g.restart=0;Object.assign(g.ball,{x:g.bounds.r-6,y:400,vx:600,vy:0,owner:null,last:0,lock:0});q.step(1/60);waitRestart();check(g.score[0]===0&&g.deadBall?.team===1&&g.ball.owner===null,'mini goal outside restart');q.endGame();
 for(const [id,count,i] of [['slalom',5,0],['penalty',3,1],['shot',3,1],['tricks',3,4],['free',2,3]]){q.startGame({...base,format:'duel',drill:id});g=q.game;const old=q.state.player.trained[i];if(id==='slalom'){for(const c of g.cones){g.restart=0;g.players[0].x=c.x;g.players[0].y=c.y;q.step(1/60)}}else if(id==='tricks'){g.drillCount=count;q.checkDrill()}else for(let j=0;j<count;j++)q.scoreGoal(0);check(g.done&&g.drillCount===count,'completed '+id);check(q.state.player.trained[i]===old+1,'reward '+id);q.finish(true);check(q.state.player.trained[i]===old+1,'no reward duplication');q.endGame()}
 for(let i=0;i<6;i++)q.leagueResult(8,0);check(q.state.career.done&&q.state.career.day===6,'season complete');check(q.rank(q.state.career)[0].i===0&&q.state.career.rows[0].pts===18,'table');node('newSeason').onclick();check(q.state.career.league===2&&q.state.career.day===0,'promotion');for(let i=0;i<6;i++)q.leagueResult(0,8);node('newSeason').onclick();check(q.state.career.league===3,'relegation');
-node('unlock').onclick();check(q.state.unlock,'demo unlock');node('resetDemo').onclick();check(!q.state.unlock,'demo reset');check(JSON.parse(storage.get('ascheplatz-v1')).player.trained[1]===2,'stored progress');q.startGame({...base,format:'duel',field:'cage',drill:'tricks'});q.game.restart=0;q.trickAction();check(q.game.drillCount===1&&q.game.players[1].stun>0,'actual trick action');q.endGame();
+node('unlock').onclick();check(q.state.unlock,'demo unlock');node('resetDemo').onclick();check(!q.state.unlock,'demo reset');check(JSON.parse(storage.get('ascheplatz-v1')).player.trained[1]===2,'stored progress');q.startGame({...base,format:'duel',field:'cage',drill:'tricks'});q.game.restart=0;q.trickAction('rainbow');check(q.game.drillCount===1&&q.game.players[1].stun>0,'actual trick action');q.endGame();
 q.startGame({...base});q.game.restart=0;let active=q.game.active;q.passAction();check(q.game.ball.owner===null&&q.game.active!==active&&Math.hypot(q.game.ball.vx,q.game.ball.vy)>0,'actual passing');q.endGame();
 q.startGame({...base,format:'duel'});q.game.restart=0;q.shotAction();contact17();check(q.game.ball.owner===null&&q.game.ball.vx>0,'actual shot');q.pauseGame();let t=q.game.time;q.step(1/60);check(q.game.paused&&t===q.game.time,'pause freezes timer');q.pauseGame();q.step(1/60);check(q.game.time<t,'resume advances timer');q.endGame();
 // New defending drill: wrong technique, too far, cooldown, four alternating correct captures.
@@ -44,7 +44,7 @@ check(g.done&&q.state.player.trained[2]===beforeTackle+1,'tackle rewards Zweikam
 check(q.state.player.trained[4]===beforeTrick,'tackle does not reward Tricks');
 q.finish(true);check(q.state.player.trained[2]===beforeTackle+1,'no duplicated tackle reward');q.endGame();
 q.startGame({...base,format:'duel'});g=q.game;g.restart=0;g.players[0].x=g.players[1].x-28;g.players[0].y=g.players[1].y;q.give(g.players[1]);g.players[1].protect=0;q.passAction();check(g.ball.owner===0,'bump wins ball in real duel');check(g.players[0].stun===0,'bump avoids slide recovery');q.endGame();
-q.startGame({...base,format:'duel',drill:'tricks'});g=q.game;const oldTr=q.state.player.trained[4],oldZ=q.state.player.trained[2];for(let i=0;i<3;i++){g.players[0].trickCD=0;g.players[1].x=g.players[0].x+55;g.players[1].y=g.players[0].y;q.trickAction()}check(g.done&&q.state.player.trained[4]===oldTr+1,'three actual tricks improve Tricks');check(q.state.player.trained[2]===oldZ,'tricks do not reward Zweikampf');q.endGame();
+q.startGame({...base,format:'duel',drill:'tricks'});g=q.game;const oldTr=q.state.player.trained[4],oldZ=q.state.player.trained[2];for(const move of ['rainbow','elastic','pull']){q.trickAction(move);ticks11(86)}check(g.done&&q.state.player.trained[4]===oldTr+1,'three actual tricks improve Tricks');check(q.state.player.trained[2]===oldZ,'tricks do not reward Zweikampf');q.endGame();
 q.startGame({...base,field:'ash'});q.render();shot();q.game.restart=0;q.game.time=.01;q.step(1/60);check(q.game.done,'abpfiff');q.endGame();
 realStart({...base});check(q.game.cinematic.type==='intro','intro starts');let clock=q.game.time;for(let i=0;i<70;i++)q.step(1/60);check(!q.game.cinematic&&q.game.time===clock,'intro ends without consuming match time');q.game.restart=0;q.scoreGoal(0);check(q.game.cinematic.type==='goal'&&q.game.score[0]===1,'goal cinematic');clock=q.game.time;for(let i=0;i<120;i++)q.step(1/60);check(!q.game.cinematic&&q.game.ball.owner===10&&q.game.time===clock,'goal sequence resumes correct kickoff');q.endGame();
 const prior=JSON.parse(storage.get('ascheplatz-v1'));prior.player.alloc=[12,10,8,10];prior.player.trained=[1,2,3,4];prior.player.name='Alter Spielstand';storage.set('ascheplatz-v1',JSON.stringify(prior));vm.runInContext('state=load();settings=state.settings',sandbox);check(q.state.player.alloc.join(',')==='12,10,8,10,10','v0.1 allocation migration');check(q.state.player.trained.join(',')==='1,2,3,4,0','v0.1 training migration');check(q.state.player.name==='Alter Spielstand'&&q.state.career.day===prior.career.day,'v0.1 name and career retained');
@@ -932,5 +932,52 @@ for(const side of [-1,1])for(const high of [false,true])for(const dir of ['w','s
  check(g.cfg.switching==='manual'&&node('switching').value==='manual'&&JSON.parse(storage.get('ascheplatz-v1')).settings.switching==='manual','stored pause preference');
  q.pauseGame();q.give(rival);set(g.ball,320);code('helpDefend()');check(g.active===2,'manual means no defensive switching');
  q.endGame();
+}
+for(const lesson of ['start','advanced','spin','rainbow','nutmeg','scissors']){
+ q.startGame({...base,format:'duel',seconds:70,drill:'tricks',lesson});const g=q.game;g.restart=0;
+ const gestures={rainbow:[[0,-1]],elastic:[[1,0]],pull:[[0,1]],scissors:[[-1,0],[1,0]],nutmeg:[[0,1],[0,-1]],pop:[[0,-1],[0,-1]],roulette:[[-1,0],[0,-1],[1,0]]};
+ q.trickAction('hook');q.render();
+ check(!node('coach').hidden&&!node('skills').hidden&&g.retry>0&&!g.drillCount,'coach rejects wrong move');
+ for(let i=0;i<3;i++){
+  const move=code('exercise()');
+  for(const [x,y] of gestures[move]){code('sampleStick("touch",'+x+','+y+')');ticks11(3);if(move!=='roulette')code('sampleStick("touch",0,0)')}
+  code('sampleStick("touch",0,0)');ticks11(21);
+  check(g.drillCount===i+1&&g.players[0].action===move,'required stick input '+move);ticks11(90);
+ }
+ check(g.done&&g.drillCount===3,'training '+lesson);q.endGame();
+}
+{
+ q.startGame({...base});const g=q.game;g.restart=0;
+ const [owner,one,two]=g.players;
+ Object.assign(owner,{x:420,y:308,dx:1,dy:0});
+ for(const u of g.players.filter(t=>t.team))Object.assign(u,{x:1140,stun:12});
+ const moves=[];
+ for(const y of [308,310,308,310]){
+  const a=one.y,b=two.y;
+  for(let i=0;i<36;i++){owner.y=y;owner.vx=owner.vy=0;ticks11(1)}
+  moves.push([one.y-a,two.y-b]);
+ }
+ check(moves.every(([a,b])=>a<3&&b>-3),'support runs survive small cuts');
+ check(g.runs[0].runner===two.id&&two.x>one.x+95,'split support and depth');
+ q.endGame();
+}
+for(const intercepted of [true,false]){
+ q.startGame({...base});const g=q.game;g.restart=0;
+ const [p,r,s,k,def]=g.players;Object.assign(r,{x:p.x+185,y:p.y});
+ for(const u of g.players.slice(2)){u.y=120;u.stun=4}
+ code('sendPass(g.players[0],g.players[1]);charge();fire()');
+ check(g.ball.delivery.direct&&!g.shotCount&&!r.slide,'tap during pass prepares strike');
+ if(intercepted)q.give(def);
+ ticks11(45);
+ check(intercepted?!g.shotCount:g.shotCount===1&&g.ball.last===r.id,'first-time contact or interception');
+ q.endGame();
+}
+{
+ q.startGame({...base,format:'duel',drill:'penalty'});const g=q.game;
+ g.restart=0;g.chase=true;
+ const x=g.ball.x;
+ q.shotAction(237);ticks11(10);
+ check(g.ball.x===x&&g.players[0].x>685&&g.ball.owner===0,'run up to stationary spot');
+ ticks11(16);check(g.shotCount===1&&g.ball.vy<0,'spot kick follows pick');q.endGame();
 }
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

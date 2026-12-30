@@ -467,3 +467,44 @@ background:linear-gradient(111deg,#ffac41 0 6%,#071426 6% 8%,transparent 8% 91%,
  #play #setupStep #fields button{min-height:78px}
  #play #setupStep #fields small{font-size:10px}
 }
+
+/* Wardrobe and practice overlays */
+.styling{margin-top:14px;padding:12px;background:#10293e;border:2px solid #071a29;border-radius:6px}
+.paintHead,.blendRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.paintHead input,.blendRow input[type=color]{padding:2px;width:44px;min-width:36px;height:34px}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:9px 0}
+#team .tone{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:5px 1px;min-width:0;background:#1a3e52;border:2px solid transparent;color:#fff4d1;font:italic 850 12px system-ui}
+#team .tone[aria-pressed=true]{border-color:#ddff69;color:#ddff69}
+.tone i{width:24px;height:24px;border:2px solid #091523;box-shadow:0 1px #fff6;border-radius:50%}
+#mix summary{font-weight:850;font-size:14px;cursor:pointer;color:#77f2e8;padding:5px 0}
+.blendRow{margin-top:6px}.blendRow input[type=range]{min-width:45px;padding:0;flex:1}
+#blend{font-size:13px;font-weight:900;color:#111d31;background:#ffbc53;padding:9px;border-radius:5px}
+#team .formgrid>div{min-width:0}#team .formgrid select{max-width:100%}
+#lesson{margin-bottom:10px;max-width:100%}
+#coach[hidden]{display:none!important}
+#coach{display:flex;align-items:center;position:absolute;left:50%;top:4%;z-index:5;pointer-events:none;transform:translateX(-50%) rotate(-1deg);width:max-content;max-width:94%;padding:7px 13px 8px 8px;background:#0b2137f5;border:2px solid #051420;box-shadow:3px 4px #041222;color:#ffefcf;gap:12px}
+#coachCue{background:#ffbb4b;color:#0c1a32;padding:.15em .31em;transform:skew(-7deg);font:950 clamp(22px,5vw,36px)/1.15 system-ui;white-space:nowrap;box-shadow:3px 3px #010f1b}
+#coach b,#coach small{display:block;text-align:left}#coach b{font:italic 1000 clamp(14px,3.8vw,22px)/1.12 system-ui;text-transform:uppercase}
+#coach small{font-weight:700;font-size:clamp(11px,2.9vw,15px);color:#92efe5}
+#coach[data-result=ok] #coachCue{background:#ddff60}#coach[data-result=again] #coachCue{background:#ff9461}
+#match:has(#coach:not([hidden])) #toast{display:none}
+#match:has(#coach:not([hidden])) #skills{box-shadow:0 0 0 4px #feb34a44,inset 0 0 24px #ff8c3450}
+@media(max-width:600px){.swatches{grid-template-columns:repeat(3,1fr)}#team .tone{flex-direction:row;gap:5px}#team .tone i{width:18px;height:18px}#team .formgrid select{font-size:13px;padding:8px 5px}}
+#trainerDemo,.practice #stick,.practice .actions,.practice .keyhint{display:none!important}
+#match.practice .controls{justify-content:space-evenly;align-items:center}
+#match.practice #trainerDemo{display:flex!important;align-items:center;gap:12px;color:#ffefcd;font:italic 950 16px system-ui}
+#trainerDemo small{display:block;color:#9ce8ed;font:650 12px system-ui}
+#demoStick{width:clamp(58px,16vw,86px);aspect-ratio:1;border:2px dashed #85bbc9;border-radius:50%;display:grid;place-items:center;background:#102840}
+#demoStick i{width:31%;height:31%;background:#74ffe4;border:2px solid #071a2a;box-shadow:0 0 10px #52fff8a8;border-radius:50%;animation:flickR 1.65s ease-in-out infinite}
+#demoStick[data-move=elastic]{transform:rotate(90deg)}
+#demoStick[data-move=pull]{transform:rotate(180deg)}
+#demoStick[data-move=pop] i{animation-name:flickPair}
+#demoStick[data-move=nutmeg] i{animation-name:flickPair;--first:105%}
+#demoStick[data-move=scissors] i{animation-name:flickPair;--first:105%}
+#demoStick[data-move=scissors]{transform:rotate(90deg)}
+#demoStick[data-move=roulette] i{animation-name:rollR}
+@keyframes flickR{0%,55%,100%{transform:none}30%{transform:translateY(-105%)}}
+@keyframes flickPair{0%,30%,65%,100%{transform:none}16%{transform:translateY(var(--first,-105%))}46%{transform:translateY(-105%)}}
+@keyframes rollR{0%,85%,100%{transform:none}18%{transform:rotate(-90deg) translateY(-102%)}69%{transform:rotate(90deg) translateY(-102%)}}
+@media(hover:none){#trainerDemo small{display:none}}
+@media(prefers-reduced-motion:reduce){#demoStick i{animation:none}}
