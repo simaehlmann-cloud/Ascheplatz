@@ -73,7 +73,7 @@ function resetInput(){dropDevice();if(g){g.destination=null;g.passHold=null}for(
 function pose(p,action,seconds,dx=p.dx,dy=p.dy){p.action=action;p.actionT=seconds;p.actionDuration=seconds;p.actionDx=dx;p.actionDy=dy;p.actionSerial=(p.actionSerial||0)+1}
 function replayFrame(){const b=g.ball;return {x:b.x,y:b.y,z:b.z||0,p:b.power>0,players:g.players.map(q=>({id:q.id,x:q.x,y:q.y,dx:q.dx,dy:q.dy,run:q.run,stun:q.stun,slide:q.slide,skill:q.skill,action:q.action,actionT:q.actionT,actionDuration:q.actionDuration,actionDx:q.actionDx,actionDy:q.actionDy,actionSerial:q.actionSerial,impactSerial:q.impactSerial,dive:q.dive,moveSide:q.moveSide}))}}
 
-function startDuel(){
+function takeKickoff(){
  if(!g?.awaitKick||g.paused||g.done)return;
  g.awaitKick=false;g.duel.since=g.elapsed;g.msgTime=0;
 }
@@ -93,7 +93,7 @@ function give(p){
  if(shotHeld&&g.charger!==p.id)cancelShot();const b=g.ball;const delivery=b.delivery;if(g.oneTwo&&(g.oneTwo.to!==p.id||delivery?.from!==g.oneTwo.from))g.oneTwo=null;if(delivery&&p.team===0&&delivery.team===0&&p.id!==delivery.from&&delivery.kind==='pass'&&!g.cfg.drill&&(delivery.banks||dist(p,delivery.origin)>52)){g.power=clamp(g.power+10+(delivery.banks?12:0),0,100);g.combos++;if(delivery.banks)notify('BANDEN-KOMBO!',1.0)}b.delivery=null;b.owner=p.id;b.last=p.id;b.vx=b.vy=b.z=b.vz=b.spin=0;b.power=0;b.lock=0;p.protect=isDuel()?(p.team===0?.85:.22):.36;if(p.team===0&&!p.gk)g.active=p.id}
 function release(p,dx,dy,speed,power=false,kind="shot",loft=0,spin=0){g.passHold=null;g.oneTwo=null;if(shotHeld)cancelShot();const b=g.ball;let [nx,ny]=vec(dx,dy);if(!nx&&!ny)nx=p.team===0?1:-1;b.x=clamp(p.x+nx*23,L+1,R-1);b.y=clamp(p.y+ny*23,T+1,B-1);b.vx=nx*speed;b.vy=ny*speed;b.z=0;b.vz=loft;b.spin=spin;b.owner=null;b.last=p.id;b.lock=.28;b.power=power?1.1:0;b.delivery={team:p.team,from:p.id,kind,banks:0,origin:{x:p.x,y:p.y}};p.cool=.35;pose(p,kind==="pass"?"pass":power?"power":"shot",power?.58:.32,nx,ny);g.trail=[]}
 function kickoff(team){
- g.awaitKick=!!g.liveDuel&&team===0;
+ g.awaitKick=!!g.liveMatch&&team===0;
  g.duel={pressure:0,opened:g.elapsed,wind:null,since:g.elapsed,shield:false,block:0,blockCD:0};
  g.oneTwo=null;g.destination=null;g.keepSelection=0;g.msgTime=0;for(const p of g.players){p.x=p.homeX;p.y=p.homeY;p.vx=p.vy=0;p.feint=p.cover=p.dive=null;p.energy=1;p.slideCD=p.bumpCD=p.trickCD=p.skill=p.cutUntil=p.cool=0;p.stun=p.slide=p.protect=p.actionT=0;p.action=null;p.dx=p.team===0?1:-1;p.dy=0}// Start with two passing lanes in view, even on a narrow phone.
  for(const mate of g.players)if(mate.team===team&&!mate.gk&&mate.i>0){
@@ -211,7 +211,7 @@ function bump(p){if(!g||!p||g.done||g.paused||g.restart>0||g.cinematic||p.stun>0
 // while the first pass travels. No automatic return unless it was requested.
 function passDown(){
  if(!g||g.paused||g.done||g.restart>0||g.cinematic)return;
- startDuel();if(inFlight()){requestFinish('bicycle');return}if(g.passHold)return;
+ takeKickoff();if(inFlight()){requestFinish('bicycle');return}if(g.passHold)return;
  if(g.cfg.drill||g.cfg.format!=='team'||g.ball.owner!==g.active||g.oneTwo||keys.shift||sprint){
   passAction();return;
  }
@@ -312,7 +312,7 @@ function fieldInput(e){
  if(!g||!window.Arena3D?.ready||g.done||g.paused||g.cfg.drill||g.restart>0||g.cinematic||e.button!==0)return;
  const pick=window.Arena3D.pick(g,e.clientX,e.clientY);
  if(!pick)return;
- startDuel();const p=getActive(),owns=g.ball.owner===p.id;
+ takeKickoff();const p=getActive(),owns=g.ball.owner===p.id;
  if(inFlight()){if(pick.goal)requestFinish('header');return}
  if(pick.mate){
   if(owns)sendPass(p,pick.mate);
@@ -381,7 +381,7 @@ function flick(x,y){
 }
 function trickAction(variant,direction){
  if(!g||g.paused||g.done||g.restart>0||g.cinematic)return;
- startDuel();if(inFlight()){requestFinish('volley');return}
+ takeKickoff();if(inFlight()){requestFinish('volley');return}
  const p=getActive();if(!p)return;
  if(g.ball.owner!==p.id){if(isDuel())block();else if(!g.cfg.drill)bump(p);return}
  if(p.trickCD>0||p.stun>0||(g.cfg.drill&&g.cfg.drill!=='tricks'))return;
@@ -836,12 +836,12 @@ function helpDefend(){
  if(dist(next,o)+165<d){g.active=next.id;g.keepSelection=g.elapsed+1.35}
 }
 function step(dt){if(!g||g.paused||g.done)return;g.elapsed+=dt;g.impact=Math.max(0,(g.impact||0)-dt);if(g.cinematic){g.cinematic.t+=dt;if(g.cinematic.t<g.cinematic.duration)return;const c=g.cinematic;g.cinematic=null;if(c.type==='goal')kickoff(1-c.team);
- if(c.type==='intro'&&isDuel()){
-  g.liveDuel=true;g.awaitKick=true;g.restart=0;
+ if(c.type==='intro'&&!g.cfg.drill){
+  g.liveMatch=true;g.awaitKick=true;g.restart=0;
  }
  return}
  if(g.awaitKick){
-  if(g.destination||sprint||keys.shift||hypot(...controls())>.1)startDuel();
+  if(g.destination||sprint||keys.shift||hypot(...controls())>.1)takeKickoff();
   else return;
  }
  for(const q of g.players)q.actionT=Math.max(0,(q.actionT||0)-dt);g.powerFlash=Math.max(0,(g.powerFlash||0)-dt);g.msgTime=Math.max(0,g.msgTime-dt);g.restart=Math.max(0,g.restart-dt);if(g.restart>0)return;if(g.tackleReset){g.tackleReset=false;setupDrill();notify('Nächste Aktion: '+tackleLabel(),.9)}g.time=Math.max(0,g.time-dt);if(g.time<=0){finish(false);return}if(g.oneTwo){
@@ -950,7 +950,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])wheel.addEven
 });
 function actionButton(id,down,up,cancel=up){const el=$(id);let pointer=null;releasePointers.push(()=>{pointer=null});el.addEventListener('pointerdown',e=>{if(!g||g.paused||g.done||pointer!==null)return;capture(el,e);pointer=e.pointerId;el.classList.add('active');down()});for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{if(pointer!==e.pointerId)return;pointer=null;el.classList.remove('active');if(ev==='pointerup')up?.();else cancel?.()});el.addEventListener('click',e=>{if(e.detail===0&&g&&!g.paused&&!g.done){down();up?.()}})}
 function charge(){if(!g||g.paused||g.done||g.restart>0||g.cinematic)return;const p=getActive(),b=g.ball;
- startDuel();if(inFlight()){requestFinish('header');return}
+ takeKickoff();if(inFlight()){requestFinish('header');return}
  if(g.cfg.drill==='tackle'||(b.owner!==p.id&&!(b.owner===null&&groundReach(b)&&dist(b,p)<28))){slide(p);return}
  shotHeld=true;hold=0;g.charger=p.id}
 function fire(){if(!shotHeld)return;shotHeld=false;

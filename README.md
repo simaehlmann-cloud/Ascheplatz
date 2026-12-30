@@ -24,7 +24,8 @@ Alle vier Plätze sind größer. Das Grundtempo außerhalb des Trainings ist um 
 ## Straßenfußball und Zweikämpfe
 
 - **Trick** ist in jeder Partie in beiden Steuerungsmodi verfügbar. Stick nach vorn und Trick tunnelt einen nahen Gegner in Laufrichtung. Seitliches Ausweichen löst den Übersteiger aus, Zurückziehen den Sohlenzieher.
-- **1 gegen 1** beginnt auf Abstand. Beim eigenen Anstoß warten Spieluhr und KI nach der Kamerafahrt auf die erste Bewegung oder Aktion. Die KI stellt den Weg zum Tor zu. Wer unter Druck gerät, kann sich herausdrehen oder den Körper zwischen Ball und Gegner bringen. Nach einem Ballverlust Sprint („Jagen“) ohne Richtung halten, um den Gegner zu stellen. „Block“ deckt kurz mehr Raum ab, „Rempeln“ holt den Ball im direkten Kontakt. Die KI kündigt ihren Schuss an.
+- In beiden Formaten warten Spieluhr und KI beim eigenen Anstoß nach der Kamerafahrt auf die erste Bewegung oder Aktion. Das gilt auch nach Gegentoren.
+- **1 gegen 1** beginnt auf Abstand. Die KI stellt den Weg zum Tor zu. Wer unter Druck gerät, kann sich herausdrehen oder den Körper zwischen Ball und Gegner bringen. Nach einem Ballverlust Sprint („Jagen“) ohne Richtung halten, um den Gegner zu stellen. „Block“ deckt kurz mehr Raum ab, „Rempeln“ holt den Ball im direkten Kontakt. Die KI kündigt ihren Schuss an.
 - **3+1** hat eine eigene Taste für Trick und Rempeln neben dem Pass. Pass kurz antippen für ein flaches Zuspiel oder 0,32 Sekunden halten für die Flanke. Während des Fluges wählt die Schusstaste einen Kopfball und die Tricktaste einen Seitfallzieher. Ohne Abschluss versucht der Empfänger die Flanke zu kontrollieren.
 - Im Torblick kommt die Kamera für Finten näher und zieht sich in der Abwehr zurück. Das Viertel um den Platz hat einen Förderturm, beleuchtete Fenster, Wimpel und einen eigenen Himmel je nach Platz.
 

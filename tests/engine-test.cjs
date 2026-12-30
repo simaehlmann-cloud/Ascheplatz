@@ -244,9 +244,9 @@ check(g.ball.delivery?.kind==='pass'&&!g.ball.vz,'short tap keeps pass on ground
 q.startGame(base);g=q.game;g.restart=0;code('passDown()');q.give(g.players[4]);code('passUp()');
 check(g.ball.owner===10&&!g.passHold,'loss cancels a held cross');q.endGame();
 // Test the real opening (the helper for mechanics cases skips cinematic states).
-for(const control of ['simple','pro']){
- realStart({...base,control,format:'duel',field:'cage'});g=q.game;g.chase=true;
- const me=g.players[0],rival=g.players[1],before=rival.x;
+for(const format of ['team','duel'])for(const control of ['simple','pro']){
+ realStart({...base,control,format,field:'cage'});g=q.game;g.chase=true;
+ const me=g.players[0],rival=g.players.find(u=>u.team===1),before=rival.x;
  for(let i=0;i<600;i++)q.step(1/60);
  check(g.awaitKick&&g.time===90&&rival.x===before&&g.ball.owner===0,'wait at the first kick '+control);
  if(control==='simple')code('keys.w=true');else code('charge()');
