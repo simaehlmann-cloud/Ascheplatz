@@ -351,5 +351,32 @@ assert(await mp.evaluate(()=>{
  return Arena3D.ready&&g.guide?.end?.onTarget===false&&document.getElementById('gameStatus').textContent==='Am Tor vorbei';
 }),'straight ahead from the wing misses');
 await mp.screenshot({path:path.join(__dirname,'free-aim.png')});
+// Mobile: follow a real shot out over the end line, then a short goal kick
+// and a defender's last touch. Reset the live intro, not the rules.
+for(const corner of [false,true]){
+ assert(await mp.evaluate(corner=>{
+  const q=AscheplatzQA;q.endGame();
+  q.startGame({format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
+  const g=q.game;g.cinematic=null;g.awaitKick=false;g.restart=0;g.chase=true;
+  const dir=corner?1:-1;
+  Object.assign(g.ball,{x:corner?g.bounds.r-4:g.bounds.l+4,y:136,z:4,vx:dir*660,vy:0,owner:null,last:corner?13:10});
+  q.step(1/60);g.paused=true;q.render();
+  return Arena3D.ready&&g.deadBall?.corner===corner&&g.deadBall.team===0&&g.ball.owner===null;
+ },corner),'dead ball restart');
+ await mp.screenshot({path:path.join(__dirname,corner?'mobile-corner.png':'mobile-goal-kick.png')});
+ assert(await mp.evaluate(corner=>{
+  const q=AscheplatzQA,g=q.game;g.paused=false;
+  if(corner)q.shotAction();else q.passAction();
+  for(let i=0;i<20;i++)q.step(1/60);
+  g.paused=true;q.render();
+  return !g.deadBall&&g.ball.delivery?.kind===(corner?'cross':'pass')&&g.ball.last===(corner?0:3);
+ },corner),'keeper or corner taker actually plays the ball');
+}
+await mp.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=false;q.scoreGoal(0);
+ g.cinematic.scorer=0;g.cinematic.t=(g.cinematic.replayTime||0)+1.08;g.paused=true;q.render();
+});
+await mp.screenshot({path:path.join(__dirname,'mobile-celebration.png')});
+
 assert.equal(errors.length,0,errors.join('\n'));console.log('navigation, persistence, league promotion, demo purchase and mobile input OK; uncaught errors:',errors.length);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
 

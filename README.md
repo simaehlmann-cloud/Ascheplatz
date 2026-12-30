@@ -1,7 +1,14 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.14.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.15.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Showtime in 0.15.0
+
+- Auf Rasen und Asche entscheidet im Toraus die letzte Berührung. Im 3+1 führt der Torwart den Abstoß aus. PASS spielt kurz, SCHUSS spielt lang. Nach einer Abwehr ins eigene Toraus gibt es eine Ecke. PASS spielt kurz, SCHUSS flankt. Im 1vs1 eröffnet der einzige Spieler nach kurzem Anlauf. Halle und Käfig behalten ihre Banden.
+- Im Duell SCHUSS halten und FINTE drücken (Tastatur Leertaste halten und X drücken). Mit dem linken Stick ausweichen. Wer dieselbe Finte kurz danach wiederholt, riskiert, dass der Verteidiger stehen bleibt.
+- Bei mindestens 90 Punkten POWER oder STYLE für den Spezialschuss laden. Im Schusstraining bis zum Anschlag halten. Der Allrounder spielt einen Aufsetzer, der Techniker einen Bogen, der Sprinter einen flachen Blitz, der Abwehrchef einen steil fallenden Ball und der Torjäger einen Flatterball. Vorschau, Torwart und Ball nutzen dieselbe Physik. Die Richtung bleibt frei.
+- Die Figuren federn Zuspiele ab, setzen bei Richtungswechseln den Fuß auf und rollen nach Grätschen über die Hüfte. Neue Trikots, Mimik und Fanfahnen, eine bewegte Wiederholung bis ins Netz und der Knierutscher der Nummer 10 ergänzen den Comicstil.
 
 ## Freies Zielen und Antritt in 0.14.0
 

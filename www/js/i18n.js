@@ -20,7 +20,7 @@ Ruhig · 72 %|Relaxed · 72 %
 Klassisch · 100 %|Classic · 100 %
 SPRUNGPARADE!|JUMP SAVE!
 GEBLOCKT!|BLOCKED!
-Kurz tippen für den Nahschuss. Für einen flachen Distanzschuss etwa eine Viertelsekunde halten. Zur Bande lenken und BANDE für einen Selbstpass drücken. Mit Sprint + Schuss über die Bande schießen. Bei Schusswarnung BLOCK drücken und den linken Stick loslassen.|Tap to shoot up close. Hold for a quarter second for a low shot from distance. Aim at a board and press BOARD to pass to yourself or sprint + shoot to bank a shot. When warned, tap BLOCK and release the left stick.
+Schuss halten und FINTE drücken, dann seitlich wegziehen. Kurz tippen für den Nahschuss. Für einen flachen Distanzschuss etwa eine Viertelsekunde halten. Zur Bande lenken und BANDE für einen Selbstpass drücken. Mit Sprint + Schuss über die Bande schießen. Bei Schusswarnung BLOCK drücken und den linken Stick loslassen.|Hold shoot and tap FAKE, then cut sideways. Tap to shoot up close. Hold for a quarter second for a low shot from distance. Aim at a board and press BOARD to pass to yourself or sprint + shoot to bank a shot. When warned, tap BLOCK and release the left stick.
 TRICK WECHSELN!|SWITCH SKILLS!
 TRICK +|SKILL +
 TRICK / SCHUSS|SKILL / SHOOT
@@ -63,7 +63,7 @@ Kopf oder Volley?|Header or volley?
 PASS & LAUF!|GIVE AND GO!
 DOPPELPASS!|ONE-TWO!
 ZURÜCK|RETURN
-Einwurf mit FLANKE oder KURZ. Am Flügel wird PASS zur FLANKE, sonst PASS halten. Im Flug den Abschluss wählen. Sprint + Pass startet den Doppelpass.|Throw in with CROSS or SHORT. On the wing, PASS becomes CROSS. Elsewhere hold PASS. Choose a finish in the air. Sprint + pass for a one-two.
+Abstoß mit KURZ oder LANG. Ecke und Einwurf mit FLANKE oder KURZ. Am Flügel wird PASS zur FLANKE, sonst PASS halten. Im Flug den Abschluss wählen. Sprint + Pass startet den Doppelpass.|Goal kicks use SHORT or LONG. Corners and throw-ins use CROSS or SHORT. On the wing, PASS becomes CROSS. Elsewhere hold PASS. Choose a finish in the air. Sprint + pass for a one-two.
 Trick mit Stick nach vorn für einen Tunnel, seitlich für einen Übersteiger, zurück für einen Sohlenzieher.|Press skill with the stick forward for a nutmeg, sideways for a stepover or backwards for a drag back.
 MAUER! Neuer Versuch|BLOCKED! Try again
 Neuer Versuch|Try again
@@ -339,6 +339,17 @@ BANDENSCHUSS!|BANK SHOT!
 EINWURF · KI|AI THROW-IN
 EINWURF|THROW-IN
 KURZ|SHORT
+LANG|LONG
+ABSTOSS|GOAL KICK
+ECKBALL|CORNER
+Kurz oder lang?|Short or long?
+SCHUSSFINTE!|FAKE SHOT!
+FINTE|FAKE
+SPRINGBALL|SKIP SHOT
+BANANE|BENDER
+BLITZ|LIGHTNING
+SENKRECHTSTART|SKY DROP
+FLATTERBALL|KNUCKLEBALL
 Hoch oder kurz?|Long or short?
 R ← → Seitfallzieher|R ← → Scissor kick
 Kurz · wenig Kraft|Tap · low power

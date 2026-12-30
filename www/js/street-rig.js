@@ -375,7 +375,7 @@ function fanCrowd(o, seats, rnd) {
   seats.forEach(([p, yaw, home, sitzt], i) => {
     const st = rang[i] < o.nah ? 0 : rang[i] < o.nah + o.mitte ? 1 : rang[i] < o.nah + o.mitte + o.fern ? 2 : 3, fr = st === 0 ? pick(['kurz', 'zopf', 'muetze', 'locken', 'lang']) : st === 1 ? pick(['kurz', 'muetze', 'lang']) : '';
     const k = [st, fr, !!sitzt, st === 0 ? p.x < 0 : Math.round(yaw / 0.8) + (Math.abs(p.x) > 14 && p.z > 27 ? 'b' : 'a')].join('|');
-    const fahne = home && nf < 70 && rnd() < 0.09; if (fahne) nf++;
+    const fahne = home && nf < 70 && rnd() < 0.20; if (fahne) nf++;
     if (!G.has(k)) G.set(k, { st, fr, sitzt: !!sitzt, L: [] }); G.get(k).L.push([p, yaw, home, fahne]);
   });
   const umriss = [];
@@ -399,7 +399,10 @@ function fanCrowd(o, seats, rnd) {
 function fanFlags(o, flags, homeC) {
   const T = THREE, n = flags.length, m4 = new T.Matrix4(), c = new T.Color();
   const wave = (mat, tuch) => { mat.onBeforeCompile = (sh) => { sh.uniforms.uT = o.time; sh.uniforms.uH = o.hype; sh.vertexShader = 'uniform float uT; uniform float uH;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z;' + (tuch ? ' float q = position.x + 0.31; transformed.z += sin(uT * 7.0 + ph + q * 4.5) * 0.13 * q;' : '') + ' transformed.x += (position.y - 0.25) * sin(uT * (1.8 + ph * 0.01) + ph) * (0.06 + 0.12 * min(uH, 1.0));'); }; mat.customProgramCacheKey = () => tuch ? 'fan-tuch' : 'fan-stange'; return mat; };
-  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = 96; cv.height = 64; g.fillStyle = '#ffffff'; g.fillRect(0, 0, 96, 64); g.fillStyle = 'rgba(20,20,46,0.28)'; g.fillRect(0, 22, 96, 20); const ft = new T.CanvasTexture(cv); ft.encoding = T.sRGBEncoding;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = 96; cv.height = 64; g.fillStyle = '#ffffff'; g.fillRect(0, 0, 96, 64); g.fillStyle = 'rgba(20,20,46,0.28)'; g.fillRect(0, 22, 96, 20);
+  g.fillStyle='#192039';g.fillRect(0,4,96,6);g.fillRect(0,54,96,6);
+  g.save();g.translate(48,32);g.rotate(Math.PI*.25);g.fillRect(-18,-18,36,36);g.restore();
+  g.fillStyle='#fff9cd';g.font='900 italic 25px sans-serif';g.textAlign='center';g.fillText('A',48,41); const ft = new T.CanvasTexture(cv); ft.encoding = T.sRGBEncoding;
   /* y = 0 liegt hier auf der Hüfte, die Hand bei x = -0.31, y = 0.64 */
   const F = new T.InstancedMesh(new T.PlaneGeometry(1.2, 0.75, 7, 1).translate(0.29, 1.62, 0.04), wave(new T.MeshBasicMaterial({ map: ft, side: T.DoubleSide }), true), n), pole = new T.InstancedMesh(new T.CylinderGeometry(0.02, 0.02, 1.55, 4).translate(-0.31, 1.225, 0.04), wave(new T.MeshBasicMaterial({ color: '#d8d2c4' }), false), n);
   flags.forEach(([m, hip], i) => { m4.makeTranslation(0, hip, 0).premultiply(m); F.setMatrixAt(i, m4); pole.setMatrixAt(i, m4); F.setColorAt(i, c.set(homeC[i % 3 === 2 ? 5 : i % 2 ? 2 : 0])); }); F.frustumCulled = pole.frustumCulled = false; o.parent.add(F, pole);
@@ -470,16 +473,41 @@ class StreetRig {
         seg('seg_thigh', hip, { shorts: shortsM, trim: trimM, skin: skinM }, side < 0);
         const knee = this.grp(hip, [0, -0.37, 0]); seg('seg_shin', knee, { skin: skinM, sock: sockMt, trim: trimM }, side < 0);
         const ank = this.grp(knee, [0, -0.36, 0]); seg('seg_boot', ank, { boot: bootM, sole: soleM, stripe: stripeM }, side < 0);
+        // Coloured bands and ankle detailing are baked into the skinned kit.
+        const band=(parent,radius,h,y,cloth)=>{
+          const seam=add(parent,new T.CylinderGeometry(radius,radius*.98,h,12),cloth,[0,y,0]);
+          seam.userData.noHull=true;
+        };
+        band(knee,.065,.037,-.119,shortsM);
+        band(knee,.064,.021,-.161,trimM);
+        band(knee,.049,.043,-.313,shortsM);
+        for(let i=0;i<2;i++)add(ank,new T.BoxGeometry(.083,.012,.014),trimM,[0,.033-i*.012,.051+i*.03],[0,side*.18,0]).userData.noHull=true;
         return { hip, knee, ank };
     };
     const Lg = leg(1), Rg = leg(-1);
     J.spine = this.grp(J.hips, [0, 0.06, 0]);
     seg('seg_torso', J.spine, { jersey: torsoM, trim: trimM, skin: skinM }, false, fem ? [0.9] : null);
-    const numTex = this.tex(128, 128, (g, w, h) => { g.font = '900 96px "Big Shoulders Display", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = luminance(F.jersey) > 0.62 ? '#1b1f33' : '#ffffff'; g.fillText(String(F.number), w / 2, h / 2 + 6); });
-    const num = new T.Mesh(new T.PlaneGeometry(0.15, 0.15), new T.MeshStandardMaterial({ map: numTex, transparent: true, roughness: 0.6 })); num.position.set(0, 0.25, .129); J.spine.add(num);
+    const numTex=this.tex(192,192,(g,w,h)=>{
+      const dark=luminance(F.jersey)>.45,ink=dark?'#12223e':'#fffae8';
+      g.translate(96,94);g.transform(1,0,-.12,1,0,0);
+      g.fillStyle=F.shorts;g.fillRect(-84,-29,168,18);g.fillRect(-74,-6,148,19);
+      g.font='1000 114px Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';
+      g.strokeStyle=dark?'#fffbd9':'#17172a';g.lineWidth=12;
+      g.strokeText(String(F.number),0,3,141);
+      g.fillStyle=ink;g.fillText(String(F.number),0,3,141);
+      for(let i=-1;i<=1;i++)g.fillRect(i*22-7,-79,14,10);
+      g.fillRect(-48,60,96,7);g.fillStyle=SH.a;g.fillRect(-37,72,74,7);
+    });
+    const num = new T.Mesh(new T.PlaneGeometry(.225,.225),new T.MeshStandardMaterial({map:numTex,transparent:true,roughness:.6}));
+    num.position.set(0,.247,.131);J.spine.add(num);
+    for(const s of [-1,1]){
+      add(J.spine,new T.BoxGeometry(.135,.034,.028),shortsM,[s*.057,.391,.103],[0,s*.19,s*.47]).userData.noHull=true;
+      add(J.spine,new T.BoxGeometry(.102,.027,.169),stripeM,[s*.132,.445,0],[0,0,-s*.18]).userData.noHull=true;
+    }
     const arm = (side) => {
       const sh = this.grp(J.spine, [side * (fem ? 0.19 : 0.205), 0.39, 0]);
         seg('seg_uarm', sh, { jersey: jerM, trim: trimM, skin: skinM }, side < 0);
+        add(sh,new T.CylinderGeometry(.065,.064,.037,12),shortsM,[0,-.132,0]).userData.noHull=true;
         const el = this.grp(sh, [0, -0.27, 0]); seg('seg_farm', el, { skin: skinM }, side < 0);
 
         if(F.keeper)add(el,new T.SphereGeometry(.069,10,8),trimM,[0,-.254,.01],null,[1,1.3,1]);
@@ -501,6 +529,11 @@ class StreetRig {
       face.brows.push(brow);
       if (fem) for (let k = 0; k < 2; k++) add(head, new T.BoxGeometry(0.032, 0.008, 0.01), inkM, [s * (0.128 + k * 0.006), 0.072 - k * 0.02, r * 0.86], [0, -s * 0.5, s * (0.5 - k * 0.35)]);
       add(head, new T.SphereGeometry(0.042, 12, 8), new T.MeshStandardMaterial({ color: '#ff7b8c', transparent: true, opacity: 0.4 }), [s * 0.152, -0.055, r * 0.83], null, [1, 0.6, 0.3]);
+    }
+    for(const s of [-1,1]){
+      const cheek=mat(new T.Color(F.skin).multiplyScalar(.52));
+      for(let i=0;i<3;i++)add(head,new T.SphereGeometry(.0065,6,4),cheek,[s*(.113+i*.016),-.025-(i%2)*.018,.226-i*.009]);
+      add(head,new T.SphereGeometry(.042,10,7),skinM,[s*.237,-.011,.028],null,[.83,1.26,.68]);
     }
     face.smile = add(head, new T.TorusGeometry(0.042, 0.01, 6, 16, Math.PI), inkM, [0, -0.08, r * 0.95], [0.2, 0, Math.PI]);
     face.open = add(head, new T.SphereGeometry(0.05, 14, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('#7a1f2b'), [0, -0.07, r * 0.93], [0.25, 0, 0], [1.1, 0.9, 0.5]);
@@ -598,7 +631,7 @@ class StreetRig {
     put(thin(solid,.069,false),shadow,'cast-shadow');
     if(compact)solid.dispose();
     for(const m of drop)m.removeFromParent();
-    const back=num.clone();back.rotation.y=Math.PI;back.position.set(0,.26,-.125);back.scale.setScalar(1.43);num.parent.add(back);
+    const back=num.clone();back.rotation.y=Math.PI;back.position.set(0,.26,-.125);back.scale.setScalar(1.19);num.parent.add(back);
   }
 }
 function crowd(parent,field,shirt,provided){
@@ -618,7 +651,8 @@ function crowd(parent,field,shirt,provided){
  return (g,dt)=>{
   time.value=g.elapsed;
   const goal=g.cinematic?.type==='goal'?g.cinematic:null;
-  if(goal&&last!==goal)mood.react(goal.team?'gast':'heim',2.2);
+  if(goal&&last!==goal)mood.react(goal.team?'gast':'heim',goal.duration||2.2);
+  if(g.deadBall?.corner&&g.deadBall.age<.02)mood.react('knapp',1.05);
   if(!goal&&g.message==='ALUMINIUM!'&&g.msgTime>0&&mood.k!=='knapp')mood.react('knapp',.8);
   last=goal;mood.step(dt);
   hype.value=goal?.92:g.applause>g.elapsed?.68:g.powerFlash>0?.6:.10+.06*Math.sin(g.elapsed*2);
