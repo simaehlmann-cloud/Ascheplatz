@@ -99,12 +99,18 @@ code('keys.d=false');g.destination={x:a.x+90,y:a.y,id:a.id};
 for(let i=0;i<45;i++)q.step(1/60);
 check(!g.destination,'tap movement brakes at destination');
 q.endGame();
-// Aiming just outside the post should still place a tap shot inside.
+// A tap beyond the post misses. A deliberate shot into the corner hits.
 for(const format of ['duel','team'])for(const sign of [-1,1]){
  q.startGame({...base,format});g=q.game;g.restart=0;
  const hero=g.players[0];hero.x=g.bounds.r-158;
  for(const u of g.players.slice(1)){u.x=300;u.y=120}
  q.shotAction(309+sign*99);
+ for(let i=0;i<42&&!g.cinematic&&g.ball.owner===null;i++)q.step(1/60);
+ check(!g.score[0],'wide tap is never pulled in '+format+' '+sign);
+ q.endGame();q.startGame({...base,format});g=q.game;g.restart=0;
+ g.players[0].x=g.bounds.r-158;
+ for(const u of g.players.slice(1)){u.x=300;u.y=120}
+ q.shotAction(309+sign*(format==='duel'?33:73));
  for(let i=0;i<32&&!g.cinematic;i++)q.step(1/60);
  check(g.score[0]===1&&g.cinematic.impact,'near-post tap inside '+format+' '+sign);
  const replay=g.cinematic.replay;
@@ -225,6 +231,9 @@ for(const field of ['grass','ash','cage','hall'])for(const move of ['chest','hea
  code('passDown()');for(let i=0;i<20;i++)q.step(1/60);code('passUp()');
  const delivery=g.ball.delivery;
  check(delivery?.kind==='cross'&&delivery.to===s.id,'cross to runner '+field);
+ // Aim explicitly at the far corner with the left thumb.
+ const tx=g.bounds.r-delivery.target.x,ty=309-.94*86*.87-delivery.target.y;
+ code('pad.y=-1;pad.x='+ty/tx);
  if(move==='header')code('charge();fire()');
  if(move==='volley')q.trickAction();
  if(move==='bicycle')code('passDown();passUp()');
@@ -587,7 +596,7 @@ for(const field of ['hall','cage','grass','ash'])for(const duration of [0,.10,.1
  q.startGame({...base,format:'duel',field});g=q.game;g.restart=0;g.chase=false;
  Object.assign(g.players[1],{x:g.bounds.r-28,y:152,stun:8});
  if(duration===.14)g.players[0].stats[1]=95;
- if(duration==='wall')code('hold=.27;keys.shift=keys.s=true');else code('hold='+duration);
+ if(duration==='wall')code('hold=.27;keys.shift=true;[pad.x,pad.y]=vec(R-getActive().x,mirrorLane(getActive(),{y:CY-16},1))');else code('hold='+duration);
  q.shotAction();for(let i=0;i<190&&!g.cinematic&&g.ball.owner===null;i++)q.step(1/60);
  if(duration==='wall')check(g.boardFlash&&g.score[0]===1,'directed bank shot');
  else if(duration<.2)check(!g.score[0]&&g.ball.x<g.bounds.r-28,'tap does not score from midfield');
@@ -600,5 +609,66 @@ for(const control of ['simple','pro'])for(const field of ['hall','cage','grass',
  q.render();check(node('pass').textContent==='FLANKE','show context cross');
  code('passDown();passUp()');check(g.ball.delivery?.kind==='cross','wing cross on tap');
  q.endGame();
+}
+// A moving receiver used to drag the last fourteen pass samples forever.
+q.startGame({...base});g=q.game;g.restart=0;q.passAction();
+let sawTrail=false;
+for(let i=0;i<70&&g.ball.owner===null;i++){q.step(1/60);sawTrail||=g.trail.length>1}
+check(sawTrail&&g.ball.owner!=null&&!g.trail.length,'clean first touch');
+code('keys.d=true');ticks11(24);check(!g.trail.length,'no tether while dribbling');q.endGame();
+for(const format of ['duel','team'])for(const hasBall of [true,false]){
+ const run=(stick,fast)=>{
+  q.startGame({...base,format});g=q.game;g.restart=0;g.chase=true;
+  const p=g.players[0],x=p.x;
+  g.players.slice(1).forEach((m,i)=>Object.assign(m,{x:g.bounds.r-45,y:110+55*i,stun:8}));
+  if(!hasBall)Object.assign(g.ball,{owner:null,x:g.bounds.r-150,y:88});
+  code('pad.y=-'+stick+';sprint='+fast);ticks11(60);
+  const d=p.x-x;q.endGame();return d;
+ };
+ const normal=run(1,false);
+ check(run(1,true)>normal*1.50,'full sprint '+format);
+ check(run(.55,true)>normal*1.50,'partial stick sprint '+format);
+ if(hasBall)check(run(0,true)>normal*1.50,'straight sprint from rest');
+}
+for(const format of ['duel','team'])for(const chase of [true,false])for(const aimed of [true,false]){
+ q.startGame({...base,format});g=q.game;g.restart=0;g.chase=chase;
+ const p=g.players[0];
+ Object.assign(p,{x:g.bounds.r-210,y:445,dx:1,dy:0});
+ for(const u of g.players.slice(1))Object.assign(u,{x:200,y:90,stun:6});
+ const slope=aimed?(309-p.y)/210:0;
+ code(chase?'pad.y=-1;pad.x='+slope:'pad.x=1;pad.y='+slope);
+ code('charge()');ticks11(16);
+ const guide=code('shotGuide(getActive())');
+ check(guide.end?.onTarget===aimed,'preview off-axis '+format+' '+chase);
+ code('fire()');
+ check(Math.abs(g.ball.vy/g.ball.vx-slope)<1e-6,'no shot magnet');
+ for(let i=0;i<72&&g.ball.owner===null&&!g.cinematic;i++)q.step(1/60);
+ check(g.score[0]===Number(aimed),'real off-axis shot '+format+' '+chase);q.endGame();
+}
+q.startGame({...base});g=q.game;g.restart=0;g.chase=true;
+code('charge();keys.a=true');ticks11(12);code('keys.a=false');
+const yaw=g.aimAngle;ticks11(5);code('fire()');
+check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard fine aim freezes until kick');q.endGame();
+// Exercise the actual sound mixer with deterministic Web Audio gain nodes.
+{
+ const gains=[],starts=[];
+ class Context{
+  constructor(){this.currentTime=1;this.state='inactive'}
+  createGain(){
+   const gain={value:0,cancelScheduledValues(){return this},setTargetAtTime(v){this.value=v},setValueAtTime(v){this.value=v}};
+   gains.push(gain);return {gain,connect(){},disconnect(){}};
+  }
+  createBufferSource(){return {connect(){},disconnect(){},start(){starts.push(this.buffer)},stop(){this.onended?.()}}}
+  decodeAudioData(data,done){done(new Uint8Array(data)[0])}
+ }
+ const window={AudioContext:Context,addEventListener(){},StreetAudio:{beat:'A',crowd:'B',clap:'C',goal:'D'}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,atob:x=>x,document:{addEventListener(){}}});
+ const sound=window.SFX;sound.init();const [music,crowd,fx]=gains;
+ check(music.value>0&&!crowd.value,'menu only music');
+ sound.scene('game');check(!music.value&&crowd.value&&fx.value,'stadium only during play');
+ sound.play('trick');check(starts.at(-1)===67,'applause on trick');
+ sound.play('goal');check(!music.value&&starts.at(-1)===68,'no beat after scoring');
+ for(const scene of ['pause','result']){sound.scene(scene);check(!music.value&&!crowd.value&&!fx.value,'quiet '+scene)}
+ sound.scene('menu');check(music.value>0&&!crowd.value,'music back in menu');
 }
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

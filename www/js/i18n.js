@@ -68,7 +68,7 @@ Trick mit Stick nach vorn für einen Tunnel, seitlich für einen Übersteiger, z
 MAUER! Neuer Versuch|BLOCKED! Try again
 Neuer Versuch|Try again
 Oben/unten zielen|Aim up/down
-Bewegen mit Stick, WASD oder Pfeiltasten. Halte den Schussknopf für einen hohen Ball. Die Punkte zeigen die Flugbahn.|Move with the stick, WASD or arrow keys. Hold shoot to lift the ball. The dots show the flight path.
+SCHUSS halten, mit dem linken Stick frei zielen und loslassen. Ohne Stick zählt die Blickrichtung. Grün liegt im Torrahmen, Orange geht vorbei. Mit Tastatur beim Laden quer zur Angriffsrichtung steuern.|Hold SHOOT, aim with the left stick, then release. With no input, you shoot where you face. Green is on target, orange is off. On a keyboard use the lateral keys while charging.
 Leertaste für Schuss oder Grätsche, X für Pass oder Wechsel, C für Trick oder Block. Shift zum Sprinten. Lass Sprint los, um wieder Kraft zu sammeln.|Space to shoot or slide, X to pass or switch, C for a skill or a block. Hold Shift to sprint. Release sprint to recover.
 DEIN PLATZ.|YOUR PITCH.
 DEIN SPIEL.|YOUR GAME.
@@ -324,6 +324,12 @@ Sprache|Language
 Spiel pausieren|Pause match
 Virtueller Steuerknüppel|Virtual joystick
 Hauptmenü|Main menu
+Menümusik|Menu music
+Frei zielen|Free aim
+Aufs Tor|On target
+Über das Tor|Over the bar
+Am Tor vorbei|Wide
+Richtung eigenes Tor|Towards own goal
 Musik|Music
 Grafik|Graphics
 Kino|Cinema

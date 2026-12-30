@@ -1,7 +1,15 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.13.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.14.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Freies Zielen und Antritt in 0.14.0
+
+- SCHUSS halten und mit dem linken Stick in die gewünschte Richtung zielen. Ohne Richtung gilt die Blickrichtung. Während des Ladens drehen A/D im Torblick und W/S in der Seitenansicht die Schussrichtung. Die Vorschau berücksichtigt Ballhöhe, Effet und eine Seitenbande. Grün zeigt auf den Torrahmen, Orange daneben oder darüber. Die Abwehr kann weiterhin eingreifen.
+- Der Schuss wird auch bei Kopfbällen und akrobatischen Abschlüssen nicht zwischen die Pfosten gezogen. Den linken Stick beim Auswählen des Abschlusses ausrichten. Aus Eckpositionen ist auch ein Schuss ins Seitenaus möglich.
+- SPRINT halten. Am Ball geht es ohne Stick in Blickrichtung los. Schon ein halber Ausschlag wählt die Richtung mit voller Sprintgeschwindigkeit. Die türkise Taste und der Balken zeigen Sprint und verbleibende Kraft. Loslassen zum Erholen.
+- Menümusik ist ausschließlich im Menü aktiv. Bei Spielen und Übungen sind Platzgeräusche, Anfeuern, Applaus und Torjubel zu hören. Die Pause schaltet die Kulisse stumm.
+- Eine Ballannahme löscht die Flugspur. In der 3D-Ansicht wird sie nur für freie Bälle und Wiederholungen gezeichnet.
 
 ## Street-Update 0.13.0
 
@@ -9,7 +17,7 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 - In Halle und Käfig im 1 gegen 1 zur Bande lenken und BANDE (X) für den Selbstpass antippen. Sprint + Schuss zur Bande für den indirekten Abschluss. Der kurze Schuss reicht für den Nahbereich. Aus der Distanz etwa eine Viertelsekunde laden und sauber stehen.
 - Bei zwei Sticks übernimmt der rechte Stick Tricks und Luftabschlüsse. In der Abwehr bleibt Block oder Rempeln erreichbar.
 - Grafik im Menü wählen. Direkt nutzt Kantenglättung über den WebGL-Kontext und Materialkarten für den Untergrund. Kino ergänzt auf Geräten mit WebGL 2 und Float-Farbpuffern ein prozedurales HDR-Panorama, gefilterte Umgebungsreflexionen, zeitliche Kantenglättung, kamerabasierte Bewegungsunschärfe und Bloom. Auto reduziert bei anhaltend niedriger Bildrate die Nachbearbeitung. Reduzierte Bewegung deaktiviert Kamerawischen und temporale Abtastung.
-- Die Musik lässt sich im Menü und in der Pause separat schalten. Der Ton-Schalter im Menü steuert alle Klänge. Die vier Audioclips in `www/js/soundbank.js` wurden für das Spiel erzeugt und lokal bearbeitet.
+- Die Musik lässt sich im Menü separat schalten. Der Ton-Schalter im Menü steuert alle Klänge. Die vier Audioclips in `www/js/soundbank.js` wurden für das Spiel erzeugt und lokal bearbeitet.
 
 ## Torwart, Zweikämpfe und Spieltempo in 0.12.0
 
@@ -24,7 +32,7 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 - Noch einmal **TRICK** wechselt automatisch die Finte. Bei **×2** kurz auf **VOLLEY** tippen für einen Seitfallzieher. Oder erst ein drittes Mal **TRICK**, dann bei **×3** auf **FALLRÜCK** tippen. Am PC gehen auch C und die Leertaste. Halten ab 0,32 Sekunden bleibt ein normaler aufgeladener Schuss.
 - Im Pro-Modus den rechten Stick nach jeder Bewegung zur Mitte führen. **↓ dann → oder ←** löst einen V-Cut aus. **← dann →** oder die umgekehrte Reihenfolge ergibt einen Doppel-Elastico. Eine Wiederholung derselben Finte verlängert die Kombination nicht.
 - Die zweite und dritte Finte bringen 7 und 12 zusätzliche Punkte. Gegner, die noch stolpern, zählen innerhalb einer Kombination nicht erneut als ausgespielt. Pässe, Ballverlust und Zeitablauf beenden die Kombination.
-- Beim Abschluss lupft der Spieler sich den Ball selbst vor. Mit dem linken Stick kannst du beim Antippen die Ecke wählen. Die Abwehr kann den Ball abfangen. Erst der Kontakt in der Luft löst den Schuss aus. Gewöhnliche Flanken und die Trainingsaufgaben behalten ihre Steuerung.
+- Beim Abschluss lupft der Spieler sich den Ball selbst vor. Der linke Stick bestimmt beim Antippen die Flugrichtung. Die Abwehr kann den Ball abfangen. Erst der Kontakt in der Luft löst den Schuss aus. Gewöhnliche Flanken und die Trainingsaufgaben behalten ihre Steuerung.
 
 ## Ballführung und Zweikämpfe in 0.10.0
 
@@ -84,7 +92,7 @@ Die Übungen nutzen weiterhin 870 × 488 Einheiten. Bei fehlendem WebGL steht ei
 - „Sofort spielen“ startet die aktuelle Partie direkt vom Titelbild. Die Pause enthält die Steuerungshilfe.
 - Die KI bewertet Passwege, läuft freien Bällen entgegen und berücksichtigt beim Torwart die Flugrichtung. Mitspieler bieten einen offensiven Laufweg und eine Anspielstation für Rückpässe an.
 - Gelenke für Knie und Ellenbogen, deutlichere Figurenvarianten und eigener Schatten für die Ballhöhe. Auf dem Startbild ist eine separate, eigens erstellte Illustration zu sehen.
-- Freistöße und Elfmeter bleiben am Schusspunkt. Mit oben/unten zielen und mit der Leertaste oder dem Schussknopf schießen. Geblockte Bälle kehren zum Schusspunkt zurück.
+- Freistöße und Elfmeter bleiben am Schusspunkt. Mit dem linken Stick oder beim Laden mit W/S zielen. Geblockte Bälle kehren zum Schusspunkt zurück.
 - Ballverlust bricht den geladenen Schuss ab. Im Pausenmenü ruht die Render-Schleife.
 - Für den Web-Test die Dateien aus www statisch ausliefern und den nativen Script-Tag für cordova.js aus der Browserkopie weglassen. Spielstände sind je Browser und Adresse getrennt.
 

@@ -7,8 +7,10 @@ function balance(){
  if(!mix)return;
  const active=on&&!document.hidden,playing=mode==='game';
  const set=(bus,value)=>bus.gain.cancelScheduledValues(ac.currentTime).setTargetAtTime(value,ac.currentTime,.065);
- set(mix.beat,active&&music?(playing?.34:mode==='pause'?.19:.51):0);
- set(mix.crowd,active&&playing?.80:0);
+ // Silence menu music at kick-off, including goal replays and pauses.
+ if(active&&music&&mode==='menu')set(mix.beat,.51);
+ else mix.beat.gain.cancelScheduledValues(ac.currentTime).setValueAtTime(0,ac.currentTime);
+ set(mix.crowd,active&&playing?.92:0);
  set(mix.fx,active&&playing?1:0);
 }
 function startClip(name,loop=false,volume=1){
@@ -40,7 +42,7 @@ function init(){
  }catch{}
 }
 function scene(next){
- if(mode!==next&&next==='menu')for(const s of voices)s.stop();
+ if(mode!==next&&next!=='game')for(const s of voices)s.stop();
  mode=next;balance();
 }
 function setMusic(value){
@@ -49,12 +51,13 @@ function setMusic(value){
 }
 function audience(k){
  if(!mix||mode!=='game')return;
- const t=ac.currentTime;
  if(k==='goal'){
   for(const s of voices)s.stop();
   startClip('goal');
-  const f=mix.beat.gain;f.cancelScheduledValues(t);f.setTargetAtTime(music?.12:0,t,.08);f.setTargetAtTime(music?.34:0,t+2.6,.6);
- }else if(['glove','catch','triple','bank','link'].includes(k)&&!voices.size)startClip('clap',false,k==='triple'?1:.68);
+ }else if(['glove','catch','triple','bank','link','post','power','trick'].includes(k)&&!voices.size){
+  const level=k==='triple'?1:k==='trick'?.39:k==='power'?.52:.75;
+  startClip('clap',false,level);
+ }
 }
 document.addEventListener('visibilitychange',()=>{
  if(!ac)return;

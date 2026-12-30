@@ -31,9 +31,9 @@ let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,
 // Choreography, true player replay and fixed-size GPU effects.
 {
  const p={id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,run:0},q={...p,id:10,team:1,x:620,dx:-1};
- const match={cfg:{field:'ash',format:'team'},players:[p,q],ball:{x:390,y:309,z:0,power:1,owner:0},active:0,trail:[{x:340,y:309,z:0,p:true},{x:370,y:309,z:4,p:true}],particles:[],elapsed:0};
+ const match={cfg:{field:'ash',format:'team'},players:[p,q],ball:{x:390,y:309,z:0,power:1,owner:null},active:0,trail:[{x:340,y:309,z:0,p:true},{x:370,y:309,z:4,p:true}],particles:[],elapsed:0};
  assert(a.begin(match));assert(a.draw(match));const body=()=>scene.getObjectByName('player-0').getObjectByName('athlete-body');const right=()=>body().getObjectByName('leg-1');const fxR=()=>scene.getObjectByName('action-rings');const core=()=>scene.getObjectByName('ball-trail-core');let meshCount=0;scene.traverse(o=>{if(o.isMesh)meshCount++});
- assert(core().visible&&core().geometry.drawRange.count===12,'continuous power ribbon');const pos0=right().rotation.x;match.renderCharge=.8;match.elapsed+=1/60;assert(a.draw(match));assert.notEqual(right().rotation.x,pos0,'charge pose');assert(fxR().count>0,'charge ring');
+ assert(core().visible&&core().geometry.drawRange.count===12,'continuous power ribbon');match.ball.owner=0;assert(a.draw(match)&&!core().visible,'stale trail hidden on receipt');const pos0=right().rotation.x;match.renderCharge=.8;match.elapsed+=1/60;assert(a.draw(match));assert.notEqual(right().rotation.x,pos0,'charge pose');assert(fxR().count>0,'charge ring');
  match.renderCharge=0;let previousPose=null;for(const act of ['throwIn','shot','power','slide','hook','trick','save','bump','recoil','pass','double','vcut','scoop']){
    p.action=act;p.actionDuration=.5;p.actionSerial=(p.actionSerial||0)+1;p.actionT=.5;p.actionDx=0;p.actionDy=1;match.elapsed+=1/60;assert(a.draw(match));const first=[body().getObjectByName('spine').rotation.x,body().getObjectByName('spine').rotation.y,right().rotation.x];
    p.actionT=.30;match.elapsed+=1/60;assert(a.draw(match));const mid=[body().getObjectByName('spine').rotation.x,body().getObjectByName('spine').rotation.y,right().rotation.x];assert(first.some((n,i)=>Math.abs(n-mid[i])>.015),act+' distinct keyframes');

@@ -318,5 +318,38 @@ assert(await mp.evaluate(()=>{
  return Arena3D.ready&&me.action==='vcut'&&rect('chain').width>0&&rect('chain').right<=innerWidth&&rect('chain').left>rect('toast').right&&rect('shoot').right<=rect('skills').left;
 }),'mobile V-cut with a single pointer, visible chain and no overlap');
 await mp.screenshot({path:path.join(__dirname,'chain-mobile.png')});
+// Reproduce a phone thumb only part-way up the left stick and a second
+// finger on sprint. Pause the animation loop between deterministic samples.
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA;
+ q.startGame({format:'team',field:'grass',control:'pro',difficulty:1,seconds:90,tactic:'balanced',formation:'triangle'});
+ const g=q.game;g.cinematic=null;g.restart=0;g.chase=true;
+ const p=g.players[0],x=p.x;
+ for(const u of g.players.slice(1))Object.assign(u,{x:190,y:90,stun:7});
+ function press(id,type,n,x=.5,y=.5){
+  const button=document.getElementById(id),r=button.getBoundingClientRect();
+  button.dispatchEvent(new PointerEvent(type,{pointerId:n,pointerType:'touch',clientX:r.left+r.width*x,clientY:r.top+r.height*y}));
+ }
+ press('stick','pointerdown',51,.5,.31);press('sprint','pointerdown',52);
+ for(let i=0;i<48;i++){q.step(1/60);if(i%8===0)q.render()}
+ g.paused=true;q.render();
+ const ok=p.x-x>160&&p.energy<.8&&document.getElementById('sprint').classList.contains('running');
+ press('sprint','pointerup',52);press('stick','pointerup',51);
+ return ok&&Arena3D.ready;
+}),'mobile sprint at half stick');
+await mp.screenshot({path:path.join(__dirname,'sprint.png')});
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=false;
+ const p=g.players[0];Object.assign(p,{x:g.bounds.r-235,y:461,dx:1,dy:0,vx:0,vy:0});
+ function touch(id,n,x,y){
+  const el=document.getElementById(id),r=el.getBoundingClientRect();
+  el.dispatchEvent(new PointerEvent('pointerdown',{pointerId:n,pointerType:'touch',clientX:r.left+r.width*x,clientY:r.top+r.height*y}));
+ }
+ touch('stick',54,.5,.08);touch('shoot',55,.5,.5);
+ for(let i=0;i<17;i++){q.step(1/60);if(i%3===0)q.render()}
+ g.paused=true;q.render();
+ return Arena3D.ready&&g.guide?.end?.onTarget===false&&document.getElementById('gameStatus').textContent==='Am Tor vorbei';
+}),'straight ahead from the wing misses');
+await mp.screenshot({path:path.join(__dirname,'free-aim.png')});
 assert.equal(errors.length,0,errors.join('\n'));console.log('navigation, persistence, league promotion, demo purchase and mobile input OK; uncaught errors:',errors.length);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
 
