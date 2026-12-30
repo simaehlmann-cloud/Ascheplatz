@@ -1458,7 +1458,7 @@ function draw(g){
    const pull=camera.userData.pull=cut?extra:lerp(camera.userData.pull??0,extra,1-Math.exp(-dt*5));
    // Low three-quarter duels. On a turnover raise the view and bring
    // our own goal into frame; the attack axis never flips under the stick.
-   const focus=adjust('focus',g.juggle?.id===active.id||one&&active.actionT>0&&['pop','scissors','vcut','double','scoop','rainbow','roulette','elastic','hook','nutmeg','trick','pull'].includes(active.action)?1:0,9);
+   const focus=adjust('focus',!!g.juggle&&g.juggle.id===active.id||one&&active.actionT>0&&['pop','scissors','vcut','double','scoop','rainbow','roulette','elastic','hook','nutmeg','trick','pull'].includes(active.action)?1:0,9);
    const air=adjust('air',b.delivery?.kind==='cross'&&b.delivery.remaining<34?1:0,7);
    const save=adjust('save',!one&&visualPlayers.some(p=>p.action==='dive'&&p.actionT>.28)?1:0,10);
    const restart=adjust('restart',g.throwIn?1:0,7);
@@ -1472,6 +1472,18 @@ function draw(g){
    // A small lateral move when aiming separates the flight path from
    // the player's head. Keep stick axes stable and return after the kick.
    if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+    // A three-quarter view separates the rising ball from the head.
+    // Follow the player's centre, not each alternating foot.
+    const juggling=!!g.juggle&&g.juggle.id===active.id;
+    if(juggling&&(!camera.userData.keepUp||camera.userData.keepUp<.005||cut)){
+     camera.userData.keepSide=Z(active.y)>Z(bounds.b)-10?-1:1;
+    }
+    const angle=adjust('keepUp',juggling?1:0,juggling?8:11);
+    if(angle>.005){
+     const x=X(active.x),z=Z(active.y);
+     at.lerp(new T.Vector3(x+1.32,1.52,z),angle);
+     pos.lerp(new T.Vector3(x-4.1,portrait?7.3:6.7,z+(camera.userData.keepSide||1)*(portrait?9.8:12.4)),angle);
+    }
     // Turn toward the receiver's flank only for the final part of the jump.
     // Once the ball leaves, keep the focus on the shot, then ease back.
     const overhead=['bicycle','plunge','volley'].includes(active.action)&&active.actionT>.28;

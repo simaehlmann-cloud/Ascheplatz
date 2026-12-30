@@ -176,5 +176,35 @@ assert(a.preview(look));let first=scene;let avatar;scene.traverse(o=>{if(o.isGro
   a.end();
  }
 }
+{
+ // The apex of a keep-up used to disappear into the forward-facing
+ // player's head. Check the actual projected mesh across the two formats.
+ const p={id:0,team:0,i:0,x:500,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,run:0};
+ for(const format of ['duel','team'])for(const [width,height] of [[342,422],[960,590]]){
+  Object.assign(container,{clientWidth:width,clientHeight:height});
+  const m={chase:true,cfg:{field:'ash',format},bounds:{l:-200,r:1200,t:-100,b:718},players:[p],active:0,ball:{x:516,y:319,z:0,power:0,owner:0},elapsed:1,trail:[],particles:[]};
+  assert(a.begin(m));assert(a.draw(m));
+  Object.assign(p,{action:'juggle',actionDuration:.68,actionDx:1,actionDy:0,moveSide:1});
+  m.juggle={id:0};
+  const joint=scene.getObjectByName('street-kit').skeleton.bones[13];
+  let worst=Infinity;
+  for(let n=1;n<=64;n++){
+   m.elapsed+=1/60;
+   const beat=n/(60*.68),u=beat%1;p.moveSide=beat>=1?-1:1;
+   p.actionT=(1-u)*.68;
+   Object.assign(m.ball,{x:516+5*Math.sin(Math.PI*u),y:309+10*Math.cos(Math.PI*beat),z:196*u*(1-u)});
+   assert(a.draw(m));
+   const pt=new T.Vector3((m.ball.x-500)*.045,.36+m.ball.z*.045,(m.ball.y-309)*.045).project(lastCamera);
+   assert(Math.abs(pt.x)<.96&&Math.abs(pt.y)<.96,'keep-up in frame');
+   if(Math.abs(u-.5)<.055){
+    const head=joint.localToWorld(new T.Vector3(0,.23,0)).project(lastCamera);
+    const gap=Math.hypot((pt.x-head.x)*width,(pt.y-head.y)*height)*.5;
+    worst=Math.min(gap,worst);
+   }
+  }
+  assert(worst>=height*.06,'head and ball separate at the top of each arc');
+  a.end();
+ }
+}
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
 
