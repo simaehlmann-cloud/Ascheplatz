@@ -33,10 +33,19 @@ let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,
  const match={cfg:{field:'ash',format:'team'},players:[p,q],ball:{x:390,y:309,z:0,power:1,owner:0},active:0,trail:[{x:340,y:309,z:0,p:true},{x:370,y:309,z:4,p:true}],particles:[],elapsed:0};
  assert(a.begin(match));assert(a.draw(match));const body=()=>scene.getObjectByName('player-0').getObjectByName('athlete-body');const right=()=>body().getObjectByName('leg-1');const fxR=()=>scene.getObjectByName('action-rings');const core=()=>scene.getObjectByName('ball-trail-core');let meshCount=0;scene.traverse(o=>{if(o.isMesh)meshCount++});
  assert(core().visible&&core().geometry.drawRange.count===12,'continuous power ribbon');const pos0=right().rotation.x;match.renderCharge=.8;match.elapsed+=1/60;assert(a.draw(match));assert.notEqual(right().rotation.x,pos0,'charge pose');assert(fxR().count>0,'charge ring');
- match.renderCharge=0;let previousPose=null;for(const act of ['shot','power','slide','hook','trick','save','bump','recoil','pass']){
+ match.renderCharge=0;let previousPose=null;for(const act of ['shot','power','slide','hook','trick','save','bump','recoil','pass','double','vcut','scoop']){
    p.action=act;p.actionDuration=.5;p.actionSerial=(p.actionSerial||0)+1;p.actionT=.5;p.actionDx=0;p.actionDy=1;match.elapsed+=1/60;assert(a.draw(match));const first=[body().getObjectByName('spine').rotation.x,body().getObjectByName('spine').rotation.y,right().rotation.x];
    p.actionT=.30;match.elapsed+=1/60;assert(a.draw(match));const mid=[body().getObjectByName('spine').rotation.x,body().getObjectByName('spine').rotation.y,right().rotation.x];assert(first.some((n,i)=>Math.abs(n-mid[i])>.015),act+' distinct keyframes');
    if(previousPose)assert(mid.some((n,i)=>Math.abs(n-previousPose[i])>.015),act+' distinct from prior action');previousPose=mid;
+ }
+ for(const [act,duration,lead] of [['volley',.84,21],['bicycle',1.04,26]]){
+  Object.assign(p,{action:act,actionDuration:duration,actionT:duration-lead/60,actionDx:1,actionDy:0,contactAim:{x:p.x+9,y:p.y,z:65,time:lead/60}});
+  match.elapsed+=.1;assert(a.draw(match));
+  const ankle=body().getObjectByName('knee-1').children.find(o=>Math.abs(o.position.y+.36)<.005);
+  const point=ankle.localToWorld(new T.Vector3(0,-.015,.104));
+  const gap=point.distanceTo(new T.Vector3((p.x+9-500)*.045,.36+65*.045,0));
+  assert(gap>.24&&gap<.44,act+' instep at ball surface '+gap);
+  p.contactAim=null;
  }
  p.actionT=0;match.elapsed+=1/60;assert(a.draw(match));assert.equal(fxR().count,0,'impact cleared after action');let meshAfter=0;scene.traverse(o=>{if(o.isMesh)meshAfter++});assert.equal(meshAfter,meshCount,'GPU mesh pool reused');
  const snapshot=JSON.stringify(match.players);match.cinematic={type:'goal',team:0,t:.475,duration:1.85,x:935,scorer:0,replay:Array.from({length:7},(_,i)=>({x:700+i*20,y:280,z:i,p:true,players:[{...p,x:500+i*10,y:290},{...q,x:850-i*6,y:330}]}))};

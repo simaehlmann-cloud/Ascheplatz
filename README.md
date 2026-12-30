@@ -1,7 +1,15 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.10.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.11.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Kurze Soundeffekte entstehen lokal.
+
+## Trickkombinationen in 0.11.0
+
+- Spiele einen Gegner mit **TRICK** aus. Die Anzeige ×1 öffnet die Kombination. Jede weitere Finte verlängert das Zeitfenster um 1,38 Sekunden ab Ende der Bewegung. Du kannst während einer Finte bereits den nächsten Trick oder einen Abschluss eingeben.
+- Noch einmal **TRICK** wechselt automatisch die Finte. Bei **×2** kurz auf **VOLLEY** tippen für einen Seitfallzieher. Oder erst ein drittes Mal **TRICK**, dann bei **×3** auf **FALLRÜCK** tippen. Am PC gehen auch C und die Leertaste. Halten ab 0,32 Sekunden bleibt ein normaler aufgeladener Schuss.
+- Im Pro-Modus den rechten Stick nach jeder Bewegung zur Mitte führen. **↓ dann → oder ←** löst einen V-Cut aus. **← dann →** oder die umgekehrte Reihenfolge ergibt einen Doppel-Elastico. Eine Wiederholung derselben Finte verlängert die Kombination nicht.
+- Die zweite und dritte Finte bringen 7 und 12 zusätzliche Punkte. Gegner, die noch stolpern, zählen innerhalb einer Kombination nicht erneut als ausgespielt. Pässe, Ballverlust und Zeitablauf beenden die Kombination.
+- Beim Abschluss lupft der Spieler sich den Ball selbst vor. Mit dem linken Stick kannst du beim Antippen die Ecke wählen. Die Abwehr kann den Ball abfangen. Erst der Kontakt in der Luft löst den Schuss aus. Gewöhnliche Flanken und die Trainingsaufgaben behalten ihre Steuerung.
 
 ## Ballführung und Zweikämpfe in 0.10.0
 

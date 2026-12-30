@@ -14,6 +14,12 @@ Angriff nach vorn ↑|Attack upfield ↑
 Seite|Side
 Torblick|Goal view
 Tippe auf freie Fläche zum Laufen, auf einen Mitspieler zum Passen oder Wechseln und ins gegnerische Tor zum Schießen.|Tap open space to run, a teammate to pass or switch, or the opposing goal to shoot.
+Gegner mit TRICK ausspielen. Noch einmal TRICK für ×2, dann SCHUSS antippen für einen Seitfallzieher. Bei ×3 wird daraus ein Fallrückzieher. Schuss halten lädt wie gewohnt. Pro-Stick mit Rückkehr zur Mitte · ↓ dann ← oder → für den V-Cut, ← dann → oder umgekehrt für den Doppel-Elastico.|Beat a defender with SKILL. Press SKILL again for ×2, then tap SHOOT for a scissor kick. At ×3 you get a bicycle kick. Hold to charge a regular shot. Return the right stick to centre between flicks. ↓ then ← or → for a V-cut, ← then → or vice versa for a double elastico.
+TRICK WECHSELN!|SWITCH SKILLS!
+TRICK +|SKILL +
+TRICK / SCHUSS|SKILL / SHOOT
+SCHUSS!|SHOOT!
+DOPPEL-ELASTICO!|DOUBLE ELASTICO!
 FINTE DURCHSCHAUT!|SAW IT COMING!
 TUNNEL!|NUTMEG!
 BLOCK|BLOCK

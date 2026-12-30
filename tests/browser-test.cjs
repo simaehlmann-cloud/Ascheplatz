@@ -165,6 +165,37 @@ assert(await page.evaluate(()=>{
 }),'well-timed trick beats the lunge');
 await page.screenshot({path:path.join(__dirname,'duel-perfect.png')});
 await page.evaluate(()=>AscheplatzQA.endGame());
+// The same button cadence must work in simple mode without the second stick.
+assert(await page.evaluate(()=>{
+ const q=AscheplatzQA;
+ q.startGame({format:'duel',field:'cage',difficulty:1,seconds:90,control:'simple'});
+ const g=q.game;g.cinematic=null;g.restart=0;
+ Object.assign(g.players[1],{x:g.players[0].x+59,y:g.players[0].y});
+ for(let i=0;i<49;i++){
+  if(i===0||i===13)document.getElementById('trick').click();
+  q.step(1/60);if(i%6===0)q.render();
+ }
+ g.paused=true;q.render();
+ return Arena3D.ready&&g.players[0].action==='roulette'&&g.chain.moves.length===2&&document.getElementById('shoot').textContent==='VOLLEY';
+}),'simple button chains two real moves');
+await page.screenshot({path:path.join(__dirname,'chain-volley.png')});
+assert(await page.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=false;
+ document.getElementById('trick').click();
+ for(let i=0;i<45;i++){q.step(1/60);if(i%5===0)q.render()}
+ g.paused=true;q.render();
+ return Arena3D.ready&&g.players[0].action==='rainbow'&&g.ball.z>70&&document.getElementById('chainCount').textContent==='×3'&&document.getElementById('shoot').textContent==='FALLRÜCK';
+}),'chain ×3 opens the bicycle kick');
+await page.screenshot({path:path.join(__dirname,'chain-rainbow.png')});
+assert(await page.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=false;
+ document.getElementById('shoot').click();
+ for(let i=0;i<88&&!g.shotCount;i++){q.step(1/60);if(i%5===0)q.render()}
+ g.paused=true;q.render();
+ return Arena3D.ready&&g.shotCount===1&&g.players[0].action==='bicycle'&&g.ball.z>45&&g.ball.vx>0&&document.getElementById('chain').hidden;
+}),'buffered bicycle contact');
+await page.screenshot({path:path.join(__dirname,'chain-contact.png')});
+await page.evaluate(()=>AscheplatzQA.endGame());
 // Real WebGL: capture a powered kick, the replay with historical poses, and celebration.
 await page.evaluate(()=>{const q=AscheplatzQA;q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;g.cinematic=null;g.restart=0;const p=g.players[0];q.release(p,1,0,700,true,'shot',95);g.powerFlash=.7;for(let i=0;i<8;i++)q.step(1/60);g.paused=true;q.render()});assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'power-shot.png')});
 await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.paused=false;g.restart=0;for(let i=0;i<12;i++)q.step(1/60);if(!g.cinematic)q.scoreGoal(0);g.cinematic.t=.45;g.paused=true;q.render()});assert(await page.locator('#cinematic.replay-only').isVisible());assert(await page.evaluate(()=>AscheplatzQA.game.cinematic.replay.some(f=>f.players?.length===8)));await page.screenshot({path:path.join(__dirname,'goal-replay.png')});
@@ -209,5 +240,23 @@ assert(await mp.evaluate(()=>{
  return ok&&document.getElementById('skillKnob').style.transform==='none'&&window.Arena3D.ready;
 }),'both thumb controllers');
 await mp.screenshot({path:path.join(__dirname,'rainbow.png')});
+await mp.setViewportSize({width:360,height:800});
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA;
+ q.startGame({format:'team',field:'cage',control:'pro',difficulty:1,seconds:90,tactic:'balanced',formation:'triangle'});
+ const g=q.game;g.cinematic=null;g.restart=0;
+ const me=g.players[0],def=g.players.find(u=>u.team===1);
+ Object.assign(def,{x:me.x+59,y:me.y});
+ const stick=document.getElementById('skills'),r=stick.getBoundingClientRect();
+ function swipe(type,x,y){stick.dispatchEvent(new PointerEvent(type,{pointerId:41,pointerType:'touch',clientX:r.left+r.width*x,clientY:r.top+r.height*y}))}
+ swipe('pointerdown',.5,.5);swipe('pointermove',.5,.89);
+ for(let i=0;i<12;i++)q.step(1/60);
+ swipe('pointermove',.5,.5);swipe('pointermove',.87,.5);swipe('pointerup',.87,.5);
+ for(let i=0;i<33;i++){q.step(1/60);if(i%6===0)q.render()}
+ g.paused=true;q.render();
+ const rect=id=>document.getElementById(id).getBoundingClientRect();
+ return Arena3D.ready&&me.action==='vcut'&&rect('chain').width>0&&rect('chain').right<=innerWidth&&rect('chain').left>rect('toast').right&&rect('shoot').right<=rect('skills').left;
+}),'mobile V-cut with a single pointer, visible chain and no overlap');
+await mp.screenshot({path:path.join(__dirname,'chain-mobile.png')});
 assert.equal(errors.length,0,errors.join('\n'));console.log('navigation, persistence, league promotion, demo purchase and mobile input OK; uncaught errors:',errors.length);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
 

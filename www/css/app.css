@@ -337,3 +337,25 @@ body:has(#play:not([hidden])){
 #skills.counter #skillKnob{background:#ffdf41}
 #roleNote{display:block;color:#78f3db;font-weight:800;margin-bottom:.5em}
 #controlTip{color:#ffdc81}
+
+/* A narrow, non-interactive panel leaves both sticks and the goal clear. */
+#chain:not([hidden]){--accent:#69ffe2;display:flex;align-items:center;gap:.55em;position:absolute;right:11px;top:10px;pointer-events:none;background:repeating-linear-gradient(124deg,#142c3c 0 4px,#193347 4px 6px);color:white;transform:skew(-8deg) rotate(-2deg);box-shadow:3px 4px #07131d;border:2px solid #07131d;padding:2px .65em 6px 0;font-size:clamp(10px,1.42vw,15px);font-weight:1000;font-style:italic;line-height:1.18}
+#chain.maxed:not([hidden]){--accent:#ff7899}
+#chainCount{font-size:1.62em;background:var(--accent);color:#07131d;padding:0 .32em;line-height:1.23;font-weight:1000;text-shadow:1px 1px #ffffff90}
+#chainWord{white-space:nowrap;letter-spacing:-.03em}
+#chain.buffered #chainWord{color:var(--accent)}
+#chainTrack{height:4px;position:absolute;bottom:0;left:0;right:0;background:var(--accent);transform-origin:left}
+#comboTip{color:#ffdc81}
+#trick.link-next{border-color:#faffcd;box-shadow:0 0 0 3px #30efd599}
+#trick.link-next:after{background:#142c3c}
+#shoot.chain-shot{background:#fbfd72;border-color:#fff;box-shadow:0 0 0 3px #ffae47,0 0 18px #ffa34799;color:#112837}
+.arena:has(#chain:not([hidden])) #toast{max-width:45%;overflow-wrap:anywhere}
+@media(max-width:440px),(max-height:420px){
+ #chain:not([hidden]){top:7px;right:7px;font-size:10px;max-width:48%}
+ #chainWord{white-space:normal}
+ #shoot.chain-shot{font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #chain:not([hidden]),#chain.maxed #chainCount{animation:chain-pop .18s ease-out}
+ @keyframes chain-pop{from{scale:1.15}to{scale:1}}
+}

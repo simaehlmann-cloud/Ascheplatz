@@ -409,4 +409,73 @@ Object.assign(defender,{x:532,y:309});code('contest(1/60)');
 q.bump(defender);check(g.ball.owner===holder.id&&holder.guard,'rear challenge hits shoulder');
 Object.assign(defender,{x:500,y:341,bumpCD:0});code('contest(1/60)');q.bump(defender);
 check(g.ball.owner===defender.id,'side challenge can win the ball');q.endGame();
+// Combos use the actual action clock, free-flight integrator and scoring rules.
+function chainSetup(format='duel',control='pro',field='cage'){
+ q.startGame({...base,format,control,field});g=q.game;g.restart=0;g.chase=true;
+ const player=g.players[0],rival=g.players.find(u=>u.team===1);
+ Object.assign(rival,{x:player.x+59,y:player.y});
+ return [player,rival];
+}
+function ticks11(n){for(let i=0;i<n;i++)q.step(1/60)}
+for(const format of ['duel','team'])for(const control of ['simple','pro'])
+for(const field of ['grass','ash','cage','hall'])for(const count of [2,3]){
+ const [player]=chainSetup(format,control,field);
+ q.trickAction();ticks11(13);q.trickAction();q.trickAction();
+ check(g.chain?.moves.length===1&&g.chain.queued.variant==='roulette','only one buffered input');
+ ticks11(36);q.render();
+ check(g.chain?.moves.length===2&&player.action==='roulette'&&node('shoot').textContent==='VOLLEY','second link during cooldown');
+ if(count===3){
+  q.trickAction();ticks11(37);q.render();
+  check(g.chain?.moves.length===3&&player.action==='rainbow'&&node('shoot').textContent==='FALLRÜCK','third link with button');
+ }
+ code('charge();fire()');
+ check(g.chain.queued?.finish&&g.shotCount===0,'early finisher tap waits for the foot');
+ for(let i=0;i<60&&!g.ball.delivery;i++)q.step(1/60);
+ check(!g.chain&&g.ball.delivery?.self&&g.ball.owner===null&&player.action==='scoop','free lift');
+ q.trickAction();ticks11(g.ball.delivery.remaining-1);
+ check(!g.shotCount&&g.ball.z>45&&player.action===(count===3?'bicycle':'volley'),'self-set cannot be switched to header');
+ q.step(1/60);
+ check(g.shotCount===1&&g.ball.vx>0&&g.ball.delivery.kind==='shot'&&g.ball.power>0,'one actual shot at contact');
+ check(g.replayFrames.at(-1).players[0].contactAim?.z===g.ball.z,'contact saved for the replay');
+ q.endGame();
+}
+for(const side of [-1,1])for(const special of ['double','vcut']){
+ const [player]=chainSetup();
+ code(special==='double'?'flick('+(-side)+',0)':'flick(0,1)');
+ ticks11(7);code('flick('+side+',0)');ticks11(29);
+ check(player.action===special&&player.moveSide===side,'linked flick '+special+' '+side);
+ const y=player.y;ticks11(34);
+ check((player.y-y)*side>8,'actual direction change '+special+' '+side);
+ q.endGame();
+}
+{
+ const [player,def]=chainSetup();def.x=player.x+220;q.trickAction();
+ check(!g.chain,'a skill in open space cannot start a chain');q.endGame();
+}
+{
+ const [player,def]=chainSetup();q.trickAction('elastic',1);q.trickAction('elastic',1);
+ check(!g.chain.queued&&g.chain.moves.length===1,'same skill cannot farm links');
+ q.trickAction('elastic',-1);q.give(def);q.give(player);ticks11(37);
+ check(!g.chain&&player.action!=='double','interception cancels pending move');q.endGame();
+}
+{
+ chainSetup('team');q.trickAction();q.trickAction();ticks11(31);q.passAction();
+ check(!g.chain&&g.ball.delivery?.kind==='pass','pass breaks chain');q.endGame();
+}
+{
+ chainSetup();q.trickAction();q.trickAction();ticks11(33);code('charge()');ticks11(48);code('fire()');
+ check(!g.chain&&g.players[0].action==='power'&&!g.ball.delivery.self,'hold still charges power shot');q.endGame();
+}
+{
+ chainSetup();q.trickAction();q.trickAction();ticks11(31);q.shotAction();q.pauseGame();q.step(2);
+ check(!g.chain.queued&&g.chain.moves.length===2,'pause cancels buffered shot only');
+ q.pauseGame();ticks11(130);
+ check(!g.chain&&!g.shotCount,'chain timeout in match time');q.endGame();
+}
+{
+ const [player,def]=chainSetup();q.trickAction();q.trickAction();ticks11(74);q.shotAction();
+ Object.assign(def,{x:g.ball.x,y:g.ball.y,stun:0});code('ballStep(1/60)');
+ check(g.ball.owner===def.id&&!g.ball.delivery&&!g.shotCount,'defender can interrupt lift');
+ q.endGame();
+}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')
