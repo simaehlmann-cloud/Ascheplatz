@@ -321,9 +321,10 @@ q.startGame({...base,format:'duel'});g=q.game;g.restart=0;g.chase=true;
 const hardware={index:1,mapping:'standard',axes:[0,-1,.88,.84],buttons:Array.from({length:6},()=>({pressed:false}))};
 sandbox.navigator={getGamepads:()=>[null,hardware]};
 code('controller()');q.step(1/60);
+check(!g.players[0].actionT,'outward edge waits for gesture');hardware.axes=[0,-1,0,0];code('controller()');
 check(g.players[0].action==='roulette'&&code('controls()[0]')===1,'gamepad axes');
 for(let i=0;i<80;i++){code('controller()');q.step(1/60)}
-check(g.players[0].actionT===0,'held stick does not repeat');
+check(g.players[0].actionT===0,'released stick does not repeat');
 hardware.axes=[.13,.01,0,0];code('controller()');
 check(code('hypot(...controls())')===0,'controller drift dead zone');
 hardware.buttons[2].pressed=true;code('controller()');check(code('shotHeld'),'gamepad shoot');
@@ -740,5 +741,80 @@ for(const side of [0,1]){
  check(!g.cinematic&&g.time===clock&&g.score[side]===1&&g.ball.owner===(1-side)*10,'skip to correct kick-off');
  check(node('skipGoal').hidden&&!node('shoot').disabled,'controls resume');
  q.endGame();
+}
+// Feed full paths. Half-turns can cross the atan2 seam in both directions.
+const right16=(x,y,input='touch')=>code("sampleStick('"+input+"',"+x+","+y+")");
+function tap16(x,y,input){right16(x,y,input);right16(0,0,input)}
+for(const source of ['pad','touch'])for(const format of ['team','duel']){
+ for(const sign of [-1,1]){
+  const [p]=chainSetup(format);
+  for(let n=0;n<=6;n++){
+   const a=sign*(2.44+n*Math.PI/6);right16(Math.cos(a),Math.sin(a),source);ticks11(2);
+  }
+  right16(0,0,source);
+  check(p.action==='roulette'&&p.moveSide===sign&&g.tricks===1,'one move per continuous arc');
+  q.endGame();
+ }
+ for(const [a,b,action] of [[[0,-1],[0,-1],'pop'],[[0,1],[0,-1],'nutmeg'],[[-1,0],[1,0],'scissors'],[[1,0],[-1,0],'scissors']]){
+  const [p]=chainSetup(format);
+  tap16(...a,source);ticks11(5);tap16(...b,source);
+  check(p.action===action&&g.tricks===1&&g.chain.moves.length===1,'paired direction '+action);
+  ticks11(21);check(action==='pop'?g.ball.z>70:g.ball.z===0,'type of contact '+action);q.endGame();
+ }
+ for(const long of [false,true]){
+  const [p,op]=chainSetup(format);op.x=g.bounds.r-38;op.stun=8;
+  right16(0,-1,source);ticks11(41);
+  check(p.action==='juggle'&&g.juggle.count===1&&g.ball.z>32,'first juggle beat');
+  const foot=p.moveSide;
+  if(long){
+   ticks11(41);check(g.juggle.count===2&&p.moveSide===-foot,'alternating juggle boot');
+   ticks11(41);
+  }
+  q.render();
+  check(node('shoot').textContent===(long?'FALLRÜCK':'VOLLEY'),'finish prompt');
+  code('pad.x=.66;pad.y=-.7;charge();fire()');
+  const f=g.ball.delivery;
+  check(!g.juggle&&f.self&&f.finish===(long?'bicycle':'volley')&&g.shotCount===0,'air shot waits for contact');
+  ticks11(f.remaining);check(g.shotCount===1&&g.ball.delivery?.kind==='shot'&&Math.abs(g.ball.vy)>340,'air finish uses free aim');
+  q.endGame();
+ }
+ const [p,op]=chainSetup(format);op.x=g.bounds.r-32;op.stun=5;
+ right16(.9,0,source);ticks11(38);right16(0,0,source);
+ check(g.juggle.landing&&g.ball.z>30,'release finishes the current arc');ticks11(30);
+ check(!g.juggle&&g.ball.owner===0&&g.ball.z===0&&!g.tricks,'drop returns to ordinary dribble');
+ q.endGame();
+}
+{
+ const [p,op]=chainSetup();
+ tap16(0,-1);q.give(op);ticks11(22);
+ check(!g.pending&&p.action!=='rainbow'&&!g.duel.block,'pending skill cancelled after turnover');
+ q.endGame();
+}
+{
+ const [p,op]=chainSetup();op.y=p.y+76;
+ tap16(0,1);tap16(0,-1);
+ check(!op.stun&&g.tricks===0,'nutmeg outside defensive lane earns no stun');
+ q.endGame();
+}
+{
+ const [p,op]=chainSetup();op.x=p.x+28;op.stun=0;p.protect=0;
+ right16(0,-1);ticks11(38);check(!!g.juggle,'opponent can challenge keep-ups');
+ for(let n=0;n<150&&g.ball.owner===0;n++){
+  op.x=p.x+29;op.y=p.y;ticks11(1);
+ }
+ check(g.ball.owner===null&&!g.juggle&&g.ball.scramble>0,'close pressure wins loose ball on landing');q.endGame();
+}
+{
+ const recovery={};
+ for(const field of ['hall','grass','ash']){
+  const [runner,op]=chainSetup('duel','pro',field);
+  op.x=g.bounds.r-16;op.stun=6;
+  code('keys.w=keys.shift=true');ticks11(44);
+  code('keys.w=false;keys.s=true');ticks11(1);
+  check(runner.touch.slip>0&&g.ball.owner===runner.id,'hard cut keeps last touch alive');
+  recovery[field]=runner.touch.slip;ticks11(22);
+  check(g.ball.x<runner.x&&runner.vx<0,'runner gathers the ball after a hard cut');q.endGame();
+ }
+ check(recovery.ash>recovery.grass&&recovery.grass>recovery.hall,'turning grip depends on surface');
 }
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

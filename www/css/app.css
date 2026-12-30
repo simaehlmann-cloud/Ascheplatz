@@ -392,3 +392,19 @@ body:has(#play:not([hidden])){
 .arena #skipGoal{top:10px;right:11px;padding:8px 13px;background:#ffeac4;transform:skew(-6deg)}
 .arena #skipGoal::after{content:" ▸"}
 .match.scored .controls{opacity:.22;pointer-events:none}
+
+/* The player and ball are live 3D. Keep the illustration until the first frame. */
+#streetStage{
+ position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;
+ background:transparent;overflow:hidden;border:0;box-shadow:none;
+ transform:none;clip-path:none;opacity:0;visibility:hidden;z-index:0;
+}
+#streetStage.ready{visibility:visible;opacity:1}
+#streetStage canvas{display:block;width:100%;height:100%}
+#play .hero .copy{position:relative;pointer-events:none}
+#play .hero #quickPlay{pointer-events:auto}
+#play .hero:has(#streetStage.ready) h1{font-size:clamp(36px,6.1vw,80px)}
+#streetStage:focus-visible{outline:3px solid #eeff60;outline-offset:-4px}
+#skills.juggling{border-color:#64ffdd;box-shadow:0 0 18px #25e3b944}
+#skills.juggling #skillKnob{background:#75ffde;color:#17233c}
+@media(max-width:700px){#play .hero:has(#streetStage.ready) h1{font-size:7.8vw}}

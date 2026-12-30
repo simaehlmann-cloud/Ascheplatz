@@ -101,7 +101,13 @@ FALLRÜCK|BICYCLE
 FLUGKOPFBALL!|DIVING HEADER!
 FALLRÜCKZIEHER!|BICYCLE KICK!
 Schuss bis POWER! halten und loslassen.|Hold shoot until POWER! appears, then release.
-Rechter Stick · ↑ Rainbow · ↗ ↖ Tunnel · ← → Elastico · ↘ ↙ Roulette · ↓ Sohlenzieher. Nach einer Flanke ↑ Flugkopfball · ← → Seitfallzieher · ↓ Fallrückzieher.|Right stick · ↑ Rainbow · ↗ ↖ Nutmeg · ← → Elastico · ↘ ↙ Roulette · ↓ Drag back. On a cross ↑ Diving header · ← → Scissor kick · ↓ Bicycle kick.
+R kurz auslenken und loslassen · ↑ Rainbow · ↓ Sohlenzieher · ← oder → Elastico · Halbkreis Roulette. Schnell zweimal mit Rückkehr zur Mitte · ↑ ↑ Lupfer · ↓ ↑ Tunnel · ← → doppelter Übersteiger. R halten zum Jonglieren, dann zielen und SCHUSS beim hohen Ball. Ab Kontakt 3 folgt ein Fallrückzieher. Nach einer Flanke · ↑ Flugkopfball · ← oder → Seitfallzieher · ↓ Fallrückzieher.|Flick R and release · ↑ rainbow · ↓ drag back · ← or → elastico · semicircle roulette. Two quick flicks through centre · ↑ ↑ chip · ↓ ↑ nutmeg · ← → double step-over. Hold R to juggle, then aim and tap SHOOT while the ball is high. From touch 3 you can hit a bicycle kick. After a cross · ↑ diving header · ← or → scissors · ↓ bicycle kick.
+DOPPELTER ÜBERSTEIGER!|DOUBLE STEP-OVER!
+CHIP!|CHIP!
+JONGLIEREN|KEEP-UPS
+STOPP|STOP
+Jetzt abschließen!|Shoot now!
+Ball hochspielen|Flick the ball up
 Taktik|Tactics
 Ausgeglichen|Balanced
 Angriff|Attack

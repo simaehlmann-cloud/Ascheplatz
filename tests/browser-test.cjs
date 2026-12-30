@@ -13,6 +13,7 @@ page.on('pageerror',e=>errors.push(String(e)));await page.goto(process.env.ASCHE
  }
  return true;
 }),'illustrated poster and city loaded');
+assert(await page.locator('#streetStage.ready canvas').isVisible(),'personal 3D menu');
 await page.screenshot({path:path.join(__dirname,'menu.png'),fullPage:true});
 await page.click('#quickPlay');await ready(page);assert.equal(await page.locator('#match').isVisible(),true);assert.equal(await page.evaluate(()=>AscheplatzQA.game.players.length),8);const before=await page.evaluate(()=>AscheplatzQA.game.players[0].x);await page.keyboard.down('w');try{await page.waitForFunction(x=>AscheplatzQA.game.players[0].x>x+20,before,{timeout:15000,polling:100})}finally{await page.keyboard.up('w')}await page.keyboard.press('Space');await page.waitForTimeout(150);await page.screenshot({path:path.join(__dirname,'match.png')});await page.click('#pause');const paused=await page.evaluate(()=>AscheplatzQA.game.time);await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>AscheplatzQA.game.time),paused);await page.click('#resume');await page.waitForFunction(t=>AscheplatzQA.game.time<t,paused);await page.click('#pause');await page.click('#exit');
 let results=await page.evaluate(()=>{const q=AscheplatzQA,base={format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'};let result=[];for(const format of ['team','duel'])for(const field of ['grass','hall','cage','ash']){q.startGame({...base,format,field});const g=q.game;g.cinematic=null;g.restart=0;let start=g.players.length;for(let i=0;i<600;i++)q.step(1/60);result.push({format,field,start,time:g.time,finite:g.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),ball:Number.isFinite(g.ball.x)&&Number.isFinite(g.ball.y)});q.endGame()}return result});assert.equal(results.length,8);for(const r of results){assert(r.finite&&r.ball);assert.equal(r.start,r.format==='team'?8:2);assert(r.time<86)}console.log('8 mode/pitch engine combinations',results);
@@ -292,8 +293,8 @@ assert(await mp.evaluate(()=>{
   el.dispatchEvent(new PointerEvent(type,{pointerId,pointerType:'touch',clientX:r.left+r.width/2,clientY:r.top+r.height*(up?.13:.5)}));
  }
  touch('stick','pointerdown',31,true);touch('skills','pointerdown',32,false);
- touch('skills','pointermove',32,true);
- for(let i=0;i<24;i++){q.step(1/60);if(i%3===0)q.render()}
+ touch('skills','pointermove',32,true);touch('skills','pointermove',32,false);
+ for(let i=0;i<34;i++){q.step(1/60);if(i%3===0)q.render()}
  const ok=g.players[0].action==='rainbow'&&g.ball.z>75&&g.players[0].x>530;
  touch('skills','pointercancel',32,false);touch('stick','pointerup',31,false);
  g.paused=true;q.render();
@@ -318,6 +319,40 @@ assert(await mp.evaluate(()=>{
  return Arena3D.ready&&me.action==='vcut'&&rect('chain').width>0&&rect('chain').right<=innerWidth&&rect('chain').left>rect('toast').right&&rect('shoot').right<=rect('skills').left;
 }),'mobile V-cut with a single pointer, visible chain and no overlap');
 await mp.screenshot({path:path.join(__dirname,'chain-mobile.png')});
+// A continuous rotation should only fire once. Keep-ups require a steady
+// hold instead, and a shot at the top of the bounce arms a real air strike.
+for(const gesture of ['roulette','juggle']){
+ assert(await mp.evaluate(gesture=>{
+  const q=AscheplatzQA;
+  q.startGame({format:'duel',field:'ash',control:'pro',difficulty:1,seconds:90});
+  const g=q.game;g.cinematic=null;g.restart=0;g.chase=true;
+  const [me,opp]=g.players;opp.x=me.x+(gesture==='juggle'?285:64);opp.stun=gesture==='juggle'?6:0;
+  const stick=document.getElementById('skills'),r=stick.getBoundingClientRect();
+  const touch=(type,a)=>stick.dispatchEvent(new PointerEvent(type,{pointerId:45,pointerType:'touch',
+   clientX:r.left+r.width*(.5+.37*Math.cos(a)),clientY:r.top+r.height*(.5+.37*Math.sin(a))}));
+  touch('pointerdown',0);
+  if(gesture==='roulette'){
+   for(let i=1;i<=7;i++){touch('pointermove',Math.PI*i/7);q.step(1/60)}
+   touch('pointerup',Math.PI);
+  }
+  for(let i=0;i<(gesture==='roulette'?12:122);i++){q.step(1/60);if(i%10===0)q.render()}
+  g.paused=true;q.render();
+  return Arena3D.ready&&me.action===gesture&&(gesture==='juggle'?
+   g.juggle?.count===3&&document.getElementById('shoot').textContent==='FALLRÜCK':g.tricks===1);
+ },gesture),gesture);
+ await mp.screenshot({path:path.join(__dirname,'mobile-'+gesture+'.png')});
+ if(gesture==='juggle')assert(await mp.evaluate(()=>{
+  const q=AscheplatzQA,g=q.game;g.paused=false;
+  document.getElementById('shoot').click();
+  const f=g.ball.delivery;
+  if(f?.finish!=='bicycle')return false;
+  for(let i=0;i<26;i++)q.step(1/60);
+  g.paused=true;q.render();
+  return g.shotCount===1&&g.ball.vx>0;
+ }),'jugglers finish on contact');
+ await mp.evaluate(()=>AscheplatzQA.endGame());
+}
+
 // Reproduce a phone thumb only part-way up the left stick and a second
 // finger on sprint. Pause the animation loop between deterministic samples.
 assert(await mp.evaluate(()=>{
