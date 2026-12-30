@@ -1062,7 +1062,9 @@ function pick(g,x,y){
 function draw(g){
  if(!ready||!renderer||!scene)return false;
  try{
-  const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return false;const size=renderer.getSize(new T.Vector2());const resized=size.x!==w||size.y!==h;if(resized){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75,Math.sqrt((useCinema()?1850000:2500000)/(w*h))));
+  const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return false;const size=renderer.getSize(new T.Vector2());const resized=size.x!==w||size.y!==h;
+  // Each match gets a new camera, even if the canvas keeps its old size.
+  if(resized||lastDraw===null){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75,Math.sqrt((useCinema()?1850000:2500000)/(w*h))));
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   const firstDraw=lastDraw===null;const dt=firstDraw?1/60:clamp(g.elapsed-lastDraw,0,.1);lastDraw=g.elapsed;
   const cine=g.cinematic,{replay,b,players:visualPlayers,trail:trailData,scorer}=replayState(g),celebrating=cine?.type==='goal'&&!replay;

@@ -94,6 +94,10 @@ let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,
  for(const [width,height] of [[370,456],[960,590],[570,300],[340,473],[940,410]]){
   Object.assign(container,{clientWidth:width,clientHeight:height});
   Object.assign(m.ball,{x:520,y:309,z:0,vx:0,vy:0});m.elapsed+=1/60;assert(a.draw(m));
+  if(width===370){
+   a.end();assert(a.begin(m));assert(a.draw(m));
+   assert.equal(lastCamera.aspect,width/height,'new match keeps portrait proportions without a resize');
+  }
   const cast=(x,y,z)=>{const pt=project(x,y,z);return a.pick(m,(1+pt.x)*width/2,(1-pt.y)*height/2)};
   assert(project(600,309,0).y>project(500,309,0).y);
   assert(project(500,359,0).x>project(500,309,0).x);
