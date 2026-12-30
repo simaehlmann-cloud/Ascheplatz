@@ -556,7 +556,7 @@ await mp.screenshot({path:path.join(__dirname,'stepover-mobile.png')});
 await mp.evaluate(()=>AscheplatzQA.endGame());await mp.tap('[data-drill=penalty]');
 assert(await mp.evaluate(()=>{
  const q=AscheplatzQA,g=q.game;g.paused=true;q.render();
- return g.chase&&Arena3D.ready&&g.cfg.drill==='penalty'&&document.getElementById('coach').hidden;
+ return g.chase&&Arena3D.ready&&g.cfg.drill==='penalty'&&document.getElementById('sprint').hidden&&document.getElementById('coach').hidden;
 }),'behind the penalty taker');
 await mp.screenshot({path:path.join(__dirname,'spot-mobile.png')});
 assert(await mp.evaluate(()=>{

@@ -1364,6 +1364,12 @@ function draw(g){
   const live=new Set(g.players.map(p=>p.id));for(const [id,p] of players)if(!live.has(id)){scene.remove(p.group);disposeObject(p.group);players.delete(id)}
   fx.ringN=fx.rayN=fx.dustN=0;
   const guide=cine?[]:g.guide||[];
+  const mark=g.strike?.plan?.mark;
+  if(mark){
+   const x=X(mark.x)-.14,y=.36+mark.z*scale,z=Z(mark.y);
+   instance(fx.rings,fx.ringN++,x,y,z,.49,.49,1,0,PI/2,0,0x102336);
+   instance(fx.rings,fx.ringN++,x-.012,y,z,.39,.39,1,0,PI/2,0,0xeaff66);
+  }
   const target=guide.end;
   const aimTint=target?(target.onTarget?0x76ffbb:0xff784d):0xfffcd3;
   if(target){
@@ -1398,6 +1404,13 @@ function draw(g){
    a.heading=(celebrating&&p.id===scorer?.id) ? .21 : teleported||replay||['throwIn','shot','power'].includes(act)&&actionT>0?heading:swingAngle(a.heading,heading,1-Math.exp(-23*dt));a.group.rotation.y=a.heading;
    const moveRate=celebrating||cine?.type==='intro'?0:replay?clamp((p.visualSpeed||0)/235,0,1.15):p.sprinting?Math.min(1.13,a.pace*1.14):a.pace;
    let v=basePose(moveRate,replay?(p.run||0):a.walk,g.elapsed,p,a,!cine&&g.active===p.id?g.renderCharge||0:0);
+   if(p.gk&&!actionT&&g.cfg.drill==='penalty'){
+    const beat=Math.sin(g.elapsed*6),brace=g.strike?1-(g.strike.run?.left||0)/14:0;
+    const load=.53+.13*Math.abs(beat)+.34*brace;
+    v.spread=.42;v.bx=.44+.10*load;v.sway=.078*beat;v.roll=.088*beat;
+    v.lk=v.rk=.68+load;v.ly=v.ry=-v.lk*.54;
+    v.lax=v.rax=-.4;v.laz=.86+.19*load;v.raz=-v.laz;
+   }
    if(celebrating){const t=Math.max(0,cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0));v=celebrationPose(v,p,cine,scorer,t);if(p.id===scorer?.id&&t<.53){const k=t/.53;groundFx(X(p.x),Z(p.y),.8+k*2.35,cine.team===0?0xcdf96a:0xff9a5c,k);for(let j=0;j<20;j++){const a=j*2.399,k=t/.65;const radius=1.3+2.6*k;const height=.8+Math.sin(k*PI)*1.85+(j%4)*.17;mote(X(p.x)+Math.cos(a)*radius,height,Z(p.y)+Math.sin(a)*radius,.052+(j%3)*.019,j%3===0?0xff9a5b:j%3===1?0xeaff70:0xffe6bd,a+t*5,t*4,2)}}}
    else if(actionT>0&&act&&cine?.type!=='intro'){
     v=keyPose(v,act,phase);
@@ -1526,7 +1539,7 @@ function draw(g){
    const elevation=Math.max(0,a.body.position.y+(aerial?a.rig.ch.J.hips.position.y-.8:0));
    a.contact.material.opacity=.62/(1+elevation*3);
    a.contact.scale.set(1+.36*elevation,.76+.21*elevation,1);
-   a.ring.visible=!cine;a.ring.material.opacity=p.id===g.active?.95:.40;a.ring.scale.setScalar(p.id===g.active?1.18:.81);a.marker.visible=!cine&&p.id===g.active&&!aerial&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
+   a.ring.visible=!cine;a.ring.material.opacity=p.id===g.active?.95:.40;a.ring.scale.setScalar(p.id===g.active?1.18:.81);a.marker.visible=!cine&&g.cfg.drill!=='penalty'&&p.id===g.active&&!aerial&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
   }
   for(let i=0;i<cones.length;i++)cones[i].halo.visible=i===g.drillCount;if(tackleRing){const opponent=g.players.find(p=>p.team===1),me=g.players.find(p=>p.team===0);tackleRing.visible=!!opponent&&!g.done&&!g.tackleReset;if(opponent&&me){tackleRing.position.set(X(opponent.x),.06,Z(opponent.y));const d=(g.drillCount%2===0?54+(me.stats[2]-40)*.47:33+(me.stats[2]-40)*.24)*scale;tackleRing.scale.setScalar(d)}}
   ball.visible=!celebrating;shadow.visible=!celebrating;
@@ -1801,9 +1814,9 @@ function draw(g){
    // A fixed spot view keeps the picked goal point stable during run-up.
    const x=X(685);
    const fit=Math.max(1,.73/camera.aspect);
-   at.set(x+4.9,1.52,0);
-   pos.set(x-6.65*fit,portrait?4.28:3.92,1.94);
-   wantFov=portrait?54:42;
+   at.set(x+4.5,1.05,-.56);
+   pos.set(x-6.65*fit,portrait?6.6:6.12,.4);
+   wantFov=portrait?54:46;
   }else if(mode==='play'&&g.cfg.drill==='tricks'){
    const hero=visualPlayers[0],x=X(hero.x),z=Z(hero.y);
    const fit=Math.max(1,.70/camera.aspect);

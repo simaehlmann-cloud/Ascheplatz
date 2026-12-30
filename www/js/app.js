@@ -197,7 +197,7 @@ function kickoff(team){
  g.ball.delivery=null;give(p);g.ball.x=CX+p.dx*21;g.ball.y=CY+10;g.restart=g.awaitKick?0:.65;g.trail=[];g.replayFrames=[]}
 const conePositions=[[250,205],[365,409],[490,205],[615,409],[750,205]];
 function setupDrill(){const id=g.cfg.drill;const me=g.players[0];g.players=[me];me.vx=me.vy=me.actionT=me.trickCD=0;me.action=me.feint=me.touch=null;
- Object.assign(g.ball,{z:0,vz:0,vx:0,vy:0,delivery:null,spin:0});me.x=185;me.y=CY;me.dx=1;me.dy=0;me.stun=me.protect=me.slide=me.slideCD=me.bumpCD=0;if(id==='slalom'){me.x=145;me.y=CY;give(me);g.cones=conePositions.map(([x,y])=>({x,y}));}else if(id==='tricks'){me.x=460;me.y=CY;g.players.push(makePlayer(1,0,515,CY,[40,40,40,40],{}));give(me)}else if(id==='tackle'){me.x=425;me.y=CY;const opp=makePlayer(1,0,535,CY,[48,45,50,45,50],{});g.players.push(opp);g.drillStarted=g.elapsed;give(opp);opp.protect=0;}else{me.x=id==='penalty'?685:id==='free'?635:420;me.y=id==='penalty'?CY:id==='free'?400:410;g.players.push(makePlayer(1,3,900,CY,[55,50,62,55],{},true));if(id==='free')for(let i=0;i<3;i++)g.players.push(makePlayer(1,i,775,345+i*37,[45,45,45,45],{}));give(me)}g.active=0;const carrier=g.players.find(p=>p.id===g.ball.owner)||me;g.ball.x=id==='penalty'?733:carrier.x+carrier.dx*20;g.ball.y=carrier.y;}
+ Object.assign(g.ball,{z:0,vz:0,vx:0,vy:0,delivery:null,spin:0});me.x=185;me.y=CY;me.dx=1;me.dy=0;me.stun=me.protect=me.slide=me.slideCD=me.bumpCD=0;if(id==='slalom'){me.x=145;me.y=CY;give(me);g.cones=conePositions.map(([x,y])=>({x,y}));}else if(id==='tricks'){me.x=460;me.y=CY;g.players.push(makePlayer(1,0,515,CY,[40,40,40,40],{}));give(me)}else if(id==='tackle'){me.x=425;me.y=CY;const opp=makePlayer(1,0,535,CY,[48,45,50,45,50],{});g.players.push(opp);g.drillStarted=g.elapsed;give(opp);opp.protect=0;}else{me.x=id==='penalty'?685:id==='free'?635:420;me.y=id==='penalty'?CY-36:id==='free'?400:410;g.players.push(makePlayer(1,3,900,CY,[55,50,62,55],{},true));if(id==='free')for(let i=0;i<3;i++)g.players.push(makePlayer(1,i,775,345+i*37,[45,45,45,45],{}));give(me)}g.active=0;const carrier=g.players.find(p=>p.id===g.ball.owner)||me;g.ball.x=id==='penalty'?733:carrier.x+carrier.dx*20;g.ball.y=id==='penalty'?CY:carrier.y;}
 function resetDrill(){if(!g||g.done)return;cancelShot();setupDrill();g.restart=.45;g.trail=[]}
 function accent(kind,p,life=.42){
  g.accent={kind,id:p.id,at:g.elapsed,life,x:g.ball.x,y:g.ball.y,z:g.ball.z||0,side:p.moveSide||1};
@@ -352,7 +352,11 @@ function strikeStep(p,b){
  if(s.run){
   const r=s.run,u=1-(--r.left)/14;
   p.x=r.x+(s.x-nx*23-r.x)*u;p.y=r.y+(s.y-ny*23-r.y)*u;
-  p.run+=.19;p.dx=nx;p.dy=ny;
+  // Face the approach first, then open the hips toward the target.
+  const blend=u*u*(3-2*u);
+  const [dx,dy]=vec(s.x-nx*23-r.x,s.y-ny*23-r.y);
+  p.run+=.28;
+  [p.dx,p.dy]=vec(dx+(nx-dx)*blend,dy+(ny-dy)*blend);
   if(!r.left){s.run=null;pose(p,'windUp',s.total/60,nx,ny)}
   return;
  }
@@ -406,7 +410,8 @@ function shotAction(aimY){
  const plan=shotPlan(p,aimY);
  if(g.cfg.drill==='penalty'&&Number.isFinite(g.tapHeight)){
   const t=(R-733)/(plan.speed*plan.nx);
-  plan.loft=clamp(g.tapHeight,1,crossbar()-4)/t+215*(t+1/60);
+  plan.mark={x:R,y:aimY,z:clamp(g.tapHeight,1,crossbar()-4)};
+  plan.loft=plan.mark.z/t+215*(t+1/60);
  }
  const turn=1-clamp(p.dx*plan.nx+p.dy*plan.ny,-1,1);
  windUp(p,plan,(hold>.28?.115:plan.pow?.19:.165)+turn*.04);
@@ -935,7 +940,9 @@ function fieldInput(e){
 $('webgl').addEventListener('pointerdown',fieldInput);
 function cameraLabel(){
  const btn=$('cameraView'),practice=g.cfg.drill==='tricks',pro=g.cfg.control==='pro'&&(!g.cfg.drill||practice);
- $('shoot').hidden=$('sprint').hidden=practice;
+ $('shoot').hidden=practice;
+ $('sprint').hidden=practice||g.cfg.drill==='penalty';
+ $('match').classList.toggle('spot-kick',g.cfg.drill==='penalty');
  $('match').classList.toggle('practice',practice);
  $('skills').hidden=$('proTip').hidden=!pro;
  $('trick').hidden=pro||!!g.cfg.drill&&g.cfg.drill!=='tricks';
@@ -2485,7 +2492,15 @@ const rf=cine?.type==='goal'&&cine.t<(cine.replayTime||.95)&&cine.replay?.length
   $('toast').textContent='';
  }
  coach();
- if(g.cfg.drill==='penalty'&&g.chase&&!g.guide)$('goalInfo').textContent=tr('Ziel im Tor antippen');
+ if(g.cfg.drill==='penalty'){
+  const ready=own&&!g.strike&&!g.keeperReset&&!g.restart;
+  $('shoot').textContent=tr(shotHeld?'LADEN':'SCHUSS');
+  $('shoot').disabled=!ready;
+  $('meterLabel').textContent=tr('SCHUSS');
+  $('powerBar').style.width=100*g.renderCharge+'%';
+  $('gameStatus').textContent=tr('Elfmeterschießen');
+  if(g.chase&&!g.guide&&ready)$('goalInfo').textContent=tr('Ziel im Tor antippen');
+ }
  restartOverlay();
  if(g.guide){
   const at=g.guide.end;

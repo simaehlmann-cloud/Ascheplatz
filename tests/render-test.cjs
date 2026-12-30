@@ -305,12 +305,15 @@ a.end();
  assert(a.preview({...look,hat:'cap',neck:'silver',ears:'studs'}));a.closePreview();
 }
 {
- const p={id:0,team:0,i:0,x:685,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,run:0};
+ const p={id:0,team:0,i:0,x:685,y:273,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,run:0};
  const m={chase:true,cfg:{drill:'penalty',field:'grass',format:'duel'},bounds:{l:65,r:935,t:65,b:553},players:[p],active:0,ball:{x:733,y:309,z:0,power:0,owner:0},elapsed:1,trail:[],particles:[]};
  assert(a.begin(m));
  for(const [width,height] of [[342,422],[914,556],[320,490]]){
   Object.assign(container,{clientWidth:width,clientHeight:height});
   m.elapsed+=.1;assert(a.draw(m));
+  const spot=new T.Vector3((733-500)*.045,.36,0).project(lastCamera);
+  const arm=new T.Vector3((685-500)*.045,1.65,-.62).project(lastCamera);
+  assert((spot.x-arm.x)*width/2>18,'ball visibly separated from the hand');
   for(const sign of [-1,1]){
    const pt=new T.Vector3((935-500)*.045,1.9,sign*76*.045).project(lastCamera);
    assert(Math.abs(pt.x)<.97&&Math.abs(pt.y)<.96,'penalty posts fit');

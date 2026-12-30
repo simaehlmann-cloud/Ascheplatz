@@ -510,3 +510,6 @@ background:linear-gradient(111deg,#ffac41 0 6%,#071426 6% 8%,transparent 8% 91%,
 @media(prefers-reduced-motion:reduce){#demoStick i{animation:none}}
 #shoot.timed-shot{background:#5aff91;color:#071b24;border-color:#fff;box-shadow:0 0 0 4px #15b06b,0 0 22px #41ff9d}
 #shoot.turbo-shot{background:#fa4b83;color:white;border-color:white;text-shadow:1px 2px #481632;box-shadow:0 0 0 3px #8e2350}
+
+#match.spot-kick .keyhint{display:none}
+#match.spot-kick .controls .actions #shoot{grid-column:1/-1;grid-row:1;width:100%;min-height:62px}

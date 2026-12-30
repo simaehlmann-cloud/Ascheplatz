@@ -1004,8 +1004,9 @@ for(const intercepted of [true,false]){
  q.startGame({...base,format:'duel',drill:'penalty'});const g=q.game;
  g.restart=0;g.chase=true;
  const x=g.ball.x;
+ check(g.ball.y===309&&g.players[0].y===273,'spot stays centred during the angled approach');
  q.shotAction(237);ticks11(10);
- check(g.ball.x===x&&g.players[0].x>685&&g.ball.owner===0,'run up to stationary spot');
+ check(g.ball.x===x&&g.ball.y===309&&g.players[0].x>685&&g.ball.owner===0,'run up to stationary spot');
  ticks11(16);check(g.shotCount===1&&g.ball.vy<0,'spot kick follows pick');q.endGame();
 }
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')
