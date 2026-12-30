@@ -866,4 +866,71 @@ for(const format of ['team','duel']){
   q.endGame();
  }
 }
+// Drive the ball over either line using actual player movement, not a free ball.
+for(const field of ['grass','ash','cage','hall'])for(const format of ['team','duel'])for(const side of [-1,1]){
+ q.startGame({...base,format,field});const g=q.game,b=g.ball,p=g.players[0];
+ g.restart=0;g.chase=false;
+ const y=side<0?g.bounds.t:g.bounds.b;
+ Object.assign(p,{x:500,y:y-side*72,dx:0,dy:side});
+ Object.assign(b,{x:p.x,y:p.y+side*20});
+ code(side>0?'keys.s=true':'keys.w=true');
+ for(let i=0;i<48&&!g.out;i++)ticks11(1);
+ if(['grass','ash'].includes(field)){
+  check(g.out?.kind==='side'&&g.out.team===1&&b.owner===null&&b.last===0&&b.vy*side>0,'dribbled over touchline');
+  waitRestart();
+  check((format==='team'?g.throwIn:g.deadBall)?.team===1,'opponent restarts after dribble');
+ }else check(!g.out&&b.owner===0&&(b.y-y)*side<=0,'enclosed pitch retains boards');
+ q.endGame();
+}
+for(const side of [-1,1]){
+ q.startGame({...base});const g=q.game,p=g.players[0],b=g.ball;
+ g.restart=0;g.chase=false;
+ const edge=side<0?g.bounds.l:g.bounds.r;
+ Object.assign(p,{x:edge-side*60,y:70,dx:side,dy:0});
+ Object.assign(b,{x:p.x+side*20,y:p.y});
+ code(side>0?'keys.d=true':'keys.a=true');
+ for(let i=0;i<45&&!g.out;i++)ticks11(1);
+ check(g.out?.kind==='end'&&b.owner===null&&b.last===0,'end line dribble');
+ waitRestart();check(g.deadBall.team===1&&g.deadBall.corner===(side<0),'goal kick or corner from last touch');
+ q.endGame();
+}
+// Carry the input from the thrower across the change of control.
+for(const side of [-1,1])for(const high of [false,true])for(const dir of ['w','s','a','d']){
+ q.startGame({...base,switching:'auto'});const g=q.game,b=g.ball;
+ g.restart=0;
+ Object.assign(b,{owner:null,x:side===1?g.bounds.r-56:402,y:side<0?g.bounds.t+1:g.bounds.b-1,vx:0,vy:side*190,last:10});
+ ticks11(1);waitRestart();
+ const r=g.throwIn,id=high?r.far:r.near,player=g.players.find(u=>u.id===id);
+ code('keys.'+dir+'=true');node(high?'longTarget':'shortTarget').onclick();
+ ticks11(27);
+ const thrower=g.players.find(u=>u.id===r.id);
+ check(b.delivery?.thrown&&b.delivery.to===id&&g.active===id,'selected recipient');
+ check(Math.abs(b.vx*thrower.dy-b.vy*thrower.dx)<.001,'release is aligned with the arc');
+ const ticks=b.delivery.ticks;
+ ticks11(ticks-4);
+ check(g.active===id&&b.owner===null&&Math.hypot(b.x-player.x,b.y-player.y)<34,'receiver waits under incoming throw');
+ for(let i=0;i<8&&b.owner===null;i++)ticks11(1);
+ check(b.owner===id,'held direction does not send receiver away');
+ ticks11(8);check(Math.hypot(player.vx,player.vy)>24,'live control returns immediately');
+ q.endGame();
+}
+{
+ q.startGame({...base,switching:'auto'});const g=q.game,[first,second,third,keeper,rival]=g.players;
+ g.restart=0;
+ const set=(p,x)=>Object.assign(p,{x,y:310,vx:0,vy:0});
+ set(first,320);set(second,474);set(third,610);set(keeper,499);set(rival,510);set(g.ball,500);
+ q.give(rival);code('helpDefend()');check(g.active===1,'nearest outfielder under pressure');
+ g.ball.owner=null;set(g.ball,608);code('helpDefend()');check(g.active===2,'loose ball');
+ third.stun=.5;code('helpDefend()');check(g.active===1,'skip stunned player and goalkeeper');
+ third.stun=0;set(g.ball,546);code('helpDefend()');check(g.active===1,'no flicker at close distances');
+ g.elapsed+=.13;code('helpDefend()');check(g.active===2,'consistent small advantage wins');
+ q.passAction();check(g.active===1,'manual override');code('helpDefend()');check(g.active===1,'override holds');
+ g.elapsed+=1;set(g.ball,599);code('helpDefend()');check(g.active===2,'return to nearest');
+ q.give(first);set(g.ball,320);code('sendPass(g.players[0],g.players[2]);helpDefend()');
+ check(g.active===2,'pass target stays selected');
+ q.pauseGame();node('pauseSwitch').value='manual';node('pauseSwitch').onchange();
+ check(g.cfg.switching==='manual'&&node('switching').value==='manual'&&JSON.parse(storage.get('ascheplatz-v1')).settings.switching==='manual','stored pause preference');
+ q.pauseGame();q.give(rival);set(g.ball,320);code('helpDefend()');check(g.active===2,'manual means no defensive switching');
+ q.endGame();
+}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

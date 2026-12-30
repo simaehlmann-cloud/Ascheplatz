@@ -4,6 +4,10 @@ const entries=`Ascheplatz – Fußball auf dem Bolzplatz|Ascheplatz – Street F
 Fußball auf dem Bolzplatz|Street football
 GRATIS|FREE
 Spielen|Play
+Spielerwechsel|Player switching
+Unterstützt|Assisted
+Automatisch|Automatic
+Manuell|Manual
 Training|Training
 Karriere|Career
 Team & Spieler|Team & player

@@ -268,10 +268,15 @@ await mp.tap('[data-format=duel]');
 assert(await mp.locator('#difficulty').isHidden());
 await mp.tap('#moreOptions > summary');
 assert(await mp.locator('#difficulty').isVisible()&&await mp.locator('#tactic').isHidden());
+assert(await mp.locator('#switching').isHidden());
 await mp.tap('#setupBack');await mp.tap('#modeBack');
 await mp.tap('#quickPlay');await mp.tap('[data-format=team]');
 assert(await mp.locator('#quickInfo').isVisible()&&(await mp.textContent('#quickInfo')).includes('3+1'));
 await mp.screenshot({path:path.join(__dirname,'mobile-setup.png')});
+await mp.tap('#moreOptions > summary');
+assert.equal(await mp.inputValue('#switching'),'assisted');
+await mp.selectOption('#switching','auto');
+await mp.tap('#moreOptions > summary');
 await mp.tap('#togglePro');assert.equal(await mp.inputValue('#controlsMode'),'pro');await mp.tap('#start');await ready(mp);assert(await mp.locator('#app').isHidden());assert(await mp.locator('#trick').isHidden());await mp.screenshot({path:path.join(__dirname,'mobile-match.png')});
 assert(await mp.evaluate(()=>{
  const rect=id=>document.getElementById(id).getBoundingClientRect();
@@ -286,6 +291,10 @@ await mp.screenshot({path:path.join(__dirname,'mobile-side.png')});
 await mp.tap('#cameraView');assert.equal(await mp.evaluate(()=>AscheplatzQA.game.chase),true);
 await mp.tap('#pause');
 assert.equal(await mp.inputValue('#pauseTempo'),'street');
+assert.equal(await mp.inputValue('#pauseSwitch'),'auto');
+await mp.selectOption('#pauseSwitch','manual');
+assert(await mp.evaluate(()=>AscheplatzQA.game.cfg.switching==='manual'&&JSON.parse(localStorage.getItem('ascheplatz-v1')).settings.switching==='manual'));
+await mp.selectOption('#pauseSwitch','auto');
 await mp.selectOption('#pauseTempo','relaxed');
 assert(await mp.evaluate(()=>AscheplatzQA.game.cfg.tempo==='relaxed'&&document.getElementById('tempo').value==='relaxed'));
 await mp.screenshot({path:path.join(__dirname,'mobile-pause.png')});await mp.tap('#resume');await ready(mp);
@@ -401,6 +410,32 @@ assert(await mp.evaluate(()=>{
  return Arena3D.ready&&g.guide?.end?.onTarget===false&&document.getElementById('gameStatus').textContent==='Am Tor vorbei';
 }),'straight ahead from the wing misses');
 await mp.screenshot({path:path.join(__dirname,'free-aim.png')});
+// A mobile throw-in needs two visible, tappable recipients. Keep holding
+// the movement stick while the short throw travels to the chosen teammate.
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA;q.endGame();
+ q.startGame({format:'team',field:'grass',control:'pro',difficulty:1,seconds:90,switching:'auto'});
+ const g=q.game;g.cinematic=null;g.awaitKick=false;g.restart=0;g.chase=true;
+ Object.assign(g.ball,{x:g.bounds.r-81,y:g.bounds.b-1,vx:0,vy:194,owner:null,last:10});
+ for(let i=0;i<115;i++){q.step(1/60);if(i%10===0)q.render()}
+ g.paused=true;q.render();
+ return !!g.throwIn&&['shortTarget','longTarget'].every(id=>{
+  const el=document.getElementById(id),r=el.getBoundingClientRect();
+  return !el.hidden&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
+ });
+}),'both throw targets are tappable');
+await mp.screenshot({path:path.join(__dirname,'mobile-throw.png')});
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game,id=g.throwIn.near;
+ g.paused=false;
+ const stick=document.getElementById('stick'),r=stick.getBoundingClientRect();
+ stick.dispatchEvent(new PointerEvent('pointerdown',{pointerId:72,pointerType:'touch',clientX:r.left+r.width/2,clientY:r.top+4}));
+ document.getElementById('shortTarget').click();
+ for(let i=0;i<70;i++){q.step(1/60);if(i%10===0)q.render()}
+ stick.dispatchEvent(new PointerEvent('pointerup',{pointerId:72,pointerType:'touch'}));
+ g.paused=true;q.render();
+ return !g.throwIn&&g.ball.owner===id&&g.active===id;
+}),'touchscreen throw reaches the selected teammate');
 // Mobile: follow a real shot out over the end line, then a short goal kick
 // and a defender's last touch. Reset the live intro, not the rules.
 for(const corner of [false,true]){

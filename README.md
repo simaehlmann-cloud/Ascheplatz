@@ -1,7 +1,13 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.17.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.18.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Dribbling, Einwürfe und Spielerwechsel in 0.18.0
+
+- Auf Rasen und Asche können Ballführende die Seiten- und Torlinien überdribbeln. Der letzte Kontakt entscheidet über den Einwurf, Abstoß oder die Ecke. In der Halle und im Käfig bleibt die Bande aktiv.
+- Beim Einwurf sind die beiden Mitspieler direkt über „Kurz“ und „Flanke“ anwählbar. Der Einwerfer dreht sich zum Ziel. Ein gehaltener Stick steuert den Empfänger erst nach der Annahme. Der Ball bleibt im Flug abfangbar.
+- Im 3+1 lässt sich der Spielerwechsel unter „Spieleinstellungen“ und in der Pause ändern. „Unterstützt“ ist die bisherige Hilfe bei großen Abständen. „Automatisch“ wählt in der Defensive und bei freien Bällen den nächsten einsatzfähigen Feldspieler. Manuelles Umschalten hat kurz Vorrang. „Manuell“ schaltet die defensive Hilfe ab. Bei eigenem Ballbesitz bleibt in allen drei Modi der Ballführende bzw. Passempfänger aktiv.
 
 ## Anlauf und Ballkontakt in 0.17.0
 

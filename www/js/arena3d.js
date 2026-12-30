@@ -1573,9 +1573,30 @@ function draw(g){
    const push=Math.sin(PI*u/.55);
    pos.lerp(at,.062*push);pos.z+=.14*push*impact.dy;
   }
-  const blend=cut||portrait||g.chase?1:1-Math.exp(-(celebrating?13:replay?12:7)*dt);
+  // Keep the thrower and both targets visible, even at the corners of
+  // a narrow screen. Ease back to the normal camera during the flight.
+  if(mode==='play'&&g.throwIn){
+   const r=g.throwIn,thrower=visualPlayers.find(p=>p.id===r.id);
+   const near=visualPlayers.find(p=>p.id===r.near),far=visualPlayers.find(p=>p.id===r.far);
+   if(thrower&&near&&far){
+    const x=.5*(X(Math.min(thrower.x,near.x,far.x))+X(Math.max(thrower.x,near.x,far.x)));
+    const z=(Z(thrower.y)+Z(far.y))*.5;
+    camera.userData.touchline={at:new T.Vector3(x,1.5,z),pos:new T.Vector3(x-14,21,z+r.side*16)};
+    if(!g.chase)camera.userData.touchline.pos.set(x,23,z+16);
+   }
+  }
+  const framing=camera.userData.touchline;
+  let throwBlend=0;
+  if(framing){
+   throwBlend=mode!=='play'?0:g.throwIn?1:b.delivery?.thrown?1-smooth(clamp((g.elapsed-b.delivery.sent)/.52,0,1)):0;
+   if(throwBlend>0){
+    pos.lerp(framing.pos,throwBlend);at.lerp(framing.at,throwBlend);
+    wantFov=lerp(wantFov,portrait?clamp(47/camera.aspect,53,78):54,throwBlend);
+   }else camera.userData.touchline=null;
+  }
+  const blend=cut||throwBlend||portrait||g.chase?1:1-Math.exp(-(celebrating?13:replay?12:7)*dt);
   camera.position.lerp(pos,blend);camera.lookAt(at);camera.updateMatrixWorld();
-  if(mode==='play'&&!portrait&&!g.chase&&!g.deadBall){
+  if(mode==='play'&&!portrait&&!g.chase&&!g.deadBall&&!throwBlend){
    let extent=1;camera.fov=42;camera.updateProjectionMatrix();
    for(const x of [bounds.l-30,bounds.r+30])for(const y of [bounds.t,bounds.b]){const v=new T.Vector3(X(x),0,Z(y)).project(camera);extent=Math.max(extent,Math.abs(v.x)*1.035,Math.abs(v.y)*1.035)}
    wantFov=clamp(2*Math.atan(Math.tan(42*PI/360)*extent)*180/PI,42,85);

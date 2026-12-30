@@ -244,5 +244,27 @@ for(const type of ['Kind','Jugendlich','Erwachsen'])for(const power of [false,tr
  }
  a.end();
 }
+// Check throw-in framing at both ends, including narrow phones with either camera.
+{
+const p={id:0,team:0,i:0,x:500,y:309,dx:0,dy:1,look:{},stats:[50,50,54,50,50],slide:0,skill:0,run:0,action:'throwIn',actionT:.78,actionDuration:.78};
+const q={...p,i:1,id:1},r={...p,i:2,id:2};
+const m={chase:true,cfg:{field:'grass',format:'team'},bounds:{l:-340,r:1340,t:-171,b:789},players:[p,q,r],active:0,ball:{x:520,y:309,z:70,power:0,owner:0},elapsed:1,trail:[],particles:[],throwIn:{id:0,near:1,far:2,age:0,wind:0,team:0}};
+assert(a.begin(m));
+for(const [w,h] of [[342,422],[970,580],[700,320],[320,525]])for(const chase of [true,false]){
+ m.chase=chase; Object.assign(container,{clientWidth:w,clientHeight:h});
+ let worst=[100,0,100,0],over=0;
+ for(const side of [-1,1])for(const x of [-292,100,970,1292]){
+ m.throwIn.side=side;let y=side===1?789:-171;
+ Object.assign(p,{x,y:y+side*7});Object.assign(q,{x:Math.min(1254,Math.max(-254,x+(x>500?-94:96))),y:y-side*131});Object.assign(r,{x:Math.min(1254,x+221),y:309+side*52});
+ Object.assign(m.ball,{x,y:y+side*13});m.elapsed+=2;m.out={placed:true,t:.93};a.draw(m);m.out=null;m.elapsed+=.1;a.draw(m);
+ let n=a.targetPoint(q),f=a.targetPoint(r);
+ for(const pt of [n,f,a.targetPoint(p)]){worst=[Math.min(worst[0],pt.x),Math.max(worst[1],pt.x),Math.min(worst[2],pt.y),Math.max(worst[3],pt.y)]}
+ if(Math.abs(n.x-f.x)*w<8000&&Math.abs(n.y-f.y)*h<4700)over++;
+ }
+ assert(worst[0]>7&&worst[1]<93&&worst[2]>13&&worst[3]<91,'thrower and receivers in frame');
+ assert.equal(over,0,'separate short and high touch targets');
+}
+a.end();
+}
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
 
