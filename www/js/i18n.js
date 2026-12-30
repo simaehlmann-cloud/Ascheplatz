@@ -18,7 +18,7 @@ Gegner mit TRICK ausspielen. Noch einmal TRICK für ×2, dann SCHUSS antippen f�
 Spieltempo|Game speed
 Ruhig · 72 %|Relaxed · 72 %
 Klassisch · 100 %|Classic · 100 %
-ÜBER KOPF!|OVERHEAD SAVE!
+SPRUNGPARADE!|JUMP SAVE!
 GEBLOCKT!|BLOCKED!
 Bei der Schusswarnung zwischen Ball und Tor laufen. BLOCK antippen und den linken Stick loslassen, um die Schusslinie zu decken.|When the shot warning appears, get between the ball and the goal. Tap BLOCK and release the left stick to cover the shot lane.
 TRICK WECHSELN!|SWITCH SKILLS!

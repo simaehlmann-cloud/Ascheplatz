@@ -590,7 +590,12 @@ function airborne(a,act,u,p){
   const push=smooth(launch)*(1-stand),sign=d.side*(p.team?-1:1);
   const tilt=vertical?.06:lerp(d.tilt,1.43,land);
   const roll=sign*(tilt*push-.10*load);
-  const peak=vertical?.84+clamp((d.targetZ-32)*.016,0,.33):d.high?.99:.45;
+  // On a wide dive the hips trail the gloves, then slide through on landing.
+  if(!vertical){
+   const stretch=clamp((Math.abs(d.targetY-d.start)-17)/24,0,1);
+   a.body.position.x+=sign*stretch*push*(1-smooth(land))*(d.high?.26:.18);
+  }
+  const peak=vertical?.84+clamp((d.targetZ-32)*.016,0,.33):d.high?.84+clamp((d.targetZ-22)*.016,0,.4):.45;
   const crouch=.15*load+(vertical?.16:0)*Math.sin(land*PI);
   hips.position.y=lerp(.8,lerp(peak,vertical?.8:.25,land*land),push)-crouch+
     (vertical?.09:.18)*Math.sin(PI*launch);
@@ -614,7 +619,7 @@ function airborne(a,act,u,p){
     if(!vertical&&l.side!==-sign)continue;
     glove.set(X(p.x)+(p.team?-1:1)*.16,.36+aimZ*scale,Z(aimY)+(vertical?l.side*.15:0));
     spine.worldToLocal(glove);glove.sub(l.arm.position);
-    const reach=glove.length(),bend=Math.acos(clamp(reach/1.05,.20,1));
+    const reach=glove.length(),bend=Math.acos(clamp(reach/.524,.20,1));
     aimQuat.setFromUnitVectors(armDown,glove.normalize()).multiply(bendQuat.setFromAxisAngle(axisX,bend));
     l.arm.quaternion.slerp(aimQuat,blend);
     l.elbow.rotation.set(lerp(l.elbow.rotation.x,-2*bend,blend),0,0);

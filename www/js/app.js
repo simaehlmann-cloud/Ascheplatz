@@ -1116,7 +1116,7 @@ function stopShot(p,b,speed){
   const wide=d&&d.type!=='rise',side=wide?d.side:(Math.sign(b.y-CY)||1);
   b.vx=(p.team?-1:1)*clamp(speed*(wide?.33:.46),145,340);
   b.vy=side*(wide?263:167);b.vz=d?.high?107:59;b.z=Math.max(6,b.z);
-  notify(d?.type==='rise'?'ÜBER KOPF!':'PARADE!',.85);sfx('glove');
+  notify(d?.type==='rise'?'SPRUNGPARADE!':'PARADE!',.85);sfx('glove');
  }
  // Let the entire jump play in shooting practice before resetting the ball.
  if(g.cfg.drill)g.keeperReset=Math.max(.56,p.actionT+.08);

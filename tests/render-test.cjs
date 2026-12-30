@@ -131,7 +131,7 @@ for(const team of [0,1]){
  for(const side of [-1,1])for(const type of ['low','rise','fly']){
   const y=309+(type==='rise'?0:24)*side,z=type==='low'?0:44;
   Object.assign(p,{action:'dive',actionDuration:.93,actionDx:p.dx,actionDy:0,
-   dive:{side,type,high:type!=='low',targetY:y,targetZ:z,flight:.36,plant:.08,tilt:type==='low'?1.43:1.13}});
+   dive:{side,start:309-side*(type==='rise'?0:24),type,high:type!=='low',targetY:y,targetZ:z,flight:.36,plant:.08,tilt:type==='low'?1.43:1.13}});
   const levels=[];
   for(const time of [.05,.36,.63,.925]){
    p.actionT=p.actionDuration-time;match.elapsed+=.1;assert(a.draw(match));
