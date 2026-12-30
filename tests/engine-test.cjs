@@ -320,4 +320,74 @@ check(code('hypot(...controls())')===0,'controller drift dead zone');
 hardware.buttons[2].pressed=true;code('controller()');check(code('shotHeld'),'gamepad shoot');
 sandbox.navigator.getGamepads=()=>[];code('controller()');check(!code('shotHeld'),'disconnect cancels shot');
 delete sandbox.navigator;q.endGame();
+// Test the actual first approach with the same buttons the player uses.
+for(const field of ['grass','cage','hall','ash'])for(const difficulty of [0,1,2]){
+ for(const mode of ['cut','skill']){
+  q.startGame({...base,format:'duel',field,difficulty});g=q.game;g.restart=0;g.chase=true;
+  const [runner,marker]=g.players,keys=code('keys');keys.w=true;
+  for(let n=0;n<120&&!g.duel.rush;n++)q.step(1/60);
+  check(g.duel.rush&&g.ball.owner===0,'visible approach '+field+' '+difficulty);
+  if(mode==='skill')q.trickAction();
+  for(let n=0;n<64;n++){
+   keys.d=mode==='cut'&&n<34;
+   q.step(1/60);
+  }
+  check(g.ball.owner===0&&runner.x>marker.x&&g.power===(mode==='cut'?12:35),'beat committed marker '+field+' '+difficulty+' '+mode);
+  q.endGame();
+ }
+}
+q.startGame({...base,format:'duel',field:'grass'});g=q.game;g.restart=0;g.chase=true;
+code('keys.w=keys.shift=true');
+for(let i=0;i<120&&g.ball.owner===0;i++)q.step(1/60);
+check(g.ball.scramble>0&&g.ball.owner===null&&Math.abs(g.ball.vy)>170,'long touch into the tackle comes loose');
+for(let i=0;i<5;i++)q.step(1/60);
+check(g.ball.owner===null&&!g.duel.rush,'no instant possession award on a poke');q.endGame();
+// Compare handling with identical starting stats. A fast run should have
+// alternating touches with free roll between them, even on a compact pitch.
+const savedRole=q.state.player.role,handlingResults={};
+for(const role of ['Sprinter','Techniker','Allrounder','Abwehrchef','Torjäger']){
+ q.state.player.role=role;q.startGame({...base,format:'duel'});g=q.game;g.restart=0;g.chase=true;
+ const [runner,op]=g.players,keys=code('keys');op.stun=8;op.x=g.bounds.r-16;
+ keys.w=keys.shift=true;
+ const ahead=[],boots=new Set();
+ for(let i=0;i<60;i++){
+  q.step(1/60);
+  if(i>15){ahead.push(g.ball.x-runner.x);boots.add(runner.touch.side)}
+ }
+ check(boots.size===2&&Math.min(...ahead)>10&&Math.max(...ahead)-Math.min(...ahead)>6,'alternating dribble '+role);
+ const x=runner.x;keys.w=false;keys.s=true;let plant=false,reverse=0;
+ for(let i=1;i<=23;i++){
+  q.step(1/60);
+  if(runner.brake>0)plant=true;
+  if(!reverse&&runner.vx< -75)reverse=i;
+ }
+ check(plant&&reverse>2&&reverse<18,'brake and turn '+role);
+ handlingResults[role]={x,reverse,lead:Math.max(...ahead),charge:code('chargeTime(getActive())')};
+ q.endGame();
+}
+q.state.player.role=savedRole;
+const roles=handlingResults;
+check(roles.Sprinter.x>roles.Allrounder.x&&roles.Sprinter.lead>roles.Techniker.lead,'extra sprint has a cost');
+check(roles.Techniker.reverse<roles.Sprinter.reverse&&roles.Torjäger.charge<roles.Allrounder.charge,'turning and shooting profiles');
+for(const format of ['duel','team']){
+ q.startGame({...base,format});g=q.game;g.restart=0;
+ const me=g.players[0],rival=g.players.find(u=>u.team===1);
+ for(const u of g.players)if(u!==rival&&u!==me)u.y=106;
+ Object.assign(rival,{x:me.x-32,y:me.y+12});me.protect=0;
+ for(let n=0;n<24;n++)code('contest(1/60);carry(getActive(),g.ball,1/60)');
+ const screened=g.duel.pressure;
+ check(g.duel.shield&&me.guard<0&&g.ball.y<me.y,'weak side protected '+format);
+ Object.assign(rival,{x:me.x+33,y:me.y});g.duel.pressure=0;
+ for(let n=0;n<24;n++)code('contest(1/60);carry(getActive(),g.ball,1/60)');
+ check(g.duel.pressure>screened*2&&!g.duel.shield&&g.ball.owner===0,'front pressure vs shield '+format);
+ for(let n=0;n<60&&g.ball.owner===0;n++)code('contest(1/60)');
+ check(g.ball.owner===rival.id,'sustained pressure wins '+format);
+ q.endGame();
+}
+// An opponent pushing into a motionless player must not turn them around.
+q.startGame({...base,format:'duel'});g=q.game;g.restart=0;
+const [still,charger]=g.players;
+Object.assign(charger,{x:still.x+27,y:still.y,vx:-165});
+code('bodyContact(g.players[0],g.players[1]);steer(getActive(),0,0,1/60,23)');
+check(still.dx===1&&still.shoulder>0&&charger.vx> -165,'body impact preserves heading and transfers momentum');q.endGame();
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

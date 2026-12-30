@@ -501,6 +501,9 @@ const lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const swingAngle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
 const durations={shot:.32,pass:.32,power:.58,slide:.38,trick:.42,hook:.42,save:.45,bump:.28,recoil:.35};
 const tracks={
+ poke:[[0,{bx:.35,ly:-.4,lk:.9,ry:-.5,rk:.64,laz:.74,raz:-.66}],
+  [.36,{bx:.35,tw:.48,roll:-.22,ry:-1.17,rk:.14,ly:.26,lk:.48,laz:1.55,raz:-.98}],
+  [.73,{bx:.56,tw:.35,ly:-.36,lk:1.02,ry:-.47,rk:.54,lax:-.62,rax:.25}],[1,{}]],
  rainbow:[[0,{bx:.26,ry:.3,rk:1.04}],[.22,{bx:.58,ry:.45,rk:1.77,ly:-.32,lk:.55,laz:1.1,raz:-1.38}],[.43,{bx:-.19,by:.18,ly:-1.23,lk:.85,ry:.51,rk:1.4,laz:1.49,raz:-1.08}],[.68,{bx:.25,ly:-.66,ry:.52,rk:.52}],[1,{}]],
  elastic:[[0,{bx:.24,ry:-.62,rk:.54}],[.24,{roll:-.28,spread:.59,ry:-.59,tw:-.45,laz:1.14,raz:-1.45}],[.49,{tw:.77,roll:.34,ry:-1.08,rk:.6,ly:.18,lk:.66,laz:1.19}],[1,{}]],
  roulette:[[0,{bx:.23,ry:-.91,rk:.75}],[.35,{bx:.28,tw:.75,ly:-.86,lk:.6,ry:-.49,rk:.61,laz:1.45,raz:-1.29}],[.72,{tw:-.32,ly:.29,lk:.73,ry:-.87,rk:.54,laz:1.2,raz:-.66}],[1,{}]],
@@ -616,6 +619,28 @@ function airborne(a,act,u,p){
  a.limbs[0].leg.rotation.z-=.85*sideways;
  head.rotation.z-=.44*sideways;
  a.body.position.x-=.40*sideways;
+}
+// The boot accent and shoulder follow the same 60 Hz state as the ball.
+// Keep all pose offsets additive. Recorded steps also drive the goal replay.
+function ballWork(v,p){
+ const bend=p.lean||0,plant=clamp((p.brake||0)/.16,0,1);
+ const bump=clamp((p.shoulder||0)/.21,0,1);
+ v.roll+=bend*.34+(p.plant||0)*plant*.16+bump*(p.brace||0)*.26;
+ v.tw+=bend*.42;
+ v.bx+=.16*plant+.15*bump;
+ v.ly-=.31*plant;v.ry-=.31*plant;
+ v.lk+=.56*plant;v.rk+=.56*plant;
+ v.laz+=.65*Math.abs(bend)+bump*.49;v.raz-=.65*Math.abs(bend)+bump*.49;
+ if(p.guard){
+  v.tw+=.47*p.guard;v.roll+=p.guard*.14;v.spread+=.16;
+  if(p.guard>0)v.raz-=1.09;else v.laz+=1.09;
+ }
+ if(p.toe>0){
+  const first=p.boot>0,w=p.toe;
+  const hip=first?'ly':'ry',knee=first?'lk':'rk';
+  v[hip]=lerp(v[hip],-.75,w);v[knee]=lerp(v[knee],.29,w);
+  v.tw-=p.boot*w*.26;v.spread+=.067*w;
+ }
 }
 function basePose(run,phase,time,p,a,charging){
  const f=Math.sin(phase),c=Math.cos(phase);const breath=Math.sin(time*3+a.walk)*.013;
@@ -769,6 +794,16 @@ function draw(g){
      if(strong||skill||act==='slide'||act==='shot'||act==='save'||hit)groundFx(X(p.x)+Math.sin(heading)*offset,Z(p.y)+Math.cos(heading)*offset,sz,color,amount,strong||hit||skill||act==='shot');
     }
    }
+   if(!celebrating&&!p.gk&&actionT<=0){
+    ballWork(v,p);
+    const rush=g.duel?.rush;
+    if(rush&&rush.t<rush.wait&&p.team===1&&!cine){
+     const u=rush.t/rush.wait;
+     v.lk+=u*.66;v.rk+=u*.94;v.ly-=u*.54;v.ry-=u*.42;
+     v.bx+=u*.34;v.tw-=u*.47;v.spread+=u*.28;
+     v.raz-=u;v.laz+=u*.55;
+    }
+   }
    if(g.duel?.wind&&p.team===1&&!cine){
     const t=1-g.duel.wind.remaining/g.duel.wind.duration;
     v.ry=t*.98;v.rk=t*1.05;v.bx=.09+.25*t;v.laz=.86;v.raz=-.8;v.tw=-.4*t;
@@ -813,9 +848,21 @@ function draw(g){
    groundFx(X(b.x),Z(b.y),.62+k*.95,0xff5541,k);
    groundFx(X(g.bounds.l+10),Z(wind.y),.66+.22*Math.sin(22*g.elapsed),0xff8049,k,false);
   }
+  const rush=g.duel?.rush;
+  if(!cine&&rush&&rush.t<rush.wait){
+   const rival=visualPlayers.find(p=>p.team===1);
+   const ratio=rush.t/rush.wait;
+   if(rival){
+    groundFx(X(rival.x),Z(rival.y),1.85-.73*ratio,0xff9639,ratio*.65,false);
+    for(let i=1;i<=5;i++){
+     const u=i/5;
+     mote(X(lerp(rival.x,rush.x,u)),.09,Z(lerp(rival.y,rush.y,u)),.076+.025*u,0xffc143);
+    }
+   }
+  }
   if(!cine&&g.duel?.pressure>.02){
    const o=visualPlayers.find(p=>p.id===b.owner);
-   if(o)groundFx(X(o.x),Z(o.y),1.5-.46*g.duel.pressure,o.team===0?0xff7c45:0x50e6f4,0,false);
+   if(o)groundFx(X(o.x),Z(o.y),1.5-.46*g.duel.pressure,o.guard?0x65efda:o.team===0?0xff7c45:0x50e6f4,0,false);
   }
   if(!cine&&g.oneTwo){
    const runner=visualPlayers.find(p=>p.id===g.oneTwo.from);

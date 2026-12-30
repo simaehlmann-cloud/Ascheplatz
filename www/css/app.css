@@ -332,3 +332,8 @@ body:has(#play:not([hidden])){
 }
 @media(max-height:500px){#pauseHelp{font-size:12px}#pauseHelp p{margin:5px 0}}
 .overlay .panel{overflow-y:auto;overscroll-behavior:contain}
+
+#trick.counter,#skills.counter{border-color:#ffef83;background-color:#ffac34;box-shadow:0 0 0 3px #fff3af,0 0 18px #ffa542}
+#skills.counter #skillKnob{background:#ffdf41}
+#roleNote{display:block;color:#78f3db;font-weight:800;margin-bottom:.5em}
+#controlTip{color:#ffdc81}

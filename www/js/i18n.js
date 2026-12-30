@@ -28,6 +28,17 @@ Gegner am Ball|Opponent's ball
 SCHUSS · BLOCKEN!|SHOT · BLOCK!
 Jetzt blocken!|Block now!
 Abgeschirmt|Shielding
+JETZT VORBEI!|BEAT THEM NOW!
+Haken oder Trick|Cut or use a skill
+AUSGETANZT!|WRONG-FOOTED!
+PERFEKT!|PERFECT!
+BALL FREI!|LOOSE BALL!
+Ausgewogen bei Antritt, Ballführung und Kontakt.|Balanced acceleration, control and strength.
+Engere Ballführung und schnellere Richtungswechsel.|Closer touches and quicker turns.
+Stärkerer Sprint, aber der Ball liegt weiter vor dem Fuß.|Faster sprint with longer touches.
+Mehr Reichweite im Zweikampf und mehr Standfestigkeit.|Longer reach and more stability in a challenge.
+Kürzere Ladezeit für den Powerschuss.|Charge power shots faster.
+Für enge Ballführung den Stick nur leicht bewegen. Zum Abschirmen Sprint loslassen und vom Gegner wegdrehen. Bei der orangefarbenen Linie seitlich ausweichen oder einen Trick machen.|Nudge the stick for close control. Release sprint and turn away to shield the ball. When you see the orange line, cut sideways or try a skill.
 FLANKE|CROSS
 FLANKE!|CROSS!
 KOPF|HEAD
