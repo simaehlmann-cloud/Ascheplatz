@@ -348,6 +348,22 @@ function skyline(id,far,width){
    add(far+19,h-.46,16+i*1.45,.78,.28,.78,glow);
   }
  }
+ // Continue the residential street down the exposed touchline.
+ // All facades share the existing brickwork draw call.
+ for(let i=0;i<10;i++){
+  const bx=(i-4.5)*(far*2+10)/10,z=width*.50+16+rnd()*3;
+  const w=(far*2+10)/10-.18,h=3.25+Math.floor(rnd()*4)*1.8;
+  add(bx,h*.5,z,w,h,4,paint[i%paint.length]);
+  add(bx,h,z,w+.14,.26,4.24,ink);
+  add(bx,h+.47,z,1.35,.72,1.4,ink);
+  add(bx,.94,z-2.03,1.21,1.94,.11,ink);
+  for(let yy=1.42;yy<h-.45;yy+=1.8)for(const k of [-1,1]){
+   const xx=bx+k*w*.289;
+   add(xx,yy,z-2.04,1.16,1.17,.12,ink);
+   add(xx,yy-.59,z-2.15,1.28,.085,.29,day?'#eedabd':'#a66a60');
+   if(rnd()>.32)add(xx,yy+.13,z-2.12,.91,.72,.07,rnd()<.56?glow:'#79a1aa');
+  }
+ }
  const buildings=new T.InstancedMesh(new T.BoxGeometry(),mat(0xffffff),pieces.length);
  pieces.forEach(([mx,col],i)=>{buildings.setMatrixAt(i,mx);buildings.setColorAt(i,col)});
  buildings.name='brickwork';buildings.frustumCulled=false;scene.add(buildings);
@@ -1423,7 +1439,7 @@ function draw(g){
     pos.set(xx-dir*6,portrait?17:14,zz+side*11);
    }else{
     at.set(xx+dir*6,1,zz-side*1.6);
-    pos.set(xx-dir*13,portrait?14:12,zz+side*7.9);
+    pos.set(xx-dir*13,portrait?14:12,zz+side*5.2);
    }
    wantFov=55;
   }
@@ -1442,6 +1458,12 @@ function draw(g){
  }catch(e){console.warn('Render fallback:',e.message);ready=false;container.classList.remove('ready');return false}
 }
 function end(){if(container)container.classList.remove('ready');ready=false;disposeWorld()}
-window.Arena3D={begin,draw,pick,end,preview,turnPreview,closePreview,setQuality,get quality(){return quality},get cinema(){return !!cinema},get ready(){return ready}};
+// Project onto the same pitch rectangle as the live camera.
+function targetPoint(p){
+ if(!ready||!p)return null;
+ const v=new T.Vector3(X(p.x),3.7,Z(p.y)).project(camera);
+ return v.z>=-1&&v.z<=1?{x:(1+v.x)*50,y:(1-v.y)*50}:null;
+}
+window.Arena3D={begin,draw,pick,targetPoint,end,preview,turnPreview,closePreview,setQuality,get quality(){return quality},get cinema(){return !!cinema},get ready(){return ready}};
 })();
 

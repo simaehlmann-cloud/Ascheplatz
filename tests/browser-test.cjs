@@ -366,7 +366,11 @@ for(const corner of [false,true]){
  await mp.screenshot({path:path.join(__dirname,corner?'mobile-corner.png':'mobile-goal-kick.png')});
  assert(await mp.evaluate(corner=>{
   const q=AscheplatzQA,g=q.game;g.paused=false;
-  if(corner)q.shotAction();else q.passAction();
+  const id=corner?'longTarget':'shortTarget';
+  const button=document.getElementById(id),rect=button.getBoundingClientRect();
+  const top=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+  if(top!==button)return false;
+  button.click();
   for(let i=0;i<20;i++)q.step(1/60);
   g.paused=true;q.render();
   return !g.deadBall&&g.ball.delivery?.kind===(corner?'cross':'pass')&&g.ball.last===(corner?0:3);
@@ -377,6 +381,11 @@ await mp.evaluate(()=>{
  g.cinematic.scorer=0;g.cinematic.t=(g.cinematic.replayTime||0)+1.08;g.paused=true;q.render();
 });
 await mp.screenshot({path:path.join(__dirname,'mobile-celebration.png')});
+assert(await mp.evaluate(()=>{
+ const g=AscheplatzQA.game;g.paused=false;
+ document.getElementById('skipGoal').click();
+ return !g.cinematic&&g.ball.owner===10&&g.score[0]===1;
+}),'skip restores opponent kick-off');
 
 assert.equal(errors.length,0,errors.join('\n'));console.log('navigation, persistence, league promotion, demo purchase and mobile input OK; uncaught errors:',errors.length);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
 

@@ -732,4 +732,13 @@ q.endGame();
  check(paths.size===5,'five different flight paths');
  q.state.player.role=save;
 }
+for(const side of [0,1]){
+ q.startGame(base);g=q.game;g.restart=0;ticks11(74);
+ q.scoreGoal(side);const clock=g.time;q.render();
+ check(!node('skipGoal').hidden&&node('shoot').disabled,'goal controls');
+ node('skipGoal').onclick();
+ check(!g.cinematic&&g.time===clock&&g.score[side]===1&&g.ball.owner===(1-side)*10,'skip to correct kick-off');
+ check(node('skipGoal').hidden&&!node('shoot').disabled,'controls resume');
+ q.endGame();
+}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

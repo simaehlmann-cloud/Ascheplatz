@@ -374,3 +374,21 @@ body:has(#play:not([hidden])){
 #sprint.running{background:#65f5d6;color:#0b2234;border-color:#fff2ba;box-shadow:0 0 14px #2affc980,3px 4px #07131d}
 #sprint.running:after{background:linear-gradient(to right,#112838 var(--energy,100%),#329e97 var(--energy,100%));height:5px}
 #sprint.running:before{content:'»';font-size:1.35em;line-height:.7;margin-right:.22em}
+
+/* Aim at a player directly during a dead ball. */
+.arena .kick-target,.arena #skipGoal{
+ position:absolute;z-index:6;min-width:50px;min-height:0;padding:5px 9px;
+ background:#74f6e5;color:#092332;border:2px solid #0b1824;
+ font:italic 1000 clamp(10px,1.7vw,15px)/1.1 system-ui,sans-serif;
+ box-shadow:2px 3px #101827;border-radius:4px;
+ transform:translate(-50%,-100%) skew(-6deg);touch-action:manipulation;
+}
+.arena .kick-target::after{
+ content:"";position:absolute;left:45%;top:100%;border:5px solid transparent;
+ border-top:7px solid #101827;
+}
+.arena .kick-target::before{content:"";position:absolute;inset:-9px -4px}
+.arena #longTarget{background:#eaff70}
+.arena #skipGoal{top:10px;right:11px;padding:8px 13px;background:#ffeac4;transform:skew(-6deg)}
+.arena #skipGoal::after{content:" ▸"}
+.match.scored .controls{opacity:.22;pointer-events:none}
