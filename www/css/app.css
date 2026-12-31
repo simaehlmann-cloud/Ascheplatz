@@ -544,7 +544,7 @@ background:linear-gradient(111deg,#ffac41 0 6%,#071426 6% 8%,transparent 8% 91%,
 
 #shoot.bank-ready{background:#45ffbd;color:#081d37;box-shadow:0 0 16px #75ffb5}
 #demoStick[data-move=hocus] i{animation-name:upRight;transform-origin:center}
-#demoStick[data-move=hocus]{transform:scaleY(-1)}
+#demoStick[data-move=hocus]{transform:rotate(90deg)}
 #demoStick[data-move=chop] i{animation-name:upRight}
 #demoStick[data-move=chop]{transform:rotate(90deg) scaleX(-1)}
 @media(prefers-reduced-motion:reduce){#demoStick[data-move] i{animation:none}}

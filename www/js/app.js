@@ -1243,7 +1243,7 @@ function clearSkills(){
  }
 }
 const courses={artist:['chop','hocus','around'],freestyle:['reverse','sombrero','around'],start:['rainbow','elastic','pull'],advanced:['scissors','pop','nutmeg'],spin:['roulette','elastic','roulette']};
-const cues={chop:'→ ↑',hocus:'↓ →',reverse:'→ →',sombrero:'↑ ↓',around:'↑ →',heel:'↓ ↓',rainbow:'↑',elastic:'→',pull:'↓',pop:'↑ ↑',nutmeg:'↓ ↑',scissors:'← →',roulette:'↷'};
+const cues={chop:'→ ↑',hocus:'→ ↓',reverse:'→ →',sombrero:'↑ ↓',around:'↑ →',heel:'↓ ↓',rainbow:'↑',elastic:'→',pull:'↓',pop:'↑ ↑',nutmeg:'↓ ↑',scissors:'← →',roulette:'↷'};
 function exercise(){
  const lesson=g.cfg.lesson||'start';
  return (courses[lesson]||[])[Math.min(2,g.drillCount)]||(cues[lesson]?lesson:'rainbow');
@@ -1255,7 +1255,7 @@ function coach(){
  const correct=g.roundEnd>g.elapsed,again=g.retry>g.elapsed;
  const move=correct?g.lastMove:exercise(),cue=cues[move];
  $('demoStick').dataset.move=move;
- $('demoKeys').textContent=({chop:'L I',hocus:'K L',reverse:'L L',sombrero:'I K',around:'I L',heel:'K K',rainbow:'I',elastic:'L',pull:'K',pop:'I I',nutmeg:'K I',scissors:'J L',roulette:'R'})[move];
+ $('demoKeys').textContent=({chop:'L I',hocus:'L K',reverse:'L L',sombrero:'I K',around:'I L',heel:'K K',rainbow:'I',elastic:'L',pull:'K',pop:'I I',nutmeg:'K I',scissors:'J L',roulette:'R'})[move];
  box.dataset.result=correct?'ok':again?'again':'ready';
  $('coachCue').textContent=correct?'✓':cue;
  $('coachMove').textContent=tr(tricks[move])+'  '+Math.min(3,g.drillCount+(correct?0:1))+'/3';
@@ -1283,7 +1283,7 @@ function singleOrPair(s){
  const a=g.pending;
  if(a&&validStroke(a)&&a.source===s.source&&s.at-a.at<=(g.cfg.drill==='tricks'?.29:.15)&&g.elapsed-a.at<=(g.cfg.drill==='tricks'?.48:.29)){
   const pair=a.sector*10+s.sector;
-  const move=pair===20||pair===60?'chop':pair===42||pair===46?'hocus':pair===0?'pop':pair===4?'sombrero':pair===44?'heel':pair===22||pair===66?'reverse':
+  const move=pair===20||pair===60?'chop':pair===24||pair===64?'hocus':pair===0?'pop':pair===4?'sombrero':pair===44?'heel':pair===22||pair===66?'reverse':
    pair===2||pair===6?'around':pair===40?'nutmeg':pair===26||pair===62?'scissors':null;
   if(move){
    g.pending=null;

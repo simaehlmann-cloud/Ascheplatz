@@ -1119,10 +1119,18 @@ for(const outcome of ['miss','saved','post','goal','intercept','idle']){
  }
  q.endGame();
 }
+// The first flick may stay held before passing through the centre in one touch.
+for(const source of ['pad','touch'])for(const side of [-1,1]){
+ const [player]=chainSetup('team');
+ right16(0,1,source);ticks11(12);right16(0,0,source);tap16(side,0,source);
+ ticks11(33);
+ check(player.action==='vcut'&&player.moveSide===side&&g.chain?.moves.length===2,'V-cut distinct from Hocus Pocus '+source+side);
+ q.endGame();
+}
 for(const move of ['chop','hocus'])for(const source of ['pad','touch']){
  q.startGame({...base,format:'duel',drill:'tricks',lesson:move});g=q.game;g.restart=0;
  if(move==='chop'){tap16(1,0,source);ticks11(4);tap16(0,-1,source)}
- else{tap16(0,1,source);ticks11(4);tap16(1,0,source)}
+ else{tap16(1,0,source);ticks11(4);tap16(0,1,source)}
  check(g.players[0].action===move&&g.drillCount===1,'new trick '+source+move);
  q.endGame();
 }
