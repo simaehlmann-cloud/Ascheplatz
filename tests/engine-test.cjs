@@ -1068,4 +1068,19 @@ for(const [x,y,loft,spin] of [[0,1,0,0],[0,-1,214,0],[1,0,64,1.05],[-1,0,64,-1.0
  const wet=bounce('rain'),dry=bounce('clear');
  check(wet.vz<dry.vz&&wet.vx>dry.vx,'wet surface dampens the bounce but preserves more roll');
 }
+{
+ q.startGame({...base,signature:'quake'});g=q.game;g.restart=0;g.power=100;
+ sandbox.navigator={getGamepads:()=>[hardware]};
+ hardware.axes=[0,0,.94,0];hardware.buttons[2].pressed=true;
+ code('controller();hold=.48');
+ check(g.strikeStyle?.x===.94,'controller sets shot curl');
+ hardware.axes=[0,0,.16,-1];code('controller()');
+ check(g.strikeStyle?.x===0&&g.strikeStyle.y===-1,'vertical swipes ignore unintended spin');
+ hardware.axes=[0,0,.03,.04];code('controller()');
+ check(!g.strikeStyle&&!g.padShape&&code('shotHeld'),'recentering restores ordinary charge');
+ check(code('sprint=true;equipped(getActive())')!==g.cfg.signature,'alternate differs from selected shot');
+ code('sprint=false');hardware.buttons[2].pressed=false;code('controller()');
+ check(g.strike?.plan.signature==='quake'&&!g.strike.plan.spin,'recentered controller releases selected special');
+ delete sandbox.navigator;q.endGame();
+}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

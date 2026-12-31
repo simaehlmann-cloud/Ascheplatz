@@ -5,6 +5,7 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 
 ## Street-Update 0.20.0
 
+- Auf dem Startbild jongliert dein Spieler auf roter Asche. Die kleinen Schrammen gehören nur zum Titelbild. Tippe auf die Figur für einen höheren Ball beim nächsten Kontakt.
 - **Mein Kiez** öffnet den begehbaren 3D-Platz. Tippe auf den Boden oder auf eines der sechs Ziele. Über die Platzkarte wählst du den Untergrund für die nächste Partie. Unter Streetwear sind Original und Lagune sofort verfügbar, Sonnenfeuer ab einem Stern und Mitternacht ab drei Sternen. Jeder Sieg und jedes bestandene Training bringen einen Stern. „Schnelles Spiel“ führt weiterhin direkt zur Moduswahl.
 - **Schusskontrolle** im normalen Spiel. Mit dem linken Stick zielen und beim Laden die Schusstaste nach oben ziehen für einen Lupfer, nach unten für einen flachen Schuss oder zur Seite für Drall. Am Gamepad übernimmt das während des Ladens der rechte Stick. Zur Mitte zurückkehren für einen normalen Abschluss. Außerhalb der Spezialaktionen bleibt die Richtung frei.
 - **Spieleinstellungen** bieten sechs alternative Spezialschüsse. Feuerhammer ist flach und hart, Blitzschuss beschleunigt im Flug, Tornado dreht zur Seite, Meteor fällt steil, Erdbeben springt hoch und Phantom flattert. Für den gewählten Schuss die volle Energieleiste abwarten und POWER ohne Wischbewegung laden. Sprint beim Loslassen aktiviert die Alternative des Spielertyps.

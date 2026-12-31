@@ -255,6 +255,7 @@ function notify(text,secs=1.2){g.message=tr(text);g.msgTime=secs}
 const device={x:0,y:0,buttons:[],id:null};
 function dropDevice(){
  cancelStroke("pad");
+ if(g)g.padShape=false;
  if(device.buttons[2])cancelShot();
  if(device.buttons[0]&&g)g.passHold=null;
  if(device.buttons[5])sprint=false;
@@ -281,7 +282,7 @@ function controller(){
  if(shotHeld&&g.ball.owner===g.active&&!g.cfg.drill&&!g.juggle&&hypot(rx,ry)>.27){
   strokes.pad=null;shapeShot(rx,ry);g.padShape=true;
  }else if(g.padShape){
-  if(hypot(rx,ry)<.24)g.padShape=false;
+  if(hypot(rx,ry)<.24){g.padShape=false;if(shotHeld)g.strikeStyle=null}
  }else sampleStick('pad',rx,ry);
 }
 function controls(){const x=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+pad.x+device.x,y=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+pad.y+device.y;const len=hypot(x,y);const norm=Math.max(1,len);return g?.chase?[-y/norm,x/norm]:[x/norm,y/norm]}
@@ -319,7 +320,7 @@ const superNames={fire:'FEUERHAMMER',flash:'BLITZSCHUSS',tornado:'TORNADO',meteo
 const alternate={Allrounder:'quake',Sprinter:'flash',Techniker:'tornado',Torjäger:'fire',Abwehrchef:'meteor'};
 function equipped(p){
  const role=roleName(p);
- if(sprint||keys.shift)return alternate[role];
+ if(sprint||keys.shift)return alternate[role]===g.cfg.signature?'phantom':alternate[role];
  return Object.hasOwn(superNames,g.cfg.signature)?g.cfg.signature:role;
 }
 const specials={...superNames,Allrounder:'SPRINGBALL',Techniker:'BANANE',Sprinter:'BLITZ',Abwehrchef:'SENKRECHTSTART',Torjäger:'FLATTERBALL'};
@@ -340,7 +341,7 @@ function shotPlan(p,aimY){
   const stride=clamp((hypot(p.vx,p.vy)-76)/100,0,1);
   speed*=1-.19*quick;
   brake=quick*quick*(260+stride*71+Math.max(0,p.stats[1]-50)*3);
-  if((keys.shift||sprint)&&Math.abs(ny)>.52&&FIELDS[g.cfg.field].wall&&!Number.isFinite(aimY)){
+  if(!g.strikeStyle&&(keys.shift||sprint)&&Math.abs(ny)>.52&&FIELDS[g.cfg.field].wall&&!Number.isFinite(aimY)){
    bank=Math.sign(ny);
    speed=Math.max(speed,950*(1-.46*quick));loft=spin=0;
   }
@@ -478,7 +479,7 @@ function shotAction(aimY){
   }
   p.actionT=0;
  }
- if(comboShot(p,aimY))return;
+ if(!g.strikeStyle&&comboShot(p,aimY))return;
  const plan=shotPlan(p,aimY);
  if(g.cfg.drill==='penalty'&&Number.isFinite(g.tapHeight)){
   const t=(R-733)/(plan.speed*plan.nx);
@@ -2681,8 +2682,10 @@ function actionButton(id,down,up,cancel=up){const el=$(id);let pointer=null;rele
 // The shooting thumb shapes the ball while the left thumb keeps aiming.
 // The dead zone leaves ordinary presses and power shots unchanged.
 function shapeShot(x,y){
- if(!g||!shotHeld||g.ball.owner!==g.charger||g.cfg.drill||g.chain)return;
- g.strikeStyle=hypot(x,y)>.26?{x:clamp(x,-1,1),y:clamp(y,-1,1)}:null;
+ if(!g||!shotHeld||g.ball.owner!==g.charger||g.cfg.drill||g.juggle)return;
+ // Small horizontal drift on a vertical swipe should never bend a lob.
+ const h=Math.abs(x)>.26?clamp(x,-1,1):0,v=Math.abs(y)>.26?clamp(y,-1,1):0;
+ g.strikeStyle=h||v?{x:h,y:v}:null;
 }
 let shotPointer=null;
 $('shoot').addEventListener('pointerdown',e=>{

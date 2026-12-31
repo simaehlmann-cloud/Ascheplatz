@@ -4,7 +4,7 @@ const T=require('../www/vendor/three.min.js');let rendered=0,scene,lastCamera;
 class FakeRenderer {
  constructor(){this.domElement={addEventListener(){},remove(){}};this.capabilities={getMaxAnisotropy:()=>8};this.size=new T.Vector2()}
  setPixelRatio(){} getSize(v){return v.copy(this.size)} setSize(x,y){this.size.set(x,y)}
- render(s,c){scene=s;lastCamera=c;assert(s instanceof T.Scene);assert(c instanceof T.PerspectiveCamera);s.traverse(o=>assert(Number.isFinite(o.position.x)&&Number.isFinite(o.position.y)&&Number.isFinite(o.position.z)));rendered++}
+ render(s,c){scene=s;lastCamera=c;assert(s instanceof T.Scene);assert(c instanceof T.PerspectiveCamera||c instanceof T.OrthographicCamera);s.traverse(o=>assert(Number.isFinite(o.position.x)&&Number.isFinite(o.position.y)&&Number.isFinite(o.position.z)));rendered++}
  dispose(){}
 }
 T.WebGLRenderer=FakeRenderer;
@@ -332,6 +332,48 @@ for(const [weather,prop] of [['night','lamp-strip'],['rain','rain']]){
   for(const time of [.58,.38,.12,0]){p.actionT=time;m.elapsed+=.1;assert(a.draw(m))}
  }
  assert(scene.getObjectByName(prop),weather+' is visible');a.end();
+}
+{
+ // Orthographic home scene. Check the actual foot bones of all three
+ // body ages, both contacts and a queued high touch without a jump cut.
+ let tick,now=1000;
+ Object.assign(sandbox,{performance:{now:()=>now},cancelAnimationFrame(){},requestAnimationFrame(fn){tick=fn;return 1}});
+ Object.assign(sandbox.window,{innerHeight:850,addEventListener(){},matchMedia:()=>({matches:false})});
+ Object.assign(container,{clientWidth:355,clientHeight:223,getBoundingClientRect:()=>({top:85,bottom:308})});
+ paint.createLinearGradient=()=>({addColorStop(){}});
+ for(const type of ['Kind','Jugendlich','Erwachsen']){
+  a.menuStage({type},false);
+  assert(lastCamera.isOrthographicCamera);lastCamera.updateMatrixWorld(true);
+  const ball=scene.getObjectByName('title-ball');
+  const getToe=i=>{
+   const knee=scene.getObjectByName('player-0').getObjectByName('knee-'+i);
+   const ankle=knee.children.find(o=>Math.abs(o.position.y+.36)<.005);
+   return ankle.localToWorld(new T.Vector3(0,.034,.116));
+  };
+  assert(ball&&scene.getObjectByName('clay-dust'));
+  const advance=()=>{now+=40;tick(now)};
+  let contacts=0,peak=0,prev=ball.position.clone(),old=1;
+  for(let f=0;f<88;f++){
+   if(f===7)container.onclick();
+   advance();
+   const y=ball.position.y;
+   if(old>prev.y&&y>prev.y){
+    const dist=Math.min(...[0,1].map(i=>getToe(i).distanceTo(prev)));
+    assert(dist>.31&&dist<.72,'title ball above boot '+type+' '+dist);
+    contacts++;
+   }
+   assert(ball.position.distanceTo(prev)<.67,'continuous ball motion');
+   assert(Math.abs(ball.position.clone().project(lastCamera).y)<.83,'title ball inside frame');
+   old=prev.y;peak=Math.max(y,peak);prev.copy(ball.position);
+  }
+  assert(contacts>=3&&peak>2.9,'alternating juggle and high touch '+type);
+  a.stopStage();
+ }
+ assert(a.visitDistrict(container,{}));
+ let arrived=false;
+ a.districtWalk(3.5,5.29,()=>arrived=true);
+ for(let i=0;i<30&&!arrived;i++){now+=50;tick(now)}
+ assert(arrived);a.stopStage();
 }
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
 

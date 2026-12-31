@@ -262,9 +262,13 @@ await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.paused=false;g.restart=
 await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.cinematic.t=1.16;q.render()});assert(await page.locator('#cinematic.goal-celebration').isVisible());assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'goal-cinematic.png')});await page.evaluate(()=>AscheplatzQA.endGame());
 const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});const mp=await mobile.newPage();mp.on('console',shaderErrors);mp.on('pageerror',e=>errors.push(String(e)));await mp.goto(process.env.ASCHE_URL||'http://127.0.0.1:8765/');await mp.screenshot({path:path.join(__dirname,'mobile.png')});assert(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 assert(await mp.locator('#formats').isHidden()&&await mp.locator('#fields').isHidden());
+await mp.tap('#streetStage',{position:{x:265,y:135}});
+await mp.waitForTimeout(900);
+await mp.screenshot({path:path.join(__dirname,'clay-juggle.png')});
 await mp.tap('#districtOpen');
 await mp.waitForSelector('#townView canvas');
-await mp.tap('#townView',{position:{x:140,y:175}});
+const plaza=await mp.locator('#townView').boundingBox();
+await mp.tap('#townView',{position:{x:plaza.width*.5,y:plaza.height*.62}});
 await mp.screenshot({path:path.join(__dirname,'district.png')});
 await mp.tap('[data-stop=gear]');
 await mp.waitForSelector('#townRows button');
@@ -582,6 +586,21 @@ assert(await mp.evaluate(()=>{
  for(let i=0;i<30;i++)q.step(1/60);
  g.paused=true;q.render();return g.shotCount===1&&g.ball.vx>0&&g.ball.vy>0;
 }),'tap the right side of the goal');
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA;
+ q.startGame({format:'duel',field:'cage',control:'pro',seconds:90,difficulty:1});
+ const g=q.game,el=document.getElementById('shoot');
+ g.cinematic=null;g.restart=0;g.power=100;
+ const touch=y=>({pointerId:357,pointerType:'touch',clientX:223,clientY:y,cancelable:true});
+ el.dispatchEvent(new PointerEvent('pointerdown',touch(710)));
+ el.dispatchEvent(new PointerEvent('pointermove',touch(640)));
+ for(let i=0;i<27;i++)q.step(1/60);
+ q.render();
+ const label=el.textContent;
+ el.dispatchEvent(new PointerEvent('pointerup',touch(640)));
+ const ok=label==='LUPFER'&&g.strike?.plan.loft===214&&!g.strikeStyle;
+ q.endGame();return ok;
+}),'touch drag sets the lob and clears the gesture at release');
 for(const weather of ['night','rain']){
  assert(await mp.evaluate(weather=>{
   const q=AscheplatzQA;

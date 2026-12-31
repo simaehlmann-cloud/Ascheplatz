@@ -2100,11 +2100,33 @@ function streetPoster(duel,aspect){
  }
  stroke(0,254,w,254,'#111930',6);
  for(let i=0;i<=w;i+=140)stroke(i,254,i,354,'#111930',6);
- for(let i=0;i<42;i++){
-  const y=398+rand()*241;stroke(sx,y,sx+(rand()-.5)*w*1.1,y-9,'#ffdb8d26',1+rand()*6);
+ // Baked once at poster resolution. The chalk follows the projection of
+ // the centre circle, with worn edges and footprints through the dust.
+ const clay=ctx.createLinearGradient(0,395,0,h);
+ clay.addColorStop(0,'#9b3c2c');clay.addColorStop(.24,'#e27740');
+ clay.addColorStop(.65,'#d45931');clay.addColorStop(1,'#8e2d27');
+ ctx.fillStyle=clay;ctx.fillRect(0,395,w,h-395);
+ for(let i=0;i<235;i++){
+  const x=rand()*w,y=397+rand()*243;
+  stroke(x,y,x+14+rand()*138,y-rand()*11,i%2?'#75212731':'#ffb35433',1+rand()*9);
  }
- ctx.strokeStyle='#ffdf99';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(w*.72,548,328,57,0,0,2*PI);ctx.stroke();
- stroke(0,436,w,436,'#ffdf99',4);
+ const cx=w*.755;
+ function chalk(x,y,rx,ry,lineWidth){
+  ctx.strokeStyle='#ffedbd';ctx.lineWidth=lineWidth;ctx.beginPath();
+  ctx.ellipse(x,y,rx,ry,0,0,2*PI);ctx.stroke();
+ }
+ stroke(0,436,w,436,'#ffe9b5',4);
+ chalk(cx,555,337,66,8);chalk(cx,555,17,3,4);
+ stroke(cx+218,437,cx-255,640,'#ffecbd',6);
+ for(let i=0;i<Math.floor(w*5);i++){
+  const x=rand()*w,y=396+rand()*244,k=(y-390)/250;
+  ctx.fillStyle=['#641a267f','#ffca838c','#ee6636ae','#7b23345e'][i%4];
+  ctx.fillRect(x,y,1+rand()*5*k,.7+rand()*2.9*k);
+ }
+ for(let i=0;i<170;i++){
+  const x=cx+(rand()-.5)*274,y=535+rand()*46;
+  stroke(x,y,x+rand()*38,y+rand()*4,i%2?'#7923324a':'#ffc6794a',1+rand()*3);
+ }
  const shade=ctx.createLinearGradient(0,0,w,0);
  shade.addColorStop(0,'#06172eff');shade.addColorStop(.33,'#081833ef');shade.addColorStop(.63,'#07193800');
  ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
@@ -2226,7 +2248,87 @@ function visitDistrict(el,look){
 function stopStage(){
  leaveDistrict();
  if(stageFrame)cancelAnimationFrame(stageFrame);stageFrame=0;
- if(stage)stage.active=false;
+ if(stage){stage.active=false;stage.stamp=null;stage.queued=false}
+}
+// One complete swing goes from the left instep to the right. Mirror every
+// other beat, including balance, shoulders and the supporting knee.
+function titlePose(actor,side,u){
+ const a=side?1:-1,k=PI*u;
+ const lead=Math.cos(k),lift=Math.sin(k);
+ const v=basePose(0,0,0,{},actor,0);
+ v.by=0;v.sway=-.055*a*lead;v.tw=-.21*a*lead;v.roll=.085*a*lead;
+ v.bx=-.105+.14*lift;v.spread=.104;
+ v.ley=-.65+.27*a*lead;v.rey=-.65-.27*a*lead;
+ v.laz=.79+.17*a*lead-.25*lift;v.raz=-.79+.17*a*lead+.25*lift;
+ v.lax=-.16-.37*a*lead;v.rax=-.16+.37*a*lead;
+ const up=Math.exp(-((u-.105)**2)*28),wind=Math.exp(-((u-.875)**2)*55);
+ const kick=clamp(1-u/.53,0,1),next=clamp((u-.53)/.47,0,1);
+ const first=-.145-.72*kick-.48*up*lift;
+ const second=-.145-.72*next+.10*wind*lift;
+ v.ly=side?second:first;v.ry=side?first:second;
+ const kneeA=.24+.055*kick+.64*up*lift,kneeB=.24+.055*next+1.14*wind*lift;
+ v.lk=side?kneeB:kneeA;v.rk=side?kneeA:kneeB;
+ applyPose(actor,v);
+}
+// Sample the rig once per player. Anchors are relative to the centre of
+// the poster, so resizing and changing the kit never desync the touch.
+function titleContacts(actor){
+ actor.group.rotation.y=-.63;
+ actor.group.position.set(0,0,0);
+ const points=[];
+ for(let i=0;i<2;i++){
+  titlePose(actor,i,0);
+  const point=actor.limbs[i].ankle.localToWorld(new T.Vector3(0,.034,.116));
+  point.y+=.36;
+  points.push(point);
+ }
+ return points;
+}
+function titleDust(world){
+ const material=new T.MeshBasicMaterial({transparent:true,opacity:.9,depthWrite:false});
+ const dust=new T.InstancedMesh(new T.OctahedronGeometry(1),material,29);
+ dust.name='clay-dust';dust.frustumCulled=false;
+ const tint=new T.Color();
+ for(let i=0;i<dust.count;i++)dust.setColorAt(i,tint.setHex([0xffc580,0xc65832,0xffebae,0x943124][i%4]));
+ world.add(dust);return dust;
+}
+function titleJuggle(s,now,reduce,focus){
+ const actor=s.actor,scale=actor.child;
+ // Queue taps until the next real contact rather than teleporting a ball in flight.
+ if(!reduce){
+  s.phase+=clamp((now-(s.stamp??now))/1000,0,.085)/(s.high?.91:.71);
+  if(s.phase>=1){s.phase-=1;s.side^=1;s.high=s.queued;s.queued=false}
+ }
+ s.stamp=now;
+ const u=reduce?.09:s.phase,i=reduce?0:s.side,arc=4*u*(1-u),high=!reduce&&s.high;
+ actor.group.position.set(focus,0,0);
+ titlePose(actor,i,u);
+ const from=s.touches[i],to=s.touches[1-i];
+ const ball=s.ball;
+ ball.position.lerpVectors(from,to,u);
+ ball.position.x+=focus;
+ ball.position.y+=scale*arc*(high?2.70:1.43);
+ ball.rotation.set((i+u)*2*PI,(i+u)*PI,0);
+ actor.rig.ch.J.head.rotation.y=-.06+(i?1:-1)*.19*(1-2*u);
+ actor.rig.ch.J.head.rotation.x=clamp(.65-(ball.position.y/scale)*.22,-.34,.58);
+ actor.rig.ch.face.eyes.forEach(e=>e.scale.y=!reduce&&now%3440<102?.13:1);
+ s.shadow.position.set(ball.position.x,.03,ball.position.z);
+ s.shadow.material.opacity=.55-.39*arc;s.shadow.scale.setScalar(1-.48*arc);
+ const dust=s.dust,progress=u/(high?.61:.75);
+ dust.visible=!reduce&&progress<1;
+ if(!dust.visible)return;
+ const m=s.puff;
+ dust.material.opacity=.93*(1-progress);
+ for(let j=0;j<dust.count;j++){
+  const t=progress,angle=j*2.4,r=(.17+.12*(j%6))*t;
+  const airborne=j%3===0;
+  const at=airborne?from:to;
+  const size=(j%4+1)*.015*(1-t);
+  m.position.set(focus+at.x+Math.sin(angle)*r,(airborne?at.y-.29:.04)+4*t*(1-t)*(.09+.082*(j%5)),at.z+(airborne?0:-.73*scale)+Math.cos(angle)*r);
+  m.rotation.set(j+t*4,j*.7,t*5);m.scale.set(size*1.35,size*.67,size);
+  m.updateMatrix();dust.setMatrixAt(j,m.matrix);
+ }
+ dust.instanceMatrix.needsUpdate=true;
 }
 function stageLoop(now){
  const s=stage;if(!s?.active)return;
@@ -2241,23 +2343,8 @@ function stageLoop(now){
   cam.left=-2.31*aspect;cam.right=2.31*aspect;cam.updateProjectionMatrix();
   s.world.background?.dispose();s.world.background=streetPoster(s.mode,aspect);
  }
- const t=reduce?.25:now/1000,k=(t/.75)%2,beat=k%1,right=k>=1;
- const actor=s.actor,scale=actor.child,focus=s.eye.right*.51;
- actor.group.position.set(focus,0,0);
- actor.group.rotation.y=-.44+.07*Math.sin(t*2);
- const trick=clamp((now-s.kick)/970,0,1),pop=trick<1&&!reduce;
- let pose=keyPose(basePose(0,0,t,{},actor,0),pop?'pop':'juggle',pop?trick:beat);
- if(right&&!pop){[pose.ry,pose.ly]=[pose.ly,pose.ry];[pose.rk,pose.lk]=[pose.lk,pose.rk];pose.tw*=-1}
- applyPose(actor,pose);
- const y=pop?Math.sin(PI*trick):4*beat*(1-beat);
- actor.rig.ch.J.head.rotation.y=-.12;
- actor.rig.ch.J.head.rotation.x=.45-y*(pop?.84:.40);
- actor.rig.ch.face.eyes.forEach(e=>e.scale.y=t%3.4<.1?.13:1);
- const side=pop?-.52*Math.sin(PI*trick):.38*Math.cos(PI*k);
- s.ball.position.set(focus+scale*(side-.46),.36+scale*(pop?3.14:1.79)*y,1.27);
- s.ball.rotation.set(t*3.1,t*1.9,0);
- s.shadow.position.set(s.ball.position.x,.03,1.27);s.shadow.material.opacity=.52-.39*y;
- s.shadow.scale.setScalar(1-.48*y);
+ const t=reduce?.25:now/1000;
+ titleJuggle(s,now,reduce,s.eye.right*.51);
  for(let i=0;i<s.mates.length;i++){
   const kid=s.mates[i],v=(t*.57+i)%2;
   kid.group.position.set(s.eye.right*(i?.86:.22),0,-5.7);
@@ -2287,14 +2374,17 @@ function menuStage(look,duel){
    const passBall=ball.clone();passBall.scale.setScalar(.38);world.add(passBall);
    const shadow=mesh(new T.PlaneGeometry(1.25,1.38),new T.MeshBasicMaterial({map:softDisc(),color:0x10142b,transparent:true,depthWrite:false}),0,0,0,world);
    shadow.rotation.x=-PI/2;
-   stage={gpu,world,eye,el,ball,passBall,shadow,kick:-2000,mates:[]};
-   el.onclick=()=>{if(stage?.active)stage.kick=performance.now()};
+   stage={gpu,world,eye,el,ball,passBall,shadow,phase:.035,side:0,high:false,queued:false,dust:titleDust(world),puff:new T.Object3D(),mates:[]};
+   el.onclick=()=>{if(stage?.active)stage.queued=true};
    window.addEventListener('resize',()=>{if(stage?.active){stage.last=0;stageLoopOnce()}});
   }
   const s=stage;
   if(s.key!==key){
    for(const a of [s.actor,...s.mates])if(a){a.group.removeFromParent();disposeObject(a.group)}
-   s.actor=character({id:0,team:0,i:0,look},s.world);
+   s.actor=character({id:0,team:0,i:0,look,street:true},s.world);
+   s.actor.cast.visible=true;
+   s.touches=titleContacts(s.actor);
+   s.ball.name='title-ball';
    s.actor.ring.visible=s.actor.marker.visible=false;
    s.mates=[1,2].map(i=>{
     const a=character({id:i,team:0,i,look:{shirt:look.shirt}},s.world);

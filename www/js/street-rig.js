@@ -468,7 +468,7 @@ class StreetRig {
     const skin=look.skin||['#b5744b','#704331','#e4a775','#955335'][index];
     const jersey=gk?(team?'#ffb127':'#17b8dd'):team?'#e83346':look.shirt||'#d4fc61';
     const hair=hairStyles.includes(look.cut)?look.cut:(team?['iro','buzz','zoepfe','sweep']:['sweep','locken','afro','dutt'])[index];
-    const fig=this.fig={skin,jersey,hair,hairCol:look.hair||['#25202b','#291a14','#431b13','#c08a47'][index],
+    const fig=this.fig={street:player.street===true,skin,jersey,hair,hairCol:look.hair||['#25202b','#291a14','#431b13','#c08a47'][index],
       gender:look.appearance==='Mädchen / Frau'?'f':'m',shorts:team?'#291b45':'#102e46',
       shoe:{c:gk?'#182b4b':team?'#2a1743':'#132336',a:team?'#ffcb36':'#18dbd6'},
       hat:look.hat,neck:look.neck,ears:look.ears,age:look.type,
@@ -669,6 +669,28 @@ class StreetRig {
       const hl = new T.Mesh(o.geometry, hull); hl.scale.set(kx, ky, kx); o.add(hl);
     }
 
+    // Small illustrated grazes, attached before skinning. They follow
+    // the joint transforms and cost no additional draw calls.
+    if(F.street){
+      const grit=mat('#833431'),rust=mat('#cf452b'),glint=mat('#ffd290');
+      const scrape=(joint,depth,y,width,yaw)=>{
+        const patch=this.grp(joint,[0,y,0]);patch.rotation.y=yaw;
+        const dab=(x,dy,d,w,h,color,angle)=>{
+          add(patch,new T.SphereGeometry(1,9,6),color,[x,dy,depth+d],[0,0,angle],[w,h,.009]).userData.noHull=true;
+        };
+        dab(0,0,0,width,.033,grit,.28);
+        dab(.004,.006,.003,width*.87,.023,rust,.28);
+        dab(-.006,.012,.006,width*.61,.006,glint,.33);
+        dab(.012,-.042,-.001,width*.46,.007,grit,.33);
+      };
+      scrape(Lg.knee,.062*(1+.40*shape),-.026,.055,.43);
+      scrape(Rg.knee,.062*(1+.40*shape),-.014,.043,.15);
+      scrape(La.el,.042,-.055,.038,.61);
+      for(const i of [0,1]){
+        const slash=add(head,new T.CapsuleGeometry(.008,.047-i*.013,3,5),grit,[.125+i*.019,-.046-i*.026,.221-i*.01],[0,.49,-1.19]);
+        slash.userData.noHull=true;
+      }
+    }
     this.ch={root,J,Lg,Rg,La,Ra,head,face,hair};
   }
   setFace(m) { const f = this.ch.face; f.smile.visible = m === 'focus'; f.open.visible = m === 'cheer'; f.o.visible = m === 'shock'; for (const e of f.eyes) e.scale.set(1, m === 'cheer' ? 0.32 : m === 'shock' ? 1.25 : 1, 1); f.brows.forEach((b) => { b.position.y = m === 'shock' ? 0.14 : 0.115; }); this.mood = m; }
