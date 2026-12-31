@@ -1,6 +1,13 @@
 (function(){
 'use strict';
-const entries=`Geschichte|Story
+const entries=`Akku sparen|Save battery
+Testbericht|Test report
+Kopieren|Copy
+Teilen|Share
+Kopiert.|Copied.
+Bitte den Text markieren und kopieren.|Please select and copy the text.
+Der Bericht bleibt auf deinem Gerät, bis du ihn weitergibst.|The report stays on your device until you pass it on.
+Geschichte|Story
 Vereinsheim|Club house
 Selbst sprühen|Spray your own
 U-Bahn|Subway

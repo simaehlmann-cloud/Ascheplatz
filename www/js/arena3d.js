@@ -633,13 +633,14 @@ function radiance(id){
  return t;
 }
 let cinema=null,quality='auto',level=0,meter=null;
+const lean=()=>quality==='fast'||quality==='eco';
 try{quality=localStorage.getItem('ascheplatz-quality')||'auto'}catch{}
 function setQuality(q){
  quality=q;level=0;meter=null;try{localStorage.setItem('ascheplatz-quality',q)}catch{}
 }
 function canHDR(){return renderer.capabilities.isWebGL2&&renderer.extensions.has('EXT_color_buffer_float')}
 function useCinema(){
- if(!canHDR()||quality==='fast'||level>0)return false;
+ if(!canHDR()||lean()||level>0)return false;
  return quality==='film'||(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches&&
   // Safari hides the real core count, so iPhones start high and get measured.
   ((window.navigator?.hardwareConcurrency||2)>=6||window.cordova?.platformId==='ios'));
@@ -824,7 +825,7 @@ function atmosphere(g){
   const o=new T.LineSegments(geo,new T.LineBasicMaterial({color:col,opacity,transparent:true,depthWrite:false}));
   o.name=name;scene.add(o);return o;
  };
- if(id==='grass'&&quality!=='fast'){
+ if(id==='grass'&&!lean()){
   points(3800,arr=>{
    const x=(roll()*2-1)*far,z=(roll()*2-1)*wide;
    arr.push(x,.004,z,x+.018,.035+.047*roll(),z+.026);
@@ -866,7 +867,7 @@ function atmosphere(g){
     const puddle=mesh(new T.PlaneGeometry(1.7+roll()*3,.63+roll()),shine,(roll()*2-1)*far,.012,(roll()*2-1)*wide);
     puddle.rotation.x=-PI/2;puddle.rotation.z=roll()*.65;
    }
-   rain=points(quality==='fast'?180:810,arr=>{
+   rain=points(lean()?180:810,arr=>{
     const x=(roll()-.5)*43,y=roll()*16,z=(roll()-.5)*38;
     arr.push(x,y,z,x+.033,y+.30,z-.02);
    },0xd5f4ff,.36,'rain');
@@ -876,11 +877,11 @@ function atmosphere(g){
   }
  }
  courtSpots(g);
- if(id==='hall'&&quality!=='fast')polish(far,wide);
+ if(id==='hall'&&!lean())polish(far,wide);
  const rider=(id==='ash'||id==='grass')&&!g.cfg.drill?cyclist(far,wide):null;
  // The wear layer is bounded to one draw call. A new mark is placed
  // at a stance change or a long skid, never on a stationary player.
- const marks=[],feet=new Map(),limit=quality==='fast'?32:112;
+ const marks=[],feet=new Map(),limit=lean()?32:112;
  const print=new T.InstancedMesh(new T.CircleGeometry(1,8),
   new T.MeshBasicMaterial({color:wet?0xb7e6fb:id==='grass'?0x0d402b:id==='ash'?0x68271d:0x122238,
    transparent:true,opacity:wet?.34:.27,depthWrite:false}),limit);
@@ -1050,7 +1051,7 @@ function homeCourt(world,h,width,depth,mini=false){
    block(mini?1.12:2.1,mini?.49:.86,.24,dark,x,y,-depth*.62);
    for(let j=-1;j<=1;j++)block(mini?.25:.55,mini?.33:.62,.10,light,x+j*(mini?.32:.63),y,-depth*.62+.14);
   }
-  if(!mini&&quality!=='fast'){const key=new T.DirectionalLight(0xaddfff,.54);key.position.set(1,11,-8);world.add(key)}
+  if(!mini&&!lean()){const key=new T.DirectionalLight(0xaddfff,.54);key.position.set(1,11,-8);world.add(key)}
  }
  if(owns(4)){
   for(let i=0;i<3;i++)block(width*.61,.27,.68,i%2?dark:trim,0,.135+i*.27,-depth-1-i*.62);
@@ -1082,7 +1083,7 @@ function homeCourt(world,h,width,depth,mini=false){
 }
 
 function setup(g){disposeWorld();const col=palette[g.cfg.field]||palette.grass;scene=new T.Scene();scene.background=new T.Color(g.cfg.field==='hall'?0x25303a:g.cfg.field==='grass'?0xa8d7e5:g.cfg.field==='ash'?0xffb875:0xac6c95);scene.fog=new T.Fog(scene.background,43,99);
- if(canHDR()&&quality!=='fast')scene.environment=radiance(g.cfg.field);
+ if(canHDR()&&!lean())scene.environment=radiance(g.cfg.field);
  camera=new T.PerspectiveCamera(42,1.62,.38,180);camera.position.set(0,30,29);camera.lookAt(0,0,0);scene.add(new T.HemisphereLight(0xfff5ea,0x8094ac,scene.environment?1.18:1.51));const light=new T.DirectionalLight(col.light,1.68);light.position.set(-16,25,11);scene.add(light);if(['ash','cage'].includes(g.cfg.field)){
  const sunset=new T.DirectionalLight(g.cfg.field==='ash'?0xffa65b:0xff7f89,1.59);
  sunset.position.set(26,12,-8);scene.add(sunset);light.intensity=1.18;
@@ -2028,7 +2029,7 @@ function draw(g){
  try{
   const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return false;const size=renderer.getSize(viewport45);const resized=size.x!==w||size.y!==h;
   // Each match gets a new camera, even if the canvas keeps its old size.
-  if(resized||lastDraw===null||camera.userData.level!==level){camera.userData.level=level;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,level>1?.9:quality==='fast'||level?1.12:1.75,Math.sqrt((level>1?560000:quality==='fast'||level?920000:useCinema()?1850000:2500000)/(w*h))));
+  if(resized||lastDraw===null||camera.userData.level!==level){camera.userData.level=level;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,level>1||quality==='eco'?.9:lean()||level?1.12:1.75,Math.sqrt((level>1?560000:lean()||level?920000:useCinema()?1850000:2500000)/(w*h))));
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   const firstDraw=lastDraw===null;const dt=firstDraw?1/60:clamp(g.elapsed-lastDraw,0,.1);lastDraw=g.elapsed;
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -2195,7 +2196,7 @@ function draw(g){
     }
    }
    if(!cine&&!reduced&&clay&&(p.slide>0||p.action==='tumble'&&actionT>.35||p.brake>.09)){
-    const amount=quality==='fast'||level?4:11;
+    const amount=lean()||level?4:11;
     for(let i=0;i<amount;i++){
      const k=(i/amount+g.elapsed*1.93)%1,side=Math.sin(i*16.1)*(.18+k);
      const z=Z(p.y)-p.dy*k*2-p.dx*side;
@@ -3284,7 +3285,7 @@ function stageLoop(now){
  const s=stage;if(!s?.active)return;
  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  if(!reduce)stageFrame=requestAnimationFrame(stageLoop);
- if(document.hidden||s.last&&now-s.last<40)return;
+ if(document.hidden||s.last&&now-s.last<(quality==='eco'?80:40))return;
  const w=s.el.clientWidth,h=s.el.clientHeight;if(!w||!h)return;
  const rect=s.el.getBoundingClientRect();if(rect.bottom<0||rect.top>window.innerHeight)return;
  if(s.w!==w||s.h!==h||s.duel!==s.mode){

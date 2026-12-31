@@ -33,6 +33,7 @@ jobs:
       - run: |
           node tests/serve.cjs &
           sleep 2
+          node tests/beta-test.cjs
           npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()
