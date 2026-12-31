@@ -1,7 +1,7 @@
 {
   "name": "ascheplatz",
   "displayName": "Ascheplatz – Fußball auf dem Bolzplatz",
-  "version": "0.47.0",
+  "version": "0.48.0",
   "private": true,
   "description": "Original offline arcade street football.",
   "scripts": {
@@ -17,13 +17,18 @@
     "cordova-ios": "8.1.1",
     "cordova-plugin-purchase": "^13.10.0",
     "cordova-plugin-nativestorage": "^2.3.2",
-    "playwright": "1.63.0"
+    "playwright": "1.63.0",
+    "ascheplatz-haptics": "file:native/haptics"
   },
   "cordova": {
-    "platforms": ["android", "ios"],
+    "platforms": [
+      "android",
+      "ios"
+    ],
     "plugins": {
       "cordova-plugin-purchase": {},
-      "cordova-plugin-nativestorage": {}
+      "cordova-plugin-nativestorage": {},
+      "ascheplatz-haptics": {}
     }
   }
 }

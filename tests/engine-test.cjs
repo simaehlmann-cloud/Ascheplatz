@@ -48,7 +48,48 @@ q.startGame({...base,format:'duel',drill:'tricks'});g=q.game;const oldTr=q.state
 q.startGame({...base,field:'ash'});q.render();shot();q.game.restart=0;q.game.time=.01;q.step(1/60);check(q.game.done,'abpfiff');q.endGame();
 realStart({...base});check(q.game.cinematic.type==='intro','intro starts');let clock=q.game.time;for(let i=0;i<70;i++)q.step(1/60);check(!q.game.cinematic&&q.game.time===clock,'intro ends without consuming match time');q.game.restart=0;q.scoreGoal(0);check(q.game.cinematic.type==='goal'&&q.game.score[0]===1,'goal cinematic');clock=q.game.time;for(let i=0;i<120;i++)q.step(1/60);check(!q.game.cinematic&&q.game.ball.owner===10&&q.game.time===clock,'goal sequence resumes correct kickoff');q.endGame();
 const prior=JSON.parse(storage.get('ascheplatz-v1'));prior.player.alloc=[12,10,8,10];prior.player.trained=[1,2,3,4];prior.player.name='Alter Spielstand';storage.set('ascheplatz-v1',JSON.stringify(prior));vm.runInContext('state=load();settings=state.settings',sandbox);check(q.state.player.alloc.join(',')==='12,10,8,10,10','v0.1 allocation migration');check(q.state.player.trained.join(',')==='1,2,3,4,0','v0.1 training migration');check(q.state.player.name==='Alter Spielstand'&&q.state.career.day===prior.career.day,'v0.1 name and career retained');
-sandbox.window.cordova={platformId:'android'};q.state.unlock=true;q.state.nativeFull=false;q.state.trials={};q.startGame({...base,format:'duel'});check(!!q.game,'first native preview');q.endGame();q.startGame({...base,format:'duel'});check(!q.game,'second native preview gated');q.startGame({...base,format:'team',field:'grass'});check(!!q.game,'free grass match always available');q.endGame();sandbox.window.AppPlatform.grant();q.startGame({...base,format:'duel'});check(!!q.game,'native entitlement unlocks paid match');q.endGame();
+// 0.48. A damaged save falls back to the last session and is kept aside.
+{
+ const good=storage.get('ascheplatz-v1'),P=sandbox.window.AppPlatform,reload=()=>vm.runInContext('state=load();settings=state.settings;hadLocal',sandbox);
+ check(reload()&&storage.get('ascheplatz-v1-vorher')===good,'last session kept');
+ storage.set('ascheplatz-v1',good.slice(0,200));
+ check(reload()&&q.state.player.name==='Alter Spielstand','previous generation restores');
+ check(storage.get('ascheplatz-v1-defekt')===good.slice(0,200),'damaged save set aside');
+ storage.delete('ascheplatz-v1-vorher');
+ check(!reload()&&q.state.player.name==='Alex','nothing readable starts fresh');
+ check(!P.restoreBackup('{"player":')&&!P.restoreBackup('null'),'damaged backup refused');
+ check(P.restoreBackup(good)&&q.state.player.name==='Alter Spielstand'&&storage.get('ascheplatz-v1')!==good.slice(0,200),'native backup replaces a damaged save');
+ check(!P.restoreBackup(good),'healthy local save wins over the backup');
+ // Engines before Safari 15.4 have no Object.hasOwn.
+ q.state.street.album=[{field:'ash',rival:0,score:[1,0],tricks:0,air:false}];P.save();
+ vm.runInContext('globalThis.hasOwnBefore=Object.hasOwn;delete Object.hasOwn',sandbox);
+ check(reload()&&q.state.street.album.length===1,'loads without Object.hasOwn');
+ vm.runInContext('Object.hasOwn=hasOwnBefore',sandbox);
+ storage.set('ascheplatz-v1',good);reload();
+}
+// Android back: pause, resume, leave the result, then step out of the app.
+q.startGame({...base});check(sandbox.window.AppPlatform.back()&&q.game.paused,'back pauses');check(sandbox.window.AppPlatform.back()&&!q.game.paused,'back resumes');
+q.finish(true);check(sandbox.window.AppPlatform.back()&&!q.game,'back leaves the result');
+// Frames between two physics steps move evenly and never alter the match.
+for(const tempo of ['relaxed','street','classic']){
+ q.startGame({...base,tempo});const g=q.game;g.restart=0;for(const p of g.players)p.x=p.homeX;
+ Object.assign(g.ball,{owner:null,lock:9,x:500,y:200,vx:500,vy:0,vz:0,z:0,last:0});
+ const seen=[],draw=vm.runInContext('render',sandbox);
+ sandbox.probe=()=>seen.push([g.elapsed,g.ball.x]);
+ vm.runInContext('renderNormal=render;render=()=>probe();last=0;acc=0;before=null',sandbox);
+ sandbox.clock=0;let same=0,wrong=0;
+ for(let i=0;i<30;i++){
+  sandbox.clock+=1000/60;vm.runInContext('loop(clock)',sandbox);
+  const kept=[g.elapsed,g.ball.x];
+  if(i>2){
+   const [t,x]=seen[i],[t0,x0]=seen[i-1];if(t<=t0||x<=x0)same++;
+   if(t>kept[0]+1e-9||x>kept[1]+1e-9)wrong++;
+  }
+ }
+ vm.runInContext('render=renderNormal',sandbox);
+ check(same===0&&wrong===0,'every frame advances at tempo '+tempo+' ('+same+'/'+wrong+')');q.endGame();
+}
+sandbox.window.cordova={platformId:'android'};q.state.unlock=true;q.state.nativeFull=false;q.state.trials={};q.startGame({...base,format:'duel'});check(!!q.game,'first native preview');q.endGame();q.startGame({...base,format:'duel'});check(!!q.game,'quitting keeps the native preview');q.finish(true);check(q.state.trials['match:duel:grass']===true,'final whistle uses the preview');q.endGame();q.startGame({...base,format:'duel'});check(!q.game,'second native preview gated');q.startGame({...base,format:'team',field:'grass'});check(!!q.game,'free grass match always available');q.endGame();sandbox.window.AppPlatform.grant();q.startGame({...base,format:'duel'});check(!!q.game,'native entitlement unlocks paid match');q.endGame();
 sandbox.window.cordova=null;q.startGame({...base});q.game.restart=0;q.game.power=100;vm.runInContext('hold=.65',sandbox);q.shotAction();contact17();check(q.game.ball.power>0&&q.game.power===0&&q.game.powerFlash>0,'charged power shot consumes meter');q.endGame();
 // Passing economy, original wall combo, symmetry, shot poses and bounded replay history.
 q.startGame({...base,field:'hall'});g=q.game;g.restart=0;let a=g.players[0],mate=g.players[1],opp=g.players[4];g.power=40;q.passAction();check(g.power===40&&g.ball.delivery.kind==='pass','attempt does not charge meter');q.give(opp);check(g.power===40&&g.combos===0,'intercepted pass not rewarded');q.give(a);q.release(a,1,0,320,false,'pass');q.give(mate);check(g.power===50&&g.combos===1,'arriving pass rewarded once');q.give(mate);check(g.power===50,'repeat possession not rewarded');

@@ -10,3 +10,6 @@ tests/menu.png
 tests/match.png
 tests/mobile.png
 tests/mobile-match.png
+
+__pycache__/
+tests/*.png

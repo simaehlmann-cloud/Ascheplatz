@@ -1,7 +1,19 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.47.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.48.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.48.0 · Fundament
+
+- **Spielstand.** Der Stand der letzten Sitzung bleibt als zweite Generation erhalten. Ein beschädigter Stand wird beiseitegelegt statt überschrieben, danach greifen die Vorgängerversion oder die Sicherung außerhalb des WebViews. Die App setzt jetzt iOS 16 voraus.
+- **Proberunden.** Eine Proberunde ist erst mit dem Abpfiff verbraucht. Ein abgebrochenes Pokalspiel lässt sich in derselben Runde neu beginnen.
+- **Android-Zurück-Taste.** Im Spiel öffnet und schließt sie die Pause, in Menüs geht sie einen Schritt zurück, auf der Startseite verlässt sie die App.
+- **Flüssige Bilder.** Die Anzeige berechnet Zwischenbilder zwischen zwei Rechenschritten. Bei „Ruhig“ und „Street“ gibt es keine doppelten Bilder mehr. Spielablauf und Regeln sind unverändert.
+- **Automatische Grafik.** Sie misst auf jedem Gerät und regelt unter etwa 49 Bildern pro Sekunde in zwei Stufen herunter. Begrenzt das Gerät selbst die Bildrate, bleibt die gute Darstellung erhalten.
+- **3D nach App-Wechsel.** Entzieht das System den Grafikspeicher, baut die App die 3D-Ansicht in der laufenden Partie neu auf.
+- **Ränder.** Menüs, Anzeige und Sticks halten Abstand zu Dynamic Island, Notch und runden Ecken.
+- **Vibration.** Eigene Ballkontakte, Zweikämpfe, Pfosten und Tore sind spürbar. Abschaltbar unter „Ton & Grafik“. Das kleine Plugin liegt unter `native/haptics` und braucht keine Berechtigung.
+- **Builds.** `package-lock.json` legt alle Abhängigkeiten fest.
 
 ## Version 0.47.0 · Gameplay & Impact
 
