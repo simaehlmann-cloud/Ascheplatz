@@ -424,15 +424,17 @@ body:has(#play:not([hidden])){
 #play .flowHead #quickInfo{display:block;color:#fff4d6;font-size:clamp(21px,4.2vw,44px);border:0;padding:0;font-weight:950}
 .flowHead button{padding:10px 14px;flex-shrink:0;transform:skew(-6deg);font-weight:900;color:#0b1c2b;background:#ffbc46;border:2px solid #071426;box-shadow:3px 4px #071426}
 .flowHead button:before{content:'‹ ';font-size:1.14em}
-#play #formats.modeCards{display:grid;grid-template-columns:1fr 1fr;gap:20px;transform:none;padding:0 3px}
+#play #formats.modeCards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;transform:none;padding:0 3px}
 #play #formats.modeCards button{
  position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
  gap:8px;isolation:isolate;aspect-ratio:1.47;padding:6%;overflow:hidden;
  transform:rotate(-1deg);border:4px solid #061427;border-radius:4px;
  box-shadow:0 0 0 2px #ffeecc,6px 8px #081529;
- background:linear-gradient(20deg,#06162ff5 10%,#10223890 36%,transparent 71%),url(../kick.webp) center/cover;
+ background:linear-gradient(20deg,#06162ff0 6%,#10223880 34%,transparent 60%),url(../modus-3plus1.webp) 80% 60%/cover;
 }
-#play #formats.modeCards [data-format=duel]{transform:rotate(1deg);background-image:linear-gradient(20deg,#2c142bf0 10%,#10163096 36%,transparent 71%),url(../volley.webp)}
+#play #formats.modeCards [data-format=duel]{transform:rotate(1deg);background-image:linear-gradient(20deg,#1b1030f0 6%,#10163080 34%,transparent 60%),url(../modus-1gegen1.webp);background-position:75% 60%}
+#play #formats.modeCards [data-format=keepers]{transform:rotate(-.4deg);background-image:linear-gradient(20deg,#062c2af0 6%,#0b2a3a80 34%,transparent 60%),url(../modus-1plus1.webp);background-position:70% 60%}
+#play #formats.modeCards [data-format=keepers] b{color:#d4fc61}
 #play #formats.modeCards button:before{display:none}
 #play #formats.modeCards button:after{content:'›';position:absolute;inset:auto 6% 10% auto;color:#fff4ce;font-size:48px;line-height:1;background:none;clip-path:none;opacity:1}
 #play #formats.modeCards b{color:#ffc041;font-size:clamp(46px,6.6vw,82px);text-shadow:3px 4px #0e162a;line-height:.98;font-style:italic}
@@ -755,3 +757,10 @@ body{padding:var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset
 #diagText{width:100%;font:12px/1.45 ui-monospace,monospace;background:#071527;color:#e9f3ee;border:2px solid #618295;padding:8px;user-select:text;-webkit-user-select:text}
 .pad-used :focus{outline:4px solid #fff77e!important;outline-offset:3px}
 @media (hover:none) and (pointer:coarse){.controls .keyhint{visibility:hidden}}
+/* The final whistle stops everything for a moment. */
+#finalWhistle{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:10px;background:#07152766;border:0;border-radius:0;box-shadow:none;transform:none;color:#fff4d8}
+#finalWhistle[hidden]{display:none}
+#finalWhistle b{padding:6px 26px;background:#ffd23f;color:#14223a;border:4px solid #091429;box-shadow:6px 7px #091429;font:italic 1000 clamp(38px,11vw,84px)/1.1 system-ui;text-transform:uppercase;transform:skew(-6deg) rotate(-3deg);animation:stamp35 .4s cubic-bezier(.2,1.3,.3,1)}
+#finalWhistle span{font:italic 1000 clamp(34px,9vw,64px)/1.1 system-ui;text-shadow:3px 4px #091429}
+@media (prefers-reduced-motion:reduce){#finalWhistle b{animation:none}}
+#play #formats.modeCards small{text-align:left}

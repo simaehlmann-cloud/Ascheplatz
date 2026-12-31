@@ -659,8 +659,7 @@ await mp.tap('#skipGoal');
 assert(await mp.locator('#overlay').isVisible());
 await mp.evaluate(()=>AscheplatzQA.endGame());
 // Take the real mobile entry points. Simulate only the score to avoid three 90s waits.
-await mp.tap('#quickPlay');await mp.tap('[data-format=duel]');
-await mp.selectOption('#duelMode','keepers');
+await mp.tap('#quickPlay');await mp.tap('[data-format=keepers]');
 await mp.screenshot({path:path.join(__dirname,'duel-rules.png')});
 await mp.tap('#start');await ready(mp);
 assert(await mp.evaluate(()=>AscheplatzQA.game.players.filter(u=>u.gk).length===2&&Arena3D.ready));

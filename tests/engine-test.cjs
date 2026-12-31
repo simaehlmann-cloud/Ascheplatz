@@ -1676,6 +1676,15 @@ for(const move of ['header','volley','plunge','bicycle']){
  realStart({...base,field:'ash',club:'2'});for(let i=0;i<30;i++)q.step(1/60);check(code('skipIntro()'),'a tap skips the walk-in');q.step(1/60);check(!q.game.cinematic&&!q.game.players[0].clap,'straight to kick-off');q.game.score=[1,1];q.finish(false);check(!q.game.cinematic,'a draw has no ceremony');q.endGame();
  sandbox.window.Arena3D=old;
 }
+// The final whistle holds the pitch still before the result comes up.
+{
+ let held=null;sandbox.setTimeout=f=>{held=f;return 7};sandbox.clearTimeout=()=>{held=null};
+ const blow=(score)=>{q.startGame({...base});const g=q.game;g.cinematic=null;g.awaitKick=false;g.restart=0;g.time=.005;g.score=score;code('last=0;acc=0;loop(20)');return g};
+ let g=blow([2,1]);check(g.done&&g.whistle===7&&!node('finalWhistle').hidden&&node('overlay').hidden,'whistle first');
+ held();check(!g.whistle&&node('finalWhistle').hidden&&!node('overlay').hidden,'then the result');q.endGame();
+ g=blow([1,1]);check(!node('finalWhistle').hidden,'also after a draw');check(code('goBack()')&&q.game&&!node('overlay').hidden&&!held,'back skips the whistle once');q.endGame();
+ blow([0,1]);q.endGame();check(!held&&node('finalWhistle').hidden,'leaving stops the clock');
+}
 // 0.75. The story: ten chapters, each won on the pitch and saved once.
 {
  code('state.street=restoreStreet({cups:[0,1,2],rep:99});state.street.told=0');

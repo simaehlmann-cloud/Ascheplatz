@@ -7,6 +7,8 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 
 - **Akku sparen** unter „Ton & Grafik“: halbe Bildrate und kleinere Auflösung bei gleichem Spieltempo.
 - **Controller in allen Menüs**: Stick oder Steuerkreuz wählt, A bestätigt, B geht zurück, Start pausiert und setzt fort.
+- **Abpfiff**: laute Schiedsrichterpfeife mit drei Pfiffen, dazu steht das Spiel kurz still und zeigt den Endstand. Erst danach folgen Jubel oder Ergebnis. Auch die übrigen Pfiffe klingen jetzt nach Pfeife.
+- **1+1 als eigene Karte**: ein Feldspieler und ein KI-Torwart je Seite, direkt unter „Schnelles Spiel“. Die drei Karten zeigen jetzt Szenen mit den echten Spielfiguren.
 - **Testbericht**: Bildraten der letzten acht Partien, Fehlermeldungen, unerwartete Abbrüche und Gerätedaten zum Kopieren oder Teilen. Die App sendet nichts von selbst.
 - Der Browsertest prüft die Menüs in sechs iPhone- und iPad-Größen.
 

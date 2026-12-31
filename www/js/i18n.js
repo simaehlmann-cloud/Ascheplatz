@@ -1,6 +1,8 @@
 (function(){
 'use strict';
-const entries=`Akku sparen|Save battery
+const entries=`Mit KI-Torhütern|With AI keepers
+Abpfiff!|Full time!
+Akku sparen|Save battery
 Testbericht|Test report
 Kopieren|Copy
 Teilen|Share
