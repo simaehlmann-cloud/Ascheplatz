@@ -1543,4 +1543,22 @@ for(const move of ['header','volley','plunge','bicycle']){
  check(g.shotCount===1&&s.action==='bicycle'&&g.recoil,'single corrected aerial contact');
  q.endGame();
 }
+// 0.51. A shot parried over the line belongs to the keeper, not to the shooter.
+{
+ let looks=0,proud=0;
+ for(let i=0;i<120&&!looks;i++){
+  q.startGame({...base,field:'ash'});const g=q.game;g.restart=0;for(let k=0;k<5;k++)q.step(1/60);
+  const a=g.players.find(u=>!u.team&&!u.gk),keeper=g.players.find(u=>u.team&&u.gk);
+  for(const u of g.players)if(!u.gk&&u!==a){u.x=300;u.y=150+40*u.i}
+  keeper.x=g.bounds.r-33;keeper.y=309;a.x=g.bounds.r-260;a.y=309;q.give(a);
+  const angle=Math.atan2(30+(i%14)*4,260);q.release(a,Math.cos(angle),Math.sin(angle),640+(i%5)*50,false,'shot',(i%7)*25);
+  for(let n=0;n<150&&!g.out&&!g.cinematic;n++)q.step(1/60);
+  if(g.out?.look?.id===keeper.id){
+   looks++;check(keeper.mood.kind==='proud'&&a.mood.kind==='regret','keeper proud, shooter disappointed');proud++;
+   const time=g.time;for(let n=0;n<60;n++)q.step(1/60);check(g.time===time,'clock stops during the look');
+  }
+  q.endGame();
+ }
+ check(looks===1&&proud===1,'parried shot shows the keeper');
+}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

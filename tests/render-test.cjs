@@ -433,4 +433,24 @@ for(const [weather,prop] of [['night','lamp-strip'],['rain','rain']]){
  assert(open<.4,'outside kick keeps the leg in the hip '+open);
  a.end();
 }
+// 0.51. A keeper holds the ball in both gloves, in the catch and while carrying.
+{
+ let clock=0;sandbox.performance={now:()=>clock};
+ for(const team of [0,1]){
+  const x=team?1200:-200,dir=team?-1:1;
+  const p={id:13,team,i:3,x,y:309,vx:0,vy:0,dx:dir,dy:0,look:{},stats:[50,50,54,50,50],slide:0,stun:0,skill:0,gk:true};
+  const g={cfg:{field:'ash',format:'team'},players:[p],ball:{x:x+dir*10,y:309,z:24,vx:0,vy:0,power:0,owner:13},active:13,trail:[],particles:[],elapsed:1};
+  a.setQuality('high');assert(a.begin(g));
+  const gloves=label=>{
+   let kit;scene.traverse(o=>{if(!kit&&o.name==='street-kit'&&o.skeleton.bones.length>13)kit=o});scene.updateMatrixWorld(true);
+   const ball=new T.Vector3((g.ball.x-500)*.045,.36+24*.045,0),hands=[10,12].map(i=>kit.skeleton.bones[i].localToWorld(new T.Vector3(0,-.25,0)));
+   for(const h of hands)assert(h.distanceTo(ball)<.56,label+' glove on the ball '+h.distanceTo(ball));
+   assert((hands[0].z-ball.z)*(hands[1].z-ball.z)<0,label+' one glove on each side');
+  };
+  const run=n=>{for(let i=0;i<n;i++){clock+=1000/60;g.elapsed+=1/60;if(p.actionT>0)p.actionT=Math.max(0,p.actionT-1/60);assert(a.draw(g))}};
+  run(20);gloves('carried');
+  Object.assign(p,{action:'save',actionSerial:1,actionDuration:.46,actionT:.46,actionDx:dir,actionDy:0});
+  run(12);gloves('caught');a.end();
+ }
+}
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
