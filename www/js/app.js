@@ -2118,7 +2118,7 @@ function trickAction(variant,direction){
  let beaten=0,read=false;
  for(const q of rivals){
   // Each defender remembers only the most recent trick they actually faced.
-  if(c&&q.stun>0)continue;
+  if(c&&q.stun>0){if(isDuel())q.stun=Math.max(q.stun,duration+.03);continue}
   if(!g.cfg.drill&&!isDuel()&&(q.x-p.x)*axis[0]+(q.y-p.y)*axis[1]<-28)continue;
   if(isDuel()&&(through||move==='pop')&&(q.x<p.x+12||Math.abs(q.y-p.y)>(through?31:49))){
    // A defender outside the ball's path can recover without being stunned.
@@ -2138,6 +2138,9 @@ function trickAction(variant,direction){
    read=true;q.cover={until:g.elapsed+.36,side};continue;
   }
   q.stun=Math.max(duration+.14,(isDuel()?.65:.52)+(ability-40)*.013);
+  // Better defenders get back up sooner, unless the trick met their challenge
+  // or is part of a chain.
+  if(!c&&isDuel()&&!g.cfg.drill&&!g.duel.rush)q.stun*=[1,.68,.76][level];
   const wrongFoot=!through&&!g.cfg.drill;
   if(wrongFoot){
    // Commit the defender to the fake, then let the planted leg brake.
@@ -2295,7 +2298,10 @@ function move(p,tx,ty,dt,v){
 function burst(p,dt,wants){
  if(g.cfg.drill)return wants?1.33:1;
  p.energy=clamp(p.energy+dt*(wants?-.32:.39),0,1);
- const gain=p.id===g.active?.59:.33;
+ // With the ball and a defender on their feet nearby, a sprint in the duel is
+ // only just the faster run. Full speed returns once the way is free.
+ const marked=isDuel()&&p.id===g.active&&g.ball.owner===p.id&&g.players.some(u=>u.team!==p.team&&!u.gk&&u.stun<=0&&dist(u,p)<190);
+ const gain=p.id===g.active?marked?.40:.59:.33;
  return wants?1+gain*profile(p).burst*Math.min(1,p.energy*3.5):1;
 }
 function advance(p,dt){
@@ -2609,7 +2615,7 @@ function pressLane(p,me,d,dt,level,run,gap){
      g.elapsed<d.since+.42||g.elapsed<(d.nextRush||0)||me.actionT>0)return false;
   const wait=[.55,.44,.33][level];
   const bias=Math.sign(me.vy)||Math.sign(me.y-CY)||1;
-  d.rush={wait,t:0,startY:me.y,x:me.x+Math.max(28,me.vx*wait),y:me.y+clamp(me.vy*wait,-31,31)+bias*(level===0?14:7)};
+  d.rush={wait,t:0,startY:me.y,vy:me.vy,x:me.x+Math.max(28,me.vx*wait),y:me.y+clamp(me.vy*wait,-31,31)+bias*(level===0?14:7)};
   d.nextRush=g.elapsed+2.6;
   notify('JETZT VORBEI!',wait);
  }
@@ -2627,7 +2633,7 @@ function pressLane(p,me,d,dt,level,run,gap){
   steer(p,r.line[0]*run*1.54,r.line[1]*run*1.54,dt,20);
  }else{
   d.rush=null;
-  if((gap>56||me.x>p.x+12)&&Math.abs(me.y-r.startY)>24){
+  if((gap>56||me.x>p.x+12)&&Math.abs(me.y-r.startY-r.vy*Math.min(r.t,.45))>24){
    p.stun=.47;p.moveSide=Math.sign(r.startY-me.y)||1;
    p.fall={dx:r.line?.[0]||-1,dy:r.line?.[1]||0,force:112};
    pose(p,'stumble',.47,-1,r.line?.[1]||0);
@@ -2640,11 +2646,25 @@ function pressLane(p,me,d,dt,level,run,gap){
  }
  return true;
 }
+// First point on the runner's way to goal that the defender reaches in time.
+function cutOff(p,me,pace,late){
+ const vx=Math.max(70,me.vx),reachY=CY+clamp(me.y-CY,-goalHalf()*.5,goalHalf()*.5);
+ for(let t=.12;t<2.4;t+=.08){
+  const x=me.x+vx*t,left=R-x;
+  if(left<24)break;
+  // Follow the present course first, then the bend towards the goal.
+  const u=clamp((x-me.x)/Math.max(R-me.x,1),0,1);
+  const y=clamp(lerpTo(me.y+me.vy*Math.min(t,.55),reachY,u*u),T+18,B-18);
+  if(hypot(x+16-p.x,y-p.y)<=pace*Math.max(0,t-late)+10)return {x:x+16,y};
+ }
+ return {x:R-46,y:reachY};
+}
+function lerpTo(a,b,u){return a+(b-a)*u}
 function duelOpponent(p,dt){
  const b=g.ball,me=getActive(),d=g.duel,level=g.cfg.difficulty;
  if(p.feint&&(p.actionT<=0||p.action!==p.feint.move||b.owner!==p.id))p.feint=null;
  const age=g.elapsed-d.since,dx=me.x-p.x,dy=me.y-p.y,gap=hypot(dx,dy);
- const run=speed(p)*[.73,.84,.94][level]*(p.persona===0?1.06:1);
+ const run=speed(p)*(b.owner===me.id?[.76,.93,1]:[.73,.84,.94])[level]*(p.persona===0?1.05:1);
  if(g.cfg.duelMode==='keepers'&&g.players.some(u=>u.gk&&u.id===b.owner)){
   const outlet=b.owner===13;
   move(p,outlet?R-(R-L)*.37:L+(R-L)*.47,CY+(me.y>CY?-87:87),dt,run);return
@@ -2673,6 +2693,11 @@ function duelOpponent(p,dt){
   }
   if(readWindup(p,me,d,level,dt,run))return;
   if(pressLane(p,me,d,dt,level,run,gap))return;
+  // Against a runner cut off the way to the goal, never chase the heels.
+  if((me.sprinting||dx>0)&&R-me.x>48){
+   const spot=cutOff(p,me,run*burst(p,dt,true),[.30,.12,.05][level]);
+   if(spot&&gap>30){move(p,spot.x,spot.y,dt,run*burst(p,0,true));return}
+  }
   // Recover on the diagonal instead of chasing a faster runner's heels.
   if(level>0&&dx>34&&gap>65&&R-me.x>65){
    const lane=CY+(me.y-CY)*.50;

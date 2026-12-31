@@ -1546,6 +1546,8 @@ function readyPose(v,p,t,w,duel){
  v.sway+=.045*Math.sin(beat)*w;v.roll+=.05*Math.sin(beat)*w;v.by+=.026*hop*w;
  v.laz+=(duel?.62:.34)*w;v.raz-=(duel?.62:.34)*w;v.ley-=.42*w;v.rey-=.42*w;
 }
+// Size of the figures in close-ups, relative to the match.
+const CLOSE=.62;
 // Three ways to show a missed chance, so that not everybody reacts alike.
 function moodPose(v,p,age,w){
  const to=(o)=>{for(const k in o)v[k]=lerp(v[k],o[k],w)};
@@ -1901,11 +1903,15 @@ function draw(g){
   });
   fx.guide.instanceMatrix.needsUpdate=true;
   if(fx.guide.instanceColor)fx.guide.instanceColor.needsUpdate=true;
+  const closeUp=celebrating||g.out?.look?.left>0&&g.out.t>=.55;
   for(const p of visualPlayers){
    let a=players.get(p.id);if(!a){a=character(p);players.set(p.id,a)}
    // Cut away any player in the close-up's sight line, and restore
    // everybody immediately when the broadcast returns to play.
    a.group.visible=true;
+   // On the pitch the figures are drawn oversized to stay readable. Next to
+   // the crowd, the goal and the trees a close-up needs their true size.
+   a.size=a.size||a.group.scale.x;a.group.scale.setScalar(a.size*(closeUp?CLOSE:1));
    if(celebrating&&scorer&&scorer.id!==p.id){
     const dx=X(p.x)-X(scorer.x),dz=Z(p.y)-Z(scorer.y);
     const depth=dx*.207+dz*.978,side=dx*.978-dz*.207;
@@ -1952,7 +1958,7 @@ function draw(g){
     v.lax=v.rax=-.4;v.laz=.86+.19*load;v.raz=-v.laz;
    }
    let sorrow=null,sorrowW=0;
-   if(celebrating){const t=Math.max(0,cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0));v=celebrationPose(v,p,cine,scorer,t);if(p.team!==cine.team&&!reduced){sorrow={kind:'regret',way:p.gk?2:(p.i+1)%3};sorrowW=smooth(clamp((t-.12*p.i)/.3,0,1));moodPose(v,{mood:sorrow},9,sorrowW)}if(p.id===scorer?.id&&t<.53){const k=t/.53;groundFx(X(p.x),Z(p.y),.8+k*2.35,cine.team===0?0xcdf96a:0xff9a5c,k);for(let j=0;j<20;j++){const a=j*2.399,k=t/.65;const radius=1.3+2.6*k;const height=.8+Math.sin(k*PI)*1.85+(j%4)*.17;mote(X(p.x)+Math.cos(a)*radius,height,Z(p.y)+Math.sin(a)*radius,.052+(j%3)*.019,j%3===0?0xff9a5b:j%3===1?0xeaff70:0xffe6bd,a+t*5,t*4,2)}}}
+   if(celebrating){const t=Math.max(0,cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0));v=celebrationPose(v,p,cine,scorer,t);if(p.team!==cine.team&&!reduced){sorrow={kind:'regret',way:p.gk?2:(p.i+1)%3};sorrowW=smooth(clamp((t-.12*p.i)/.3,0,1));moodPose(v,{mood:sorrow},9,sorrowW)}if(p.id===scorer?.id&&t<.53){const k=t/.53;groundFx(X(p.x),Z(p.y),(.8+k*2.35)*CLOSE,cine.team===0?0xcdf96a:0xff9a5c,k);for(let j=0;j<20;j++){const a=j*2.399,k=t/.65;const radius=1.3+2.6*k;const height=.8+Math.sin(k*PI)*1.85+(j%4)*.17;mote(X(p.x)+Math.cos(a)*radius,height,Z(p.y)+Math.sin(a)*radius,.052+(j%3)*.019,j%3===0?0xff9a5b:j%3===1?0xeaff70:0xffe6bd,a+t*5,t*4,2)}}}
    else if(actionT>0&&act&&cine?.type!=='intro'){
     v=keyPose(v,act,phase);
     if(act==='juggle'&&p.moveSide>0){
@@ -2379,9 +2385,11 @@ function draw(g){
   else if(celebrating&&scorer){
    const age=cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0);
    const k=reduced?0:smooth(clamp(age/1.26,0,1)),slide=scorer.i===0&&(!scorer.look?.role||scorer.look.role==='Allrounder')?k:0;
-   at.set(X(scorer.x),1.68-.45*slide,Z(scorer.y)+slide*.93);
-   pos.set(at.x+(1.6-2.46*k)*fit,at.y+(1.32-.97*k)*fit,at.z+(7.55-1.42*k)*fit);
-   wantFov=portrait?46:39;
+   // A longer lens from eye level keeps the crowd behind in proportion.
+   const away=CLOSE*1.38*fit;
+   at.set(X(scorer.x),(1.62-.52*slide)*CLOSE,Z(scorer.y)+slide*.93*CLOSE);
+   pos.set(at.x+(1.6-2.46*k)*away,at.y+(1.10-.45*k)*away,at.z+(7.55-1.42*k)*away);
+   wantFov=portrait?34:29;
   }
   else if(cine?.type==='intro'){const t=smooth(clamp(cine.t/(cine.duration||1.05),0,1));at.y=lerp(1,0,t);pos.lerp(new T.Vector3(-8,15*fit,21*fit),1-t)}
   else if(g.powerFlash>0&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){pos.x+=Math.sin(g.elapsed*38)*.17;pos.y+=Math.sin(g.elapsed*30)*.10}
@@ -2558,10 +2566,10 @@ function draw(g){
    const p=visualPlayers.find(q=>q.id===g.out.look.id);
    if(p){
     const k=smooth(clamp(1-g.out.look.left/1.05,0,1)),size=p.look?.type==='Kind'?.82:1;
-    const x=X(p.x),z=Z(p.y),away=lerp(portrait?7.2:6.3,portrait?6.2:5.4,k);
-    at.set(x,1.78*size,z);
-    pos.set(x+p.dx*away-p.dy*1.5,1.5+.5*k,z+p.dy*away+p.dx*1.5);
-    wantFov=portrait?46:36;
+    const x=X(p.x),z=Z(p.y),lens=CLOSE*1.38,away=lerp(portrait?7.2:6.3,portrait?6.2:5.4,k)*lens;
+    at.set(x,1.74*size*CLOSE,z);
+    pos.set(x+p.dx*away-p.dy*1.5*lens,(1.6+.5*k)*CLOSE,z+p.dy*away+p.dx*1.5*lens);
+    wantFov=portrait?34:27;
    }
   }
   const blend=cut||g.gallery||throwBlend||portrait||g.chase?1:1-Math.exp(-(celebrating?13:replay?12:7)*dt);
