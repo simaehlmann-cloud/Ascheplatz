@@ -1293,4 +1293,30 @@ for(const signature of ['tornado','meteor','quake','phantom','flash','fire'])for
  storage.set('ascheplatz-v1',old);code('state=load();settings=state.settings');
 }
 
+// Fixed first attempts only. Ignore rebounds, do not allow the outfield player to intervene.
+for(const difficulty of [0,1,2]){
+ const results=[];
+ for(const duelMode of ['classic','keepers']){
+  let goals=0,shots=0;
+  for(const distance of [120,175,245,325,415])for(const offset of [-99,-56,-24,0,24,56,99]){
+   q.startGame({...base,format:'duel',duelMode,field:'cage',difficulty});g=q.game;g.restart=0;g.chase=true;
+   const [me,r]=g.players;q.give(r);
+   Object.assign(r,{x:g.bounds.l+distance,y:309+offset});
+   Object.assign(me,{x:r.x+200,y:309,stun:4});
+   Object.assign(g.ball,{x:r.x-18,y:r.y});
+   let struck=false;
+   for(let i=0;i<380&&!g.cinematic;i++){
+    q.step(1/60);
+    if(g.ball.delivery?.kind==='shot')struck=true;
+    if(struck&&g.ball.delivery?.kind!=='shot')break;
+   }
+   if(struck)shots++;
+   goals+=g.street.goals[1];q.endGame();
+  }
+  check(shots===35&&goals>0&&goals<shots,'a mix of hits and misses '+duelMode+' '+difficulty);
+  results.push(goals);
+ }
+ check(results[0]>results[1],'keeper prevents goals at level '+difficulty);
+ console.log('35 clear attempts per mode, difficulty '+difficulty+' — goals without / with keepers: '+results.join(' / '));
+}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

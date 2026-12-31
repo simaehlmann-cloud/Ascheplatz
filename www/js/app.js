@@ -723,9 +723,13 @@ function footing(p,x,y){
  const running=clamp((speed-160)/100,0,1);
  const loose=clamp((dist(p,g.ball)-22)/26,0,1);
  const turn=clamp((speed-p.vx*x-p.vy*y)/180,0,1);
- const balance=clamp(1.05-(p.stats[1]-45)/108,.55,1.05);
- return balance*(.093*clamp(side/192,-1,1)*(.35+running+turn*.35)+
-   (p.plant||Math.sign(p.instep)||1)*(.074*running+.087*turn+.078*loose*(speed>55?1:0)));
+ // The hips lag behind a turn across the stride. A controlled stop squares the body.
+ const balance=clamp(1.06-(p.stats[1]-45)/114,.58,1.07);
+ const lean=clamp(p.dy*x-p.dx*y,-.83,.83);
+ const plant=clamp((speed-92)/122,0,1);
+ const swivel=lean*clamp(Math.abs(lean)*.64,0,.47)*plant;
+ return balance*(swivel+.093*clamp(side/192,-1,1)*(.35+running+turn*.35)+
+   (p.plant||Math.sign(p.instep)||1)*(.155*running+.023*plant+.087*turn+.078*loose*(speed>55?1:0)));
 }
 function shotPlan(p,aimY){
  let [nx,ny]=strikeDirection(p,aimY);
@@ -2347,7 +2351,18 @@ function duelOpponent(p,dt){
   d.wind.remaining-=dt;
   if(d.wind.remaining<=0){
    const error=(d.wind.bias||0)+(gap<55?.047:0)*Math.sign(dy);
-   aiStrike(p,-toGoal,d.wind.y-p.y-error*toGoal,361+level*37);
+   // The player cannot swivel freely after choosing a line. Blend the
+   // original run-up with the angle at contact, according to technique.
+   const now=Math.atan2(d.wind.y-p.y,-toGoal);
+   const chosen=Math.atan2(d.wind.y-(d.wind.offset??p.y),L-(d.wind.origin??p.x));
+   const delta=Math.atan2(Math.sin(chosen-now),Math.cos(chosen-now));
+   // The final touch may still be outside the stance. A cross-body finish
+   // from an acute angle is harder than walking the ball straight in.
+   const crossBody=clamp((p.y-d.wind.y)/Math.max(toGoal,60),-1,1);
+   const skid=d.wind.running?Math.min(1,hypot(p.vx,p.vy)/105):0;
+   const drag=crossBody*skid*(bigGoal()?.015:[.32,.25,.19][level]);
+   const angle=now+delta*[.85,.70,.53][level]+error-drag;
+   aiStrike(p,Math.cos(angle),Math.sin(angle),bigGoal()?465+level*62:361+level*37);
    d.wind=null;p.cool=.55;
   }
   return;
@@ -2355,7 +2370,9 @@ function duelOpponent(p,dt){
  if(ready){
   // Pick a lane using the defender's momentum, then commit during the wind-up.
   const future={x:me.x+me.vx*.12,y:me.y+me.vy*(.10+level*.075)};
-  const edge=goalHalf()*(.40+level*.105);
+  // With a keeper, play for the open corner. On a mini-goal there is no
+  // benefit in trying to beat the post when the defender is behind us.
+  const edge=goalHalf()*(bigGoal()?[.72,.80,.85][level]:[.31,.38,.42][level]);
   const keeper=g.players.find(u=>u.gk&&!u.team);
   const screens=keeper?[future,keeper]:[future];
   const open=side=>laneSpace(p,{x:L,y:CY+side*edge},screens);
@@ -2365,7 +2382,7 @@ function duelOpponent(p,dt){
   const lane=laneSpace(p,{x:L,y},[me]);
   if(lane>32||toGoal<65||g.time<1.1||gap>118&&lane>21){
    const duration=[.58,.44,.33][level]+(behind?0:.09)+.15*clamp(Math.abs(p.vy)/150,0,1);
-   d.wind={remaining:duration,duration,y,running:behind&&toGoal>112,lane:p.y,bias:footing(p,-1,(y-p.y)/Math.max(toGoal,40))};notify('SCHUSS · BLOCKEN!',duration);return;
+   d.wind={remaining:duration,duration,y,running:behind&&toGoal>112,lane:p.y,origin:p.x,offset:p.y,bias:footing(p,...vec(-toGoal,y-p.y))};notify('SCHUSS · BLOCKEN!',duration);return;
   }
  }
  // On the opponent's own restart, punish a straight charge. A defender
