@@ -1506,17 +1506,20 @@ function techniquePose(a,kind,loading,u,strong){
  const out=loading?0:smooth(clamp(u/.3,0,1))*(1-smooth(clamp((u-.52)/.48,0,1)));
  const foot=loading?smooth(clamp((u-.35)/.65,0,1)):1-smooth(clamp((u-.45)/.45,0,1));
  if(kind==='inside'){
-  boot.ankle.rotation.y+=boot.side*.92*foot;boot.leg.rotation.y+=boot.side*.34*foot;
-  boot.leg.rotation.z-=boot.side*.62*out;
+  boot.ankle.rotation.y+=boot.side*.74*foot;boot.leg.rotation.y+=boot.side*.28*foot;
+  boot.leg.rotation.x*=1-.16*out;boot.leg.rotation.z-=boot.side*.40*out;
   J.spine.rotation.y+=-boot.side*.34*arc+boot.side*.52*out;
   J.spine.rotation.x-=.16*arc+.10*out;J.spine.rotation.z+=boot.side*.14*out;
   plant.arm.rotation.z+=plant.side*.75*(arc+out);boot.arm.rotation.z+=boot.side*.62*(arc+out*.6);
  }else if(kind==='outside'){
-  boot.ankle.rotation.y-=boot.side*.86*foot;boot.leg.rotation.y-=boot.side*.24*foot;
-  boot.leg.rotation.z+=boot.side*.78*out;
-  J.spine.rotation.y+=boot.side*.42*arc-boot.side*.66*out;
-  J.spine.rotation.x+=.22*arc+.14*out;J.spine.rotation.z-=boot.side*.30*out;
-  plant.arm.rotation.z+=plant.side*1.05*out;boot.arm.rotation.x-=.8*out;
+  // A short, low stab: toes turned in, knee bent, hardly any swing outward,
+  // because a hip can't open far with the foot turned in.
+  boot.ankle.rotation.y-=boot.side*.52*foot;
+  boot.leg.rotation.x*=1-.42*out;boot.knee.rotation.x+=.42*out;
+  boot.leg.rotation.z+=boot.side*.14*out;
+  J.spine.rotation.y+=boot.side*.30*arc-boot.side*.34*out;
+  J.spine.rotation.x+=.20*arc+.16*out;J.spine.rotation.z-=boot.side*.10*out;
+  plant.arm.rotation.z+=plant.side*.70*out;boot.arm.rotation.x-=.45*out;
  }else{
   const k=strong?1.3:1;
   boot.ankle.rotation.x+=.34*out;
@@ -1545,7 +1548,7 @@ function moodPose(v,p,age,w){
  }else if(p.mood.kind==='pity')to({lax:-1.25,rax:-1.25,ley:-1.5,rey:-1.5,laz:.12,raz:-.12,bx:-.05});
  else switch(p.mood.way){
   case 0:to({bx:-.20,lax:-2.7,rax:-2.7,laz:.40,raz:-.40,ley:-1.5,rey:-1.5,ly:.05,ry:-.10,lk:.12,rk:.16,tw:.10*Math.sin(age*3)});break;
-  case 1:to({bx:.74,lax:-.95,rax:-.95,laz:.10,raz:-.10,ley:-.12,rey:-.12,tw:.07*Math.sin(age*4),lk:.62,rk:.62,ly:-.45,ry:-.45,spread:.17});break;
+  case 1:to({bx:.95,lax:-.95,rax:-.95,laz:.10,raz:-.10,ley:-.12,rey:-.12,tw:.07*Math.sin(age*4),lk:.70,rk:.70,ly:-1.12,ry:-1.12,spread:.17});break;
   default:{
    const swing=Math.sin(PI*clamp(age/.7,0,1));
    // Kick at the ash, then stand there with the hands on the hips.
@@ -1554,6 +1557,39 @@ function moodPose(v,p,age,w){
  }
 }
 
+// Put a palm on a point of the own body. Target, pole and the point the palm
+// turns to are given in the space of the torso.
+const palmDown=new T.Vector3(0,-1,0),armA=new T.Vector3(),armB=new T.Vector3(),armC=new T.Vector3(),armQ=new T.Quaternion(),armR=new T.Quaternion(),armTurn=new T.Quaternion();
+function layHand(l,target,pole,face,w){
+ const upper=.27,lower=.265,d=armA.copy(target).sub(l.arm.position),far=clamp(d.length(),.08,upper+lower-.004);d.normalize();
+ const side=armB.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();
+ const cos=clamp((upper*upper+far*far-lower*lower)/(2*upper*far),-1,1);
+ const up=armC.copy(d).multiplyScalar(cos).addScaledVector(side,Math.sqrt(1-cos*cos));
+ const fore=d.multiplyScalar(far).addScaledVector(up,-upper).normalize();
+ armQ.setFromUnitVectors(palmDown,up);l.arm.quaternion.slerp(armQ,w);
+ // Forearm and palm in the space of the upper arm.
+ armQ.invert();fore.applyQuaternion(armQ);armR.setFromUnitVectors(palmDown,fore);
+ const palm=armB.copy(face).sub(target).applyQuaternion(armQ).applyQuaternion(armTurn.copy(armR).invert());
+ // At rest the palm of side s looks along -s on the x axis.
+ armTurn.setFromAxisAngle(armC.set(0,1,0),Math.atan2(palm.z*l.side,-palm.x*l.side));
+ l.elbow.quaternion.slerp(armR.multiply(armTurn),w);
+}
+const handAt=new T.Vector3(),handPole=new T.Vector3(),handFace=new T.Vector3();
+function moodHands(a,p,w){
+ if(p.mood.kind!=='regret')return;
+ const {spine}=a.rig.ch.J,way=p.mood.way;
+ if(way===1)a.group.updateMatrixWorld(true);
+ for(const l of a.limbs){
+  const s=l.side;
+  // 0: both palms on the head, elbows wide. 1: on the knees. 2: on the hips.
+  if(way===0)layHand(l,handAt.set(s*.262,.80,.075),handPole.set(s,.05,.25),handFace.set(0,.80,0),w);
+  else if(way===1){
+   spine.worldToLocal(l.knee.localToWorld(handAt.set(0,.115,.08)));
+   spine.worldToLocal(l.knee.localToWorld(handFace.set(0,.09,-.1)));
+   layHand(l,handAt,handPole.set(s,0,-.4),handFace,w);
+  }else layHand(l,handAt.set(s*.172,.035,.035),handPole.set(s,.1,-.35),handFace.set(0,.035,0),w);
+ }
+}
 function meetBall(a,p){
  const aim=p.contactAim;
  if(!aim)return;
@@ -1929,7 +1965,7 @@ function draw(g){
     if(k===1)a.fade=null;
    }
    a.poseId=poseId;a.prevPose=v;
-   applyPose(a,v);
+   applyPose(a,v);if(moodW>0)moodHands(a,p,moodW);
    a.rig.cloth.value.set(a.walk,moveRate);
    const wet=g.cfg.weather==='rain',clay=g.cfg.field==='ash';
    const marks=clamp((p.dirt||0)+(clay?.06:0),0,1);

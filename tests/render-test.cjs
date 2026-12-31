@@ -407,4 +407,30 @@ for(const [weather,prop] of [['night','lamp-strip'],['rain','rain']]){
  fresh();play(33.3,30);assert.equal(a.level,0,'a capped display gets the good picture back');
  a.setQuality('film');clock+=9999;play(60,12);assert.equal(a.level,0,'a manual choice is respected');a.setQuality('auto');a.end();
 }
+// 0.50.1. After a missed chance both palms rest on the head, knees or hips,
+// and the outside of the foot never swings the leg out of the hip.
+{
+ let clock=0;sandbox.performance={now:()=>clock};
+ const p={id:0,team:0,i:0,x:365,y:309,vx:0,vy:0,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,stun:0,skill:0,gk:false};
+ const g={cfg:{field:'ash',format:'duel'},players:[p],ball:{x:700,y:309,vx:0,vy:0,power:0},active:0,trail:[],particles:[],elapsed:1};
+ a.setQuality('high');assert(a.begin(g));
+ const run=n=>{for(let i=0;i<n;i++){clock+=1000/60;g.elapsed+=1/60;if(p.actionT>0)p.actionT=Math.max(0,p.actionT-1/60);assert(a.draw(g))}};
+ const rig=()=>{let kit;scene.traverse(o=>{if(!kit&&o.name==='street-kit'&&o.skeleton.bones.length>13)kit=o});scene.updateMatrixWorld(true);return kit.skeleton.bones};
+ run(3);
+ for(let way=0;way<3;way++){
+  p.mood={kind:'regret',at:g.elapsed,way};run(54);
+  const b=rig(),spot=(bone,x,y,z)=>b[bone].localToWorld(new T.Vector3(x,y,z)),size=b[0].getWorldScale(new T.Vector3()).y;
+  for(const [elbow,knee,side] of [[10,3,1],[12,6,-1]]){
+   const palm=spot(elbow,0,-.25,0),goal=way===0?spot(8,side*.25,.80,.07):way===1?spot(knee,0,.115,.08):spot(8,side*.17,.035,.035);
+   assert(palm.distanceTo(goal)<.08*size,'palm rests on the body, way '+way+' side '+side+': '+palm.distanceTo(goal)/size);
+  }
+  p.mood=null;run(6);
+ }
+ let open=0,swung=0;
+ Object.assign(p,{technique:'outside',action:'shot',actionSerial:1,actionDuration:.4,actionT:.4,actionDx:1,actionDy:0,contactAim:{x:p.x+9,y:p.y,z:10,time:.1}});
+ for(let i=0;i<50;i++){run(1);if(i===6)p.contactAim=null;const hip=rig()[2].rotation;open=Math.max(open,Math.abs(hip.z));swung=Math.min(swung,hip.x)}
+ assert(swung<-.3,'outside kick swings forward '+swung);
+ assert(open<.4,'outside kick keeps the leg in the hip '+open);
+ a.end();
+}
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
