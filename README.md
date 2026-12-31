@@ -1,7 +1,18 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.60.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.70.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.70.0 · Plätze mit Eigenleben, Einlauf und Siegerehrung
+
+- **Plätze greifen ein.** Bei Regen liegen auf Rasen, Asche und im Käfig feste Pfützen, die einen flachen Ball bremsen. Trockene Asche hat ausgetretene Löcher, über die ein harter Flachpass hüpft. Beides liegt punktsymmetrisch, gilt auch für Schusshilfe und Torwart, und die KI meidet Flachpässe durchs Wasser. Die Halle bleibt eben und schnell.
+- **Umgebung.** Der Käfigzaun schwingt, wo der Ball einschlägt. Der Hallenboden spiegelt das Licht. Hinter Asche und Rasen fährt ab und zu ein Radfahrer vorbei.
+- **Einlauf.** Beide Teams laufen ein, klatschen ab und nehmen ihre Plätze ein (3,5 Sekunden, ein Tipp überspringt).
+- **Siegerehrung.** Nach dem Abpfiff feiern die Sieger im Mittelkreis, nach Pokalsieg oder Meisterschaft mit Pokal. „Weiter“ überspringt sie. Unentschieden haben keine.
+- **Spieler des Spiels** aus Toren, Vorlagen, Paraden, Ballgewinnen und Tricks.
+- **Highlights.** Alle Tore und bis zu drei Flugparaden nacheinander, aus wechselnden Kameras.
+- **Noch mal.** Freie Spiele lassen sich nach dem Abpfiff sofort gegen denselben Gegner wiederholen.
+- Mit „Bewegung reduzieren“ entfallen Einlauf und Siegerehrung.
 
 ## Version 0.60.0 · Teams mit Charakter, Finten und Flow (3+1)
 

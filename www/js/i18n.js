@@ -639,6 +639,20 @@ Kontert mit Tricks|Counters with tricks
 Schießt aus jeder Lage|Shoots from anywhere
 Blitzschnell nach Ballgewinn|Lightning after winning the ball
 Kann alles, zeigt alles|Can do it all
+Spieler des Spiels|Player of the match
+SPIELER DES SPIELS|PLAYER OF THE MATCH
+POKALSIEGER!|CUP WINNERS!
+NIEDERLAGE|DEFEAT
+SIEG!|VICTORY!
+Noch mal|Play again
+Tor|goal
+Tore|goals
+Vorlage|assist
+Vorlagen|assists
+Parade|save
+Paraden|saves
+Ballgewinn|steal
+Ballgewinne|steals
 IM FLOW!|IN THE FLOW!
 TORWART LIEGT!|KEEPER IS DOWN!
 ALLES NACH VORN!|EVERYONE FORWARD!
