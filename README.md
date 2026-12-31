@@ -1,7 +1,25 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.20.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.27.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.27.0
+
+Die Arbeitspakete 0.21 bis 0.27 sind in dieser Version gebündelt. Die Nummern beschreiben die Schwerpunkte, es gibt keine sieben separaten Veröffentlichungen.
+
+**Abpfiff und Tore.** Die letzten fünf Sekunden sind farblich hervorgehoben. Die Uhr bleibt bei 0:00 stehen, während ein begonnener Schuss, ein bereits angesetzter Luftabschluss oder ein laufender Schuss nach einem seitlichen Abpraller ausgespielt wird. Bloßes Laden oder normale Pässe verlängern das Spiel nicht. Ein bereits abgewehrter Ball führt zu keinem neuen Angriff. Das Netz reagiert auf die Wucht des Treffers. Vor der Wiederholung bleibt die Spielkamera 0,72 Sekunden auf dem Tor. Bei einem letzten Treffer erscheint das Ergebnis ohne weiteren Anstoß.
+
+| Paket | Im Spiel |
+| --- | --- |
+| 0.21 Bewegung und Zweikampf | Zweimal innerhalb von 0,32 Sekunden Sprint antippen, um den Ball vorzulegen. Ein freier Ball kann abgefangen werden oder ins Aus laufen. Bei einer scharfen Wende stemmt sich der Spieler auf den Außenfuß. Rempler berücksichtigen Geschwindigkeit und Gewicht. |
+| 0.22 Figuren und Plätze | Nasse Trikots bekommen einen Lichtsaum, Grätschen hinterlassen Spuren, auf Asche sammeln sich Spritzer an Beinen und Hose. Trikots und Schuhe haben zusätzliche Nähte, Säume und Stollen. |
+| 0.23 Arcade | Rechtsstick → ↑ für Chop, ↓ → für Hokuspokus. Dazwischen kurz in die Mitte. In der Akademie stehen beide einzeln sowie die Folge „Ballkünstler“ bereit. Im Käfig oder in der Halle im 1vs1 einen Bandenpass spielen, dann die Richtung wählen und für die Direktabnahme auf Schuss tippen. In den ersten 0,18 Sekunden nach dem Abpraller zählt ein perfekter Kontakt. |
+| 0.24 KI | Die Flugprognose berücksichtigt Drall, Spezialschüsse, Bodenreibung, Regen und die Seitenbande. Bevor der Torwart abspringt, kann er noch einen Schritt machen. Auch der Verteidiger im 1vs1 muss die Abfangposition physisch erreichen. |
+| 0.25 Kamera und Tore | Die Verfolgerkamera führt durch den Schuss. Nach Abpfiff unter „Tore ansehen“ einen Spielstand wählen. Mit Regler, Pause, Tempo und Kamerawahl lassen sich die letzten sechs Tore dieser Partie ansehen. Beim Verlassen des Ergebnisses werden die Aufnahmen verworfen. |
+| 0.26 Atmosphäre | Die Menge reagiert auf Torchancen, knappe Fehlschüsse und enge Schlussphasen. Der Schlusspfiff hat drei Teile. Musik bleibt im Menü. |
+| 0.27 Kiez und Karriere | Unter „Mein Kiez“ im Parcours nacheinander sechs Ringe anlaufen. Die Zeit startet mit der ersten Bewegung. Der erste Abschluss schaltet das Outfit Ascheglut frei. Die Karriere enthält Spielplan, drei gegnerische Spielweisen, ein Bonusziel pro Spieltag und ein Archiv der letzten acht abgeschlossenen Spielzeiten. Jedes erreichte Ziel bringt einen zusätzlichen Stern. |
+
+**Technik.** Die Anzahl der sichtbaren Bodenspuren ist begrenzt. Die schnelle Grafikstufe und der automatische Leistungsmodus verwenden eine niedrigere Pixelobergrenze. Alte Spielstände bleiben nutzbar. Fehlende Einzelergebnisse aus früheren Versionen werden nicht nachträglich erfunden. Der [Godot-Vergleich](prototype/README.md) stellt die Ballphysik für sieben Fälle mit 420 Messpunkten gegenüber. Die App verwendet weiterhin Three.js.
 
 ## Street-Update 0.20.0
 

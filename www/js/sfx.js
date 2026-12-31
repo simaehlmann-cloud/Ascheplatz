@@ -2,6 +2,13 @@
 (function(){'use strict';
 let ac=null,on=true,music=true,mode='menu',mix=null,loading=false;
 const clips={},voices=new Set();
+let pressure=0;
+function tension(level){
+ pressure=level;
+ if(!mix||mode!=='game'||!on||document.hidden)return;
+ const t=ac.currentTime;
+ mix.crowd.gain.cancelScheduledValues(t).setTargetAtTime([.73,.91,1.14][level],t,level===2?.14:.43);
+}
 try{on=localStorage.getItem('ascheplatz-sound')!=='off';music=localStorage.getItem('ascheplatz-music')!=='off'}catch{}
 function balance(){
  if(!mix)return;
@@ -10,7 +17,7 @@ function balance(){
  // Silence menu music at kick-off, including goal replays and pauses.
  if(active&&music&&mode==='menu')set(mix.beat,.51);
  else mix.beat.gain.cancelScheduledValues(ac.currentTime).setValueAtTime(0,ac.currentTime);
- set(mix.crowd,active&&playing?.92:0);
+ set(mix.crowd,active&&playing?[.73,.91,1.14][pressure]:0);
  set(mix.fx,active&&playing?1:0);
 }
 function startClip(name,loop=false,volume=1){
@@ -43,7 +50,7 @@ function init(){
 }
 function scene(next){
  if(mode!==next&&next!=='game')for(const s of voices)s.stop();
- mode=next;balance();
+ if(next==='menu'||next==='result')pressure=0;mode=next;balance();
 }
 function setMusic(value){
  music=!!value;try{localStorage.setItem('ascheplatz-music',music?'on':'off')}catch{}
@@ -51,7 +58,11 @@ function setMusic(value){
 }
 function audience(k){
  if(!mix||mode!=='game')return;
- if(k==='goal'){
+ if(k==='miss'||k==='post'){
+  const t=ac.currentTime;
+  mix.crowd.gain.cancelScheduledValues(t).setTargetAtTime(1.25,t,.09).setTargetAtTime(.62,t+.36,.21).setTargetAtTime(.78,t+1.03,.22);
+  if(!voices.size)startClip('clap',false,.27);
+ }else if(k==='goal'){
   for(const s of voices)s.stop();
   startClip('goal');
  }else if(['glove','catch','triple','turbo','bank','link','post','power','trick'].includes(k)&&!voices.size){
@@ -66,4 +77,4 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pointerdown',init,{once:true});
 window.addEventListener('keydown',init,{once:true});
-function tone(f1,f2,d,amp,type='sine',delay=0){if(!ac||ac.state!=='running')return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(f2,20),t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(amp,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d+.02)}function noise(d,a){if(!ac||ac.state!=='running')return;const b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type='lowpass';f.frequency.value=1700;g.gain.value=a;s.connect(f).connect(g).connect(ac.destination);s.start()}function play(k){if(!on)return;init();audience(k);switch(k){case'wall':noise(.11,.11);tone(162,68,.095,.15);break;case'glove':noise(.11,.23);tone(175,46,.18,.18,'triangle');break;case'catch':noise(.11,.11);tone(84,39,.11,.14);break;case'slide':noise(.32,.08);tone(133,40,.25,.044,'triangle');break;case'shot':tone(140,46,.13,.22,'triangle');noise(.13,.16);break;case'turbo':noise(.20,.29);tone(165,32,.31,.26,'triangle');tone(750,95,.24,.085,'sawtooth',.045);break;case'power':tone(100,480,.18,.13,'sawtooth');tone(90,35,.29,.21,'triangle',.12);noise(.2,.2);break;case'post':tone(710,290,.14,.12,'triangle');noise(.08,.07);break;case'goal':if(!clips.goal)noise(.65,.09);break;case'lift':noise(.12,.07);tone(165,380,.16,.06);break;case'link':case'triple':noise(.085,.12);tone(285,k==='triple'?960:690,.18,.085,'triangle');break;case'trick':tone(280,510,.12,.07,'triangle');break;case'tackle':noise(.12,.15);tone(90,38,.10,.12);break;case'whistle':tone(1450,1250,.19,.075,'sine');break}}function set(v){on=!!v;try{localStorage.setItem('ascheplatz-sound',on?'on':'off')}catch{}if(on)init();balance()}window.SFX={play,init,set,scene,setMusic,get music(){return music},get loaded(){return Object.keys(clips).length},get enabled(){return on}}})();
+function tone(f1,f2,d,amp,type='sine',delay=0){if(!ac||ac.state!=='running')return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(f2,20),t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(amp,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d+.02)}function noise(d,a){if(!ac||ac.state!=='running')return;const b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type='lowpass';f.frequency.value=1700;g.gain.value=a;s.connect(f).connect(g).connect(ac.destination);s.start()}function play(k){if(!on)return;init();audience(k);switch(k){case'wall':noise(.11,.11);tone(162,68,.095,.15);break;case'glove':noise(.11,.23);tone(175,46,.18,.18,'triangle');break;case'catch':noise(.11,.11);tone(84,39,.11,.14);break;case'slide':noise(.32,.08);tone(133,40,.25,.044,'triangle');break;case'shot':tone(140,46,.13,.22,'triangle');noise(.13,.16);break;case'turbo':noise(.20,.29);tone(165,32,.31,.26,'triangle');tone(750,95,.24,.085,'sawtooth',.045);break;case'power':tone(100,480,.18,.13,'sawtooth');tone(90,35,.29,.21,'triangle',.12);noise(.2,.2);break;case'post':tone(710,290,.14,.12,'triangle');noise(.08,.07);break;case'goal':if(!clips.goal)noise(.65,.09);break;case'lift':noise(.12,.07);tone(165,380,.16,.06);break;case'link':case'triple':noise(.085,.12);tone(285,k==='triple'?960:690,.18,.085,'triangle');break;case'trick':tone(280,510,.12,.07,'triangle');break;case'tackle':noise(.12,.15);tone(90,38,.10,.12);break;case'final':tone(1460,1360,.16,.064);tone(1480,1320,.18,.064,'sine',.23);tone(1530,1210,.48,.074,'sine',.48);break;case'whistle':tone(1450,1250,.19,.075,'sine');break}}function set(v){on=!!v;try{localStorage.setItem('ascheplatz-sound',on?'on':'off')}catch{}if(on)init();balance()}window.SFX={play,init,set,scene,setMusic,tension,get music(){return music},get loaded(){return Object.keys(clips).length},get enabled(){return on}}})();

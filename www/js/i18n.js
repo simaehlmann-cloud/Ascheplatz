@@ -1,6 +1,41 @@
 (function(){
 'use strict';
-const entries=`FAUSTABWEHR!|PUNCHED CLEAR!
+const entries=`Kiez-Parcours|Street circuit
+Laufe in die Ringe|Run into the rings
+Ascheglut|Ember
+Ascheglut freigeschaltet!|Ember unlocked!
+Parcours schaffen|Clear the circuit
+Abbrechen|Cancel
+Bestzeit|Best time
+Tore ansehen|Watch goals
+Torlinie|Goal line
+Saisonarchiv|Season archive
+Saisonziele|Season objectives
+Spielziel erreicht|Objective complete
+Gegner|Opponent
+Saison|Season
+Platz|Place
+Liga|League
+Tore|Goals
+Konter|Counterattack
+Kombinationsspiel|Quick passing
+Zwei Tore erzielen|Score two goals
+Ohne Gegentor gewinnen|Win with a clean sheet
+Drei Kombinationen|Make three combinations
+Zwei Tricks schaffen|Beat a player with two tricks
+Einen Rückstand aufholen|Come back from behind
+Das Finale gewinnen|Win the final match
+Doppelt auf Sprint tippen, um den Ball vorzulegen. Nach einem Bandenpass direkt auf Schuss tippen. Bei JETZT! gibt es einen Tempobonus.|Double-tap sprint to push the ball ahead. After a wall pass, tap shoot for a first-time finish. Tap on NOW! for extra pace.
+Ballkünstler|Ball artist
+Hokuspokus|Hocus Pocus
+HOKUSPOKUS!|HOCUS POCUS!
+BANDEN-BLITZ!|BANK BLITZ!
+BANDEN-DIREKT!|BANK FINISH!
+BEREIT|READY
+VORGELEGT!|PUSH & RUN!
+LETZTER SCHUSS|LAST SHOT
+Nachspielzeit|Added time
+FAUSTABWEHR!|PUNCHED CLEAR!
 LUPFER|LOB
 FLACH|LOW
 EFFET|CURL

@@ -539,3 +539,34 @@ background:linear-gradient(111deg,#ffac41 0 6%,#071426 6% 8%,transparent 8% 91%,
 #demoStick[data-move=around] i{animation-name:upRight}
 @keyframes upRight{0%,30%,65%,100%{transform:none}16%{transform:translateY(-105%)}46%{transform:translateX(105%)}}
 @media(prefers-reduced-motion:reduce){#demoStick[data-move] i{animation:none}}
+
+#time.closing{color:#ffb36b;text-shadow:0 2px #521e38;font-variant-numeric:tabular-nums}
+
+#shoot.bank-ready{background:#45ffbd;color:#081d37;box-shadow:0 0 16px #75ffb5}
+#demoStick[data-move=hocus] i{animation-name:upRight;transform-origin:center}
+#demoStick[data-move=hocus]{transform:scaleY(-1)}
+#demoStick[data-move=chop] i{animation-name:upRight}
+#demoStick[data-move=chop]{transform:rotate(90deg) scaleX(-1)}
+@media(prefers-reduced-motion:reduce){#demoStick[data-move] i{animation:none}}
+
+#filmList{display:grid;gap:8px;justify-items:center;width:100%;font-size:14px}
+#filmList>div{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+#filmList button{padding:7px 12px;font-style:italic;min-height:40px;color:#0b2031;border:2px solid #071c27;box-shadow:3px 3px #071c27;border-radius:4px;background:#a7fcd8}
+#filmList button.away{background:#ff9974}
+#filmControls{position:absolute;z-index:16;bottom:10px;left:50%;transform:translateX(-50%);width:min(94%,390px);display:grid;grid-template-columns:45px 1fr 78px;gap:5px;padding:4px 10px 10px;background:#071e2def;border:2px solid #497388;border-radius:8px}
+#filmControls input{grid-column:1/-1;width:100%;accent-color:var(--lime);padding:0;height:24px;touch-action:none}
+#filmControls :is(select,button){min-height:34px;padding:5px 8px;font-size:14px;margin:0}
+#mission{color:#ddff68;font-size:14px;font-weight:800}
+#fixtureList{display:grid;gap:3px;padding:0;list-style:none;font-size:14px;margin:14px 0}
+#fixtureList li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;padding:6px 9px;background:#0e2838;border-left:4px solid #527689}
+#fixtureList .won{border-color:#68ffd0}#fixtureList .lost{border-color:#ff8c70}
+#fixtureList .current{color:#071930;background:#e8ff72;border-color:#ff792f;font-weight:850}
+#careerArchive summary{color:#ffeecc;cursor:pointer;font-weight:800}
+#seasonLog{padding-left:17px;font-size:13px}
+
+#neighbourhood.in-course [data-stop]{display:none}
+.courseRow{display:flex;align-items:center;justify-content:center;gap:14px;margin:17px auto 8px;max-width:435px;color:#edff88;font-size:14px;font-weight:800}
+.courseRow button{min-width:118px;padding:8px 11px;background:#ffe5a0;color:#142744;transform:skew(-4deg);font-weight:900}
+#townView:focus{outline:none}#townView:focus-visible{outline:3px solid #fff77e;outline-offset:-4px}
+
+#filmList[hidden],#filmControls[hidden],#careerArchive[hidden]{display:none!important}

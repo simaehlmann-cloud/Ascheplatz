@@ -50,3 +50,24 @@ jobs:
         with:
           name: ascheplatz-android-debug
           path: platforms/android/app/build/outputs/apk/debug/*.apk
+  flight-comparison:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node prototype/reference.cjs
+      - name: Compare ball flight in Godot 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=Godot_v4.4.1-stable_linux.x86_64.zip
+          url=https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
+          curl --retry 3 -fsSL "$url/$archive" -o "$RUNNER_TEMP/$archive"
+          curl --retry 3 -fsSL "$url/SHA512-SUMS.txt" -o "$RUNNER_TEMP/godot-checksums"
+          (cd "$RUNNER_TEMP" && grep -F "$archive" godot-checksums | sha512sum -c - && unzip -q "$archive")
+          timeout 45 "$RUNNER_TEMP/${archive%.zip}" --headless --path prototype/godot | tee "$RUNNER_TEMP/flight.log"
+          grep -F "420 samples checked." "$RUNNER_TEMP/flight.log"

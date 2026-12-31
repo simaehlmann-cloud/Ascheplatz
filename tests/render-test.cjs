@@ -327,11 +327,15 @@ for(const [weather,prop] of [['night','lamp-strip'],['rain','rain']]){
  const p={id:0,team:0,i:0,x:470,y:309,dx:1,dy:0,look:{style:'wave'},stats:[50,50,54,50,50],slide:0,skill:0,run:0,actionDuration:.65};
  const m={chase:true,cfg:{weather,field:'cage',format:'duel'},bounds:{l:65,r:935,t:65,b:553},players:[p],active:0,ball:{x:490,y:309,z:0,power:0,owner:0},elapsed:1,trail:[],particles:[]};
  assert(a.begin(m));
- for(const act of ['sombrero','around','reverse','heel','wall']){
+ for(const act of ['chop','hocus','push','sombrero','around','reverse','heel','wall']){
   p.action=act;
   for(const time of [.58,.38,.12,0]){p.actionT=time;m.elapsed+=.1;assert(a.draw(m))}
  }
- assert(scene.getObjectByName(prop),weather+' is visible');a.end();
+ assert(scene.getObjectByName(prop),weather+' is visible');
+ p.slide=.35;p.run=1;p.action='slide';m.elapsed+=.11;assert(a.draw(m));
+ p.run=3.3;p.x+=10;m.elapsed+=.11;assert(a.draw(m));
+ assert(scene.getObjectByName('surface-traces').count>0,'visible slide marks');
+ a.end();
 }
 {
  // Orthographic home scene. Check the actual foot bones of all three
@@ -373,7 +377,14 @@ for(const [weather,prop] of [['night','lamp-strip'],['rain','rain']]){
  let arrived=false;
  a.districtWalk(3.5,5.29,()=>arrived=true);
  for(let i=0;i<30&&!arrived;i++){now+=50;tick(now)}
- assert(arrived);a.stopStage();
+ assert(arrived);
+ let clears=0;
+ a.districtCourse((hits,seconds,done)=>{if(done)clears++;assert(hits<=6&&seconds>=0)});
+ for(const [x,z] of [[-3.65,3.8],[3.3,1.8],[-1.85,-1.45],[3.2,-4.27],[-3.75,-4.3],[0,0]]){
+  a.districtWalk(x,z);
+  for(let i=0;i<21;i++){now+=50;tick(now)}
+ }
+ assert.equal(clears,1);a.stopStage();
 }
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
 

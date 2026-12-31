@@ -1083,4 +1083,108 @@ for(const [x,y,loft,spin] of [[0,1,0,0],[0,-1,214,0],[1,0,64,1.05],[-1,0,64,-1.0
  check(g.strike?.plan.signature==='quake'&&!g.strike.plan.spin,'recentered controller releases selected special');
  delete sandbox.navigator;q.endGame();
 }
+// Final whistle and goal timing. Exercise the live simulation for both ends.
+for(const team of [0,1])for(const format of ['duel','team']){
+ q.startGame({...base,field:'grass',format});g=q.game;g.restart=0;g.time=.008;
+ const dir=team?-1:1,edge=team?g.bounds.l:g.bounds.r;
+ for(const p of g.players)Object.assign(p,{x:480,y:142,stun:4});
+ Object.assign(g.ball,{x:edge-dir*94,y:309,z:0,vz:0,vx:dir*590,vy:0,owner:null,last:team*10,delivery:{kind:'shot',team,banks:0}});
+ ticks11(3);q.render();
+ check(g.time===0&&!g.done&&g.lastPlay&&g.score[team]===0,'flight survives zero '+team+format);
+ for(let i=0;i<30&&!g.cinematic;i++)ticks11(1);
+ const c=g.cinematic;
+ check(c?.live&&g.score[team]===1,'live goal counted');
+ ticks11(14);q.render();
+ check(c.live&&c.t===0&&(g.ball.x-edge)*dir>14&&node('cinematic').hidden,'visible net before replay');
+ ticks11(24);check(c.live,'hold live angle for at least 0.6 seconds');
+ ticks11(9);q.render();
+ check(!c.live&&c.t>0&&!node('cinematic').hidden&&!g.done,'then replay');
+ node('skipGoal').onclick();
+ check(g.done&&g.score[team]===1&&g.ball.owner===null&&!g.awaitKick,'end without another kick-off');
+ q.endGame();
+}
+for(const outcome of ['miss','saved','post','goal','intercept','idle']){
+ q.startGame({...base,format:'duel',field:'ash'});g=q.game;g.time=.006;g.restart=0;
+ const [p,r]=g.players;
+ Object.assign(p,{x:g.bounds.r-156,y:309});Object.assign(r,{x:300,y:145,stun:4});
+ if(outcome==='idle')code('charge()');else q.shotAction(309+(outcome==='miss'?96:outcome==='post'?45:0));
+ ticks11(1);
+ if(outcome==='idle')check(g.done,'holding a button cannot extend time');
+ else{
+  check(!g.done&&g.strike,'committed wind-up at zero');
+  if(outcome==='intercept')q.give(r);
+  if(outcome==='saved'){ticks11(g.strike.ticks);q.give(r)}
+  for(let i=0;i<355&&!g.done;i++)ticks11(1);
+  check(g.done&&g.score[0]===(outcome==='goal'?1:0),'final outcome '+outcome);
+ }
+ q.endGame();
+}
+for(const move of ['chop','hocus'])for(const source of ['pad','touch']){
+ q.startGame({...base,format:'duel',drill:'tricks',lesson:move});g=q.game;g.restart=0;
+ if(move==='chop'){tap16(1,0,source);ticks11(4);tap16(0,-1,source)}
+ else{tap16(0,1,source);ticks11(4);tap16(1,0,source)}
+ check(g.players[0].action===move&&g.drillCount===1,'new trick '+source+move);
+ q.endGame();
+}
+for(const field of ['hall','cage']){
+ const [p,r]=chainSetup('duel','pro',field);
+ r.x=g.bounds.r-38;r.y=g.bounds.t+24;r.stun=5;p.y=g.bounds.b-58;
+ code('pad.x=1');q.passAction();
+ for(let i=0;i<60&&!g.ball.delivery?.banks;i++)ticks11(1);
+ code('pad.x=0;pad.y=-1;charge();fire()');
+ check(g.ball.delivery?.direct?.timed,'timed bank queued '+field);
+ for(let i=0;i<120&&!g.shotCount;i++)ticks11(1);
+ check(g.shotCount===1&&g.ball.delivery?.timed&&g.bankFinishes===1,'timed bank shot '+field);
+ q.endGame();
+}
+{
+ const [p,r]=chainSetup('duel');
+ r.stun=4;r.x=g.bounds.r-25;
+ code('sprintDown();sprint=false');ticks11(7);code('sprintDown()');
+ check(g.ball.owner===null&&g.ball.delivery.kind==='push','push past with double sprint');
+ for(let i=0;i<92&&g.ball.owner===null;i++)ticks11(1);
+ check(g.ball.owner===0,'second touch after accelerating');
+ q.endGame();
+}
+for(const signature of ['tornado','meteor','quake','phantom','flash','fire'])for(const weather of ['clear','rain']){
+ q.startGame({...base,format:'duel',weather,signature,field:'cage'});g=q.game;g.restart=0;g.power=100;
+ const [p,r]=g.players;r.x=g.bounds.r-28;r.y=g.bounds.t+25;r.stun=5;
+ code('charge();hold=.66;fire()');contact17();
+ const b=g.ball,plane=b.x+230,snap=JSON.stringify(b),projected=code('shotAtPlane(g.ball,g.ball.x+230,.65)');
+ check(JSON.stringify(b)===snap&&projected,'projection is read-only '+signature);
+ let prev;
+ for(let i=0;i<60&&b.x<plane;i++){prev={...b};ticks11(1)}
+ const u=(plane-prev.x)/(b.x-prev.x);
+ check(['y','z'].every(k=>Math.abs(prev[k]+u*(b[k]-prev[k])-projected[k])<.001),'block prediction and real flight '+signature+weather);
+ q.endGame();
+}
+{
+ q.startGame({...base,format:'duel'});g=q.game;g.restart=0;ticks11(22);
+ q.scoreGoal(0);q.finish();const saved=JSON.stringify(q.state),score=g.score.join('-');
+ code('watchGoal(0)');
+ check(g.done&&g.gallery&&g.cinematic.view==='sideline','view after full time');
+ node('filmSeek').value=900;node('filmSeek').oninput();
+ node('filmView').value='net';node('filmView').onchange();
+ check(g.gallery.still&&g.cinematic.t>.80&&g.cinematic.view==='net','scrub and switch angle');
+ node('skipGoal').onclick();
+ check(!g.gallery&&!g.cinematic&&g.done&&g.score.join('-')===score&&saved===JSON.stringify(q.state),'watching a replay cannot change scores or rewards');
+ q.endGame();
+}
+{
+ const previous=q.state.career; q.state.career=code('makeCareer()');
+ const stars=q.state.stars;
+ for(let i=0;i<6;i++)code('leagueResult(3,0,{combos:3,tricks:2,trailed:true})');
+ check(q.state.stars===stars+6&&q.state.career.fixtures.every(f=>f.bonus),'six match missions');
+ check(code('load().career.history[0].points')===18,'season archive persists');
+ node('newSeason').onclick();
+ check(q.state.career.history.length===1&&q.state.career.fixtures.length===0,'archive survives promotion');
+ q.state.career=previous;
+}
+{
+ const [p,r]=chainSetup();r.x=300;r.y=108;r.stun=5;p.x=g.bounds.r-198;
+ code('liftForFinish(getActive(),true,[1,0])');g.time=.01;ticks11(1);
+ check(!g.done&&g.lastPlay,'committed bicycle kick at zero');
+ for(let i=0;i<340&&!g.done;i++)ticks11(1);
+ check(g.done&&g.shotCount===1,'bicycle completes before whistle');q.endGame();
+}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

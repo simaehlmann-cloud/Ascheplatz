@@ -428,25 +428,32 @@ function thin(g, z, colors) {
 // The batched skin has no image texture: carry the original roughness
 // and metalness through its two UV components, including the low LOD.
 // Keep the shirt numbers on their own textured geometry.
-function comicKit(cloth){
+function comicKit(cloth,wear){
   const m=rimLight(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.71}), '#afcef7');
   const rim=m.onBeforeCompile;
   m.onBeforeCompile=(sh,r)=>{
     rim(sh,r);
-    sh.uniforms.uStride=cloth;
-    sh.vertexShader='uniform vec2 uStride; varying vec2 vKitFinish;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+    sh.uniforms.uStride=cloth;sh.uniforms.uWear=wear;
+    sh.vertexShader='uniform vec2 uStride; varying vec2 vKitFinish; varying vec3 vBind;\n'+sh.vertexShader.replace('#include <begin_vertex>',
       `#include <begin_vertex>
-      vKitFinish = uv;
+      vBind=position;vKitFinish = uv;
       if(uv.x>1.5){
        vKitFinish.x-=2.;
        float hem=1.-smoothstep(.88,1.22,position.y);
        transformed.z+=sign(position.z)*hem*(.006+.012*uStride.y)*sin(31.*position.x+2.*uStride.x);
       }`);
-    sh.fragmentShader='varying vec2 vKitFinish;\n'+sh.fragmentShader
-      .replace('#include <roughnessmap_fragment>','float roughnessFactor = vKitFinish.x;')
+    sh.fragmentShader='uniform vec3 uWear; varying vec3 vBind; varying vec2 vKitFinish;\n'+sh.fragmentShader
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor = max(.22,vKitFinish.x-.17*uWear.y);')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor = vKitFinish.y;')
       .replace('#include <output_fragment>',`
         // A two-tone cool shadow, a narrow warm key and a small metal glint.
+        float grime=(1.-smoothstep(.20,1.04,vBind.y))*uWear.x;
+        vec2 speck=floor(vBind.xy*48.+vBind.z*29.);
+        float stain=fract(52.982*fract(dot(speck,vec2(.06711,.005837))));
+        float wetEdge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+        outgoingLight=mix(outgoingLight,mix(vec3(.067,.093,.069),vec3(.39,.115,.049),uWear.z),
+          grime*(.22+.58*smoothstep(.71,.86,stain)));
+        outgoingLight+=vec3(.13,.21,.29)*uWear.y*wetEdge;
         float keyBand = dot(normal,vec3(-.44,.78,.44));
         float shadeBand = smoothstep(-.05,.075,keyBand);
         float glintBand = smoothstep(.67,.75,keyBand);
@@ -473,7 +480,7 @@ class StreetRig {
       shoe:{c:gk?'#182b4b':team?'#2a1743':'#132336',a:team?'#ffcb36':'#18dbd6'},
       hat:look.hat,neck:look.neck,ears:look.ears,age:look.type,
       width:look.body==='Kräftig'?1.38:look.body==='Schlank'?.80:1,keeper:gk,number:gk?1:i===0?10:4+i};
-    const fit={wave:['#008d9f','#59fbe6','#052b4e'],flare:['#ff5a26','#fff386','#462351'],midnight:['#5c39bb','#f19dff','#210f42']}[look.style];
+    const fit={ember:['#ff495d','#ffe689','#351e43'],wave:['#008d9f','#59fbe6','#052b4e'],flare:['#ff5a26','#fff386','#462351'],midnight:['#5c39bb','#f19dff','#210f42']}[look.style];
     if(Array.isArray(fit)&&!gk&&!team){
       fig.shoe={c:fit[0],a:fit[1],shine:true};fig.shorts=fit[2];fig.accent=fit[0];
     }
@@ -535,6 +542,12 @@ class StreetRig {
     seg('seg_torso', J.spine, { jersey: torsoM, trim: trimM, skin: skinM }, false, fem ? [0.9] : null);
     if(F.accent){
      const patch=mat(F.accent);
+     if(F.accent==='#ff495d'){
+      for(let j=0;j<3;j++){
+       const slash=add(J.spine,new T.BoxGeometry(.235,.037,.021),j===1?stripeM:patch,[0,.165+j*.05,.118],[0,0,-.42]);
+       slash.userData.noHull=true;
+      }
+     }
      for(const side of [-1,1]){
       add(J.spine,new T.BoxGeometry(.061,.34,.047),patch,[side*.138,.222,.08],[0,0,-side*.1]).userData.noHull=true;
       add(J.spine,new T.BoxGeometry(.126,.038,.051),patch,[side*.139,.394,.071],[0,0,side*.44]).userData.noHull=true;
@@ -577,6 +590,20 @@ class StreetRig {
         return { sh, el };
     };
     const La = arm(1), Ra = arm(-1);
+    // Folded hems, lacing and the seam of the shorts follow the skeleton.
+    const piping=mat(F.accent||F.shoe.a);
+    for(const [side,leg] of [[-1,Rg],[1,Lg]]){
+      const tape=add(leg.hip,new T.BoxGeometry(.012,.134,.024),piping,[side*.09*(1+shape*.65),-.116,.023]);
+      tape.userData.noHull=true;
+      for(let j=0;j<3;j++){
+       const stud=add(leg.ank,new T.BoxGeometry(.078,.015,.022),soleM,[0,-.071,.107-.057*j]);
+       stud.userData.noHull=true;
+      }
+    }
+    for(const arm of [La,Ra]){
+     const hem=add(arm.sh,new T.CylinderGeometry(.067,.064,.013,12),piping,[0,-.15,0]);
+     hem.userData.noHull=true;
+    }
     const r = 0.25;
     J.head = this.grp(J.spine, [0, 0.54, 0]);
     const head = this.grp(J.head, [0, 0.23, 0]);
@@ -745,8 +772,8 @@ class StreetRig {
       s.frustumCulled=false;root.add(s);s.bind(skel,new T.Matrix4());
     };
     const solid=merge(parts.body),edges=merge(parts.hull);
-    this.cloth={value:new T.Vector2()};
-    put(compact?thin(solid,.018,true):solid,comicKit(this.cloth),'street-kit');
+    this.cloth={value:new T.Vector2()};this.wear={value:new T.Vector3()};
+    put(compact?thin(solid,.018,true):solid,comicKit(this.cloth,this.wear),'street-kit');
     put(thin(edges,compact?.026:.016,false),new T.MeshBasicMaterial({color:'#161425',side:T.BackSide}),'ink-outline');
     edges.dispose();
     // A reduced, skinned silhouette on the pitch follows each foot and arm.
@@ -784,15 +811,15 @@ function crowd(parent,field,shirt,provided){
  return (g,dt)=>{
   time.value=g.elapsed;
   const goal=g.cinematic?.type==='goal'?g.cinematic:null;
-  if(goal&&last!==goal)mood.react(goal.team?'gast':'heim',goal.duration||2.2);
+  if(goal&&last!==goal)mood.react(goal.team?'gast':'heim',(goal.duration||2.2)+(goal.live?.duration||0));
   if(g.deadBall?.corner&&g.deadBall.age<.02)mood.react('knapp',1.05);
-  if(!goal&&g.message==='ALUMINIUM!'&&g.msgTime>0&&mood.k!=='knapp')mood.react('knapp',.8);
+  if(!goal&&g.nearMiss>g.elapsed&&mood.k!=='knapp')mood.react('knapp',.8);
   if(!goal&&g.accent&&g.accent!==lastAccent){
    lastAccent=g.accent;
    mood.react(g.accent.kind==='save'?'knapp':g.accent.id<10?'heim':'gast',.72);
   }
   last=goal;mood.step(dt);
-  hype.value=goal?.98:g.accent&&g.elapsed-g.accent.at<1.1?.86:g.applause>g.elapsed?.68:g.powerFlash>0?.6:.10+.06*Math.sin(g.elapsed*2);
+  hype.value=goal?.98:g.accent&&g.elapsed-g.accent.at<1.1?.86:g.applause>g.elapsed?.68:g.powerFlash>0?.6:g.lastPlay?.81:g.ball?.delivery?.kind==='shot'?.56:g.time<10?.43:.10+.06*Math.sin(g.elapsed*2);
  };
 }
 function prop(key,parent,x,y,z,scale=1,yaw=0){

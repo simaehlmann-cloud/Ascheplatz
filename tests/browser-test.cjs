@@ -27,7 +27,9 @@ const portrait=await page.locator('#avatar3d canvas').boundingBox();
 await page.mouse.move(portrait.x+portrait.width*.6,portrait.y+portrait.height*.5);await page.mouse.down();
 await page.mouse.move(portrait.x+portrait.width*.32,portrait.y+portrait.height*.5,{steps:3});await page.mouse.up();
 await page.click('#rotateAvatar');await page.locator('#shirt').fill('#55c8d0');assert(await page.locator('#avatar3d.ready canvas').isVisible());await page.screenshot({path:path.join(__dirname,'player-editor.png')});await page.fill('#playerName','QA Alex');await page.click('#savePlayer');await page.reload();await page.click('[data-page=team]');assert.equal(await page.inputValue('#playerName'),'QA Alex');assert.equal(await page.inputValue('#hairCut'),'locken');assert.equal(await page.evaluate(()=>AscheplatzQA.state.player.trained[1]),1);
-const career=await page.evaluate(()=>{const q=AscheplatzQA;for(let i=0;i<6;i++)q.leagueResult(8,0);let c=q.state.career;return {done:c.done,day:c.day,first:q.rank(c)[0].i,points:c.rows[0].pts}});assert.deepEqual(career,{done:true,day:6,first:0,points:18});await page.click('[data-page=career]');await page.click('#newSeason');assert.equal(await page.evaluate(()=>AscheplatzQA.state.career.league),2);
+const career=await page.evaluate(()=>{const q=AscheplatzQA;for(let i=0;i<6;i++)q.leagueResult(8,0);let c=q.state.career;return {done:c.done,day:c.day,first:q.rank(c)[0].i,points:c.rows[0].pts}});assert.deepEqual(career,{done:true,day:6,first:0,points:18});await page.click('[data-page=career]');assert.equal(await page.locator('#fixtureList li.won').count(),6);
+await page.screenshot({path:path.join(__dirname,'season.png'),fullPage:true});
+await page.click('#newSeason');assert.equal(await page.evaluate(()=>AscheplatzQA.state.career.league),2);
 await page.click('[data-page=full]');await page.click('#unlock');assert.equal(await page.evaluate(()=>AscheplatzQA.state.unlock),true);await page.click('#resetDemo');assert.equal(await page.evaluate(()=>AscheplatzQA.state.unlock),false);
 await page.waitForFunction(()=>window.SFX.loaded===4);
 await page.click('#preferences > summary');await page.click('#musicToggle');assert(await page.evaluate(()=>!SFX.music&&SFX.enabled));
@@ -258,8 +260,8 @@ await page.screenshot({path:path.join(__dirname,'chain-contact.png')});
 await page.evaluate(()=>AscheplatzQA.endGame());
 // Real WebGL: capture a powered kick, the replay with historical poses, and celebration.
 await page.evaluate(()=>{const q=AscheplatzQA;q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;g.cinematic=null;g.restart=0;const p=g.players[0];q.release(p,1,0,700,true,'shot',95);g.powerFlash=.7;for(let i=0;i<8;i++)q.step(1/60);g.paused=true;q.render()});assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'power-shot.png')});
-await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.paused=false;g.restart=0;for(let i=0;i<12;i++)q.step(1/60);if(!g.cinematic)q.scoreGoal(0);g.cinematic.t=.45;g.paused=true;q.render()});assert(await page.locator('#cinematic.replay-only').isVisible());assert(await page.evaluate(()=>AscheplatzQA.game.cinematic.replay.some(f=>f.players?.length===8)));await page.screenshot({path:path.join(__dirname,'goal-replay.png')});
-await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.cinematic.t=1.16;q.render()});assert(await page.locator('#cinematic.goal-celebration').isVisible());assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'goal-cinematic.png')});await page.evaluate(()=>AscheplatzQA.endGame());
+await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.paused=false;g.restart=0;for(let i=0;i<12;i++)q.step(1/60);if(!g.cinematic)q.scoreGoal(0);while(g.cinematic.live)q.step(1/60);g.cinematic.t=.45;g.paused=true;q.render()});assert(await page.locator('#cinematic.replay-only').isVisible());assert(await page.evaluate(()=>AscheplatzQA.game.cinematic.replay.some(f=>f.players?.length===8)));await page.screenshot({path:path.join(__dirname,'goal-replay.png')});
+await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.cinematic.t=(g.cinematic.replayTime||.95)+.21;q.render()});assert(await page.locator('#cinematic.goal-celebration').isVisible());assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'goal-cinematic.png')});await page.evaluate(()=>AscheplatzQA.endGame());
 const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});const mp=await mobile.newPage();mp.on('console',shaderErrors);mp.on('pageerror',e=>errors.push(String(e)));await mp.goto(process.env.ASCHE_URL||'http://127.0.0.1:8765/');await mp.screenshot({path:path.join(__dirname,'mobile.png')});assert(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 assert(await mp.locator('#formats').isHidden()&&await mp.locator('#fields').isHidden());
 await mp.tap('#streetStage',{position:{x:265,y:135}});
@@ -270,6 +272,10 @@ await mp.waitForSelector('#townView canvas');
 const plaza=await mp.locator('#townView').boundingBox();
 await mp.tap('#townView',{position:{x:plaza.width*.5,y:plaza.height*.62}});
 await mp.screenshot({path:path.join(__dirname,'district.png')});
+await mp.tap('#courseStart');
+assert(await mp.locator('[data-stop=gear]').isHidden());
+await mp.screenshot({path:path.join(__dirname,'course.png')});
+await mp.tap('#courseStart');
 await mp.tap('[data-stop=gear]');
 await mp.waitForSelector('#townRows button');
 await mp.locator('#townRows button').nth(1).tap();
@@ -507,7 +513,7 @@ for(const corner of [false,true]){
 }
 await mp.evaluate(()=>{
  const q=AscheplatzQA,g=q.game;g.paused=false;q.scoreGoal(0);
- g.cinematic.scorer=0;g.cinematic.t=(g.cinematic.replayTime||0)+1.08;g.paused=true;q.render();
+ while(g.cinematic.live)q.step(1/60);g.cinematic.scorer=0;g.cinematic.t=(g.cinematic.replayTime||0)+1.08;g.paused=true;q.render();
 });
 await mp.screenshot({path:path.join(__dirname,'mobile-celebration.png')});
 assert(await mp.evaluate(()=>{
@@ -615,5 +621,31 @@ for(const weather of ['night','rain']){
  await mp.screenshot({path:path.join(__dirname,weather+'-mobile.png')});
  await mp.evaluate(()=>AscheplatzQA.endGame());
 }
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA;
+ q.startGame({format:'duel',field:'ash',control:'pro',seconds:90,difficulty:1});
+ const g=q.game;g.cinematic=null;g.awaitKick=false;g.restart=0;
+ const [p,r]=g.players;Object.assign(p,{x:g.bounds.r-126,y:309});Object.assign(r,{x:300,y:121,stun:6});
+ for(let i=0;i<20;i++)q.step(1/60);
+ q.shotAction(310);g.time=.001;
+ for(let i=0;i<105&&!g.cinematic;i++){q.step(1/60);if(i%4===0)q.render()}
+ for(let i=0;i<16;i++)q.step(1/60);
+ g.paused=true;q.render();
+ return Arena3D.ready&&g.time===0&&g.cinematic?.live&&g.ball.x>g.bounds.r+12&&document.getElementById('cinematic').hidden;
+}),'live shot in the net with no rewind at the final whistle');
+await mp.screenshot({path:path.join(__dirname,'goal-live.png')});
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game;g.paused=false;
+ for(let i=0;i<300&&!g.done;i++)q.step(1/60);
+ q.render();return g.done&&g.score[0]===1&&g.goals.length===1;
+}));
+await mp.tap('[data-clip="0"]');await mp.selectOption('#filmView','net');
+await mp.evaluate(()=>{
+ const seek=document.getElementById('filmSeek');seek.value='858';seek.dispatchEvent(new Event('input'));
+});
+await mp.screenshot({path:path.join(__dirname,'replay-review.png')});
+await mp.tap('#skipGoal');
+assert(await mp.locator('#overlay').isVisible());
+await mp.evaluate(()=>AscheplatzQA.endGame());
 assert.equal(errors.length,0,errors.join('\n'));console.log('navigation, persistence, league promotion, demo purchase and mobile input OK; uncaught errors:',errors.length);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
 
