@@ -1,7 +1,22 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.35.1 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.45.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.45.0 · Vom Doppelpass zum Fallrückzieher
+
+Diese Version fasst die Arbeitspakete 0.36 bis 0.45 zusammen.
+
+- **0.36 · Passspiel.** Mit dem linken Stick auf den Mitspieler zeigen. Der türkisfarbene Ring zeigt das Passziel. PASS kurz antippen für ein flaches Zuspiel, zweimal schnell tippen für einen Steilpass. SPRINT + PASS startet den Doppelpass. Wenn FLANKE am Flügel erscheint, genügt ein Tipp zum Flanken.
+- **0.37 · Flankenschule.** PASS halten, bis die Flanke startet. Während der Ball fliegt, am rechten Stick nach unten für einen Fallrückzieher, seitlich für einen Seitfallzieher oder nach oben für einen Flugkopfball wischen. SCHUSS wählt einen Abschluss passend zum Zuspiel. Eine manuelle Wahl bleibt erhalten. Unter Training → Flankenschule alle vier Abschlüsse mit automatischen Zuspielen üben.
+- **0.38 · Ballkontakt.** Standbein, Ausholen, Hackenpass und Ballannahme haben eigene Bewegungsphasen. Ohne Abschluss nimmt der Empfänger die Flanke mit der Brust an.
+- **0.39 · Abwehr.** Torhüter kommen heraus und lassen Bälle in unterschiedliche Richtungen abprallen. Rivalen passen ihr Verhalten an wiederkehrende Angriffe an.
+- **0.40 · Arcade.** Über Grätschen springen, Gegner aus dem Gleichgewicht bringen und die Spezialschüsse Banane und Donner ausprobieren.
+- **0.41 · Grafik.** Neue Gesichtsdetails und Schuhe, Lichtstimmungen, Staub und Wetter auf dem Platz.
+- **0.42 · Mein Kiez.** Am Kiosk sechs Aufträge nacheinander erledigen und die Belohnungen abholen. Im Hinterhof dauern die Duelle 45 Sekunden. Im Tunnelduell zählt nur ein erfolgreicher Beinschuss. Dafür am rechten Stick nach unten und dann nach oben wischen oder in der einfachen Steuerung TRICK antippen. Beim Zielschießen in fünf Versuchen den beweglichen Ring treffen.
+- **0.43 · Heimvorteil.** Zuhause Ergebnisse und Pokale ansehen, Revanche spielen und den Platz mit Münzen ausbauen. An der Graffitiwand Wappen und Farben ändern. Für die Rekrutierung einer Legende den Viertelpokal gewinnen oder die Legende zweimal besiegen.
+- **0.44 · Spielinszenierung.** Einlauf, Torjubel und Kameraführung bei Wiederholungen von Flugabschlüssen wurden erweitert.
+- **0.45 · Ton und Leistung.** Hörbare Ballkontakte und Schlusssekunden, begrenzte Effekte und zusätzliche Tests für Steuerung, Kiez und Darstellung. Die Musik bleibt im Menü.
 
 ## Version 0.35.1 · Torlinie, Spielerwechsel und Schlussphase
 
@@ -147,7 +162,7 @@ Im Hauptmenü **Pro · 2 Sticks** einschalten. Links laufen, rechts aus der Mitt
 | ↙ ↘ | Roulette | Fallrückzieher |
 | ↓ | Sohlenzieher | Fallrückzieher |
 
-Beim 3+1 den Pass für eine Flanke halten und loslassen. Im Flug den Abschluss wählen. Die Tasten wechseln auf Kopfball (Leertaste), Flugkopfball (Shift), Seitfallzieher (C) und Fallrückzieher (X). Bei der einfachen Steuerung sind alle vier Abschlüsse über diese Tasten verfügbar.
+Beim 3+1 den Pass für eine Flanke halten und loslassen. Im Flug den Abschluss wählen. Die Tasten wechseln auf situationsabhängigen Abschluss (Leertaste), Flugkopfball (Shift), Seitfallzieher (C) und Fallrückzieher (X). Bei der einfachen Steuerung sind alle vier Abschlüsse über diese Tasten verfügbar.
 
 Standard-Gamepads im Browser nutzen die beiden Analogsticks. Die untere Taste passt, die linke schießt, die rechte führt den Trick aus. Die rechte Schultertaste sprintet. Die tatsächliche Unterstützung hängt von Browser und Controller ab.
 
@@ -158,7 +173,7 @@ Alle vier Plätze sind größer. Das Grundtempo außerhalb des Trainings ist um 
 - **Trick** ist bei einfacher Steuerung als Taste verfügbar. Stick nach vorn und Trick tunnelt einen nahen Gegner in Laufrichtung. Seitliches Ausweichen löst den Übersteiger aus, Zurückziehen den Sohlenzieher.
 - In beiden Formaten warten Spieluhr und KI beim eigenen Anstoß nach der Kamerafahrt auf die erste Bewegung oder Aktion. Das gilt auch nach Gegentoren.
 - **1 gegen 1** beginnt auf Abstand. Die KI stellt den Weg zum Tor zu. Wer unter Druck gerät, kann sich herausdrehen oder den Körper zwischen Ball und Gegner bringen. Nach einem Ballverlust Sprint („Jagen“) ohne Richtung halten, um den Gegner zu stellen. „Block“ deckt kurz mehr Raum ab, „Rempeln“ holt den Ball im direkten Kontakt. Die KI kündigt ihren Schuss an.
-- **3+1** hat bei einfacher Steuerung eine Taste für Trick und Rempeln neben dem Pass. Pass kurz antippen für ein flaches Zuspiel oder 0,32 Sekunden halten für die Flanke. Während des Fluges wählt die Schusstaste einen Kopfball und die Tricktaste einen Seitfallzieher. Ohne Abschluss versucht der Empfänger die Flanke zu kontrollieren.
+- **3+1** hat bei einfacher Steuerung eine Taste für Trick und Rempeln neben dem Pass. Pass kurz antippen für ein flaches Zuspiel oder 0,32 Sekunden halten für die Flanke. Während des Fluges wählt die Schusstaste den passenden Abschluss und die Tricktaste einen Seitfallzieher. Ohne Abschluss versucht der Empfänger die Flanke zu kontrollieren.
 - Im Torblick kommt die Kamera für Finten näher und zieht sich in der Abwehr zurück. Das Viertel um den Platz hat einen Förderturm, beleuchtete Fenster, Wimpel und einen eigenen Himmel je nach Platz.
 
 ## 3D-Match und Bedienung

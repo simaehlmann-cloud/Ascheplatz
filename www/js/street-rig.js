@@ -458,6 +458,8 @@ function comicKit(cloth,wear){
         float shadeBand = smoothstep(-.05,.075,keyBand);
         float glintBand = smoothstep(.67,.75,keyBand);
         outgoingLight *= mix(vec3(.77,.81,.94),vec3(1.055,1.04,1.02),shadeBand);
+        float hatch=abs(fract((gl_FragCoord.x-gl_FragCoord.y)*.18)-.5);
+        outgoingLight *= 1.-.085*(1.-smoothstep(.0,.13,hatch))*(1.-shadeBand);
         outgoingLight += diffuseColor.rgb * glintBand * vec3(.105,.076,.032);
         outgoingLight += vKitFinish.y * (.33*diffuseColor.rgb + vec3(.56,.48,.31)*smoothstep(.88,.94,keyBand));
         #include <output_fragment>`);
@@ -485,6 +487,8 @@ class StreetRig {
       if(['copper','tide','nova'].includes(look.style))fig.jersey=fit[0];
       fig.shoe={c:fit[0],a:fit[1],shine:true};fig.shorts=fit[2];fig.accent=fit[0];
     }
+    const kicks=[null,['#ed4830','#ffe671'],['#d9ffff','#1b79f9'],['#bcff32','#41058e']][look.kicks];
+    if(kicks&&!team&&!gk)fig.shoe={c:kicks[0],a:kicks[1],shine:true};
     HAARE.low=!preview;
     try{this.build(fig)}finally{HAARE.low=false}
     this.root=this.ch.root;this.bake(!preview&&i!==0);this.setFace('focus');
@@ -584,6 +588,13 @@ class StreetRig {
 
         if(F.keeper){
           add(el,new T.SphereGeometry(.074,12,8),trimM,[0,-.254,.01],null,[1,1.3,1]);
+          // Separated latex fingers and dark knuckle seams are merged into
+          // the forearm skin, so a save needs no extra draw calls.
+          for(let j=0;j<4;j++){
+            const tilt=(j-1.5)*.136;
+            add(el,new T.CapsuleGeometry(.016,.052-.006*Math.abs(j-1.5),3,6),trimM,
+              [tilt*.30,-.327+.009*Math.abs(j-1.5),.03],[-.21,0,tilt]).userData.noHull=true;
+          }
           add(el,new T.CylinderGeometry(.065,.065,.044,12),shortsM,[0,-.201,.01]);
           add(el,new T.SphereGeometry(.038,8,6),trimM,[-side*.061,-.249,.032],null,[1,1.42,1]);
           for(const k of [-1,0,1])add(el,new T.BoxGeometry(.024,.068,.015),jerM,[k*.033,-.277,.077]).userData.noHull=true;
@@ -614,6 +625,7 @@ class StreetRig {
       const e = this.grp(head, [s * 0.09, 0.035, r * 0.9]);
       add(e, new T.SphereGeometry(0.041, 16, 12), inkM, null, null, [0.85, 1.15, 0.5]);
       add(e, new T.SphereGeometry(0.012, 8, 8), new T.MeshBasicMaterial({ color: '#ffffff' }), [-0.011, 0.018, 0.02]);
+      add(e,new T.SphereGeometry(.007,6,5),mat('#a3edff'),[.01,-.018,.019]).userData.noHull=true;
       face.eyes.push(e);
       const brow=this.grp(head,[s*.092,.115,r*.92]);
       add(brow,new T.CapsuleGeometry(.011,.055,4,6),mat(F.hairCol),null,[0,0,Math.PI/2+s*.15]);
@@ -808,7 +820,7 @@ function crowd(parent,field,shirt,provided){
  const mood=new FanMood(),time={value:0},hype={value:0};
  const stand=new T.Group();stand.name='supporters';parent.add(stand);
  fanCrowd({parent:stand,time,hype,mood,col:shirt||'#d4fc61',gast:'#e83346',rim:'#ffe7bd',nah:24,mitte:64,fern:100,rang:p=>Math.abs(p.x)-p.z*2},seats,rnd);
- let last=null,lastAccent=null;
+ let last=null,lastAccent=null,shout=-8;
  return (g,dt)=>{
   time.value=g.elapsed;
   const goal=g.cinematic?.type==='goal'?g.cinematic:null;
@@ -818,6 +830,9 @@ function crowd(parent,field,shirt,provided){
   if(!goal&&g.accent&&g.accent!==lastAccent){
    lastAccent=g.accent;
    mood.react(g.accent.kind==='save'?'knapp':g.accent.id<10?'heim':'gast',.72);
+  }
+  if(!goal&&g.time<=5&&g.time>0&&g.elapsed-shout>1.3&&!g.nearMiss){
+   mood.react(g.score?.[0]>=g.score?.[1]?'heim':'gast',.72);shout=g.elapsed;
   }
   last=goal;mood.step(dt);
   hype.value=goal?.98:g.accent&&g.elapsed-g.accent.at<1.1?.86:g.applause>g.elapsed?.68:g.powerFlash>0?.6:g.lastPlay?.81:g.ball?.delivery?.kind==='shot'?.56:g.time<10?.43:.10+.06*Math.sin(g.elapsed*2);

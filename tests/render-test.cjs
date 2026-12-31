@@ -17,7 +17,12 @@ for(const field of ['grass','ash','hall','cage'])for(const format of ['team','du
  const p={id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{skin:'#c78962',shirt:'#d4fc61'},stats:[50,50,54,50,50],slide:0,skill:0,gk:false};
  const q={...p,id:10,team:1,x:620,dx:-1};
  const g={cfg:{field,format},players:[p,q],ball:{x:390,y:309,vx:90,vy:0,power:1},active:0,trail:[{x:380,y:309,p:true}],particles:[],elapsed:1};
- assert(a.begin(g));assert(a.draw(g));assert(scene.children.length>15);assert(lastCamera.aspect>1);const hero=scene.getObjectByName('player-0'),kit=hero.getObjectByName('street-kit');
+ if(field==='ash'&&format==='team'){
+  g.home={works:[0,1,2,3,4],fans:21,tag:'★',color:'#fa5684',cups:2};
+  g.bounds={l:-270,r:1270,t:-131,b:749};
+ }
+ assert(a.begin(g));assert(a.draw(g));if(g.home)assert(scene.getObjectByName('home-court'),'custom match projects');
+ assert(scene.children.length>15);assert(lastCamera.aspect>1);const hero=scene.getObjectByName('player-0'),kit=hero.getObjectByName('street-kit');
  const pitch=scene.getObjectByName('pitch').material;assert(pitch.isMeshStandardMaterial&&pitch.normalMap.isDataTexture&&pitch.roughnessMap.isDataTexture);
  assert(kit?.isSkinnedMesh&&kit.skeleton.bones.length>=14,'articulated Blender player');
  assert(kit.geometry.index.count>24000&&kit.geometry.attributes.color,'full model with hair colours');
@@ -25,7 +30,7 @@ for(const field of ['grass','ash','hall','cage'])for(const format of ['team','du
  assert(hero.getObjectByName('cast-shadow').skeleton===kit.skeleton,'projected athlete shadow');
  assert(scene.getObjectByName('goal-frame').getObjectByName('Latte'),'exported goal');
  assert(scene.getObjectByName('supporters').children.some(m=>m.isInstancedMesh&&m.geometry.attributes.iM),'animated stands');
- assert(lastCamera.fov>=42&&lastCamera.fov<=85);g.cinematic={type:'goal',team:0,t:.5,x:935};assert(a.draw(g));p.x+=8;g.cinematic=null;for(const act of ['flickfire','switchback','orbit','juggle','scissors','pop','stumble','fake','tumble','throwIn','shot','power','slide','hook','trick','save','bump','pass','bicycle','plunge','elastic','roulette','rainbow','tumble']){p.action=act;p.actionT=.23;assert(a.draw(g))}g.cinematic={type:'goal',team:0,t:.45,x:935,replay:Array.from({length:20},(_,i)=>({x:700+i*12,y:300,p:true}))};assert(a.draw(g));a.end();assert(!a.ready)
+ assert(lastCamera.fov>=42&&lastCamera.fov<=85);g.cinematic={type:'goal',team:0,t:.5,x:935};assert(a.draw(g));p.x+=8;g.cinematic=null;for(const act of ['passSet','heelPass','hurdle','smother','flickfire','switchback','orbit','juggle','scissors','pop','stumble','fake','tumble','throwIn','shot','power','slide','hook','trick','save','bump','pass','bicycle','plunge','elastic','roulette','rainbow','tumble']){p.action=act;p.actionT=.23;assert(a.draw(g))}g.cinematic={type:'goal',team:0,t:.45,x:935,replay:Array.from({length:20},(_,i)=>({x:700+i*12,y:300,p:true}))};assert(a.draw(g));a.end();assert(!a.ready)
 }
 let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,x:145,y:309,dx:1,dy:0,look:{},stats:[50,50,50,50,50],slide:0,skill:0}],active:0,cones:[{x:250,y:205},{x:365,y:409}],drillCount:0,ball:{x:165,y:309,vx:0,vy:0,power:0},elapsed:1,trail:[],particles:[]};assert(a.begin(g));assert(a.draw(g));a.end();
 // Choreography, true player replay and fixed-size GPU effects.
@@ -34,7 +39,7 @@ let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,
  const match={cfg:{field:'ash',format:'team'},players:[p,q],ball:{x:390,y:309,z:0,power:1,owner:null},active:0,trail:[{x:340,y:309,z:0,p:true},{x:370,y:309,z:4,p:true}],particles:[],elapsed:0};
  assert(a.begin(match));assert(a.draw(match));const body=()=>scene.getObjectByName('player-0').getObjectByName('athlete-body');const right=()=>body().getObjectByName('leg-1');const fxR=()=>scene.getObjectByName('action-rings');const core=()=>scene.getObjectByName('ball-trail-core');let meshCount=0;scene.traverse(o=>{if(o.isMesh)meshCount++});
  assert(core().visible&&core().geometry.drawRange.count===12,'continuous power ribbon');match.ball.owner=0;assert(a.draw(match)&&!core().visible,'stale trail hidden on receipt');const pos0=right().rotation.x;match.renderCharge=.8;match.elapsed+=1/60;assert(a.draw(match));assert.notEqual(right().rotation.x,pos0,'charge pose');assert(fxR().count>0,'charge ring');
- match.renderCharge=0;let previousPose=null;for(const act of ['flickfire','switchback','orbit','juggle','scissors','pop','stumble','fake','tumble','throwIn','shot','power','slide','hook','trick','save','bump','recoil','pass','double','vcut','scoop']){
+ match.renderCharge=0;let previousPose=null;for(const act of ['passSet','heelPass','hurdle','smother','flickfire','switchback','orbit','juggle','scissors','pop','stumble','fake','tumble','throwIn','shot','power','slide','hook','trick','save','bump','recoil','pass','double','vcut','scoop']){
    p.action=act;p.actionDuration=.5;p.actionSerial=(p.actionSerial||0)+1;p.actionT=.5;p.actionDx=0;p.actionDy=1;match.elapsed+=1/60;assert(a.draw(match));const first=[body().getObjectByName('spine').rotation.x,body().getObjectByName('spine').rotation.y,right().rotation.x];
    p.actionT=.30;match.elapsed+=1/60;assert(a.draw(match));const mid=[body().getObjectByName('spine').rotation.x,body().getObjectByName('spine').rotation.y,right().rotation.x];assert(first.some((n,i)=>Math.abs(n-mid[i])>.015),act+' distinct keyframes');
    if(previousPose)assert(mid.some((n,i)=>Math.abs(n-previousPose[i])>.015),act+' distinct from prior action');previousPose=mid;
@@ -373,7 +378,8 @@ for(const [weather,prop] of [['night','lamp-strip'],['rain','rain']]){
   assert(contacts>=3&&peak>2.9,'alternating juggle and high touch '+type);
   a.stopStage();
  }
- assert(a.visitDistrict(container,{}));
+ assert(a.visitDistrict(container,{},0,null,[],{works:[0,1,2,3,4],fans:15,tag:'★',color:'#b41e80',cups:2}));
+ assert(scene.getObjectByName('home-court'),'district projects');
  assert(scene.getObjectByName('neighbour-2'),'three challengers on the court');
  let arrived=false;
  a.districtWalk(3.5,5.29,()=>arrived=true);
@@ -385,7 +391,7 @@ for(const [weather,prop] of [['night','lamp-strip'],['rain','rain']]){
   a.districtWalk(x,z);
   for(let i=0;i<21;i++){now+=50;tick(now)}
  }
- assert.equal(clears,1);a.stopStage();
+ assert.equal(clears,1);let results=0;a.districtTargets((hits,n,done)=>{if(done)results=n});container.getBoundingClientRect=()=>({left:0,top:0,width:350,height:420});for(let i=0;i<5;i++){container.onpointerdown({clientX:157,clientY:141});for(let k=0;k<32;k++){now+=50;tick(now)}}assert.equal(results,5);a.stopStage();
 }
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
 

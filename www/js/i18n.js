@@ -1,6 +1,77 @@
 (function(){
 'use strict';
-const entries=`Tippe zum Laufen auf den Boden. Fordere die Spieler mit dem Ring heraus.|Tap the ground to walk. Challenge the players with rings.
+const entries=`Zuhause|Home
+Hinterhof|Backyard
+Fahrrad|Bike
+Kiosk|Kiosk
+Friseur|Barber
+Sneakerladen|Sneaker shop
+Graffitiwand|Graffiti wall
+Platz ausbauen|Upgrade court
+Fangnetze|New nets
+Neue Banden|New boards
+Fantribüne|Fan stand
+Magma|Magma
+Gletscher|Glacier
+Limette|Lime
+Sonne|Sun
+Minze|Mint
+Violett|Violet
+Original|Original
+Schließe eine Übung ab|Complete a training drill
+Gewinne zweimal im Hinterhof|Win twice in the backyard
+Erziele ein Tor per Fallrückzieher|Score with a bicycle kick
+Gewinne mit einem Tunnel|Win after a nutmeg
+Gewinne eine Revanche|Win a rematch
+Gewinne im 3+1 ohne Gegentor|Win a 3+1 match with a clean sheet
+Der erste Pokal wartet.|Your first trophy awaits.
+Spiele|Games
+Siege|Wins
+Deine Bauten siehst du im Kiez und auf dem Ascheplatz.|Your upgrades appear in your district and on clay pitches.
+Baue zuerst die Graffitiwand.|Build a graffiti wall first.
+Wappen und Teamfarbe|Badge and team colour
+Farben mischen|Mix colours
+Wähle dein Viertel|Choose your district
+Beende zuerst das Turnier.|Finish the cup first.
+Auftrag|Challenge
+Abholen|Claim
+Alle Aufträge geschafft!|All challenges complete!
+45 Sekunden. Spiele um Punkte oder Tricks.|45 seconds. Play for points or tricks.
+Tunnelduell|Nutmeg duel
+Im Tunnelduell zählen nur erfolgreiche Tunnel.|Only completed nutmegs score.
+Revanche|Rematch
+Heimspiel|Home game
+Noch nie hat mich hier jemand überholt.|No one has ever outrun me here.
+Du hast mich erwischt. Revanche am Zaun!|You got me. Rematch by the fence!
+Ich laufe für dich auf den langen Pfosten.|I'll make a run to the far post.
+Ich kenne jede Lücke in diesem Zaun.|I know every gap in that fence.
+Diesmal zeige ich dir meinen neuen Trick.|Time to show you my new trick.
+Zusammen kriegen wir jede Abwehr auf.|Together we can crack any defence.
+Ein freier Meter reicht mir.|One yard is all I need.
+Dein Keeper hatte einen guten Tag. Noch mal?|Your keeper had a good day. Again?
+Du flankst. Ich mache ihn rein.|You cross it. I'll put it away.
+Gewinne den Pokal oder besiege die Legende zweimal.|Win the cup or beat the legend twice.
+Belohnung am Kiosk!|Claim your reward at the kiosk!
+TUNNEL! +1|NUTMEG! +1
+Nur Tunnel zählen|Only nutmegs count
+Bananenschuss|Banana shot
+Donnerschlag|Thunderstrike
+DONNERSCHLAG|THUNDERSTRIKE
+STEIL|THROUGH
+STEILPASS!|THROUGH BALL!
+HACKENPASS!|BACKHEEL!
+HACKENTOR?|BACKHEEL SHOT!
+NACHGEFASST!|GATHERED!
+Flankenschule|Crossing clinic
+Vier Abschlüsse im Flug|Four aerial finishes
+Andere Technik|Try the requested move
+R ↑ Flugkopf · ↔ Volley · ↓ Fallrück|R ↑ Dive · ↔ Volley · ↓ Bicycle
+Schuss wählt passend zur Flanke|Shoot matches the cross
+Türkis zeigt das Passziel. Doppelt tippen für einen Steilpass. Bei Flanken wählt Schuss den Abschluss. Mit R selbst wählen.|Turquoise marks your pass target. Double tap for a through ball. Shoot auto-selects an aerial finish. Use R for manual control.
+Zielschießen|Target practice
+Tippe vor den Ring|Lead the moving ring
+Rekord|Record
+Tippe zum Laufen auf den Boden. Fordere die Spieler mit dem Ring heraus.|Tap the ground to walk. Challenge the players with rings.
 Spielart|Match type
 Bolzplatz-Duell|Street duel
 1+1 · Mit Torwart|1+1 · With keepers

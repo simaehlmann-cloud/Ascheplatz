@@ -261,7 +261,7 @@ for(const field of ['grass','ash','cage','hall'])for(const move of ['chest','hea
  }
  q.endGame();
 }
-q.startGame(base);g=q.game;g.restart=0;code('passDown();passUp()');
+q.startGame(base);g=q.game;g.restart=0;code('passDown();passUp()');ticks11(10);
 check(g.ball.delivery?.kind==='pass'&&!g.ball.vz,'short tap keeps pass on ground');q.endGame();
 q.startGame(base);g=q.game;g.restart=0;code('passDown()');q.give(g.players[4]);code('passUp()');
 check(g.ball.owner===10&&!g.passHold,'loss cancels a held cross');q.endGame();
@@ -1064,7 +1064,7 @@ for(const intercepted of [true,false]){
 // the same acceleration, curl and bounce as the real contact.
 for(const weather of ['clear','rain']){
  const paths=new Set();
- for(const signature of ['fire','flash','meteor','quake','tornado','phantom']){
+ for(const signature of ['banana','thunder','fire','flash','meteor','quake','tornado','phantom']){
   q.startGame({...base,field:'cage',weather,signature});g=q.game;g.restart=0;g.power=100;
   for(const p of g.players.slice(1)){p.x=g.bounds.l+55;p.y=120;p.stun=8}
   code('charge();hold=.66;g.aimAngle=.13');q.render();
@@ -1076,7 +1076,7 @@ for(const weather of ['clear','rain']){
   }
   paths.add([g.ball.x,g.ball.y,g.ball.z].map(Math.round).join('/'));q.endGame();
  }
- check(paths.size===6,'six different shots');
+ check(paths.size===8,'eight different shots');
 }
 for(const [a,b,move] of [[[0,-1],[0,1],'sombrero'],[[0,1],[0,1],'heel'],[[1,0],[1,0],'reverse'],[[0,-1],[1,0],'around']]){
  for(const source of ['pad','touch']){
@@ -1371,4 +1371,86 @@ for(const difficulty of [0,1,2]){
  check(results[0]>results[1],'keeper prevents goals at level '+difficulty);
  console.log('35 clear attempts per mode, difficulty '+difficulty+' — goals without / with keepers: '+results.join(' / '));
 }
+// 0.36. The receiver on the HUD must be the one selected at release.
+for(const chase of [false,true])for(const through of [false,true]){
+ q.startGame({...base,field:'grass'});const g=q.game,[p,near,far]=g.players;
+ g.restart=0;g.chase=chase;
+ for(const u of g.players.filter(o=>o.team))Object.assign(u,{x:1100,y:109,stun:4});
+ Object.assign(p,{x:500,y:309});Object.assign(near,{x:600,y:309});Object.assign(far,{x:500,y:689});
+ code(chase?'pad.x=1;pad.y=0':'pad.x=0;pad.y=1');q.render();g.chase=chase;
+ check(g.passTarget===far.id,'direction before distance, both camera views');
+ code('passDown();passUp()');ticks11(5);
+ check(g.tapPass?.to===far.id&&g.ball.owner===0,'hold target through wind-up');
+ if(through)code('passDown();passUp()');else ticks11(5);
+ const d=g.ball.delivery;
+ check(d?.to===far.id&&d.through===through&&d.kind==='pass','pass target matches display');
+ check(through?d.target.x>600:d.target.x<531,'play into space only on second tap');
+ q.endGame();
+}
+{
+ q.startGame({...base});const g=q.game,p=g.players[0],q1=g.players[1];g.restart=0;
+ Object.assign(q1,{x:p.x-144,y:p.y});
+ code('sendPass(g.players[0],g.players[1])');check(g.ball.delivery.heel&&p.action==='heelPass','short reverse heel pass');
+ q.give(p);Object.assign(g.players[4],{x:p.x,y:p.y+23});
+ code('sendPass(g.players[0],g.players[1])');check(Math.abs(g.ball.delivery.error)>4,'pressure at the point of release');
+ q.endGame();
+}
+// 0.37. Cover each cross type and a common two-thumb conflict on real flight.
+for(const move of ['header','volley','plunge','bicycle']){
+ q.startGame({...base});const g=q.game,[p,r,s]=g.players;
+ g.restart=0;g.chase=true;
+ Object.assign(p,{x:move==='volley'?990:600,y:70});
+ Object.assign(r,{x:300,y:155});
+ Object.assign(s,{x:710,y:309,dx:move==='bicycle'?-1:1,vx:move==='plunge'?108:0});
+ for(const u of g.players.filter(o=>o.team))Object.assign(u,{x:g.bounds.l+55,y:300,stun:4});
+ code("crossBall();charge();fire()");
+ const d=g.ball.delivery;
+ check(d.kind==='cross'&&d.finish===move,'context finish '+move);
+ ticks11(d.ticks);check(g.shotCount===1&&s.action===move,'contact '+move);
+ q.endGame();
+}
+{
+ q.startGame({...base,format:'duel',drill:'aerial',seconds:75});const g=q.game;
+ for(const gesture of ["charge();fire()","sampleStick('touch',0,-1)","sampleStick('touch',1,0)","sampleStick('touch',0,1)"]){
+  const before=g.drillCount;
+  ticks11(64);const f=g.ball.delivery;
+  code(gesture+";sampleStick('touch',0,0);charge();fire()");
+  check(f.finish===['header','plunge','volley','bicycle'][before],'manual beats auto '+before);
+  for(let j=0;j<145&&!g.done;j++){q.step(1/60);if(g.restart>0&&g.ball.delivery?.kind==='cross')break}
+  check(g.drillCount===before+1,'exercise requires correct finish on target');
+ }
+ check(g.done&&q.state.trainingRecords['own:aerial'].passes>=1,'aerial school rewards');q.endGame();
+}
+{
+ q.startGame({...base});const g=q.game,k=g.players[7],b=g.ball;g.restart=0;
+ Object.assign(b,{owner:null,x:k.x,y:k.y+17,z:9,vx:810,vy:1,power:1,delivery:{kind:'shot',team:0,from:0,signature:'thunder'}});
+ check(code('stopShot(g.players[7],g.ball,810)')&&k.fall&&b.vx>0&&g.score[0]===0,'thunder must still cross the line');
+ ticks11(8);check(g.score[0]===1&&g.cinematic.scorer===0,'keeper beaten with deflection');
+ q.endGame();
+}
+{
+ q.startGame({...base});const g=q.game,k=g.players[7],b=g.ball;g.restart=0;
+ Object.assign(k,{action:'dive',actionT:.32,actionDuration:.92,dive:{contact:.35}});
+ Object.assign(b,{owner:null,x:k.x-22,y:k.y+3,z:4,vx:-82,vy:0,delivery:null});
+ check(code('keeperDive(g.players[7],g.ball,-1)')&&b.owner===k.id&&k.action==='smother','second chance keeper');
+ q.endGame();
+}
+{
+ const old=code('restoreStreet({coins:86,rep:17,beaten:[1]})');
+ check(old.coins===86&&old.wins[1]===1&&old.build.length===0&&old.shoes[0]===0,'0.35 save migration');
+ code('state.street=restoreStreet({coins:60,beaten:[6]})');
+ check(code('!signRival(6,0)&&buyLocal("build",0)&&!buyLocal("build",4)'),'locked boss and projects');
+ check(code('buyLocal("build",0)&&buyLocal("shoes",1)&&buyLocal("shoes",1)&&state.street.coins===15'),'one payment per item');
+ code('state.street.progress=1');
+ check(code('kioskReward()&&!kioskReward()&&state.street.coins===30'),'reward only once');
+ code('state=load();settings=state.settings');
+ check(code('state.street.task===1&&homeLook().works.includes(0)&&targetLook("own").kicks===1'),'street inventory persists');
+ q.startGame({...base,format:'duel',duelMode:'tunnel',field:'cage',seconds:45});
+ const g=q.game,[me,r]=g.players;g.restart=0;
+ Object.assign(r,{x:me.x+48,y:me.y});q.trickAction('nutmeg');ticks11(31);
+ check(g.score[0]===1&&g.ball.owner===10,'tunnel requires exit and switches kick-off');
+ q.scoreGoal(1);check(!g.score[1],'no ordinary goals in nutmeg duel');
+ q.endGame();
+}
+
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

@@ -646,3 +646,32 @@ background:linear-gradient(111deg,#ffac41 0 6%,#071426 6% 8%,transparent 8% 91%,
  #award35 svg{animation:liftCup .96s cubic-bezier(.08,.72,.24,1) both}
  @keyframes liftCup{0%{transform:translateY(55px) rotate(-17deg);opacity:0}60%{transform:translateY(-13px) rotate(6deg);opacity:1}100%{transform:translateY(0)}}
 }
+
+/* District signs keep the central court open for walking and duels. */
+#neighbourhood [data-stop]{width:31%;left:3%;font:italic 950 clamp(11px,3vw,15px)/1.1 system-ui;padding:6px 3px;min-height:32px;top:11%}
+#neighbourhood [data-stop]:nth-of-type(even){left:66%}
+#neighbourhood [data-stop]:is([data-stop=yard],[data-stop=court]){top:43%;--tag:#66ffe1}
+#neighbourhood [data-stop]:is([data-stop=map],[data-stop=gear]){top:73%;--tag:#ffebbe}
+#neighbourhood [data-stop=bike]{top:85%;left:46%;width:9%;min-height:23px;background:#ffe97d}
+#neighbourhood [data-stop=bike]::after{display:none}
+#neighbourhood #townPanel{z-index:6;background:linear-gradient(160deg,#102c45fa,#061025f5);overscroll-behavior:contain}
+#townRows button{padding-left:17px;border-left:7px solid var(--swatch);font-weight:850}
+#townPanel #townClose{position:sticky;top:0;z-index:2;float:right;background:#ffb745;color:#10162b}
+#townPanel h3{margin:4px 0 20px;max-width:62%;font-size:clamp(17px,5vw,25px)}
+#townRows{clear:both}
+#job45,#shops45{width:min(100%,64dvh);margin:10px auto 0}
+#job45{display:block;color:#ffefbe;background:#132d43;border:2px solid #020d20;border-left:6px solid #ff984a;box-shadow:3px 3px #040e20;text-align:left}
+#shops45{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#shops45 button{font:italic 900 clamp(10px,2.7vw,14px)/1.24 system-ui;padding:6px 3px;min-height:38px;background:#175068;color:#f9f3d9}
+#district:has(.in-course) :is(#job45,#shops45){display:none}
+#district .townTip{margin:8px auto}
+.playbook,.story45{color:#bcf5f2;font-size:13px;font-weight:720;line-height:1.45}
+.story45{border-left:4px solid #ffad46;padding-left:12px}
+#skills.air-wheel i{color:#fcff8e;font-size:17px;text-shadow:1px 2px #121e32}
+#skills.air-wheel{border-color:#6bfbe7}
+#pass.through-ready{background:#64f5d6;color:#0b1c34}
+
+.courseRow{flex-wrap:wrap;gap:8px}
+.courseRow #courseText{flex-basis:100%;text-align:center}
+#district:has(.in-course) #range45{display:none}
+#district .courseRow #range45{background:#50f2cb}
