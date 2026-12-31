@@ -2186,7 +2186,7 @@ function draw(g){
    a.contact.material.opacity=.62/(1+elevation*3);
    a.contact.scale.set(1+.36*elevation,.76+.21*elevation,1);
    const selected=g.passTarget===p.id&&!cine&&p.team===0;
-   a.ring.material.color.setHex(selected?0x46ffe3:p.team===0?0xc7f65c:0xff6859);
+   a.ring.material.color.setHex(selected?0x46ffe3:p.team===0?g.flow?.n>=3&&g.elapsed<g.flow.until?0xffc531:0xc7f65c:p.star&&g.rage>=100?0xffd23f:0xff6859);
    if(selected){
     const pulse=reduced?0:Math.sin(g.elapsed*6)*.055;
     groundFx(X(p.x),Z(p.y),1.44+pulse,0x45ffeb,0,false);

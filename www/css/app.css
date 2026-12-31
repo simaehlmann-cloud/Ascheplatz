@@ -713,3 +713,10 @@ body{padding:var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset
  .match:has(#webgl.ready) .arena>#streetHUD{bottom:auto;top:50px}
  .match:has(#webgl.ready) .joystick{opacity:.86}
 }
+/* 0.60: the rival team warms up for its super shot under its name. */
+.awaycolor.heat{padding-bottom:4px;background:linear-gradient(90deg,#ffb52e,#ff4d3d) left bottom/var(--heat,0%) 4px no-repeat}
+.awaycolor.hot{color:#ffd23f;animation:heat .7s ease-in-out infinite alternate}
+@keyframes heat{to{filter:brightness(1.35)}}
+@media (prefers-reduced-motion:reduce){.awaycolor.hot{animation:none}}
+#clubNote{display:block;margin:6px 0 12px}
+@media (orientation:landscape) and (max-height:500px){#cinematic.rival-intro{padding-left:max(5%,112px)}}

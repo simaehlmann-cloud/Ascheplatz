@@ -626,6 +626,22 @@ Hoher Schuss|Lofted shot
 Ton|Sound
 Ein|On
 Aus|Off
+Gegnerteam|Opponent team
+Zufälliges Team|Random team
+Jedes Team spielt anders.|Every team plays differently.
+Kapitän|Captain
+Hart im Zweikampf|Tough in the tackle
+Schnelle Doppelpässe|Quick one-twos
+Lauert auf Konter|Waits for the counter
+Trickst auf engem Raum|Tricks in tight spaces
+Presst über den ganzen Platz|Presses all over the pitch
+Kontert mit Tricks|Counters with tricks
+Schießt aus jeder Lage|Shoots from anywhere
+Blitzschnell nach Ballgewinn|Lightning after winning the ball
+Kann alles, zeigt alles|Can do it all
+IM FLOW!|IN THE FLOW!
+TORWART LIEGT!|KEEPER IS DOWN!
+ALLES NACH VORN!|EVERYONE FORWARD!
 Entwicklungsfassung – Rechtstexte vor Veröffentlichung prüfen.|Development build – review legal notices before release.`;
 const dictionary=Object.fromEntries(entries.split('\n').map(l=>l.split('|')));let lang='de';try{lang=localStorage.getItem('ascheplatz-language')==='en'?'en':'de'}catch{}const nodes=[],attrs=[];
 function tr(s){if(lang==='de'||typeof s!=='string')return s;if(dictionary[s])return dictionary[s];const p=[['Liga ','League '],['Saison ','Season '],['Spieltag ','Matchday '],['Meistertitel: ','Titles: '],['Tabellenplatz ','Position '],['Aufstieg in Liga ','Promoted to league '],['Abstieg in Liga ','Relegated to league '],['Dein Team gegen ','Your team vs '],[' von ',' of '],[' Startpunkten verfügbar',' starting points available'],['BALL EROBERT · ','BALL WON · '],['Andere Technik · jetzt ','Other technique · now '],['Nächste Aktion: ','Next action: '],['Jetzt: ','Now: '],['TREFFER ','GOAL '],['HÜTCHEN ','CONE '],['Erholung ','Recovery '],['Spieler ','Player '],['Tricks: ','Skills: '],[' erfolgreiche Tricks',' successful skills'],[' Ziele. Versuch es noch einmal.',' targets. Try again.'],[' gespeichert',' saved'],[' für diese Sitzung',' for this session']];let o=s;for(const [a,b] of p)o=o.replace(a,b);for(const [a,b] of Object.entries(dictionary))if(a.length>4&&o.includes(a)&&!['Team','Training','Ascheplatz'].includes(a))o=o.split(a).join(b);return o}
