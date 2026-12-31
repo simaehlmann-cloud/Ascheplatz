@@ -749,3 +749,9 @@ body{padding:var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset
 #townRows #sprayTools .can{border-color:#8fa3bd}
 #townRows #sprayTools .cap{border-radius:6px}#sprayTools .cap i{display:block;border-radius:50%;background:#fff2d6}
 #townRows #sprayTools [aria-pressed=true]{border-color:#fff;outline:3px solid #ffb745}
+
+/* 0.80: test report and controller focus. */
+#diagPanel{max-width:640px;margin:0 auto}#diagPanel[hidden],#diagShare[hidden]{display:none}
+#diagText{width:100%;font:12px/1.45 ui-monospace,monospace;background:#071527;color:#e9f3ee;border:2px solid #618295;padding:8px;user-select:text;-webkit-user-select:text}
+.pad-used :focus{outline:4px solid #fff77e!important;outline-offset:3px}
+@media (hover:none) and (pointer:coarse){.controls .keyhint{visibility:hidden}}

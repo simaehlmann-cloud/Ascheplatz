@@ -1,0 +1,80 @@
+'use strict';
+// Device sizes, controller menus, power saving and the test report. Split from
+// browser-test.cjs so that both can run side by side.
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path');
+const url=process.env.ASCHE_URL||'http://127.0.0.1:8765/';
+const sizes={'iphone-se':[375,667],'iphone-15':[393,852],'iphone-15-max':[430,932],'iphone-15-quer':[852,393],'ipad':[820,1180],'ipad-quer':[1180,820]};
+const setup=()=>{
+ // A fake controller that the test presses.
+ const pad={index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false}))};
+ window.fakePad=pad;navigator.getGamepads=()=>window.padOn?[pad]:[];
+};
+(async()=>{
+ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const errors=[];
+ const open=async([width,height])=>{const c=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c.addInitScript(setup);const p=await c.newPage();p.on('pageerror',e=>errors.push(String(e)));await p.goto(url);return p};
+ const layout=p=>p.evaluate(()=>{
+  const bad=[];if(document.documentElement.scrollWidth>innerWidth)bad.push('page '+document.documentElement.scrollWidth);
+  for(const el of document.querySelectorAll('button,select,h1,h2')){
+   if(!el.getClientRects().length||getComputedStyle(el).visibility==='hidden')continue;
+   const r=el.getBoundingClientRect();
+   if(r.left<-3||r.right>innerWidth+3)bad.push((el.id||el.textContent.slice(0,20))+' '+Math.round(r.left)+'–'+Math.round(r.right));
+  }
+  return bad;
+ });
+ await Promise.all(Object.entries(sizes).map(async([name,size])=>{
+  const p=await open(size),bad=[];
+  const look=async where=>{for(const b of await layout(p))bad.push(where+': '+b)};
+  await look('home');
+  for(const id of ['training','career','team','full']){await p.evaluate(id=>document.querySelector('[data-page='+id+']').click(),id);await look(id)}
+  await p.evaluate(()=>{document.querySelector('[data-page=play]').click();document.getElementById('quickPlay').click()});await look('pick');
+  await p.evaluate(()=>document.querySelector('[data-format=team]').click());await look('setup');
+  await p.evaluate(()=>{document.getElementById('setupBack').click();document.getElementById('modeBack').click();document.getElementById('districtOpen').click()});
+  await p.waitForSelector('#townView canvas');await look('town');
+  await p.evaluate(()=>document.getElementById('storyOpen').click());await p.waitForSelector('#storyBox:not([hidden])');await look('story');
+   await p.evaluate(()=>{const q=AscheplatzQA;q.startGame({format:'team',field:'cage',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});q.placeTeams();q.game.paused=true;q.render()});
+  await look('match');
+  const low=await p.evaluate(()=>['stick','shoot','pass','sprint','pause'].filter(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.top<0||r.bottom>innerHeight+2||r.width<38}));
+  if(low.length)bad.push('match controls: '+low);
+  await p.screenshot({path:path.join(__dirname,'beta-'+name+'.png')});
+  assert.deepEqual(bad,[],name);await p.context().close();
+ }));
+ // Controller only: from the title into a match, pause and back.
+ const p=await open([852,393]);
+ await p.evaluate(()=>{window.padOn=true;window.dispatchEvent(new Event('gamepadconnected'))});
+ const press=async i=>{await p.evaluate(i=>{fakePad.buttons[i].pressed=true},i);await p.waitForTimeout(130);await p.evaluate(i=>{fakePad.buttons[i].pressed=false},i);await p.waitForTimeout(130)};
+ const focusOn=async(id,keys)=>{for(let n=0;n<14;n++){if(await p.evaluate(id=>document.activeElement?.matches(id),id))return;await press(keys[n%keys.length])}assert.fail('controller cannot reach '+id+', stands on '+await p.evaluate(()=>document.activeElement?.outerHTML.slice(0,90)))};
+ await focusOn('#quickPlay',[13]);await press(0);
+ await focusOn('[data-format=duel]',[13,15]);await press(0);
+ assert.equal(await p.evaluate(()=>document.getElementById('play').dataset.step),'setup');
+ await press(1);assert.equal(await p.evaluate(()=>document.getElementById('play').dataset.step),'pick','B goes back');
+ await focusOn('[data-format=duel]',[13,15]);await press(0);await focusOn('#start',[13]);await press(0);
+ await p.waitForFunction(()=>AscheplatzQA.game);
+ await p.waitForTimeout(500);await press(9);assert(await p.evaluate(()=>AscheplatzQA.game.paused),'Start pauses');
+ await press(9);assert(await p.evaluate(()=>!AscheplatzQA.game.paused),'Start resumes');
+ // Power saving draws fewer pictures and leaves the clock alone.
+ const pace=q=>p.evaluate(async q=>{
+  const A=AscheplatzQA;Arena3D.setQuality(q);A.endGame();A.startGame({format:'duel',field:'ash',difficulty:0,seconds:90,control:'pro',tactic:'balanced',formation:'triangle',tempo:'street'});A.placeTeams();
+  return Arena3D.quality;
+ },q);
+ assert.equal(await pace('eco'),'eco');
+ const drawn=await p.evaluate(async()=>{
+  // Count pictures against clock ticks over 40 frames handed in by hand.
+  let pictures=0;const real=Arena3D.draw;Arena3D.draw=g=>{pictures++;return real(g)};
+  const g=AscheplatzQA.game,from=g.elapsed;await new Promise(r=>setTimeout(r,2500));Arena3D.draw=real;return {pictures,time:g.elapsed-from};
+ });
+ assert(drawn.pictures>0&&drawn.pictures<=2500/30+2&&drawn.time>.2,JSON.stringify(drawn));
+ for(let i=0;i<140;i++)await p.evaluate(()=>Diag.frame(33));
+ await p.evaluate(()=>{AscheplatzQA.endGame();setTimeout(()=>{throw new Error('Probe https://x.example/geheim/app.js')},0)});await p.waitForTimeout(80);
+ assert.equal(errors.pop()?.includes('Probe'),true);
+ await p.evaluate(()=>{document.getElementById('preferences').open=true;document.getElementById('diagOpen').click()});
+ const text=await p.inputValue('#diagText');
+ assert(/duel ash · \d+ · \d+% .*eco\/0/.test(text),text);assert(text.includes('1x Uncaught Error: Probe app.js'),text);assert(!text.includes('Alex'),'no player name');
+ // A match that was open when the app died shows up after the restart.
+ await p.evaluate(()=>{AscheplatzQA.startGame({format:'duel',field:'ash',difficulty:0,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const v=JSON.parse(localStorage.getItem('ascheplatz-bericht'));v.open.away=false;window.dead=JSON.stringify(v)});
+ const dead=await p.evaluate(()=>dead);await p.addInitScript(d=>{if(!sessionStorage.t){sessionStorage.t=1;localStorage.setItem('ascheplatz-bericht',d)}},dead);await p.reload();
+ assert((await p.evaluate(()=>Diag.report())).includes('Abbrüche 1'));
+ assert.deepEqual(errors,[]);
+ console.log('Six device sizes, controller menus, power saving and test report OK');
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

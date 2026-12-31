@@ -966,7 +966,7 @@ function startGame(cfg){window.Arena3D?.closePreview?.();if(g)endGame();window.A
   if(r){op.look={...r.look};op.stats=r.s.slice()}
   op.persona=r?.kind??cfg.difficulty;
  }
- if(cfg.drill)setupDrill();else kickoff(0);$('match').hidden=false;$('app').hidden=true;$('overlay').hidden=true;$('trick').hidden=!!cfg.drill&&cfg.drill!=='tricks';$('pass').hidden=!!cfg.drill&&cfg.drill!=='tackle'&&cfg.drill!=='aerial';$('meterLabel').textContent=tr(cfg.format==='duel'?'STYLE':'POWER');$('matchKind').textContent=tr(cfg.drill?DRILLS.find(d=>d.id===cfg.drill).name:cfg.career?'Liga '+state.career.league:cfg.format==='team'?'3+1':cfg.duelMode==='classic'?'1 gegen 1':rules35[cfg.duelMode][0]);$('ownLabel').textContent=String(targetName(cfg.trainingTarget)||'DU').slice(0,12);$('opponentLabel').textContent=tr(cfg.drill?'ÜBUNG':(cfg.opponent||'KI'));$('goalInfo').textContent=tr(cfg.drill?'Trainingsziel →':'Angriff nach rechts →');resetInput();if(cfg.drill)notify(DRILLS.find(d=>d.id===cfg.drill).note,1.4);if(!cfg.drill){g.cinematic={type:'intro',t:0,duration:streetRival(cfg.rival)?2.38:1.05};sfx('whistle')}window.Arena3D?.begin(g);walkIn();g.chase=(!cfg.drill||['tricks','penalty','aerial'].includes(cfg.drill))&&!!window.Arena3D?.ready;cameraLabel();if(cfg.drill)$('goalInfo').textContent=tr('Trainingsziel →');last=performance.now();acc=0;render();raf=requestAnimationFrame(loop)}
+ if(cfg.drill)setupDrill();else kickoff(0);$('match').hidden=false;$('app').hidden=true;$('overlay').hidden=true;$('trick').hidden=!!cfg.drill&&cfg.drill!=='tricks';$('pass').hidden=!!cfg.drill&&cfg.drill!=='tackle'&&cfg.drill!=='aerial';$('meterLabel').textContent=tr(cfg.format==='duel'?'STYLE':'POWER');window.Diag?.begin((cfg.drill||cfg.format)+' '+cfg.field);$('matchKind').textContent=tr(cfg.drill?DRILLS.find(d=>d.id===cfg.drill).name:cfg.career?'Liga '+state.career.league:cfg.format==='team'?'3+1':cfg.duelMode==='classic'?'1 gegen 1':rules35[cfg.duelMode][0]);$('ownLabel').textContent=String(targetName(cfg.trainingTarget)||'DU').slice(0,12);$('opponentLabel').textContent=tr(cfg.drill?'ÜBUNG':(cfg.opponent||'KI'));$('goalInfo').textContent=tr(cfg.drill?'Trainingsziel →':'Angriff nach rechts →');resetInput();if(cfg.drill)notify(DRILLS.find(d=>d.id===cfg.drill).note,1.4);if(!cfg.drill){g.cinematic={type:'intro',t:0,duration:streetRival(cfg.rival)?2.38:1.05};sfx('whistle')}window.Arena3D?.begin(g);walkIn();g.chase=(!cfg.drill||['tricks','penalty','aerial'].includes(cfg.drill))&&!!window.Arena3D?.ready;cameraLabel();if(cfg.drill)$('goalInfo').textContent=tr('Trainingsziel →');last=performance.now();acc=0;render();raf=requestAnimationFrame(loop)}
 const releasePointers=[];
 function resetInput(){clearSkills();dropDevice();if(g){g.tapPass=null;g.sprintTap=null;g.strikeStyle=g.aimAngle=null;g.destination=null;g.passHold=null;if(g.chain)g.chain.queued=null}for(const release of releasePointers)release();keys={};pad={x:0,y:0,id:null};sprint=false;shotHeld=false;hold=0;$('knob').style.transform='none';document.querySelectorAll('.actions button').forEach(b=>b.classList.remove('active'))}
 // The action clock and intended facing are visual metadata only; ball physics is unchanged.
@@ -1141,6 +1141,7 @@ function notify(text,secs=1.2){g.message=tr(text);g.msgTime=secs}
 // Standard Gamepad mapping, shared action handlers with touch and keyboard.
 // Axis dead zones and edge detection avoid repeated actions while held.
 const device={x:0,y:0,buttons:[],id:null};
+let padHeld=[];
 function dropDevice(){
  cancelStroke("pad");
  if(g)g.padShape=false;
@@ -1159,7 +1160,11 @@ function controller(){
  const k=d<.19?0:Math.min(1,(d-.19)/.81)/d;
  device.x=x*k;device.y=y*k;
  const prior=device.buttons,now=pad.buttons.map(b=>b.pressed);
+ // A button that is still down from the menu does nothing until it is released.
+ now.forEach((down,i)=>{if(!down)padHeld[i]=false;else if(padHeld[i])now[i]=false});
  device.buttons=now;
+ if(now[9]&&!prior[9]){padHeld=pad.buttons.map(b=>b.pressed);menuPad.buttons=padHeld.slice();pauseGame();return}
+ if(now[0]&&!prior[0]&&skipIntro())padHeld[0]=true;
  if(now[5]&&!prior[5])sprintDown();
  if(!now[5]&&prior[5])sprint=false;
  if(now[0]&&!prior[0])passDown();
@@ -4060,12 +4065,15 @@ function renderBetween(k){
  }
  try{render()}finally{for(const [o,key,value] of undo)o[key]=value}
 }
+let lastShown=0;
 function loop(now){if(!g)return;if(g.paused||g.done){raf=0;return}controller();const delta=clamp((now-last)/1000,0,.2);last=now;if(!g.paused&&!g.done){const cross=inFlight();
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const read=g.duel?.rush;
  const peak=g.accent?.kind==='skill'&&g.elapsed-g.accent.at<g.accent.life*.72;
  const rate=reduced||g.cinematic?1:g.impact>0?.38:read&&read.t<read.wait?.78:cross&&!cross.self&&cross.remaining<40?.49:cross&&cross.remaining<36?.57:peak?.81:1;
- acc+=delta*rate*matchRate();while(acc>=1/60&&!g.done){remember();step(1/60);acc-=1/60}}renderBetween(acc*60);raf=g.done?0:requestAnimationFrame(loop)}
+ acc+=delta*rate*matchRate();while(acc>=1/60&&!g.done){remember();step(1/60);acc-=1/60}}window.Diag?.frame(delta*1000);
+ // Saving power: the match runs at full speed, only every second picture is drawn.
+ if(window.Arena3D?.quality!=='eco'||g.done||now-lastShown>=30){lastShown=now;renderBetween(acc*60)}raf=g.done?0:requestAnimationFrame(loop)}
 const grain=Array.from({length:650},()=>[rnd()*W,rnd()*H,.5+rnd()*2,rnd()]);function line(x1,y1,x2,y2,color,width=2){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
 function circle(x,y,r,fill,stroke,w=2){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}}
 function drawPitch(){const f=FIELDS[g.cfg.field],id=g.cfg.field;ctx.fillStyle=id==='hall'?'#272f36':id==='cage'?'#263c40':id==='ash'?'#5c4135':'#253e2a';ctx.fillRect(0,0,W,H);ctx.fillStyle='#19291d';ctx.fillRect(L-6,T-6,R-L+12,B-T+12);ctx.fillStyle=f.color;ctx.fillRect(L,T,R-L,B-T);
@@ -4404,7 +4412,7 @@ function finish(success){if(!g||g.done)return;
  $('bestPlayer').hidden=!!cfg.drill;if(g.chapterDone)$('resume').textContent=tr('Weiter in der Geschichte')+' →';
  $('again').hidden=!!(cfg.story!=null||cfg.career||cfg.tour||cfg.drill);
  startCeremony()}
-function endGame(){if(!g)return;cancelAnimationFrame(galleryFrame);g.ceremony=null;$('again').hidden=true;$('filmControls').hidden=true;window.SFX?.scene?.('menu');const cfg=g.cfg,won=g.done&&g.score[0]>g.score[1],pod=g.podium;cancelAnimationFrame(raf);window.Arena3D?.end();g=null;resetInput();$('match').hidden=true;$('app').hidden=false;$('overlay').hidden=true;if(cfg.story!=null){const failed=state.street.story===cfg.story;page('play');enterTown();if(failed)townRoom('story');return}if(cfg.yard||cfg.homeMatch){page('play');enterTown();townRoom(cfg.yard?'yard':'court');return}
+function endGame(){if(!g)return;window.Diag?.end();cancelAnimationFrame(galleryFrame);g.ceremony=null;$('again').hidden=true;$('filmControls').hidden=true;window.SFX?.scene?.('menu');const cfg=g.cfg,won=g.done&&g.score[0]>g.score[1],pod=g.podium;cancelAnimationFrame(raf);window.Arena3D?.end();g=null;resetInput();$('match').hidden=true;$('app').hidden=false;$('overlay').hidden=true;if(cfg.story!=null){const failed=state.street.story===cfg.story;page('play');enterTown();if(failed)townRoom('story');return}if(cfg.yard||cfg.homeMatch){page('play');enterTown();townRoom(cfg.yard?'yard':'court');return}
  if(streetRival(cfg.rival)){
   tourHome();if(won&&(!cfg.tour||pod?.win))rivalCard(cfg.rival);
  }else page(cfg.career?'career':cfg.drill?'training':'play')}
@@ -4548,6 +4556,49 @@ function readable(data){
  if(typeof data!=='string')return false;
  try{return !!JSON.parse(data).career&&!!readSave(data)}catch{return false}
 }
+// A controller also works in the menus: stick or cross moves the frame, A
+// chooses, B goes back, Start resumes. It polls only while one is connected.
+const menuPad={buttons:[],dir:null,wait:0,timer:0};
+function padTargets(){
+ const root=scene?$('storyBox'):g?($('overlay').hidden?$('skipGoal').parentElement:$('overlay')):
+  !$('townPanel').hidden&&$('play').dataset.step==='town'?$('townPanel'):$('app');
+ return [...root.querySelectorAll('button,select,summary,input,a[href]')].filter(el=>!el.disabled&&el.getClientRects().length&&(el.tagName==='SUMMARY'||!el.closest('details:not([open])'))&&getComputedStyle(el).visibility!=='hidden'&&(!g||!$('overlay').hidden||el.id==='skipGoal'));
+}
+function padMove(dx,dy){
+ const list=padTargets(),from=document.activeElement;if(!list.length)return;
+ let best=list[0],score=Infinity;
+ if(list.includes(from)){
+  best=from;const a=from.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+  for(const el of list){
+   if(el===from)continue;
+   const b=el.getBoundingClientRect(),x=b.left+b.width/2-ax,y=b.top+b.height/2-ay,ahead=x*dx+y*dy;
+   // Compare edges sideways, so that a wide button is close to all above it.
+   const side=dy?Math.max(0,b.left-a.right,a.left-b.right)+Math.abs(x)*.15:Math.max(0,b.top-a.bottom,a.top-b.bottom)*2+Math.abs(y)*.6;
+   if(ahead>4&&ahead+side*2<score){score=ahead+side*2;best=el}
+  }
+ }
+ document.body.classList.add('pad-used');best.focus({preventScroll:true});best.scrollIntoView({block:'nearest'});
+}
+function padChoose(){
+ const el=document.activeElement;
+ if(!padTargets().includes(el)){padMove(0,0);return}
+ if(el.tagName==='SELECT'){el.selectedIndex=(el.selectedIndex+1)%el.options.length;el.dispatchEvent(new Event('change'))}else el.click();
+}
+function menuPoll(now=performance.now()){
+ let pad=null;try{pad=Array.from(navigator.getGamepads()).find(p=>p&&p.mapping==='standard')}catch{}
+ if(!pad){clearInterval(menuPad.timer);menuPad.timer=0;return}
+ const down=pad.buttons.map(b=>b.pressed),old=menuPad.buttons,hit=i=>down[i]&&!old[i];menuPad.buttons=down;
+ if(g&&!g.paused&&!g.done)return;
+ padHeld=down.slice();
+ const x=pad.axes[0]||0,y=pad.axes[1]||0;
+ const dir=down[12]||y<-.55?'0,-1':down[13]||y>.55?'0,1':down[14]||x<-.55?'-1,0':down[15]||x>.55?'1,0':null;
+ if(dir&&(dir!==menuPad.dir||now>=menuPad.wait)){menuPad.wait=now+(dir===menuPad.dir?130:380);padMove(...dir.split(',').map(Number))}
+ menuPad.dir=dir;
+ if(hit(0))padChoose();
+ else if(hit(1))goBack();
+ else if(hit(9)&&g?.paused)pauseGame();
+}
+window.addEventListener('gamepadconnected',()=>{if(!menuPad.timer)menuPad.timer=setInterval(menuPoll,50)});
 // One step back for the Android button. False means: leave the app.
 function goBack(){
  if(g){if(g.done&&!g.gallery)endGame();else pauseGame();return true}
