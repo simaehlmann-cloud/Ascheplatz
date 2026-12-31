@@ -667,6 +667,13 @@ assert(await mp.evaluate(()=>{
  return Arena3D.ready&&g.street.bank[0]===3&&g.score[0]===0;
 }),'mobile battle stores nutmeg bonus');
 await mp.screenshot({path:path.join(__dirname,'duel-battle.png')});
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA; q.game.time=2.3;q.render();
+ const el=document.querySelector('#countdown'),r=el.getBoundingClientRect();
+ return el.textContent==='3'&&r.width>=30&&r.left>document.querySelector('.hud .score').getBoundingClientRect().right&&
+  r.right<document.querySelector('#cameraView').getBoundingClientRect().left&&getComputedStyle(el).pointerEvents==='none';
+}),'visible final countdown leaves both the score and camera clear');
+await mp.screenshot({path:path.join(__dirname,'mobile-countdown.png')});
 await mp.evaluate(()=>AscheplatzQA.endGame());
 await mp.tap('#districtOpen');await mp.waitForSelector('#townView canvas');
 const map35=await mp.locator('#townView').boundingBox();

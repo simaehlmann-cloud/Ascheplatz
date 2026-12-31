@@ -1,7 +1,11 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.35.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.35.1 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.35.1 · Torlinie, Spielerwechsel und Schlussphase
+
+Auch beim Dribbeln in Halle und Käfig zählen Tore und Eigentore. Der Ball muss zwischen den Pfosten und unter der Latte die Linie überqueren. Außerhalb des Tores bleibt die Bande geschlossen. Beim automatischen Wechsel im 3+1 bleibt ein gesteuerter Lauf bei ähnlich guten Abständen erhalten. Eine deutlich bessere Position, eine unmittelbare Chance zur Balleroberung oder ein ausgefallener Verteidiger erlauben den Wechsel. Die letzten fünf Spielsekunden erscheinen als große Ziffern an der Uhr. Bei Spielunterbrechungen bleibt die Zeit stehen.
 
 ## Version 0.35.0 · King of the Kiez
 
@@ -27,7 +31,7 @@ Die Offline-Browserversion ist frei testbar. In der nativen Testversion gilt die
 
 Die Arbeitspakete 0.21 bis 0.27 sind in dieser Version gebündelt. Die Nummern beschreiben die Schwerpunkte, es gibt keine sieben separaten Veröffentlichungen.
 
-**Abpfiff und Tore.** Die letzten fünf Sekunden sind farblich hervorgehoben. Die Uhr bleibt bei 0:00 stehen, während ein begonnener Schuss, ein bereits angesetzter Luftabschluss oder ein laufender Schuss nach einem seitlichen Abpraller ausgespielt wird. Bloßes Laden oder normale Pässe verlängern das Spiel nicht. Ein bereits abgewehrter Ball führt zu keinem neuen Angriff. Das Netz reagiert auf die Wucht des Treffers. Vor der Wiederholung bleibt die Spielkamera 0,72 Sekunden auf dem Tor. Bei einem letzten Treffer erscheint das Ergebnis ohne weiteren Anstoß.
+**Abpfiff und Tore.** Die letzten fünf Sekunden zählen gut sichtbar herunter. Die Uhr bleibt bei 0:00 stehen, während ein begonnener Schuss, ein bereits angesetzter Luftabschluss oder ein laufender Schuss nach einem seitlichen Abpraller ausgespielt wird. Bloßes Laden oder normale Pässe verlängern das Spiel nicht. Ein bereits abgewehrter Ball führt zu keinem neuen Angriff. Das Netz reagiert auf die Wucht des Treffers. Vor der Wiederholung bleibt die Spielkamera 0,72 Sekunden auf dem Tor. Bei einem letzten Treffer erscheint das Ergebnis ohne weiteren Anstoß.
 
 | Paket | Im Spiel |
 | --- | --- |
@@ -67,7 +71,7 @@ Die Arbeitspakete 0.21 bis 0.27 sind in dieser Version gebündelt. Die Nummern b
 
 - Auf Rasen und Asche können Ballführende die Seiten- und Torlinien überdribbeln. Der letzte Kontakt entscheidet über den Einwurf, Abstoß oder die Ecke. In der Halle und im Käfig bleibt die Bande aktiv.
 - Beim Einwurf sind die beiden Mitspieler direkt über „Kurz“ und „Flanke“ anwählbar. Der Einwerfer dreht sich zum Ziel. Ein gehaltener Stick steuert den Empfänger erst nach der Annahme. Der Ball bleibt im Flug abfangbar.
-- Im 3+1 lässt sich der Spielerwechsel unter „Spieleinstellungen“ und in der Pause ändern. „Unterstützt“ ist die bisherige Hilfe bei großen Abständen. „Automatisch“ wählt in der Defensive und bei freien Bällen den nächsten einsatzfähigen Feldspieler. Manuelles Umschalten hat kurz Vorrang. „Manuell“ schaltet die defensive Hilfe ab. Bei eigenem Ballbesitz bleibt in allen drei Modi der Ballführende bzw. Passempfänger aktiv.
+- Im 3+1 lässt sich der Spielerwechsel unter „Spieleinstellungen“ und in der Pause ändern. „Unterstützt“ ist die bisherige Hilfe bei großen Abständen. „Automatisch“ wählt in der Defensive und bei freien Bällen einen deutlich näheren, einsatzfähigen Feldspieler. Manuelles Umschalten hat kurz Vorrang. „Manuell“ schaltet die defensive Hilfe ab. Bei eigenem Ballbesitz bleibt in allen drei Modi der Ballführende bzw. Passempfänger aktiv.
 
 ## Anlauf und Ballkontakt in 0.17.0
 

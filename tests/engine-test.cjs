@@ -894,6 +894,43 @@ for(const format of ['team','duel']){
   q.endGame();
  }
 }
+// Carry the ball, without a shot, over both goal lines in every arena.
+// Move the other players away so neither a keeper nor an AI steal affects the test.
+for(const field of ['grass','ash','cage','hall'])for(const mode of ['team','classic','keepers'])for(const side of [-1,1]){
+ const team=side>0?0:1,edgeKey=side>0?'r':'l';
+ q.startGame({...base,format:mode==='team'?'team':'duel',duelMode:mode==='team'?'classic':mode,field});
+ const g=q.game,b=g.ball,p=g.players[0],edge=g.bounds[edgeKey];
+ g.restart=0;g.chase=false;
+ for(const other of g.players.slice(1))Object.assign(other,{x:500,y:g.bounds.t+50+other.id*20,stun:2});
+ Object.assign(p,{x:edge-side*65,y:309,dx:side,dy:0});
+ Object.assign(b,{x:p.x+side*20,y:p.y});
+ code(side>0?'keys.d=true':'keys.a=true');
+ for(let i=0;i<53&&!g.cinematic&&!g.out;i++)ticks11(1);
+ check(g.score[team]===1&&g.score[1-team]===0&&b.owner===null&&b.last===0&&g.cinematic?.live&&side*(b.x-edge)>=0,
+  'carry through goal '+field+' '+mode+' '+side);
+ ticks11(16);check(g.score[team]===1&&g.cinematic.live&&side*(b.x-edge)>10,'one goal and live net motion');
+ q.endGame();
+}
+for(const field of ['hall','cage'])for(const side of [-1,1])for(const post of [false,true]){
+ q.startGame({...base,format:'duel',field});const g=q.game,b=g.ball,p=g.players[0],edge=side>0?g.bounds.r:g.bounds.l;
+ g.restart=0;
+ Object.assign(p,{x:edge-side*13,y:post?343:180,dx:side,dy:0,vx:side*155,vy:0});
+ Object.assign(b,{x:edge-side*.5,y:p.y});
+ code('ballStep(1/60)');
+ check(!g.out&&!g.cinematic&&side*(b.x-edge)<0&&(post?b.owner===null&&b.vx*side<0:b.owner===0),
+  'dribble respects post and back board '+field+' '+side+' '+post);
+ q.endGame();
+}
+for(const format of ['duel','team']){
+ q.startGame({...base,format});const g=q.game,c=node('countdown');
+ g.restart=0;g.time=5.1;q.render();check(c.hidden,'countdown starts at five');
+ for(let i=5;i>=1;i--){
+  g.time=i-.25;q.render();check(!c.hidden&&c.textContent===String(i)&&node('time').textContent==='0:0'+i,'last seconds '+i);
+ }
+ q.pauseGame();ticks11(80);q.render();check(g.time===.75&&c.textContent==='1','pause freezes last second');q.pauseGame();
+ g.time=.001;ticks11(1);q.render();check(g.done&&c.hidden&&node('time').textContent==='0:00','countdown ends with play');
+ q.endGame();
+}
 // Drive the ball over either line using actual player movement, not a free ball.
 for(const field of ['grass','ash','cage','hall'])for(const format of ['team','duel'])for(const side of [-1,1]){
  q.startGame({...base,format,field});const g=q.game,b=g.ball,p=g.players[0];
@@ -951,7 +988,21 @@ for(const side of [-1,1])for(const high of [false,true])for(const dir of ['w','s
  g.ball.owner=null;set(g.ball,608);code('helpDefend()');check(g.active===2,'loose ball');
  third.stun=.5;code('helpDefend()');check(g.active===1,'skip stunned player and goalkeeper');
  third.stun=0;set(g.ball,546);code('helpDefend()');check(g.active===1,'no flicker at close distances');
- g.elapsed+=.13;code('helpDefend()');check(g.active===2,'consistent small advantage wins');
+ for(let i=0;i<120;i++){
+  g.elapsed+=1/60;set(g.ball,i%24<12?552:532);code('helpDefend()');
+  check(g.active===1,'no ping-pong between nearly level defenders');
+ }
+ code('keys.d=true');
+ set(g.ball,565);
+ for(let i=0;i<54;i++){g.elapsed+=1/60;code('helpDefend()')}
+ check(g.active===1,'keep a directed run through a modest advantage');
+ code('keys.d=false;helpDefend()');
+ g.elapsed+=.11;code('helpDefend()');check(g.active===1,'no switch on brief lead');
+ g.elapsed+=.12;code('helpDefend()');check(g.active===2,'switch on sustained clear lead');
+ set(g.ball,504);
+ for(let i=0;i<60;i++){g.elapsed+=1/60;code('helpDefend()')}
+ check(g.active===2,'no immediate reversal after switch');
+ set(g.ball,546);
  q.passAction();check(g.active===1,'manual override');code('helpDefend()');check(g.active===1,'override holds');
  g.elapsed+=1;set(g.ball,599);code('helpDefend()');check(g.active===2,'return to nearest');
  q.give(first);set(g.ball,320);code('sendPass(g.players[0],g.players[2]);helpDefend()');
@@ -1091,6 +1142,7 @@ for(const team of [0,1])for(const format of ['duel','team']){
  Object.assign(g.ball,{x:edge-dir*94,y:309,z:0,vz:0,vx:dir*590,vy:0,owner:null,last:team*10,delivery:{kind:'shot',team,banks:0}});
  ticks11(3);q.render();
  check(g.time===0&&!g.done&&g.lastPlay&&g.score[team]===0,'flight survives zero '+team+format);
+ q.render();check(node('countdown').hidden,'countdown clears during last shot');
  for(let i=0;i<30&&!g.cinematic;i++)ticks11(1);
  const c=g.cinematic;
  check(c?.live&&g.score[team]===1,'live goal counted');
