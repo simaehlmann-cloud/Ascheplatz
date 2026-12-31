@@ -695,7 +695,9 @@ await mp.locator('#townRows button').first().tap();
 assert(await mp.evaluate(()=>{const q=AscheplatzQA,g=q.game;if(g.cfg.story!==0||g.cfg.rival!==0)return false;q.placeTeams();g.paused=false;g.score=[2,0];q.finish(true);return q.state.street.story===1}),'a won chapter counts');
 await mp.tap('#skipGoal');await mp.tap('#resume');
 await mp.waitForSelector('#storyBox:not([hidden])');
-for(let i=0;i<4;i++)await mp.tap('#storyNext');
+await mp.tap('#storyNext');
+// On a slow machine a line may finish by itself, so the number of taps varies.
+await mp.evaluate(()=>{const box=document.getElementById('storyBox');for(let i=0;i<4&&!box.hidden;i++)document.getElementById('storyNext').click()});
 await mp.waitForSelector('#storyBox',{state:'hidden'});
 assert(await mp.evaluate(()=>AscheplatzQA.state.street.told===1));
 await mp.tap('#townView',{position:{x:map35.width*.3,y:map35.height*.59}});
