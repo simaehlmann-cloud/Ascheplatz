@@ -1209,6 +1209,11 @@ function airborne(a,act,u,p){
     // The second glove follows on top of the ball.
     const top=!vertical&&l.side!==-sign,blend=top?.86*follow:follow;
     glove.set(X(p.x)+(p.team?-1:1)*.16,.36+aimZ*scale+(top?.24:0),Z(aimY)+(vertical?l.side*.15:0));
+    if(top){
+     // It can't pass through the oversized head, so it reaches in front of the chin.
+     const aim=spine.worldToLocal(glove).set(-l.side*.02,.68,.40);
+     layHand(l,aim,handPole.set(-l.side*.2,-.5,1),handFace.set(aim.x-l.side*.2,aim.y-.1,aim.z),blend);continue;
+    }
     spine.worldToLocal(glove);glove.sub(l.arm.position);
     const reach=glove.length(),bend=Math.acos(clamp(reach/.524,.20,1));
     aimQuat.setFromUnitVectors(armDown,glove.normalize()).multiply(bendQuat.setFromAxisAngle(axisX,bend));

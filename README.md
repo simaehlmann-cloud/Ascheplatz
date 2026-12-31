@@ -7,7 +7,7 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 
 Schusskraft, Flugbahnen, Reichweite der Torhüter und KI sind unverändert.
 
-- **Torhüter.** Sie stehen aufrecht, solange der Ball weit weg ist, und gehen mit offenen Handschuhen tief, wenn er näher kommt. Gerade Schüsse fangen sie mit beiden Händen und tragen den Ball vor dem Körper. Beim Hechten folgt die zweite Hand zum Ball.
+- **Torhüter.** Sie stehen aufrecht, solange der Ball weit weg ist, und gehen mit offenen Handschuhen tief, wenn er näher kommt. Gerade Schüsse fangen sie mit beiden Händen und tragen den Ball vor dem Körper. Beim Hechten greift eine Hand zum Ball, die zweite schützt vor dem Körper statt in die Luft zu zeigen.
 - **Paraden.** Lenkt der Torwart einen Schuss ins Aus, zeigt die Kamera ihn kurz. Es gilt dieselbe Grenze wie bei vergebenen Chancen: höchstens alle zwölf Sekunden, die Spieluhr steht.
 - **Körpersprache.** Freie Mitspieler heben den Arm und fordern den Ball. Nach Chancen, Paraden und Gegentoren reagiert jeder etwas später und anders: Applaus, Hand über die Stirn, Hände in den Hüften.
 - **Kamera.** Im 3+1 ist sie im Querformat näher dran und steht leicht seitlich. Sie weitet sich, wenn ein Mitspieler sonst aus dem Bild liefe. Bei Paraden rückt sie jetzt auch im 1+1 näher heran.
