@@ -1644,5 +1644,37 @@ for(const move of ['header','volley','plunge','bicycle']){
  q.step(1/60);check(g.pushed,'announced once');g.score=[1,1];check(code('urge(1)')===0,'level game');q.endGame();
  check(supers===18,'super shots');
 }
+// 0.70. Pitches that take part, walk-in, player of the match, clips, rematch.
+{
+ const start=(extra={})=>{q.startGame({...base,field:'ash',club:'0',...extra});const g=q.game;g.restart=0;return g};
+ let g=start();check(g.spots.length===6&&g.spots.every(o=>o.kind==='hole'),'worn holes on dry clay');
+ for(const o of g.spots)check(g.spots.some(p=>Math.abs(p.x+o.x-1000)<1e-6&&Math.abs(p.y+o.y-618)<1e-6),'both sides alike');q.endGame();
+ for(const [field,weather,n] of [['hall','rain',0],['grass','clear',0],['cage','clear',0],['grass','rain',6],['cage','rain',6]]){g=start({field,weather});check(g.spots.length===n,'spots '+field+weather);q.endGame()}
+ const roll=(cfg,near)=>{const g=start(cfg),o=g.spots[0];for(const u of g.players){u.x=100;u.y=100+20*u.id%200;u.stun=9}
+  Object.assign(g.ball,{owner:null,x:o.x-90,y:near?o.y:o.y+120,vx:430,vy:0,z:0,vz:0,lock:9,delivery:null,last:0});let top=0;for(let i=0;i<34;i++){code('ballStep(1/60)');top=Math.max(top,g.ball.z)}const r=[g.ball.x-o.x,top,!!g.splash];q.endGame();return r};
+ const wet=roll({field:'grass',weather:'rain'},true),free=roll({field:'grass',weather:'rain'},false);
+ check(wet[0]<free[0]-25&&wet[2]&&!free[2],'a puddle holds the ball back');
+ const hop=roll({},true),flat=roll({},false);check(hop[1]>4&&hop[1]<18&&flat[1]===0,'a hole makes it hop, still playable');
+ g=start({field:'grass',weather:'rain'});{const o=g.spots[0];check(code(`crossesWater({x:${o.x-100},y:${o.y}},{x:${o.x+100},y:${o.y}})`)&&!code(`crossesWater({x:${o.x-100},y:${o.y+90}},{x:${o.x+100},y:${o.y+90}})`),'the computer sees the water')}q.endGame();
+
+ g=start();{const [a,b]=g.players;for(const u of g.players)if(u.team)u.stun=9;q.give(a);a.x=500;b.x=700;b.y=a.y;code('sendPass(g.players[0],g.players[1])');b.x=g.ball.x+150;q.give(b);
+  g.ball.delivery={kind:'shot',from:b.id,team:0,banks:0};g.ball.last=b.id;g.ball.owner=null;q.scoreGoal(0);
+  check(b.tally?.goals===1&&a.tally?.assists===1,'goal and assist counted');g.players[4].tally={goals:9};
+  g.cinematic=null;q.finish(false);check(g.best===b,'best player comes from the winners');
+  check(node('bestPlayer').textContent.includes('1 Tor')&&!node('again').hidden&&!node('overlay').hidden,'shown with a rematch');
+  node('again').onclick();check(q.game&&!q.game.done&&q.game.club.name==='Westend 09','rematch against the same team');q.endGame();check(node('again').hidden,'only after the whistle')}
+ g=start();for(let i=0;i<90;i++)q.step(1/60);{const k=g.players.find(u=>u.team&&u.gk);g.replayFrames=Array.from({length:60},()=>code('replayFrame()'));g.clipAt=g.elapsed;g.clipBy=k;code('keepSave()');check(g.saves.length===1&&g.saves[0].team===0,'a save is kept');q.finish(false);
+  code('watchReel()');check(g.gallery?.reel.length===1&&g.cinematic.save,'highlights play');node('skipGoal').onclick();check(!g.gallery&&!node('overlay').hidden,'and end')}q.endGame();
+
+ // With the 3D view the teams walk in and the winners celebrate.
+ const old=sandbox.window.Arena3D;sandbox.window.Arena3D=new Proxy({ready:true},{get:(o,k)=>k==='ready'?true:()=>null});
+ realStart({...base,field:'ash',club:'2'});g=q.game;{const home=g.players.map(p=>[p.homeX,g.cinematic.walk.find(w=>w.p===p)?.x??p.x]);check(g.cinematic.walk.length===6&&g.players[0].y<200,'walk-in starts at the touchline');
+  let clap=0;const time=g.time;for(let i=0;i<215;i++){q.step(1/60);clap=Math.max(clap,g.players[4].clap||0)}
+  check(!g.cinematic&&clap>.9&&g.time===time&&g.players.every((p,i)=>Math.abs(p.x-home[i][1])<.01),'they clap and stand where the match expects them');
+  g.score=[2,0];q.finish(false);check(g.cinematic?.type==='final'&&node('overlay').hidden&&g.cinematic.team===0,'winners celebrate');
+  const stars=q.state.stars;node('skipGoal').onclick();check(!g.cinematic&&!node('overlay').hidden&&stars===q.state.stars,'skipping changes nothing')}q.endGame();
+ realStart({...base,field:'ash',club:'2'});for(let i=0;i<30;i++)q.step(1/60);check(code('skipIntro()'),'a tap skips the walk-in');q.step(1/60);check(!q.game.cinematic&&!q.game.players[0].clap,'straight to kick-off');q.game.score=[1,1];q.finish(false);check(!q.game.cinematic,'a draw has no ceremony');q.endGame();
+ sandbox.window.Arena3D=old;
+}
 function clampTo(v){return Math.max(-1,Math.min(1,v))}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

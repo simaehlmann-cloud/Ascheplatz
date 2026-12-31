@@ -720,3 +720,7 @@ body{padding:var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset
 @media (prefers-reduced-motion:reduce){.awaycolor.hot{animation:none}}
 #clubNote{display:block;margin:6px 0 12px}
 @media (orientation:landscape) and (max-height:500px){#cinematic.rival-intro{padding-left:max(5%,112px)}}
+#bestPlayer{color:#ffd23f;font-weight:900;font-style:italic}
+#again[hidden],#bestPlayer[hidden]{display:none}
+.match.staged .controls,.match.staged .gameinfo,.match.staged #toast{opacity:0;pointer-events:none}
+@media (orientation:landscape) and (max-height:500px){.arena #skipGoal{top:56px}.match.staged #cinematic.rival-intro{padding-left:5%}}

@@ -20,8 +20,8 @@ await page.screenshot({path:path.join(__dirname,'menu.png'),fullPage:true});
 assert(await page.locator('#fields').isHidden());
 await page.click('#quickPlay');assert(await page.locator('#start').isHidden());
 await page.click('[data-format=team]');await page.click('#start');await ready(page);assert.equal(await page.locator('#match').isVisible(),true);assert.equal(await page.evaluate(()=>AscheplatzQA.game.players.length),8);const before=await page.evaluate(()=>AscheplatzQA.game.players[0].x);await page.keyboard.down('w');try{await page.waitForFunction(x=>AscheplatzQA.game.players[0].x>x+20,before,{timeout:15000,polling:100})}finally{await page.keyboard.up('w')}await page.keyboard.press('Space');await page.waitForTimeout(150);await page.screenshot({path:path.join(__dirname,'match.png')});await page.click('#pause');const paused=await page.evaluate(()=>AscheplatzQA.game.time);await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>AscheplatzQA.game.time),paused);await page.click('#resume');await page.waitForFunction(t=>AscheplatzQA.game.time<t,paused);await page.click('#pause');await page.click('#exit');
-let results=await page.evaluate(()=>{const q=AscheplatzQA,base={format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'};let result=[];for(const format of ['team','duel'])for(const field of ['grass','hall','cage','ash']){q.startGame({...base,format,field});const g=q.game;g.cinematic=null;g.restart=0;let start=g.players.length;for(let i=0;i<600;i++)q.step(1/60);result.push({format,field,start,time:g.time,finite:g.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),ball:Number.isFinite(g.ball.x)&&Number.isFinite(g.ball.y)});q.endGame()}return result});assert.equal(results.length,8);for(const r of results){assert(r.finite&&r.ball);assert.equal(r.start,r.format==='team'?8:2);assert(r.time<86)}console.log('8 mode/pitch engine combinations',results);
-const checks=await page.evaluate(()=>{const q=AscheplatzQA,c={format:'duel',field:'ash',difficulty:0,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'};q.startGame({...c,drill:'slalom'});let g=q.game;g.cinematic=null;g.restart=0;let p=g.players[0];q.slide(p);let injury=p.stun;for(let i=0;i<60;i++)q.step(1/60);let recovery=p.stun;q.endGame();q.startGame({...c,field:'cage'});g=q.game;g.cinematic=null;g.restart=0;Object.assign(g.ball,{x:500,y:g.bounds.t+3,vx:0,vy:-600,owner:null,last:null,lock:0});q.step(1/60);let bounce=g.ball.vy;q.endGame();q.startGame({...c,field:'grass'});g=q.game;g.cinematic=null;g.restart=0;Object.assign(g.ball,{x:g.bounds.r-6,y:309,vx:600,vy:0,owner:null,last:0,lock:0});q.step(1/60);let goal=g.score[0];q.endGame();q.startGame({...c,field:'grass',drill:'penalty'});const old=q.state.player.trained[1];q.scoreGoal(0);q.scoreGoal(0);q.scoreGoal(0);let training=q.state.player.trained[1]-old;let finished=q.game.done;q.endGame();return {injury,recovery,bounce,goal,training,finished}});assert(checks.injury>2&&checks.recovery<checks.injury&&checks.recovery>0);assert(checks.bounce>0);assert.equal(checks.goal,1);assert.equal(checks.training,1);assert(checks.finished);console.log('physics & training',checks);
+let results=await page.evaluate(()=>{const q=AscheplatzQA,base={format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'};let result=[];for(const format of ['team','duel'])for(const field of ['grass','hall','cage','ash']){q.startGame({...base,format,field});const g=q.game;AscheplatzQA.placeTeams();g.restart=0;let start=g.players.length;for(let i=0;i<600;i++)q.step(1/60);result.push({format,field,start,time:g.time,finite:g.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),ball:Number.isFinite(g.ball.x)&&Number.isFinite(g.ball.y)});q.endGame()}return result});assert.equal(results.length,8);for(const r of results){assert(r.finite&&r.ball);assert.equal(r.start,r.format==='team'?8:2);assert(r.time<86)}console.log('8 mode/pitch engine combinations',results);
+const checks=await page.evaluate(()=>{const q=AscheplatzQA,c={format:'duel',field:'ash',difficulty:0,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'};q.startGame({...c,drill:'slalom'});let g=q.game;AscheplatzQA.placeTeams();g.restart=0;let p=g.players[0];q.slide(p);let injury=p.stun;for(let i=0;i<60;i++)q.step(1/60);let recovery=p.stun;q.endGame();q.startGame({...c,field:'cage'});g=q.game;AscheplatzQA.placeTeams();g.restart=0;Object.assign(g.ball,{x:500,y:g.bounds.t+3,vx:0,vy:-600,owner:null,last:null,lock:0});q.step(1/60);let bounce=g.ball.vy;q.endGame();q.startGame({...c,field:'grass'});g=q.game;AscheplatzQA.placeTeams();g.restart=0;Object.assign(g.ball,{x:g.bounds.r-6,y:309,vx:600,vy:0,owner:null,last:0,lock:0});q.step(1/60);let goal=g.score[0];q.endGame();q.startGame({...c,field:'grass',drill:'penalty'});const old=q.state.player.trained[1];q.scoreGoal(0);q.scoreGoal(0);q.scoreGoal(0);let training=q.state.player.trained[1]-old;let finished=q.game.done;q.endGame();return {injury,recovery,bounce,goal,training,finished}});assert(checks.injury>2&&checks.recovery<checks.injury&&checks.recovery>0);assert(checks.bounce>0);assert.equal(checks.goal,1);assert.equal(checks.training,1);assert(checks.finished);console.log('physics & training',checks);
 await page.click('[data-page=training]');assert.equal(await page.locator('[data-drill]').count(),7);await page.click('[data-drill=tackle]');assert.equal(await page.locator('#pass').textContent(),'REMPELN');assert.equal(await page.locator('#shoot').textContent(),'GRÄTSCHE');await page.evaluate(()=>{const g=AscheplatzQA.game;g.players[0].x=g.players[1].x-46;g.players[0].y=g.players[1].y});await page.keyboard.press('Space');assert.equal(await page.evaluate(()=>AscheplatzQA.game.drillCount),1);await page.click('#pause');await page.click('#exit');
 await page.click('[data-page=training]');assert.equal(await page.locator('#trainingTarget option').count(),4);await page.selectOption('#trainingTarget','0');await page.click('[data-drill=penalty]');assert.equal(await page.evaluate(()=>AscheplatzQA.game.cfg.trainingTarget),'0');await page.evaluate(()=>{const q=AscheplatzQA;q.game.time=44;q.scoreGoal(0);q.scoreGoal(0);q.scoreGoal(0)});await page.click('#resume');assert.equal(await page.evaluate(()=>AscheplatzQA.state.rosterTrained[0][1]),1);assert(await page.locator('[data-drill=penalty]').textContent().then(x=>x.includes('Gold')));await page.screenshot({path:path.join(__dirname,'training-records.png')});await page.selectOption('#trainingTarget','own');await page.click('[data-page=team]');assert.equal(await page.locator('#alloc input').count(),5);assert(await page.locator('#avatar3d.ready canvas').isVisible(),'real 3D player editor');assert.equal(await page.locator('#hairCut option').count(),8);
 await page.selectOption('#hairCut','locken');
@@ -38,7 +38,7 @@ await page.click('#preferences > summary');await page.click('#musicToggle');asse
 await page.click('#musicToggle');
 // A lost graphics context must lead back to 3D within the running match.
 await page.evaluate(()=>{
- AscheplatzQA.startGame({format:'duel',field:'ash',difficulty:1,seconds:90,control:'pro'});AscheplatzQA.game.cinematic=null;
+ AscheplatzQA.startGame({format:'duel',field:'ash',difficulty:1,seconds:90,control:'pro'});AscheplatzQA.placeTeams();
  const gl=document.querySelector('#webgl canvas').getContext('webgl2');gl.getExtension('WEBGL_lose_context').loseContext();
 });
 await page.waitForFunction(()=>!Arena3D.ready);
@@ -49,7 +49,7 @@ await page.selectOption('#quality','film');
 assert(await page.evaluate(()=>{
  const q=AscheplatzQA;
  q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
- const g=q.game;g.cinematic=null;g.restart=0;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;
  Object.assign(g.ball,{owner:null,x:g.bounds.r-333,y:g.bounds.t+1,vx:0,vy:-190,last:10});
  for(let i=0;i<115;i++){q.step(1/60);if(i%8===0)q.render()}q.render()
  g.paused=true;
@@ -62,7 +62,7 @@ await page.screenshot({path:path.join(__dirname,'throw-in.png')});
 await page.evaluate(()=>AscheplatzQA.endGame());
 assert(await page.evaluate(()=>{
  const q=AscheplatzQA;q.startGame({format:'duel',field:'cage',difficulty:1,seconds:90,control:'pro'});
- const g=q.game;g.cinematic=null;g.restart=0;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;
  const [p,r]=g.players;r.x=g.bounds.r-28;r.stun=8;p.y=g.bounds.b-115;
  q.passAction();
  for(let i=0;i<60&&!g.boardFlash;i++)q.step(1/60);
@@ -75,7 +75,7 @@ if(!await page.locator('#quality').isVisible())await page.click('#preferences > 
 await page.selectOption('#quality','fast');
 // Real WebGL rendering and visual evidence in the CI artifacts.
 for(const [field,format] of [['grass','team'],['ash','team'],['hall','team'],['cage','team'],['cage','duel']]){
- const actual=await page.evaluate(({field,format})=>{const q=AscheplatzQA;q.startGame({format,field,difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;g.cinematic=null;g.restart=0;g.paused=true;q.render();return {ready:window.Arena3D.ready,canvas:!!document.querySelector('#webgl canvas')}},{field,format});assert(actual.ready&&actual.canvas,'real WebGL scene '+field+'/'+format);await page.screenshot({path:path.join(__dirname,'arena-'+field+'-'+format+'.png')});
+ const actual=await page.evaluate(({field,format})=>{const q=AscheplatzQA;q.startGame({format,field,difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;AscheplatzQA.placeTeams();g.restart=0;g.paused=true;q.render();return {ready:window.Arena3D.ready,canvas:!!document.querySelector('#webgl canvas')}},{field,format});assert(actual.ready&&actual.canvas,'real WebGL scene '+field+'/'+format);await page.screenshot({path:path.join(__dirname,'arena-'+field+'-'+format+'.png')});
  if(field==='ash'){
   assert(await page.evaluate(()=>{
    const q=AscheplatzQA,g=q.game;g.paused=false;g.cfg.control='simple';q.render();
@@ -99,7 +99,7 @@ for(const [field,format] of [['grass','team'],['ash','team'],['hall','team'],['c
 // Exercise keyboard combinations and the HUD before the next animation frame.
 assert(await page.evaluate(()=>{
  const q=AscheplatzQA;q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
- const g=q.game;g.cinematic=null;g.restart=0;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;
  const key=(key,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key}));
  key('Shift',true);key('w',true);key('x',true);key('x',false);
  q.render();
@@ -111,7 +111,7 @@ await page.screenshot({path:path.join(__dirname,'give-and-go.png')});
 await page.evaluate(()=>AscheplatzQA.endGame());
 await page.evaluate(()=>{
  const q=AscheplatzQA;q.startGame({format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
- const g=q.game;g.cinematic=null;g.restart=0;g.players[0].x=g.bounds.r-340;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;g.players[0].x=g.bounds.r-340;
  // Isolate a clear shot from the random tackle check. Verify loss separately below.
  for(const defender of g.players)if(defender.team===1&&!defender.gk)defender.x=590;
  Object.assign(g.ball,{x:g.players[0].x+21,y:319});
@@ -133,7 +133,7 @@ for(const [button,move] of [['c','volley'],['x','bicycle'],['Shift','plunge']]){
 await page.evaluate(()=>{
  const q=AscheplatzQA;
  q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'simple',tactic:'balanced',formation:'triangle'});
- const g=q.game;g.cinematic=null;g.restart=0;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;
  const [p,r,s]=g.players;Object.assign(p,{x:g.bounds.r-288,y:115});Object.assign(r,{x:g.bounds.r-462,y:310});Object.assign(s,{x:g.bounds.r-249,y:373});
  for(const u of g.players)if(u.team===1&&!u.gk){u.x=g.bounds.l+55;u.y=300}
  window.dispatchEvent(new KeyboardEvent('keydown',{key:'x'}));
@@ -158,7 +158,7 @@ await page.screenshot({path:path.join(__dirname,move+'-contact.png')});await pag
 }
 assert(await page.evaluate(()=>{
  const q=AscheplatzQA;q.startGame({format:'team',field:'cage',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
- const g=q.game;g.cinematic=null;g.restart=0;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;
  const keeper=g.players.find(u=>u.gk&&u.team===1),p=g.players[0];
  for(const u of g.players)if(!u.gk)u.y=120;
  Object.assign(p,{x:keeper.x-262,y:309});
@@ -172,7 +172,7 @@ await page.screenshot({path:path.join(__dirname,'dive.png')});await page.evaluat
 for(const [loft,side,type] of [[206,0,'rise'],[0,-49,'low'],[197,49,'fly']]){
  assert(await page.evaluate(({loft,side,type})=>{
   const q=AscheplatzQA;q.startGame({format:'team',field:'cage',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
-  const g=q.game;g.cinematic=null;g.restart=0;
+  const g=q.game;AscheplatzQA.placeTeams();g.restart=0;
   const keeper=g.players.find(u=>u.gk&&u.team===1),p=g.players[0];
   for(const u of g.players)if(!u.gk)u.y=120;
   Object.assign(p,{x:keeper.x-262,y:309});q.give(p);q.release(p,262,side,618,false,'shot',loft);
@@ -185,7 +185,7 @@ for(const [loft,side,type] of [[206,0,'rise'],[0,-49,'low'],[197,49,'fly']]){
 }
 assert(await page.evaluate(()=>{
  const q=AscheplatzQA;q.startGame({format:'duel',field:'ash',difficulty:1,seconds:90,control:'pro'});
- const g=q.game;g.cinematic=null;g.restart=0;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;
  const [p,o]=g.players;q.give(o);Object.assign(o,{x:p.x+132,y:p.y+18,protect:0});
  p.vx=205;q.slide(p);
  for(let i=0;i<14;i++){q.step(1/60);if(i%3===0)q.render()}
@@ -196,7 +196,7 @@ await page.screenshot({path:path.join(__dirname,'running-slide.png')});await pag
 
 await page.evaluate(()=>{
  const q=AscheplatzQA;q.startGame({format:'duel',field:'cage',difficulty:1,seconds:90,control:'simple',tactic:'balanced',formation:'triangle'});
- const g=q.game;g.cinematic=null;g.restart=0;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;
  for(let i=0;i<570&&!g.duel.wind;i++)q.step(1/60);
  for(let i=0;i<12;i++){q.step(1/60);q.render()}
  g.paused=true;q.render();
@@ -207,7 +207,7 @@ await page.screenshot({path:path.join(__dirname,'duel-block.png')});await page.e
 // Let the actual opening finish and verify that time and the computer wait.
 assert(await page.evaluate(()=>{
  const q=AscheplatzQA;q.startGame({format:'duel',field:'cage',difficulty:1,seconds:90,control:'simple',tactic:'balanced',formation:'triangle'});
- const g=q.game,foe=g.players[1].x;
+ const g=q.game,foe=g.cinematic.walk.find(w=>w.p===g.players[1]).x;
  for(let i=0;i<360;i++)q.step(1/60);
  q.render();
  return g.awaitKick&&g.time===90&&g.players[1].x===foe&&g.ball.owner===0&&window.Arena3D.ready;
@@ -220,7 +220,7 @@ await page.evaluate(()=>AscheplatzQA.endGame());
 assert(await page.evaluate(()=>{
  const q=AscheplatzQA;
  q.startGame({format:'duel',field:'cage',difficulty:1,seconds:90,control:'pro'});
- const g=q.game;g.cinematic=null;g.restart=0;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;
  window.dispatchEvent(new KeyboardEvent('keydown',{key:'w'}));
  for(let i=0;i<125&&!g.duel.rush;i++)q.step(1/60);
  for(let i=0;i<13;i++){q.step(1/60);if(i%4===0)q.render()}
@@ -242,7 +242,7 @@ await page.evaluate(()=>AscheplatzQA.endGame());
 assert(await page.evaluate(()=>{
  const q=AscheplatzQA;
  q.startGame({format:'duel',field:'cage',difficulty:1,seconds:90,control:'simple'});
- const g=q.game;g.cinematic=null;g.restart=0;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;
  Object.assign(g.players[1],{x:g.players[0].x+59,y:g.players[0].y});
  for(let i=0;i<49;i++){
   if(i===0||i===13)document.getElementById('trick').click();
@@ -270,7 +270,7 @@ assert(await page.evaluate(()=>{
 await page.screenshot({path:path.join(__dirname,'chain-contact.png')});
 await page.evaluate(()=>AscheplatzQA.endGame());
 // Real WebGL: capture a powered kick, the replay with historical poses, and celebration.
-await page.evaluate(()=>{const q=AscheplatzQA;q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;g.cinematic=null;g.restart=0;const p=g.players[0];q.release(p,1,0,700,true,'shot',95);g.powerFlash=.7;for(let i=0;i<8;i++)q.step(1/60);g.paused=true;q.render()});assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'power-shot.png')});
+await page.evaluate(()=>{const q=AscheplatzQA;q.startGame({format:'team',field:'ash',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});const g=q.game;AscheplatzQA.placeTeams();g.restart=0;const p=g.players[0];q.release(p,1,0,700,true,'shot',95);g.powerFlash=.7;for(let i=0;i<8;i++)q.step(1/60);g.paused=true;q.render()});assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'power-shot.png')});
 await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.paused=false;g.restart=0;for(let i=0;i<12;i++)q.step(1/60);if(!g.cinematic)q.scoreGoal(0);while(g.cinematic.live)q.step(1/60);g.cinematic.t=.45;g.paused=true;q.render()});assert(await page.locator('#cinematic.replay-only').isVisible());assert(await page.evaluate(()=>AscheplatzQA.game.cinematic.replay.some(f=>f.players?.length===8)));await page.screenshot({path:path.join(__dirname,'goal-replay.png')});
 await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.cinematic.t=(g.cinematic.replayTime||.95)+.21;q.render()});assert(await page.locator('#cinematic.goal-celebration').isVisible());assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'goal-cinematic.png')});await page.evaluate(()=>AscheplatzQA.endGame());
 const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});const mp=await mobile.newPage();mp.on('console',shaderErrors);mp.on('pageerror',e=>errors.push(String(e)));await mp.goto(process.env.ASCHE_URL||'http://127.0.0.1:8765/');await mp.screenshot({path:path.join(__dirname,'mobile.png')});assert(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -345,7 +345,7 @@ assert(!(await mp.locator('#radar').isVisible()));await mp.screenshot({path:path
 assert(await mp.evaluate(()=>{
  const q=AscheplatzQA;
  q.startGame({format:'duel',field:'cage',control:'pro',difficulty:1,seconds:90});
- const g=q.game;g.restart=0;g.cinematic=null;
+ const g=q.game;g.restart=0;AscheplatzQA.placeTeams();
  function touch(id,type,pointerId,up){
   const el=document.getElementById(id),r=el.getBoundingClientRect();
   el.dispatchEvent(new PointerEvent(type,{pointerId,pointerType:'touch',clientX:r.left+r.width/2,clientY:r.top+r.height*(up?.13:.5)}));
@@ -363,7 +363,7 @@ await mp.setViewportSize({width:360,height:800});
 assert(await mp.evaluate(()=>{
  const q=AscheplatzQA;
  q.startGame({format:'team',field:'cage',control:'pro',difficulty:1,seconds:90,tactic:'balanced',formation:'triangle'});
- const g=q.game;g.cinematic=null;g.restart=0;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;
  const me=g.players[0],def=g.players.find(u=>u.team===1);
  Object.assign(def,{x:me.x+59,y:me.y});
  const stick=document.getElementById('skills'),r=stick.getBoundingClientRect();
@@ -399,7 +399,7 @@ for(const gesture of ['roulette','juggle']){
  assert(await mp.evaluate(gesture=>{
   const q=AscheplatzQA;
   q.startGame({format:'duel',field:'ash',control:'pro',difficulty:1,seconds:90});
-  const g=q.game;g.cinematic=null;g.restart=0;g.chase=true;
+  const g=q.game;AscheplatzQA.placeTeams();g.restart=0;g.chase=true;
   const [me,opp]=g.players;opp.x=me.x+(gesture==='juggle'?285:64);opp.stun=gesture==='juggle'?6:0;
   const stick=document.getElementById('skills'),r=stick.getBoundingClientRect();
   const touch=(type,a)=>stick.dispatchEvent(new PointerEvent(type,{pointerId:45,pointerType:'touch',
@@ -432,7 +432,7 @@ for(const gesture of ['roulette','juggle']){
 assert(await mp.evaluate(()=>{
  const q=AscheplatzQA;
  q.startGame({format:'team',field:'grass',control:'pro',difficulty:1,seconds:90,tactic:'balanced',formation:'triangle'});
- const g=q.game;g.cinematic=null;g.restart=0;g.chase=true;
+ const g=q.game;AscheplatzQA.placeTeams();g.restart=0;g.chase=true;
  const p=g.players[0],x=p.x;
  for(const u of g.players.slice(1))Object.assign(u,{x:190,y:90,stun:7});
  function press(id,type,n,x=.5,y=.5){
@@ -465,7 +465,7 @@ await mp.screenshot({path:path.join(__dirname,'free-aim.png')});
 assert(await mp.evaluate(()=>{
  const q=AscheplatzQA;q.endGame();
  q.startGame({format:'team',field:'grass',control:'pro',difficulty:1,seconds:90,switching:'auto'});
- const g=q.game;g.cinematic=null;g.awaitKick=false;g.restart=0;g.chase=true;
+ const g=q.game;AscheplatzQA.placeTeams();g.awaitKick=false;g.restart=0;g.chase=true;
  Object.assign(g.ball,{x:g.bounds.r-81,y:g.bounds.b-1,vx:0,vy:194,owner:null,last:10});
  for(let i=0;i<115;i++){q.step(1/60);if(i%10===0)q.render()}
  g.paused=true;q.render();
@@ -492,7 +492,7 @@ for(const corner of [false,true]){
  assert(await mp.evaluate(corner=>{
   const q=AscheplatzQA;q.endGame();
   q.startGame({format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
-  const g=q.game;g.cinematic=null;g.awaitKick=false;g.restart=0;g.chase=true;
+  const g=q.game;AscheplatzQA.placeTeams();g.awaitKick=false;g.restart=0;g.chase=true;
   const dir=corner?1:-1;
   Object.assign(g.ball,{x:corner?g.bounds.r-4:g.bounds.l+4,y:136,z:4,vx:dir*660,vy:0,owner:null,last:corner?13:10});
   q.step(1/60);
@@ -536,7 +536,7 @@ assert(await mp.evaluate(()=>{
 assert(await mp.evaluate(()=>{
  const q=AscheplatzQA;q.endGame();
  q.startGame({format:'team',field:'grass',difficulty:1,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});
- const g=q.game;g.cinematic=null;g.awaitKick=false;g.restart=0;g.chase=true;
+ const g=q.game;AscheplatzQA.placeTeams();g.awaitKick=false;g.restart=0;g.chase=true;
  q.render();q.shotAction();for(let i=0;i<4;i++){q.step(1/60);q.render()}g.paused=true;q.render();
  return !!g.strike&&g.ball.owner===0;
 }),'draw back before a kick');
@@ -607,7 +607,7 @@ assert(await mp.evaluate(()=>{
  const q=AscheplatzQA;
  q.startGame({format:'duel',field:'cage',control:'pro',seconds:90,difficulty:1});
  const g=q.game,el=document.getElementById('shoot');
- g.cinematic=null;g.restart=0;g.power=100;
+ AscheplatzQA.placeTeams();g.restart=0;g.power=100;
  const touch=y=>({pointerId:357,pointerType:'touch',clientX:223,clientY:y,cancelable:true});
  el.dispatchEvent(new PointerEvent('pointerdown',touch(710)));
  el.dispatchEvent(new PointerEvent('pointermove',touch(640)));
@@ -622,7 +622,7 @@ for(const weather of ['night','rain']){
  assert(await mp.evaluate(weather=>{
   const q=AscheplatzQA;
   q.startGame({format:'duel',field:'cage',weather,signature:'fire',control:'pro',seconds:90,difficulty:1});
-  const g=q.game;g.cinematic=null;g.restart=0;g.chase=true;
+  const g=q.game;AscheplatzQA.placeTeams();g.restart=0;g.chase=true;
   const [p,r]=g.players;r.x=p.x+62;r.y=p.y;
   q.trickAction(weather==='rain'?'around':'heel',1);
   for(let i=0;i<26;i++){q.step(1/60);if(i%4===0)q.render()}
@@ -635,7 +635,7 @@ for(const weather of ['night','rain']){
 assert(await mp.evaluate(()=>{
  const q=AscheplatzQA;
  q.startGame({format:'duel',field:'ash',control:'pro',seconds:90,difficulty:1});
- const g=q.game;g.cinematic=null;g.awaitKick=false;g.restart=0;
+ const g=q.game;AscheplatzQA.placeTeams();g.awaitKick=false;g.restart=0;
  const [p,r]=g.players;Object.assign(p,{x:g.bounds.r-126,y:309});Object.assign(r,{x:300,y:121,stun:6});
  for(let i=0;i<20;i++)q.step(1/60);
  q.shotAction(310);g.time=.001;
@@ -650,7 +650,7 @@ assert(await mp.evaluate(()=>{
  for(let i=0;i<300&&!g.done;i++)q.step(1/60);
  q.render();return g.done&&g.score[0]===1&&g.goals.length===1;
 }));
-await mp.tap('[data-clip="0"]');await mp.selectOption('#filmView','net');
+await mp.tap('#skipGoal');await mp.tap('[data-clip="0"]');await mp.selectOption('#filmView','net');
 await mp.evaluate(()=>{
  const seek=document.getElementById('filmSeek');seek.value='858';seek.dispatchEvent(new Event('input'));
 });
@@ -706,9 +706,12 @@ for(let i=0;i<3;i++){
  },i));
  if(i===2)await mp.screenshot({path:path.join(__dirname,'boss.png')});
  await mp.evaluate(()=>{
-  const q=AscheplatzQA,g=q.game;g.cinematic=null;g.paused=false;
+  const q=AscheplatzQA,g=q.game;AscheplatzQA.placeTeams();g.paused=false;
   g.score=[2,1];q.finish(true);
  });
+ assert(await mp.evaluate(()=>AscheplatzQA.game.cinematic?.type==='final'&&AscheplatzQA.game.cinematic.cup===!!AscheplatzQA.game.podium?.win),'the winners celebrate');
+ if(i===2)await mp.screenshot({path:path.join(__dirname,'ceremony.png')});
+ await mp.tap('#skipGoal');
  if(i===2){
   assert(await mp.locator('#award35').isVisible());
   await mp.screenshot({path:path.join(__dirname,'cup-award.png')});
