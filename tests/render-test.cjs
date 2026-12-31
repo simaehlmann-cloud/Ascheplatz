@@ -84,7 +84,7 @@ let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,
   assert(Math.abs(project(500,309,3.2).y-project(500,309,0).y)*h/2>32,'larger mobile players');
  }
  m.cinematic={type:'goal',team:0,scorer:0,t:1.2};assert(a.draw(m));
- assert(visible(project(500,309,3.6))&&visible(project(500,309,0)),'scorer fits in frame');
+ assert(visible(project(500,309,3.6*.62))&&visible(project(500,309,0)),'scorer fits in frame at close-up size');
  const poses=new Set();
  for(const i of [0,1,2]){
   p.i=i;assert(a.draw(m));const arm=scene.getObjectByName('player-0').getObjectByName('arm-1');

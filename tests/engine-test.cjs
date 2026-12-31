@@ -1561,4 +1561,25 @@ for(const move of ['header','volley','plunge','bicycle']){
  }
  check(looks===1&&proud===1,'parried shot shows the keeper');
 }
+// 0.51.1. Sprinting round the defender in a plain curve is no free goal.
+{
+ const scored=[0,0,0];
+ for(const difficulty of [0,1,2])for(let i=0;i<40;i++){
+  q.startGame({...base,format:'duel',field:'ash',difficulty});const g=q.game;g.restart=0;q.step(1/60);
+  const [a,o]=g.players,side=i%2?1:-1;let shot=false;
+  a.x=440+(i%8)*10;a.y=309+(i%5-2)*32;o.x=a.x+90+(i%7)*20;o.y=309+(i%3-1)*50;q.give(a);
+  for(let n=0;n<540&&!g.score[0]&&!g.score[1]&&!g.out&&g.ball.owner!==10;n++){
+   if(g.ball.owner===0){
+    const y=a.x<o.x+25?side*.75:clampTo((309-a.y)/Math.max(40,1000-a.x)*1.2);
+    code('pad.x=1;pad.y='+y+';sprint=true');
+    const gap=g.bounds.r-a.x,m=Math.hypot(gap,309-a.y);
+    if(!shot&&gap<150&&Math.abs(a.y-309)<90&&a.actionT<=0){q.release(a,gap/m,(309-a.y)/m,560,false,'shot',5);shot=true}
+   }
+   q.step(1/60);
+  }
+  if(g.score[0])scored[difficulty]++;q.endGame();
+ }
+ check(scored[0]>=12&&scored[1]<=32&&scored[2]<=26,'the defender closes the way to goal '+scored);
+}
+function clampTo(v){return Math.max(-1,Math.min(1,v))}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')
