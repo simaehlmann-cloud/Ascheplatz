@@ -4,7 +4,7 @@
 
 | Auswahl | Ergebnis |
 | --- | --- |
-| `simulator` | Unsignierter Build für den iOS-Simulator. Läuft auch bei einem Push auf main. Erfordert keine Apple-Schlüssel. |
+| `simulator` | Unsignierter Build für den iOS-Simulator. Läuft auch bei einem Push auf main und in Pull Requests. Erfordert keine Apple-Schlüssel. |
 | `ipa` | Zusätzlich eine signierte App-Store-Datei als GitHub-Artefakt für sieben Tage. Kein Apple-Upload. |
 | `testflight` | Die signierte App wird zusätzlich bei Apple validiert und nach App Store Connect hochgeladen. Die Veröffentlichung im Store erfolgt separat. |
 

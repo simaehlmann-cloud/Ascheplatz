@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<plugin id="ascheplatz-haptics" version="1.0.0" xmlns="http://apache.org/cordova/ns/plugins/1.0" xmlns:android="http://schemas.android.com/apk/res/android">
+    <name>Ascheplatz Haptics</name>
+    <description>Short haptic feedback. Needs no permission and follows the system setting.</description>
+    <js-module src="www/haptics.js" name="haptics">
+        <clobbers target="window.AscheHaptics"/>
+    </js-module>
+    <platform name="ios">
+        <config-file target="config.xml" parent="/*">
+            <feature name="AscheHaptics"><param name="ios-package" value="AscheHaptics"/></feature>
+        </config-file>
+        <source-file src="src/ios/AscheHaptics.m"/>
+    </platform>
+    <platform name="android">
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="AscheHaptics"><param name="android-package" value="de.ascheplatz.haptics.AscheHaptics"/></feature>
+        </config-file>
+        <source-file src="src/android/AscheHaptics.java" target-dir="src/de/ascheplatz/haptics"/>
+    </platform>
+</plugin>

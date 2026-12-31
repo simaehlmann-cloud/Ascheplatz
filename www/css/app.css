@@ -682,3 +682,20 @@ background:linear-gradient(111deg,#ffac41 0 6%,#071426 6% 8%,transparent 8% 91%,
 @media(min-width:901px) and (min-height:641px){
  .controls .actions button,.controls .actions button.strong{min-width:84px;padding-inline:3px}
 }
+
+/* Notch, Dynamic Island and rounded corners. Menus stay clear of all insets.
+   In landscape the thumbs sit in the lower corners, away from the island, so
+   the pads only need part of the side inset and the pitch keeps its width. */
+:root{
+ --inset-top:env(safe-area-inset-top,0px);--inset-right:env(safe-area-inset-right,0px);
+ --inset-bottom:env(safe-area-inset-bottom,0px);--inset-left:env(safe-area-inset-left,0px);
+ --pad-left:max(0px,calc(var(--inset-left) - 30px));--pad-right:max(0px,calc(var(--inset-right) - 30px));
+}
+body{padding:var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset-left)}
+.overlay{padding:var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset-left)}
+@media(orientation:landscape) and (max-height:500px){
+ .match{padding-bottom:4px}
+ .match .hud{max-width:calc(100% - 2*var(--pad-left) - 2*var(--pad-right))}
+ .controls{padding:0 calc(10px + var(--pad-right)) max(12px,calc(var(--inset-bottom) - 4px)) calc(10px + var(--pad-left))}
+ .match .arena{width:min(calc(100vw - 219px - var(--pad-left) - var(--pad-right)),calc((100dvh - 74px)*2.18))}
+}

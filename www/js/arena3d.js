@@ -613,16 +613,35 @@ function radiance(id){
  t.mapping=T.EquirectangularReflectionMapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;
  return t;
 }
-let cinema=null,quality='auto',slow=false;
+let cinema=null,quality='auto',level=0,meter=null;
 try{quality=localStorage.getItem('ascheplatz-quality')||'auto'}catch{}
 function setQuality(q){
- quality=q;slow=false;try{localStorage.setItem('ascheplatz-quality',q)}catch{}
+ quality=q;level=0;meter=null;try{localStorage.setItem('ascheplatz-quality',q)}catch{}
 }
 function canHDR(){return renderer.capabilities.isWebGL2&&renderer.extensions.has('EXT_color_buffer_float')}
 function useCinema(){
- if(!canHDR()||quality==='fast'||slow)return false;
+ if(!canHDR()||quality==='fast'||level>0)return false;
  return quality==='film'||(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches&&
-  (window.navigator?.hardwareConcurrency||2)>=6);
+  // Safari hides the real core count, so iPhones start high and get measured.
+  ((window.navigator?.hardwareConcurrency||2)>=6||window.cordova?.platformId==='ios'));
+}
+// Measure every renderer, not only the cinema path. Two slow windows of 1.5 s
+// lower one level. If even the lowest level gains nothing, the display itself
+// is capped (iOS low power mode) and the better picture comes back.
+function watchRate(now){
+ if(quality!=='auto')return;
+ const m=meter||(meter={last:now,sum:0,n:0,bad:0,skip:45,first:0,done:false});
+ const delta=now-m.last;m.last=now;
+ if(m.done||delta<=0||delta>500)return;
+ if(m.skip>0){m.skip--;return}
+ m.sum+=Math.min(delta,60);m.n++;
+ if(m.sum<1500)return;
+ const mean=m.sum/m.n;m.sum=m.n=0;
+ if(mean<=20.5){m.bad=0;return}
+ if(++m.bad<2)return;
+ m.bad=0;m.first=m.first||mean;m.skip=20;
+ if(level<2)level++;
+ else{m.done=true;if(mean>m.first*.9)level=0}
 }
 function makeCinema(){
  const size=renderer.getDrawingBufferSize(new T.Vector2()),w=size.x,h=size.y;
@@ -683,14 +702,13 @@ function makeCinema(){
   #include <encodings_fragment>
  }`,true);
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),resolve);quad.frustumCulled=false;
- let index=0,stamp=0,late=0;
+ let index=0,stamp=0;
  const offsets=[[.125,-.375],[-.125,.375],[.375,.125],[-.375,-.125]];
  return {
   dispose(){for(const item of [hdr,past,next,quad.geometry,resolve,finish])item.dispose()},
   draw(cut){
    const now=performance.now(),delta=now-stamp;stamp=now;
    cut=cut||!index||delta>200;
-   if(quality==='auto'&&delta<500){late=clamp(late+(delta>39?1:-1),0,30);if(late===30)slow=true}
    const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
    const jitter=offsets[index++%4],proj=camera.projectionMatrix;
    const tone=renderer.toneMapping;
@@ -712,10 +730,11 @@ function makeCinema(){
  };
 }
 function present(cut,resized){
+ watchRate(performance.now());
  if(cinema&&(resized||!useCinema())){cinema.dispose();cinema=null}
  if(useCinema()){
   try{cinema=cinema||makeCinema();cinema.draw(cut);return}
-  catch(e){cinema?.dispose();cinema=null;slow=true;console.warn('Direct rendering',e.message)}
+  catch(e){cinema?.dispose();cinema=null;level=Math.max(level,1);console.warn('Direct rendering',e.message)}
  }
  renderer.render(scene,camera);
 }
@@ -946,7 +965,30 @@ terrace(g.cfg.field,g.bounds,g.players[0]?.look?.shirt);
 perimeter(g.cfg.field,g.bounds);
 if(g.cfg.field==='ash'&&!g.cfg.drill&&g.home)homeCourt(scene,g.home,X(g.bounds.r),Z(g.bounds.b));
 }if(g.cones){for(const c of g.cones){const item=new T.Group();item.position.set(X(c.x),0,Z(c.y));scene.add(item);window.Street3D.prop('requisiten/Huetchen',item,0,0,0,2.4);const halo=mesh(new T.RingGeometry(1.05,1.12,28),new T.MeshBasicMaterial({color:0xe9ff75,side:T.DoubleSide,transparent:true,opacity:.8}),0,.05,0,item);halo.rotation.x=-PI/2;cones.push({item,halo})}}if(g.cfg.drill==='tackle'){tackleRing=mesh(new T.RingGeometry(.95,1.0,40),new T.MeshBasicMaterial({color:0xd9fc72,side:T.DoubleSide,transparent:true,opacity:.55}),0,.05,0);tackleRing.rotation.x=-PI/2;}ball=matchBall();ball.name='match-ball';shadow=mesh(new T.PlaneGeometry(1.22,1.22),new T.MeshBasicMaterial({map:softDisc(),color:0x101715,transparent:true,opacity:.38,depthWrite:false}),0,.04,0);shadow.rotation.x=-PI/2;halo=mesh(new T.SphereGeometry(.48,16,12),new T.MeshBasicMaterial({color:0xf8ff75,transparent:true,opacity:.18,depthWrite:false,blending:T.AdditiveBlending}),0,.35,0);makeEffects();updateAir=atmosphere(g);worldKey=g.cfg.field+'|'+g.cfg.format+'|'+(g.cfg.drill||'')}
-function begin(g){if(!T)return false;container=document.getElementById('webgl');if(!container)return false;try{if(!renderer){renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.88;container.appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;container.classList.remove('ready')});renderer.domElement.addEventListener('webglcontextrestored',()=>{renderer.dispose();renderer.domElement.remove();renderer=null;ready=false})}setup(g);ready=true;container.classList.add('ready');return true}catch(e){console.warn('3D fallback:',e.message);ready=false;container.classList.remove('ready');return false}}
+// The system may take the GPU away, typically while the app is in the
+// background. Build a new renderer and return to the running match.
+let current=null,revival=0,revivals=0;
+function dropRenderer(){
+ disposeWorld();ready=false;
+ renderer.dispose();renderer.domElement.remove();renderer=null;
+}
+function guardContext(gpu){
+ gpu.domElement.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();if(renderer!==gpu)return;
+  ready=false;container.classList.remove('ready');
+  clearTimeout(revival);revival=setTimeout(revive,1500);
+ });
+ gpu.domElement.addEventListener('webglcontextrestored',()=>{if(renderer===gpu)revive()});
+}
+function revive(){
+ clearTimeout(revival);
+ if(ready||!current||revivals>5)return;
+ if(document.hidden){revival=setTimeout(revive,1000);return}
+ revivals++;const g=current;
+ if(renderer)dropRenderer();
+ if(begin(g))draw(g);
+}
+function begin(g){if(!T)return false;current=g;container=document.getElementById('webgl');if(!container)return false;try{if(renderer?.getContext().isContextLost())dropRenderer();if(!renderer){renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.88;container.appendChild(renderer.domElement);guardContext(renderer)}setup(g);ready=true;container.classList.add('ready');return true}catch(e){console.warn('3D fallback:',e.message);ready=false;container.classList.remove('ready');return false}}
 // Choreography is time-based. Keyframes are expressed in local joint angles, so
 // every body type follows the same action without changing its gameplay hitbox.
 const lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
@@ -1695,7 +1737,7 @@ function draw(g){
  try{
   const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return false;const size=renderer.getSize(viewport45);const resized=size.x!==w||size.y!==h;
   // Each match gets a new camera, even if the canvas keeps its old size.
-  if(resized||lastDraw===null||camera.userData.slow!==slow){camera.userData.slow=slow;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,quality==='fast'||slow?1.12:1.75,Math.sqrt((quality==='fast'||slow?920000:useCinema()?1850000:2500000)/(w*h))));
+  if(resized||lastDraw===null||camera.userData.level!==level){camera.userData.level=level;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,level>1?.9:quality==='fast'||level?1.12:1.75,Math.sqrt((level>1?560000:quality==='fast'||level?920000:useCinema()?1850000:2500000)/(w*h))));
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   const firstDraw=lastDraw===null;const dt=firstDraw?1/60:clamp(g.elapsed-lastDraw,0,.1);lastDraw=g.elapsed;
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -1833,7 +1875,7 @@ function draw(g){
     }
    }
    if(!cine&&!reduced&&clay&&(p.slide>0||p.action==='tumble'&&actionT>.35||p.brake>.09)){
-    const amount=quality==='fast'||slow?4:11;
+    const amount=quality==='fast'||level?4:11;
     for(let i=0;i<amount;i++){
      const k=(i/amount+g.elapsed*1.93)%1,side=Math.sin(i*16.1)*(.18+k);
      const z=Z(p.y)-p.dy*k*2-p.dx*side;
@@ -2338,7 +2380,7 @@ function draw(g){
   camera.fov=wantFov;camera.updateProjectionMatrix();present(cut,resized);return true;
  }catch(e){console.warn('Render fallback:',e.message);ready=false;container.classList.remove('ready');return false}
 }
-function end(){if(container)container.classList.remove('ready');ready=false;disposeWorld()}
+function end(){current=null;revivals=0;clearTimeout(revival);if(container)container.classList.remove('ready');ready=false;disposeWorld()}
 // Project onto the same pitch rectangle as the live camera.
 // The title card has its own small renderer. Match actors are re-used here
 // without ticking match physics, audio, the career or the tutorial clock.
@@ -2858,6 +2900,6 @@ function targetPoint(p){
  const v=new T.Vector3(X(p.x),3.7,Z(p.y)).project(camera);
  return v.z>=-1&&v.z<=1?{x:(1+v.x)*50,y:(1-v.y)*50}:null;
 }
-window.Arena3D={visitDistrict,districtTargets,districtCourse,districtWalk,menuStage,stopStage,begin,draw,pick,targetPoint,end,preview,turnPreview,closePreview,setQuality,get quality(){return quality},get cinema(){return !!cinema},get ready(){return ready}};
+window.Arena3D={visitDistrict,districtTargets,districtCourse,districtWalk,menuStage,stopStage,begin,draw,pick,targetPoint,end,preview,turnPreview,closePreview,setQuality,get quality(){return quality},get cinema(){return !!cinema},get level(){return level},get ready(){return ready}};
 })();
 

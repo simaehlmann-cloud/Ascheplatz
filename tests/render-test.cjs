@@ -5,12 +5,12 @@ class FakeRenderer {
  constructor(){this.domElement={addEventListener(){},remove(){}};this.capabilities={getMaxAnisotropy:()=>8};this.size=new T.Vector2()}
  setPixelRatio(){} getSize(v){return v.copy(this.size)} setSize(x,y){this.size.set(x,y)}
  render(s,c){scene=s;lastCamera=c;assert(s instanceof T.Scene);assert(c instanceof T.PerspectiveCamera||c instanceof T.OrthographicCamera);s.traverse(o=>assert(Number.isFinite(o.position.x)&&Number.isFinite(o.position.y)&&Number.isFinite(o.position.z)));rendered++}
- dispose(){}
+ dispose(){} getContext(){return {isContextLost:()=>false}}
 }
 T.WebGLRenderer=FakeRenderer;
 const paint=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 const container={clientWidth:960,clientHeight:590,appendChild(){},classList:{add(){},remove(){}}};
-const sandbox={atob,TextDecoder,window:{THREE:T,devicePixelRatio:1},document:{getElementById:()=>container,createElement:()=>({getContext:()=>paint})},console};
+const sandbox={atob,TextDecoder,window:{THREE:T,devicePixelRatio:1},document:{getElementById:()=>container,createElement:()=>({getContext:()=>paint})},console,performance:{now:()=>0},setTimeout:()=>0,clearTimeout(){}};
 vm.createContext(sandbox);for(const file of ['street-models','street-rig','arena3d'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../www/js/'+file+'.js'),'utf8'),sandbox,{filename:file+'.js'});
 const a=sandbox.window.Arena3D;
 for(const field of ['grass','ash','hall','cage'])for(const format of ['team','duel']){
@@ -393,5 +393,18 @@ for(const [weather,prop] of [['night','lamp-strip'],['rain','rain']]){
  }
  assert.equal(clears,1);let results=0;a.districtTargets((hits,n,done)=>{if(done)results=n});container.getBoundingClientRect=()=>({left:0,top:0,width:350,height:420});for(let i=0;i<5;i++){container.onpointerdown({clientX:157,clientY:141});for(let k=0;k<32;k++){now+=50;tick(now)}}assert.equal(results,5);a.stopStage();
 }
+// 0.48. The automatic quality follows measured frames on every renderer.
+{
+ let clock=0;sandbox.performance={now:()=>clock};
+ const g={cfg:{field:'grass',format:'duel'},players:[{id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,gk:false}],ball:{x:390,y:309,vx:0,vy:0,power:0},active:0,trail:[],particles:[],elapsed:1};
+ const play=(ms,seconds)=>{for(let t=0;t<seconds*1000;t+=ms){clock+=ms;assert(a.draw(g))}};
+ const fresh=()=>{a.setQuality('auto');assert(a.begin(g));clock+=9999};
+ fresh();play(16.7,12);assert.equal(a.level,0,'60 fps keeps the best picture');
+ fresh();play(33.3,6);assert.equal(a.level,1,'30 fps lowers one level');
+ play(16.7,9);assert.equal(a.level,1,'recovered rate stays');
+ fresh();for(let i=0;i<6;i++){play(16.7,1.9);play(120,.12)}assert.equal(a.level,0,'single hitches are ignored');
+ fresh();play(45,9.3);play(30,8);assert.equal(a.level,2,'slow devices reach the lowest level');
+ fresh();play(33.3,30);assert.equal(a.level,0,'a capped display gets the good picture back');
+ a.setQuality('film');clock+=9999;play(60,12);assert.equal(a.level,0,'a manual choice is respected');a.setQuality('auto');a.end();
+}
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
-

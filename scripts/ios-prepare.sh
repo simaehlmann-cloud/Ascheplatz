@@ -11,7 +11,7 @@ sdk=$(xcrun --sdk iphoneos --show-sdk-version)
 [[ "${sdk%%.*}" -ge 26 ]] || { echo '::error::iOS SDK 26 oder neuer erforderlich'; exit 1; }
 
 python3 scripts/ios.py prepare
-npm install --no-audit --no-fund
+npm ci --no-audit --no-fund
 node_modules/.bin/cordova platform add ios@8.1.1 --nosave
 node_modules/.bin/cordova prepare ios
 node_modules/.bin/cordova plugin ls

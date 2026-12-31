@@ -1,0 +1,7 @@
+{
+  "name": "ascheplatz-haptics",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Short haptic feedback for Ascheplatz.",
+  "cordova": {"id": "ascheplatz-haptics", "platforms": ["android", "ios"]}
+}

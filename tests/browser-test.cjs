@@ -36,6 +36,15 @@ await page.click('[data-page=full]');await page.click('#unlock');assert.equal(aw
 await page.waitForFunction(()=>window.SFX.loaded===4);
 await page.click('#preferences > summary');await page.click('#musicToggle');assert(await page.evaluate(()=>!SFX.music&&SFX.enabled));
 await page.click('#musicToggle');
+// A lost graphics context must lead back to 3D within the running match.
+await page.evaluate(()=>{
+ AscheplatzQA.startGame({format:'duel',field:'ash',difficulty:1,seconds:90,control:'pro'});AscheplatzQA.game.cinematic=null;
+ const gl=document.querySelector('#webgl canvas').getContext('webgl2');gl.getExtension('WEBGL_lose_context').loseContext();
+});
+await page.waitForFunction(()=>!Arena3D.ready);
+await page.waitForFunction(()=>Arena3D.ready&&AscheplatzQA.game&&document.querySelectorAll('#webgl canvas').length===1,null,{timeout:30000,polling:100});
+await page.evaluate(()=>AscheplatzQA.endGame());
+await page.click('#preferences > summary');
 await page.selectOption('#quality','film');
 assert(await page.evaluate(()=>{
  const q=AscheplatzQA;

@@ -28,7 +28,7 @@ jobs:
       - run: node tests/i18n-test.cjs
       - run: node tests/validate.cjs
       - run: python3 tests/ios-test.py
-      - run: npm install --ignore-scripts
+      - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: |
           node tests/serve.cjs &
@@ -56,7 +56,7 @@ jobs:
         with:
           packages: platform-tools
       - run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
-      - run: npm install
+      - run: npm ci
       - run: npx cordova platform add android@15.0.0
       - run: npx cordova build android --debug
       - uses: actions/upload-artifact@v4
@@ -86,7 +86,9 @@ jobs:
           grep -F "420 samples checked." "$RUNNER_TEMP/flight.log"
 
   ios-simulator:
-    if: github.repository == 'simaehlmann-cloud/Ascheplatz' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: >-
+      github.repository == 'simaehlmann-cloud/Ascheplatz' &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
     runs-on: macos-26
     timeout-minutes: 30
     steps:
