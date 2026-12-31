@@ -1,7 +1,18 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.19.1 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.20.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Street-Update 0.20.0
+
+- **Mein Kiez** öffnet den begehbaren 3D-Platz. Tippe auf den Boden oder auf eines der sechs Ziele. Über die Platzkarte wählst du den Untergrund für die nächste Partie. Unter Streetwear sind Original und Lagune sofort verfügbar, Sonnenfeuer ab einem Stern und Mitternacht ab drei Sternen. Jeder Sieg und jedes bestandene Training bringen einen Stern. „Schnelles Spiel“ führt weiterhin direkt zur Moduswahl.
+- **Schusskontrolle** im normalen Spiel. Mit dem linken Stick zielen und beim Laden die Schusstaste nach oben ziehen für einen Lupfer, nach unten für einen flachen Schuss oder zur Seite für Drall. Am Gamepad übernimmt das während des Ladens der rechte Stick. Zur Mitte zurückkehren für einen normalen Abschluss. Außerhalb der Spezialaktionen bleibt die Richtung frei.
+- **Spieleinstellungen** bieten sechs alternative Spezialschüsse. Feuerhammer ist flach und hart, Blitzschuss beschleunigt im Flug, Tornado dreht zur Seite, Meteor fällt steil, Erdbeben springt hoch und Phantom flattert. Für den gewählten Schuss die volle Energieleiste abwarten und POWER ohne Wischbewegung laden. Sprint beim Loslassen aktiviert die Alternative des Spielertyps.
+- **Vier neue Finten** am rechten Stick. Zwischen den Impulsen kurz zur Mitte zurückkehren. ↑ ↓ Sombrero, ↓ ↓ Hackenlupfer, → → Reverse Elastico, ↑ → Around the World. Im Training gibt es Einzelübungen und die Freestyle-Folge.
+- **Wandlauf** im 1vs1. Im Käfig oder in der Halle dicht an der seitlichen Bande Sprint halten und Pass antippen. Vor dir muss noch Platz zum Vorbeiziehen sein. Der Ball prallt in den Lauf zurück und kann abgefangen werden.
+- **Bewegung und Kamera**. Neue Übergänge, Stützfuß und Körperneigung, geänderte Trickposen und Ballbahnen. Die Kamera geht im Zweikampf näher heran und wechselt bei der Torwiederholung zum Pfosten. Bei reduzierter Bewegung entfällt der zusätzliche Schnitt.
+- **Atmosphäre draußen**. Wähle Flutlicht oder Regen. Auf nassem Untergrund springt der Ball niedriger und rollt länger. Der Torwart berücksichtigt die Flugbahn bei der Abwehr. Im 3+1 suchen Mitspieler freiere Passwege.
+- **Technikvergleich**. Unter [prototype](prototype/README.md) liegt eine getrennte Godot-4-Testszene mit derselben Referenzbahn. Die App verwendet weiterhin Three.js.
 
 ## Spieler, Training und Straßenfußball in 0.19.1
 

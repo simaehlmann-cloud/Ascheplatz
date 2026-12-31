@@ -262,6 +262,19 @@ await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.paused=false;g.restart=
 await page.evaluate(()=>{const q=AscheplatzQA,g=q.game;g.cinematic.t=1.16;q.render()});assert(await page.locator('#cinematic.goal-celebration').isVisible());assert(await page.evaluate(()=>window.Arena3D.ready));await page.screenshot({path:path.join(__dirname,'goal-cinematic.png')});await page.evaluate(()=>AscheplatzQA.endGame());
 const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});const mp=await mobile.newPage();mp.on('console',shaderErrors);mp.on('pageerror',e=>errors.push(String(e)));await mp.goto(process.env.ASCHE_URL||'http://127.0.0.1:8765/');await mp.screenshot({path:path.join(__dirname,'mobile.png')});assert(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 assert(await mp.locator('#formats').isHidden()&&await mp.locator('#fields').isHidden());
+await mp.tap('#districtOpen');
+await mp.waitForSelector('#townView canvas');
+await mp.tap('#townView',{position:{x:140,y:175}});
+await mp.screenshot({path:path.join(__dirname,'district.png')});
+await mp.tap('[data-stop=gear]');
+await mp.waitForSelector('#townRows button');
+await mp.locator('#townRows button').nth(1).tap();
+assert.equal(await mp.evaluate(()=>AscheplatzQA.state.player.style),'wave');
+await mp.tap('#townClose');await mp.tap('[data-stop=map]');
+await mp.waitForSelector('#townPanel:not([hidden])');
+await mp.locator('#townRows button').first().tap();
+await mp.tap('#modeBack');
+assert(await mp.locator('#streetStage.ready canvas').isVisible());
 await mp.tap('#quickPlay');
 await mp.screenshot({path:path.join(__dirname,'mobile-modes.png')});
 await mp.tap('[data-format=duel]');
@@ -569,5 +582,19 @@ assert(await mp.evaluate(()=>{
  for(let i=0;i<30;i++)q.step(1/60);
  g.paused=true;q.render();return g.shotCount===1&&g.ball.vx>0&&g.ball.vy>0;
 }),'tap the right side of the goal');
+for(const weather of ['night','rain']){
+ assert(await mp.evaluate(weather=>{
+  const q=AscheplatzQA;
+  q.startGame({format:'duel',field:'cage',weather,signature:'fire',control:'pro',seconds:90,difficulty:1});
+  const g=q.game;g.cinematic=null;g.restart=0;g.chase=true;
+  const [p,r]=g.players;r.x=p.x+62;r.y=p.y;
+  q.trickAction(weather==='rain'?'around':'heel',1);
+  for(let i=0;i<26;i++){q.step(1/60);if(i%4===0)q.render()}
+  g.paused=true;q.render();
+  return Arena3D.ready&&p.look.style==='wave'&&g.cfg.weather===weather;
+ },weather),'outdoor lighting, new trick and saved shirt');
+ await mp.screenshot({path:path.join(__dirname,weather+'-mobile.png')});
+ await mp.evaluate(()=>AscheplatzQA.endGame());
+}
 assert.equal(errors.length,0,errors.join('\n'));console.log('navigation, persistence, league promotion, demo purchase and mobile input OK; uncaught errors:',errors.length);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
 

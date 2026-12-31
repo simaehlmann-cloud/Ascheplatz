@@ -1,6 +1,41 @@
 (function(){
 'use strict';
-const entries=`Ascheplatz – Fußball auf dem Bolzplatz|Ascheplatz – Street Football
+const entries=`FAUSTABWEHR!|PUNCHED CLEAR!
+LUPFER|LOB
+FLACH|LOW
+EFFET|CURL
+Drall nach links|Left curl
+Drall nach rechts|Right curl
+Ohne Drall|No spin
+Beim Laden den Schussknopf nach oben für einen Lupfer, nach unten für einen flachen Schuss oder seitlich für Drall ziehen. Bei voller Leiste Sprint + POWER für den zweiten Spezialschuss. Direkt an der Bande startet Sprint + Pass den Wandlauf.|Drag shoot up for a lob, down for a low shot or sideways to curl. With a full meter, sprint + POWER triggers your alternate shot. Sprint + pass next to the boards starts a wall run.
+Mein Kiez|My block
+Anpfiff|Kick-off
+Umkleide|Locker room
+Platzkarte|Court map
+Tippe auf den Boden zum Laufen oder auf ein Ziel.|Tap the ground to walk or pick a destination.
+Über den Platz laufen|Walk around the court
+Ein Stern pro Sieg oder bestandenem Training.|Earn a star for each win or completed drill.
+Lagune|Lagoon
+Mitternacht|Midnight
+Sonnenfeuer|Solar flare
+Atmosphäre draußen|Outdoor conditions
+Platzstandard|Court default
+Flutlicht|Floodlights
+Regen|Rain
+Spezialschuss|Special shot
+Nach Spielertyp|Player default
+Feuerhammer|Fire hammer
+Blitzschuss|Lightning
+Erdbeben|Quake
+FEUERHAMMER|FIRE HAMMER
+BLITZSCHUSS|LIGHTNING
+ERDBEBEN|QUAKE
+Hackenlupfer|Heel flick
+HACKENLUPFER!|HEEL FLICK!
+WANDLAUF|WALL RUN
+WANDLAUF!|WALL RUN!
+ABPRALLER!|DEFLECTION!
+Ascheplatz – Fußball auf dem Bolzplatz|Ascheplatz – Street Football
 Fußball auf dem Bolzplatz|Street football
 GRATIS|FREE
 Spielen|Play

@@ -513,3 +513,29 @@ background:linear-gradient(111deg,#ffac41 0 6%,#071426 6% 8%,transparent 8% 91%,
 
 #match.spot-kick .keyhint{display:none}
 #match.spot-kick .controls .actions #shoot{grid-column:1/-1;grid-row:1;width:100%;min-height:62px}
+/* The district is optional and fits the same portrait screen as the match. */
+#play #districtOpen{margin:12px 3px 4px;display:flex;width:calc(100% - 6px);justify-content:space-between;align-items:center;gap:12px;padding:11px 20px;transform:skew(-4deg);font:italic 1000 clamp(16px,2.1vw,22px) system-ui;text-transform:uppercase;background:repeating-linear-gradient(130deg,#ffb141 0 7px,#ffbb4d 7px 10px);border:3px solid #071426;color:#102138;box-shadow:4px 4px #071426}
+#districtOpen b{font-size:.77em;background:#102138;padding:3px 11px;color:#72fce3}
+#district{margin:auto;max-width:530px;width:100%}
+#district .flowHead{margin:8px 0 13px}
+#neighbourhood{position:relative;isolation:isolate;width:min(100%,64dvh);min-width:min(100%,292px);margin:auto;aspect-ratio:5/6;background:#265754;border:3px solid #081832;outline:2px solid #ffedc8;box-shadow:7px 7px #071426;overflow:hidden}
+#townView,#townView canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#neighbourhood [data-stop]{--tag:#ffbe47;position:absolute;top:10%;left:5%;width:36%;min-height:38px;transform:skew(-6deg) rotate(-3deg);border:2px solid #091429;box-shadow:3px 4px #091429;border-radius:2px;background:var(--tag);color:#09192e;padding:5px 0;font:italic 1000 clamp(11px,3vw,16px)/1.1 system-ui;text-transform:uppercase}
+#neighbourhood [data-stop]::after{content:'';position:absolute;top:100%;left:43%;border:8px solid transparent;border-top:10px solid #091429}
+#neighbourhood [data-stop]:nth-of-type(even){left:59%;transform:skew(-6deg) rotate(3deg)}
+#neighbourhood [data-stop]:is([data-stop=play],[data-stop=map]){top:36%;--tag:#66ffe1}
+#neighbourhood [data-stop]:is([data-stop=team],[data-stop=gear]){top:71%;--tag:#ffeacd}
+#neighbourhood [data-stop]:active{scale:.95}
+#townPanel{position:absolute;inset:0;background:#071527ea;padding:6%;overflow:auto}
+#townPanel h3{margin:14px 0;color:#ffefcd;font:italic 1000 26px system-ui}
+#townRows button{width:100%;text-align:left;padding:9px 14px;margin-bottom:7px;border-radius:3px;background:#22435b;border:2px solid #061126;border-left:15px solid var(--swatch);color:#fff2d6}
+#townRows button:disabled{opacity:.68}
+.townTip,#townRows p{text-align:center;color:#ffedc8;font-weight:720;font-size:14px}
+#demoStick[data-move=reverse] i,#demoStick[data-move=heel] i{animation-name:flickPair}
+#demoStick[data-move=heel]{transform:rotate(180deg)}
+#demoStick[data-move=reverse]{transform:rotate(90deg)}
+#demoStick[data-move=sombrero] i{animation-name:flickPair;--first:105%}
+#demoStick[data-move=sombrero]{transform:rotate(180deg)}
+#demoStick[data-move=around] i{animation-name:upRight}
+@keyframes upRight{0%,30%,65%,100%{transform:none}16%{transform:translateY(-105%)}46%{transform:translateX(105%)}}
+@media(prefers-reduced-motion:reduce){#demoStick[data-move] i{animation:none}}

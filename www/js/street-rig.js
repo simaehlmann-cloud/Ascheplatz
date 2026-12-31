@@ -428,13 +428,20 @@ function thin(g, z, colors) {
 // The batched skin has no image texture: carry the original roughness
 // and metalness through its two UV components, including the low LOD.
 // Keep the shirt numbers on their own textured geometry.
-function comicKit(){
+function comicKit(cloth){
   const m=rimLight(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.71}), '#afcef7');
   const rim=m.onBeforeCompile;
   m.onBeforeCompile=(sh,r)=>{
     rim(sh,r);
-    sh.vertexShader='varying vec2 vKitFinish;\n'+sh.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nvKitFinish = uv;');
+    sh.uniforms.uStride=cloth;
+    sh.vertexShader='uniform vec2 uStride; varying vec2 vKitFinish;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+      `#include <begin_vertex>
+      vKitFinish = uv;
+      if(uv.x>1.5){
+       vKitFinish.x-=2.;
+       float hem=1.-smoothstep(.88,1.22,position.y);
+       transformed.z+=sign(position.z)*hem*(.006+.012*uStride.y)*sin(31.*position.x+2.*uStride.x);
+      }`);
     sh.fragmentShader='varying vec2 vKitFinish;\n'+sh.fragmentShader
       .replace('#include <roughnessmap_fragment>','float roughnessFactor = vKitFinish.x;')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor = vKitFinish.y;')
@@ -466,6 +473,10 @@ class StreetRig {
       shoe:{c:gk?'#182b4b':team?'#2a1743':'#132336',a:team?'#ffcb36':'#18dbd6'},
       hat:look.hat,neck:look.neck,ears:look.ears,age:look.type,
       width:look.body==='Kräftig'?1.38:look.body==='Schlank'?.80:1,keeper:gk,number:gk?1:i===0?10:4+i};
+    const fit={wave:['#008d9f','#59fbe6','#052b4e'],flare:['#ff5a26','#fff386','#462351'],midnight:['#5c39bb','#f19dff','#210f42']}[look.style];
+    if(Array.isArray(fit)&&!gk&&!team){
+      fig.shoe={c:fit[0],a:fit[1],shine:true};fig.shorts=fit[2];fig.accent=fit[0];
+    }
     HAARE.low=!preview;
     try{this.build(fig)}finally{HAARE.low=false}
     this.root=this.ch.root;this.bake(!preview&&i!==0);this.setFace('focus');
@@ -481,7 +492,7 @@ class StreetRig {
   build(F){
     const add=this.add.bind(this),mat=this.mat.bind(this),fem=F.gender==='f';
     const skinM = mat(F.skin), jerM = mat(F.jersey), hairM = mat(F.hairCol, { roughness: 0.75 }), shortsM = mat(F.shorts);
-    const torsoM=jerM;
+    const torsoM=mat(F.jersey,{roughness:.88});torsoM.userData.fabric=true;
     const shape=F.width-1,depth=1+shape*.83;
     const youth=F.age==='Kind'?1:F.age==='Jugendlich'?.42:0;
     const SH = F.shoe, bootM = mat(SH.c, { roughness: SH.shine ? 0.22 : 0.35, metalness: SH.shine ? 0.55 : 0 });
@@ -522,6 +533,18 @@ class StreetRig {
     const Lg = leg(1), Rg = leg(-1);
     J.spine = this.grp(J.hips, [0, 0.06, 0]);
     seg('seg_torso', J.spine, { jersey: torsoM, trim: trimM, skin: skinM }, false, fem ? [0.9] : null);
+    if(F.accent){
+     const patch=mat(F.accent);
+     for(const side of [-1,1]){
+      add(J.spine,new T.BoxGeometry(.061,.34,.047),patch,[side*.138,.222,.08],[0,0,-side*.1]).userData.noHull=true;
+      add(J.spine,new T.BoxGeometry(.126,.038,.051),patch,[side*.139,.394,.071],[0,0,side*.44]).userData.noHull=true;
+     }
+    }
+    const collar=add(J.spine,new T.TorusGeometry(.098,.014,6,22),trimM,[0,.462,0],[Math.PI/2,0,0],[1,.93,1]);
+    collar.userData.noHull=true;
+    for(const side of [-1,1]){
+     add(J.spine,new T.BoxGeometry(.029,.24,.033),stripeM,[side*.159,.16,.048],[0,0,-side*.09]).userData.noHull=true;
+    }
     const numTex=this.tex(192,192,(g,w,h)=>{
       const dark=luminance(F.jersey)>.45,ink=dark?'#12223e':'#fffae8';
       g.translate(96,94);g.transform(1,0,-.12,1,0,0);
@@ -545,7 +568,12 @@ class StreetRig {
         add(sh,new T.CylinderGeometry(.065,.064,.037,12),shortsM,[0,-.132,0]).userData.noHull=true;
         const el = this.grp(sh, [0, -0.27, 0]); seg('seg_farm', el, { skin: skinM }, side < 0);
 
-        if(F.keeper)add(el,new T.SphereGeometry(.069,10,8),trimM,[0,-.254,.01],null,[1,1.3,1]);
+        if(F.keeper){
+          add(el,new T.SphereGeometry(.074,12,8),trimM,[0,-.254,.01],null,[1,1.3,1]);
+          add(el,new T.CylinderGeometry(.065,.065,.044,12),shortsM,[0,-.201,.01]);
+          add(el,new T.SphereGeometry(.038,8,6),trimM,[-side*.061,-.249,.032],null,[1,1.42,1]);
+          for(const k of [-1,0,1])add(el,new T.BoxGeometry(.024,.068,.015),jerM,[k*.033,-.277,.077]).userData.noHull=true;
+        }
         return { sh, el };
     };
     const La = arm(1), Ra = arm(-1);
@@ -676,7 +704,7 @@ class StreetRig {
           v.fromBufferAttribute(A.position, i).applyMatrix4(mw).toArray(pos, d * 3);
           v.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize().toArray(nor, d * 3);
           col[d * 3] = p.col.r * (vc ? vc.getX(i) : 1); col[d * 3 + 1] = p.col.g * (vc ? vc.getY(i) : 1); col[d * 3 + 2] = p.col.b * (vc ? vc.getZ(i) : 1);
-          uv[d*2]=p.m.material.roughness??.71;
+          uv[d*2]=(p.m.material.roughness??.71)+(p.m.material.userData.fabric?2:0);
           uv[d*2+1]=p.m.material.metalness??0;
           si[d * 4] = p.bone; sw[d * 4] = 1;
         }
@@ -695,7 +723,8 @@ class StreetRig {
       s.frustumCulled=false;root.add(s);s.bind(skel,new T.Matrix4());
     };
     const solid=merge(parts.body),edges=merge(parts.hull);
-    put(compact?thin(solid,.018,true):solid,comicKit(),'street-kit');
+    this.cloth={value:new T.Vector2()};
+    put(compact?thin(solid,.018,true):solid,comicKit(this.cloth),'street-kit');
     put(thin(edges,compact?.026:.016,false),new T.MeshBasicMaterial({color:'#161425',side:T.BackSide}),'ink-outline');
     edges.dispose();
     // A reduced, skinned silhouette on the pitch follows each foot and arm.
@@ -747,6 +776,7 @@ function crowd(parent,field,shirt,provided){
 function prop(key,parent,x,y,z,scale=1,yaw=0){
  const [id,part]=key.split('/'),root=source(id);
  const copy=(part?root.getObjectByName(part):root).clone(true);
+ if(id.startsWith('baum_'))copy.userData.windTree=true;
  copy.position.set(x,y,z);copy.rotation.y=yaw;copy.scale.setScalar(scale);parent.add(copy);
  return copy;
 }

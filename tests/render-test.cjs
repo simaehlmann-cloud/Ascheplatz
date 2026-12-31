@@ -323,5 +323,15 @@ a.end();
  }
  a.end();
 }
+for(const [weather,prop] of [['night','lamp-strip'],['rain','rain']]){
+ const p={id:0,team:0,i:0,x:470,y:309,dx:1,dy:0,look:{style:'wave'},stats:[50,50,54,50,50],slide:0,skill:0,run:0,actionDuration:.65};
+ const m={chase:true,cfg:{weather,field:'cage',format:'duel'},bounds:{l:65,r:935,t:65,b:553},players:[p],active:0,ball:{x:490,y:309,z:0,power:0,owner:0},elapsed:1,trail:[],particles:[]};
+ assert(a.begin(m));
+ for(const act of ['sombrero','around','reverse','heel','wall']){
+  p.action=act;
+  for(const time of [.58,.38,.12,0]){p.actionT=time;m.elapsed+=.1;assert(a.draw(m))}
+ }
+ assert(scene.getObjectByName(prop),weather+' is visible');a.end();
+}
 console.log('Real Three.js scene graph: ' +rendered+' draws, 8 arena/format combinations, camera and training props; WebGL calls mocked.');
 

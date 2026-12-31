@@ -1009,4 +1009,63 @@ for(const intercepted of [true,false]){
  check(g.ball.x===x&&g.ball.y===309&&g.players[0].x>685&&g.ball.owner===0,'run up to stationary spot');
  ticks11(16);check(g.shotCount===1&&g.ball.vy<0,'spot kick follows pick');q.endGame();
 }
+// Special shot paths are deterministic even when wet. The preview uses
+// the same acceleration, curl and bounce as the real contact.
+for(const weather of ['clear','rain']){
+ const paths=new Set();
+ for(const signature of ['fire','flash','meteor','quake','tornado','phantom']){
+  q.startGame({...base,field:'cage',weather,signature});g=q.game;g.restart=0;g.power=100;
+  for(const p of g.players.slice(1)){p.x=g.bounds.l+55;p.y=120;p.stun=8}
+  code('charge();hold=.66;g.aimAngle=.13');q.render();
+  const guide=g.guide;code('fire()');contact17();
+  check(g.ball.delivery.signature===signature&&g.power===0,'special released '+signature);
+  for(const pt of guide.slice(0,7)){
+   ticks11(4);
+   check(Math.hypot(pt.x-g.ball.x,pt.y-g.ball.y,pt.z-g.ball.z)<.001,'guide matches '+signature);
+  }
+  paths.add([g.ball.x,g.ball.y,g.ball.z].map(Math.round).join('/'));q.endGame();
+ }
+ check(paths.size===6,'six different shots');
+}
+for(const [a,b,move] of [[[0,-1],[0,1],'sombrero'],[[0,1],[0,1],'heel'],[[1,0],[1,0],'reverse'],[[0,-1],[1,0],'around']]){
+ for(const source of ['pad','touch']){
+  q.startGame({...base,format:'duel',drill:'tricks',lesson:move});g=q.game;g.restart=0;
+  tap16(...a,source);ticks11(4);tap16(...b,source);
+  check(g.players[0].action===move&&g.drillCount===1,'gesture '+move+' on '+source);
+  let peak=0;for(let i=0;i<64;i++){ticks11(1);peak=Math.max(peak,g.ball.z)}
+  check(move==='reverse'?peak===0:peak>20,'height '+move);q.endGame();
+ }
+}
+for(const field of ['hall','cage'])for(const sign of [-1,1]){
+ const [p,r]=chainSetup('duel','pro',field);
+ r.x=g.bounds.r-38;r.stun=5;p.y=sign<0?g.bounds.t+43:g.bounds.b-43;
+ code('sprint=true;pad.x='+sign);q.passAction();
+ check(g.ball.delivery?.run&&p.action==='wall','wall stride begins '+field);
+ let gap=60;
+ for(let i=0;i<110&&g.ball.owner===null;i++){ticks11(1);gap=Math.min(gap,p.y-g.bounds.t,g.bounds.b-p.y)}
+ check(gap<29&&g.ball.owner===0&&g.power===18,'wall stride returns ball '+field+' '+gap);
+ q.endGame();
+}
+{
+ q.startGame(base);g=q.game;g.restart=0;
+ const n=q.state.stars;g.score[0]=1;q.finish();q.finish();
+ check(q.state.stars===n+1&&code('load().stars')===n+1,'one saved reward per win');
+ q.endGame();
+}
+for(const [x,y,loft,spin] of [[0,1,0,0],[0,-1,214,0],[1,0,64,1.05],[-1,0,64,-1.05]]){
+ q.startGame(base);g=q.game;g.restart=0;g.power=100;
+ code('charge();hold=.45;shapeShot('+x+','+y+');fire()');
+ const plan=g.strike?.plan;
+ check(plan&&plan.loft===loft&&plan.spin===spin&&!plan.pow&&!g.strikeStyle,'shaped shot on release '+x+' '+y);
+ q.endGame();
+}
+{
+ const bounce=weather=>{
+  q.startGame({...base,field:'cage',weather});g=q.game;
+  const b=code('(()=>{const b={x:0,y:0,z:.12,vx:80,vy:0,vz:-94};integrateFlight(b,FIELDS.cage,1/60);slowBall(b,FIELDS.cage,1/60);return b})()');
+  q.endGame();return b;
+ };
+ const wet=bounce('rain'),dry=bounce('clear');
+ check(wet.vz<dry.vz&&wet.vx>dry.vx,'wet surface dampens the bounce but preserves more roll');
+}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')
