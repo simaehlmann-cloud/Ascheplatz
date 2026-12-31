@@ -710,7 +710,7 @@ const releasePointers=[];
 function resetInput(){clearSkills();dropDevice();if(g){g.tapPass=null;g.sprintTap=null;g.strikeStyle=g.aimAngle=null;g.destination=null;g.passHold=null;if(g.chain)g.chain.queued=null}for(const release of releasePointers)release();keys={};pad={x:0,y:0,id:null};sprint=false;shotHeld=false;hold=0;$('knob').style.transform='none';document.querySelectorAll('.actions button').forEach(b=>b.classList.remove('active'))}
 // The action clock and intended facing are visual metadata only; ball physics is unchanged.
 function pose(p,action,seconds,dx=p.dx,dy=p.dy){p.contactAim=null;p.action=action;p.actionT=seconds;p.actionDuration=seconds;p.actionDx=dx;p.actionDy=dy;p.actionSerial=(p.actionSerial||0)+1}
-function replayFrame(){const b=g.ball;return {x:b.x,y:b.y,z:b.z||0,p:b.power>0,timed:b.delivery?.timed,signature:b.delivery?.signature,players:g.players.map(q=>({id:q.id,x:q.x,y:q.y,dx:q.dx,dy:q.dy,run:q.run,drive:q.drive,stun:q.stun,slide:q.slide,slideSide:q.slideSide,skill:q.skill,action:q.action,actionT:q.actionT,actionDuration:q.actionDuration,actionDx:q.actionDx,actionDy:q.actionDy,actionSerial:q.actionSerial,impactSerial:q.impactSerial,contactAim:q.contactAim,dive:q.dive,flip:q.flip,blown:q.blown,moveSide:q.moveSide,lean:q.lean,brake:q.brake,plant:q.plant,guard:q.guard,shoulder:q.shoulder,jolt:q.jolt,brace:q.brace,boot:q.boot,toe:q.toe,instep:q.instep,gait:q.gait,trap:q.trap,trapSide:q.trapSide,receive:q.receive,signature:q.signature}))}}
+function replayFrame(){const b=g.ball;return {x:b.x,y:b.y,z:b.z||0,p:b.power>0,timed:b.delivery?.timed,signature:b.delivery?.signature,players:g.players.map(q=>({id:q.id,x:q.x,y:q.y,dx:q.dx,dy:q.dy,run:q.run,drive:q.drive,stun:q.stun,slide:q.slide,slideSide:q.slideSide,skill:q.skill,action:q.action,actionT:q.actionT,actionDuration:q.actionDuration,actionDx:q.actionDx,actionDy:q.actionDy,actionSerial:q.actionSerial,impactSerial:q.impactSerial,contactAim:q.contactAim,dive:q.dive,flip:q.flip,blown:q.blown,moveSide:q.moveSide,lean:q.lean,brake:q.brake,plant:q.plant,guard:q.guard,shoulder:q.shoulder,jolt:q.jolt,brace:q.brace,boot:q.boot,toe:q.toe,instep:q.instep,gait:q.gait,trap:q.trap,trapSide:q.trapSide,receive:q.receive,signature:q.signature,technique:q.technique}))}}
 
 // Score a beat on the exit, never for touching a button in front of a defender.
 function queueBeat(p,move,contested){
@@ -970,6 +970,13 @@ function footing(p,x,y){
  return balance*(swivel+.093*clamp(side/192,-1,1)*(.35+running+turn*.35)+
    (p.plant||Math.sign(p.instep)||1)*(.155*running+.023*plant+.087*turn+.078*loose*(speed>55?1:0)));
 }
+// Which part of the boot meets the ball. The figures kick with the left foot:
+// the inside bends the ball to the right, the outside of the foot to the left.
+function technique(plan){
+ if(plan.spin>.2)return 'inside';
+ if(plan.spin<-.2)return 'outside';
+ return plan.pow||plan.loft>0||plan.speed>640?'laces':'inside';
+}
 function shotPlan(p,aimY){
  let [nx,ny]=strikeDirection(p,aimY);
  const pow=powerReady(p)&&!g.strikeStyle,load=Math.min(hold,.75);
@@ -1052,10 +1059,10 @@ function windUp(p,plan,seconds){
  const ticks=Math.max(5,Math.round(seconds*60));
  g.strike={id:p.id,plan,ticks,total:ticks,x:b.x,y:b.y,z:b.z||0};
  if(g.cfg.drill==='penalty'){
-  g.strike.run={x:p.x,y:p.y,left:14};
+  g.strike.run={x:p.x,y:p.y,left:14};p.technique=technique(plan);
   p.signature=null;p.actionT=0;return;
  }
- p.signature=plan.signature||null;
+ p.technique=technique(plan);p.signature=plan.signature||null;
  p.dx=nx;p.dy=ny;
  pose(p,plan.pow?'loadPower':'windUp',ticks/60,nx,ny);
 }
@@ -1103,7 +1110,7 @@ function strikeStep(p,b){
  p.signature=g.special=signature;
  if(bank){notify('BANDENSCHUSS!',.68);sfx('shot');return}
  if(pow){if(signature==='thunder')sfx('boom');accent('power',p);g.power=0;g.impact=.12;g.powerFlash=.7;sfx('power');notify(specials[signature]||'KRAFTSCHUSS!',1.2)}
- else{sfx('shot');notify(spin?'EFFETSCHUSS!':loft?'SPANNSTOSS!':'SCHUSS',.65)}
+ else{sfx('shot');notify(spin>.2?'INNENRIST!':spin<-.2?'AUSSENRIST!':loft?'SPANNSTOSS!':'SCHUSS',.65)}
 }
 function aiStrike(p,x,y,speed,loft=0){
  const [nx,ny]=vec(x,y);
@@ -1224,19 +1231,36 @@ function bump(p){if(!g||!p||g.done||g.paused||g.restart>0||g.cinematic||p.stun>0
 // (including a parry) until the kick, even when it was the keeper's.
 // Keep the last flight visible after crossing the line. The covered cut
 // skips the walk to the new formation, never the kick or the pickup.
+// The shooter shows the missed chance, the others relief. A narrow miss also
+// earns a short look at the shooter. The match clock is stopped by then.
+function chanceGone(id){
+ const shooter=g.players.find(p=>p.id===id);
+ if(!shooter||g.cfg.drill)return;
+ for(const p of g.players)if(!p.gk)p.mood={kind:p.id===id?'regret':p.team===shooter.team?'pity':'relief',at:g.elapsed,way:g.shotCount%3};
+}
 function outOfPlay(kind,team,x,y){
  const b=g.ball;
  resetInput();g.runs=g.accent=null;g.chain=g.oneTwo=g.collision=null;g.trail=[];g.replayFrames=[];
  g.msgTime=g.powerFlash=g.impact=g.keepSelection=0;g.autoPick=null;g.candidate=null;
  g.out={kind,team,x,y,t:0,placed:false};
- if(kind==='end'&&b.delivery?.kind==='shot'&&Math.abs(y-CY)<goalHalf()+42)sfx('miss');
+ if(kind==='end'&&b.delivery?.kind==='shot'&&Math.abs(y-CY)<goalHalf()+(isDuel()?150:110)){
+  if(Math.abs(y-CY)<goalHalf()+42){
+   sfx('miss');
+   if(!g.cfg.drill&&!g.lastPlay&&g.elapsed-(g.lastLook??-99)>12&&
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+    g.lastLook=g.elapsed;g.out.look={id:b.delivery.from,left:1.05};
+   }
+  }
+  chanceGone(b.delivery.from);
+ }
  b.delivery=null;b.power=b.spin=b.scramble=0;
  for(const p of g.players){p.sprinting=false;p.feint=p.touch=null}
  if(!g.lastPlay)sfx('whistle');
 }
 function outStep(dt){
  const o=g.out,b=g.ball;
- o.t+=dt;
+ const look=o.look?.left>0&&o.t>=.55;
+ if(look)o.look.left-=dt;else o.t+=dt;
  if(o.t<.84){
   const coast=Math.exp(-dt*5.6);
   b.vx*=coast;b.vy*=coast;
@@ -3270,7 +3294,7 @@ if(frame){
   b.vy=b.vy*.78+Math.sign(y-CY)*clamp((side-gh)/7,-1,1)*Math.abs(b.vx)*.34;
   b.vz*=.72;
  }else{b.vy*=.82;b.vz=-Math.abs(b.vz)*.5}
- b.delivery=null;b.power=0;b.spin=0;notify('ALUMINIUM!',.8);sfx('post');return
+ b.delivery=null;b.power=0;b.spin=0;notify('ALUMINIUM!',.8);sfx('post');chanceGone(b.last);return
 }
 if(end&&!f.wall&&!g.cfg.drill){
  outOfPlay('end',1-(g.players.find(p=>p.id===b.last)?.team??(edge===R?0:1)),edge,y);return
@@ -3651,7 +3675,7 @@ function render(){
  if(!g)return;g.passTarget=passPreview();renderStreetGame();g.renderCharge=shotHeld?clamp(hold/chargeTime(getActive()),0,1):0;g.guide=shotHeld&&g.charger===g.active&&hold>(g.chain?.moves.length>=2?.32:.1)?shotGuide(getActive()):null;const rendered=window.Arena3D?.draw(g);targetLabels(rendered);
  const cine=g.cinematic,card=$('cinematic'),goal=cine?.type==='goal';
  $('skipGoal').hidden=!goal||!!cine?.live;
- $('match').classList.toggle('scored',goal&&!cine.live);
+ $('match').classList.toggle('scored',goal&&!cine.live||g.out?.look?.left>0&&g.out.t>=.55);
  // Share the match clock, including stoppages and golden-goal periods.
  const t=Math.ceil(g.time),badge=$('countdown');
  const closing=t>0&&t<=5&&!g.cfg.drill&&!g.done&&!cine&&!g.gallery;

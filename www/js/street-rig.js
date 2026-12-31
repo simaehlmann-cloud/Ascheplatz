@@ -598,6 +598,15 @@ class StreetRig {
           add(el,new T.CylinderGeometry(.065,.065,.044,12),shortsM,[0,-.201,.01]);
           add(el,new T.SphereGeometry(.038,8,6),trimM,[-side*.061,-.249,.032],null,[1,1.42,1]);
           for(const k of [-1,0,1])add(el,new T.BoxGeometry(.024,.068,.015),jerM,[k*.033,-.277,.077]).userData.noHull=true;
+        }else{
+          // Cartoon hands, large enough to read next to the oversized head.
+          // The palm faces the body and the thumb points forward.
+          add(el,new T.SphereGeometry(.058,12,8),skinM,[0,-.250,.004],null,[.62,1.02,1]);
+          for(let j=0;j<4;j++){
+            const off=j-1.5,rim=.007*Math.abs(off-.4);
+            add(el,new T.CapsuleGeometry(.0165,.050-rim,3,6),skinM,[-side*.008,-.318+rim,.004-off*.029],[off*.10,0,-side*.20]);
+          }
+          add(el,new T.CapsuleGeometry(.0185,.040,3,6),skinM,[-side*.012,-.262,.066],[-.72,0,-side*.15]);
         }
         return { sh, el };
     };

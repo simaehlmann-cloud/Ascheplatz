@@ -20,7 +20,7 @@ function waitRestart(){
  for(let i=0;i<120&&game.out;i++)q.step(1/60);
  check(!game.out&&game.time===time,'restart set without losing match time');
 }
-for(const format of ['team','duel'])for(const field of ['grass','hall','cage','ash'])for(const difficulty of [0,1,2]){q.startGame({...base,format,field,difficulty});const g=q.game;check(g.players.length===(format==='team'?8:2),'player count');for(let i=0;i<1800;i++)q.step(1/60);check(g.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=g.bounds.l+12&&p.x<=g.bounds.r-12&&p.y>=g.bounds.t+12&&p.y<=g.bounds.b-12),'valid players');check(Number.isFinite(g.ball.x)&&Number.isFinite(g.ball.y),'finite ball');check(g.time<86&&g.time>59,'timer');check(g.ball.owner===null||g.players.some(p=>p.id===g.ball.owner),'valid possession');q.render();q.endGame()}
+for(const format of ['team','duel'])for(const field of ['grass','hall','cage','ash'])for(const difficulty of [0,1,2]){q.startGame({...base,format,field,difficulty});const g=q.game;check(g.players.length===(format==='team'?8:2),'player count');for(let i=0;i<1800;i++)q.step(1/60);check(g.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=g.bounds.l+12&&p.x<=g.bounds.r-12&&(p.id===g.throwIn?.id?p.y===(g.throwIn.side<0?g.bounds.t-7:g.bounds.b+7):p.y>=g.bounds.t+12&&p.y<=g.bounds.b-12)),'valid players, only the thrower stands behind the line');check(Number.isFinite(g.ball.x)&&Number.isFinite(g.ball.y),'finite ball');check(g.time<86&&g.time>59,'timer');check(g.ball.owner===null||g.players.some(p=>p.id===g.ball.owner),'valid possession');q.render();q.endGame()}
 q.startGame({...base,format:'duel',field:'ash',drill:'slalom'});q.game.restart=0;let p=q.game.players[0];q.slide(p);check(p.stun===2.6,'ash slide');for(let i=0;i<60;i++)q.step(1/60);check(p.stun>1.5&&p.stun<1.7,'recovery');q.endGame();
 q.startGame({...base,field:'grass'});q.game.restart=0;q.slide(q.game.players[0]);check(q.game.players[0].stun===.65,'grass slide');q.endGame();
 q.startGame({...base,format:'duel',field:'cage'});let g=q.game;g.restart=0;Object.assign(g.ball,{x:500,y:g.bounds.t+3,vx:0,vy:-600,owner:null,last:null,lock:0});q.step(1/60);check(g.ball.vy>0,'cage bounce');q.endGame();
@@ -66,6 +66,26 @@ const prior=JSON.parse(storage.get('ascheplatz-v1'));prior.player.alloc=[12,10,8
  check(reload()&&q.state.street.album.length===1,'loads without Object.hasOwn');
  vm.runInContext('Object.hasOwn=hasOwnBefore',sandbox);
  storage.set('ascheplatz-v1',good);reload();
+}
+// 0.50. The boot follows the curl, and a narrow miss holds the restart, not the clock.
+{
+ const kinds=[];
+ for(const x of [1,-1,0]){
+  q.startGame({...base,format:'duel',field:'ash'});const g=q.game,p=g.players[0];g.restart=0;q.give(p);
+  if(x)g.strikeStyle={x,y:0};vm.runInContext('hold='+(x?.2:.6),sandbox);q.shotAction();kinds.push(p.technique);q.endGame();
+ }
+ check(kinds.join()==='inside,outside,laces','boot matches the shot: '+kinds);
+ const miss=(aim,again)=>{
+  if(!again){q.startGame({...base,format:'duel',field:'ash'});q.game.restart=0}
+  const g=q.game,p=g.players[0];g.deadBall=null;g.restart=0;g.keeperReset=0;p.stun=p.slide=0;p.x=g.bounds.r-230;p.y=309;g.players[1].x=g.bounds.l+60;q.give(p);
+  q.release(p,1,aim,760,false,'shot',40);for(let i=0;i<90&&!g.out;i++)q.step(1/60);
+  check(g.out&&p.mood.kind==='regret'&&g.players[1].mood.kind==='relief','missed chance is felt');
+  const time=g.time;let n=0;while(g.out&&n++<400)q.step(1/60);
+  check(!g.out&&g.time===time,'clock stands during the look');return n;
+ };
+ const near=miss(.25),next=miss(.25,true);q.endGame();const wide=miss(.36);q.endGame();
+ check(near-wide>55&&near-wide<70,'about one second for a narrow miss '+near+'/'+wide);
+ check(next===wide,'no second look right away');
 }
 // Android back: pause, resume, leave the result, then step out of the app.
 q.startGame({...base});check(sandbox.window.AppPlatform.back()&&q.game.paused,'back pauses');check(sandbox.window.AppPlatform.back()&&!q.game.paused,'back resumes');
