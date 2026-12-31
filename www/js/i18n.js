@@ -315,6 +315,7 @@ Für enge Ballführung den Stick nur leicht bewegen. Zum Abschirmen Sprint losla
 FLANKE|CROSS
 FLANKE!|CROSS!
 KOPF|HEAD
+Gewählt|Selected
 KOPFBALL!|HEADER!
 SEITFALLZIEHER!|SCISSOR KICK!
 Seitfallzieher|Scissor kick

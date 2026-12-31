@@ -675,3 +675,10 @@ background:linear-gradient(111deg,#ffac41 0 6%,#071426 6% 8%,transparent 8% 91%,
 .courseRow #courseText{flex-basis:100%;text-align:center}
 #district:has(.in-course) #range45{display:none}
 #district .courseRow #range45{background:#50f2cb}
+
+/* Keep the current aerial technique distinct from the contextual shot button. */
+#pass.finish-ready,#sprint.finish-ready{background:#5ef0df;color:#081c28;border-color:#fffbe8;box-shadow:0 0 0 3px #14caca7a,0 0 20px #28ffd084}
+#townStreet #townStatus{color:#102b40}
+@media(min-width:901px) and (min-height:641px){
+ .controls .actions button,.controls .actions button.strong{min-width:84px;padding-inline:3px}
+}

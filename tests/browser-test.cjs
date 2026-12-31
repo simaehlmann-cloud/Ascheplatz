@@ -729,7 +729,7 @@ assert(await mp.evaluate(()=>AscheplatzQA.game.cfg.duelMode==='tunnel'&&Arena3D.
 await mp.evaluate(()=>AscheplatzQA.endGame());await mp.tap('#townClose');
 await mp.tap('[data-shop=training]');await mp.tap('[data-drill=aerial]');
 assert(await mp.evaluate(()=>{
- const q=AscheplatzQA,g=q.game;g.paused=false;q.setupDrill();for(let i=0;i<60;i++)q.step(1/60);
+ const q=AscheplatzQA,g=q.game;g.paused=false;g.drillCount=3;q.setupDrill();for(let i=0;i<60;i++)q.step(1/60);
  const stick=document.getElementById('skills'),r=stick.getBoundingClientRect();
  function swipe(type,y){stick.dispatchEvent(new PointerEvent(type,{pointerId:171,pointerType:'touch',clientX:r.left+r.width*.5,clientY:r.top+r.height*y}))}
  swipe('pointerdown',.5);swipe('pointermove',.89);swipe('pointerup',.89);
@@ -738,6 +738,10 @@ assert(await mp.evaluate(()=>{
  g.paused=true;q.render();
  return r.width>0&&g.ball.delivery?.finish==='bicycle'&&g.players[0].action==='bicycle'&&Arena3D.ready;
 }),'right stick locks aerial even when shot follows');
+assert.equal(await mp.locator('#pass').textContent(),'FALLRÜCK');
+assert.equal(await mp.locator('#shoot').textContent(),'✓ BEREIT');
+assert(await mp.locator('#pass.finish-ready').isVisible());
+assert((await mp.locator('#goalInfo').textContent()).startsWith('✓ '));
 await mp.screenshot({path:path.join(__dirname,'aerial-45.png')});
 await mp.evaluate(()=>AscheplatzQA.endGame());
 assert.equal(errors.length,0,errors.join('\n'));console.log('navigation, persistence, league promotion, demo purchase and mobile input OK; uncaught errors:',errors.length);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});

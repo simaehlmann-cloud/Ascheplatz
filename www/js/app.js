@@ -3604,10 +3604,13 @@ const rf=cine?.type==='goal'&&!cine.live&&cine.t<(cine.replayTime||.95)&&cine.re
  $('pass').classList.toggle('through-ready',!!g.tapPass);
  if(g.tapPass)$('pass').textContent=tr('STEIL');
  const timing=f?.self&&!f.timing&&f.remaining<=f.window;
- $('shoot').classList.toggle('finish-ready',!!f&&!f.self&&f.finish!=='volley');
+ const airPick=f&&!f.self&&f.finish;
+ $('shoot').classList.toggle('finish-ready',!!airPick&&!f.manual);
+ $('pass').classList.toggle('finish-ready',airPick==='bicycle');
+ $('sprint').classList.toggle('finish-ready',airPick==='plunge');
  $('shoot').classList.toggle('timed-shot',!!timing);
  $('shoot').classList.toggle('turbo-shot',f?.timing==='perfect');
- $('trick').classList.toggle('finish-ready',!!f&&!f.self&&f.finish!=='header');
+ $('trick').classList.toggle('finish-ready',airPick==='volley');
  if(passToMe())$('shoot').textContent=tr('DIREKT');
  const bank=b.delivery?.kind==='bank'&&b.delivery.from===p.id?b.delivery:null;
  if(bank)$('shoot').textContent=tr(bank.direct?'BEREIT':g.elapsed-bank.bounced<=.18?'JETZT!':'DIREKT');
@@ -3616,7 +3619,7 @@ const rf=cine?.type==='goal'&&!cine.live&&cine.t<(cine.replayTime||.95)&&cine.re
   $('trick').textContent=tr('TRICK');$('pass').textContent=tr(isDuel()?'HAKEN':'PASS');$('sprint').textContent=tr('SPRINT');
   $('shoot').textContent=tr(timing?'JETZT!':f.timing==='perfect'?'TURBO!':f.finish==='bicycle'?'FALLRÜCK':'VOLLEY');
  }else if(f){
-  $('shoot').textContent=tr(airKeys[f.finish||readCross(f)]);$('trick').textContent=tr('VOLLEY');$('pass').textContent=tr('FALLRÜCK');$('sprint').textContent=tr('FLUGKOPF');
+  $('shoot').textContent=f.manual?'✓ '+tr('BEREIT'):tr(readCross(f)==='header'?'KOPF':'SCHUSS');$('trick').textContent=tr('VOLLEY');$('pass').textContent=tr('FALLRÜCK');$('sprint').textContent=tr('FLUGKOPF');
  }else if(g.passHold)$('pass').textContent=tr('FLANKE');
  if(!g.cfg.drill){
   const d=g.duel;
@@ -3680,8 +3683,11 @@ const rf=cine?.type==='goal'&&!cine.live&&cine.t<(cine.replayTime||.95)&&cine.re
  }
  coach();
  if(g.cfg.drill==='aerial'&&!g.done){
-  $('goalInfo').textContent=tr(['Schuss','R ↑','R ↔','R ↓'][g.drillCount])+' · '+tr(airLabels[airLessons[g.drillCount]]);
-  $('gameStatus').textContent=g.drillCount+' / 4 · '+tr(g.chase?'Angriff nach vorn ↑':'Angriff nach rechts →');
+  const target=airLessons[g.drillCount],cue=['Schuss','R ↑','R ↔','R ↓'][g.drillCount];
+  $('gameStatus').textContent=tr(cue)+' · '+tr(airLabels[target]);
+  $('goalInfo').textContent=airPick?(airPick===target?'✓ ':'✕ ')+tr('Gewählt')+' · '+tr(airKeys[airPick]):tr(g.chase?'Angriff nach vorn ↑':'Angriff nach rechts →');
+  $('meterLabel').textContent='TIMING';
+  $('powerBar').style.width=(f?100*clamp(f.remaining/f.ticks,0,1):0)+'%';
  }
  if(g.cfg.drill==='penalty'){
   const ready=own&&!g.strike&&!g.keeperReset&&!g.restart;
