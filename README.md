@@ -1,7 +1,17 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.51.1 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.60.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.60.0 · Teams mit Charakter, Finten und Flow (3+1)
+
+- **Neun Gegnerteams.** Jedes hat eigenes Trikot, eigene Gesichter, einen Kapitän, eine Spielweise und einen Superschuss. In der Liga stehen sie fest, im freien Spiel wählbar („Gegnerteam“) oder zufällig. Ähnelt ihr Trikot deinem, laufen sie im Ausweichtrikot auf.
+- **Superschuss der Gegner.** Der Balken unter dem Teamnamen füllt sich durch Pässe, Ballgewinne und Gegentore. Ist er voll, lädt der Kapitän (goldener Ring) sichtbar auf. Solange er lädt, kann man ihm den Ball abnehmen.
+- **Schussfinte.** Schuss halten und dabei Pass drücken, jetzt auch im 3+1 und gegen Torhüter: Der Torwart wirft sich in die angetäuschte Ecke, der nächste Verteidiger geht in den Block. Beide merken sich die Finte 3, 7 oder 12 Sekunden (Leicht, Mittel, Schwer).
+- **Flow.** Abwechslung in einem Angriff (Pass, Bande, Trick, Steilpass, Hacke, Finte) bringt Flow: etwas mehr Tempo, genauere Pässe, 40 % mehr Power. Ballverlust beendet ihn.
+- **Mitspieler.** Wird der Flügelspieler gestellt, hinterläuft ihn ein Mitspieler.
+- **Spielstand.** Wer kurz vor Schluss zurückliegt, wirft alles nach vorn; wer führt, steht tiefer.
+- **Rempler.** Treffen sich zwei bei vollem Tempo, geht der Ballführende zu Boden. Harte Teams schaffen das ab „Mittel“ immer.
 
 ## Version 0.51.1 · Größen beim Jubel, Verteidigung im 1 gegen 1
 

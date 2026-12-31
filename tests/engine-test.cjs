@@ -1581,5 +1581,68 @@ for(const move of ['header','volley','plunge','bicycle']){
  }
  check(scored[0]>=12&&scored[1]<=32&&scored[2]<=26,'the defender closes the way to goal '+scored);
 }
+// 0.60. Clubs, super shot, feints, flow, overlap and score behaviour in 3+1.
+{
+ const setup=(extra={})=>{q.startGame({...base,field:'ash',club:'0',...extra});const g=q.game;g.restart=0;for(let i=0;i<3;i++)q.step(1/60);return g};
+ const clubs=code('clubs');
+ check(clubs.length===9&&new Set(clubs.map(c=>c.name)).size===9&&new Set(clubs.map(c=>c.super)).size>=8,'nine clubs');
+ for(const c of clubs)check(code('Object.values(rivals).flat().includes('+JSON.stringify(c.name)+')'),'league club '+c.name);
+ const kits=new Set;
+ for(let c=0;c<9;c++){const g=setup({club:String(c)});kits.add(g.players[4].look.shirt);check(g.club.name===g.cfg.opponent&&g.players.filter(u=>u.star).length===1,'one captain');q.endGame()}
+ check(kits.size===9,'nine kits');
+ const mine=q.state.player.shirt;q.state.player.shirt='#a31f2b';let g=setup();check(g.players[4].look.shirt!=='#a31f2b','change kit');q.endGame();q.state.player.shirt=mine;
+ check((g=setup({club:undefined})).club===null,'no club without a choice');q.endGame();
+ check((g=setup({club:'2',opponent:'Nordkurve'})).club.name==='Nordkurve','league opponent decides');q.endGame();
+
+ let supers=0;
+ for(let c=0;c<9;c++)for(const difficulty of [0,2]){
+  g=setup({club:String(c),difficulty});const star=g.players.find(u=>u.star);
+  for(const u of g.players)if(u!==star&&!u.gk){u.x=850;u.y=150+30*u.i;u.stun=9}
+  star.x=g.bounds.l+300;star.y=309;q.give(star);star.cool=0;g.rage=99;q.step(1/60);
+  check(!g.strike?.plan.signature,'not before the meter is full');
+  g.strike=null;star.actionT=0;star.cool=0;g.rage=100;
+  for(let i=0;i<20&&!g.strike;i++)q.step(1/60);
+  check(g.strike?.plan.signature===g.club.super&&g.strike.ticks>25,'visible charge '+c);
+  const end=code("shotGuide(g.players.find(u=>u.star),g.strike.plan).end");check(end.onTarget&&end.x===g.bounds.l,'aimed at our goal');
+  for(let i=0;i<60&&g.strike;i++)q.step(1/60);
+  check(g.ball.delivery?.signature===g.club.super&&g.rage<5,'one shot per meter');supers++;q.endGame();
+ }
+ g=setup();{const star=g.players.find(u=>u.star);star.x=g.bounds.l+300;star.y=309;q.give(star);star.cool=0;g.rage=100;for(const u of g.players)if(!u.gk&&u!==star){u.x=850;u.stun=9}
+  for(let i=0;i<20&&!g.strike;i++)q.step(1/60);const me=g.players[0];me.stun=0;me.x=star.x-24;me.y=star.y;star.protect=0;g.active=0;me.bumpCD=0;q.trickAction();
+  check(g.ball.owner===0,'the charge can be tackled');for(let i=0;i<50;i++)q.step(1/60);check(g.ball.delivery?.signature!==g.club.super,'no shot after losing it')}
+ q.endGame();
+
+ const feint=(difficulty,fake)=>{
+  const g=setup({difficulty}),k=g.players.find(u=>u.team&&u.gk),a=g.players[0];
+  for(const u of g.players)if(u!==a&&u!==k){u.x=300;u.y=120+40*u.i;u.stun=9}
+  a.x=g.bounds.r-215;a.y=309;a.vx=a.vy=0;q.give(a);k.x=g.bounds.r-33;k.y=309;g.active=0;
+  if(fake){code('pad.x=.95;pad.y=.22;charge();hold=.2;passDown()');check(!g.strike&&g.ball.owner===0&&a.action==='fake','feint keeps the ball');code('pad.x=pad.y=0');
+   for(let i=0;i<30;i++)q.step(1/60)}
+  return [g,k,a];
+ };
+ for(const difficulty of [0,1,2]){
+  const [g,k,a]=feint(difficulty,true);
+  check(k.action==='dive'&&k.y>320,'keeper falls for the feint '+difficulty);
+  for(let i=0;i<60;i++)q.step(1/60);
+  g.duel.fakeUntil=0;a.x=g.bounds.r-215;a.y=309;q.give(a);a.actionT=0;g.active=0;code('pad.x=.95;pad.y=.22;charge();hold=.2;passDown();pad.x=pad.y=0');
+  check(!g.bite,'and remembers it '+difficulty);q.endGame();
+  const goals=[false,true].map(fake=>{let n=0;for(const dy of [-40,-48,-56,-62]){const [g,,a]=feint(difficulty,fake),m=Math.hypot(g.bounds.r-a.x,309+dy-a.y);
+   q.release(a,(g.bounds.r-a.x)/m,(309+dy-a.y)/m,560,false,'shot',5);for(let i=0;i<60&&!g.score[0];i++)q.step(1/60);n+=g.score[0];q.endGame()}return n});
+  check(goals[1]===4&&goals[1]>goals[0],'the other corner is open '+goals);
+ }
+
+ g=setup();code("flow('pass');flow('pass');flow('pass')");check(!code('inFlow()'),'repeating one idea is no flow');
+ code("flow('trick');flow('bank')");check(code('inFlow()'),'variety is');
+ g.power=0;code('energise(10)');check(g.power===14,'flow charges faster');q.give(g.players[4]);check(!code('inFlow()'),'losing the ball ends it');q.endGame();
+
+ g=setup();{const o=g.players.find(u=>!u.team&&u.i===0),d=g.players[4];o.x=600;o.y=g.bounds.t+90;o.vx=0;q.give(o);
+  const back=g.players.filter(u=>!u.team&&!u.gk&&u!==o);back.forEach((u,i)=>{u.x=520-60*i;u.y=330+60*i});let over=false,past=false;
+  for(let i=0;i<150;i++){d.x=o.x+70;d.y=o.y;o.x=600;o.y=g.bounds.t+90;q.give(o);o.protect=9;q.step(1/60);const r=g.runs?.[0]?.over;if(r){over=true;if(g.players.find(u=>u.id===r.id).x>o.x+60)past=true}}
+  check(over&&past,'a team-mate overlaps')}q.endGame();
+
+ g=setup();g.score=[1,0];g.time=20;check(code('urge(1)')===1&&code('urge(0)')===-1,'chasing and protecting');
+ q.step(1/60);check(g.pushed,'announced once');g.score=[1,1];check(code('urge(1)')===0,'level game');q.endGame();
+ check(supers===18,'super shots');
+}
 function clampTo(v){return Math.max(-1,Math.min(1,v))}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')
