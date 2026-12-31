@@ -1,7 +1,11 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.45.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.46.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.46.0 · iOS und TestFlight
+
+Auf `main` baut GitHub eine App für den iOS-Simulator. Über einen manuellen Lauf lässt sich nach erfolgreichen Tests eine signierte IPA erzeugen und optional zu App Store Connect hochladen. [Anleitung für TestFlight](TESTFLIGHT.md)
 
 ## Version 0.45.0 · Vom Doppelpass zum Fallrückzieher
 
@@ -238,12 +242,12 @@ npm install
 npx cordova platform add android@15.0.0
 npx cordova build android --debug
 # auf einem Mac mit Xcode:
-npx cordova platform add ios
-npx cordova build ios
+npx cordova platform add ios@8.1.1
+npx cordova build ios --debug --emulator
 ```
 App-ID: `de.ascheplatz.app` (vor Store-Anlage bestätigen). Produkt: `de.ascheplatz.app.vollversion`, nicht verbrauchbar, Zielpreis 1,99 €. Native Freischaltung bleibt von Browser-Demo getrennt. Gratis: dauerhaft 3+1 auf Rasen in allen Schwierigkeitsstufen, Slalom; je andere Spielart/Platz-Kombination, Übung und Karriere eine Proberunde. Store-Preisabfrage, Wiederherstellung und Pending-Handling sind im Adapter vorbereitet; kein tatsächlicher Kauf oder Store-Test in diesem Entwicklungsstand.
 
-Die GitHub-Prüfkette testet Engine, Szenegraph, Struktur und Browser und versucht danach einen Android-Debug-Build. APK nur verfügbar, wenn der Workflow erfolgreich ist. iOS setzt macOS/Xcode und später Signierung voraus. Kein Store-Upload.
+Die GitHub-Prüfkette testet Engine, Szenegraph, Struktur und Browser und versucht danach einen Android-Debug-Build. APK nur verfügbar, wenn der Workflow erfolgreich ist. Der iOS-Build läuft auf macOS. Signieren und Hochladen erfordern einen manuellen Start. Die Einreichung zur Prüfung erfolgt separat in App Store Connect.
 
 ## Qualitätssicherung
 ```sh

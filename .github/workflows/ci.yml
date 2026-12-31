@@ -1,8 +1,20 @@
-name: Ascheplatz test and debug build
+name: Ascheplatz · Tests, Android und TestFlight
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      ios:
+        description: "iOS auf main"
+        type: choice
+        required: true
+        default: simulator
+        options:
+          - simulator
+          - ipa
+          - testflight
+permissions:
+  contents: read
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -15,6 +27,7 @@ jobs:
       - run: node tests/render-test.cjs
       - run: node tests/i18n-test.cjs
       - run: node tests/validate.cjs
+      - run: python3 tests/ios-test.py
       - run: npm install --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: |
@@ -71,3 +84,81 @@ jobs:
           (cd "$RUNNER_TEMP" && grep -F "$archive" godot-checksums | sha512sum -c - && unzip -q "$archive")
           timeout 45 "$RUNNER_TEMP/${archive%.zip}" --headless --path prototype/godot | tee "$RUNNER_TEMP/flight.log"
           grep -F "420 samples checked." "$RUNNER_TEMP/flight.log"
+
+  ios-simulator:
+    if: github.repository == 'simaehlmann-cloud/Ascheplatz' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/ios-prepare.sh
+      - name: Für den Simulator bauen und fertiges Paket prüfen
+        run: |
+          set -euo pipefail
+          xcodebuild -workspace platforms/ios/App.xcworkspace -scheme App \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/Derived" CODE_SIGNING_ALLOWED=NO build
+          python3 scripts/ios.py simulator "$RUNNER_TEMP/Derived/Build/Products/Debug-iphonesimulator"
+
+  ios-release:
+    needs: [quality, flight-comparison, ios-simulator]
+    if: >-
+      github.repository == 'simaehlmann-cloud/Ascheplatz' &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      (inputs.ios == 'ipa' || inputs.ios == 'testflight')
+    runs-on: macos-26
+    timeout-minutes: 40
+    concurrency:
+      group: ascheplatz-ios-release
+      cancel-in-progress: false
+    steps:
+      - name: Hinterlegte Angaben prüfen
+        env:
+          IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 != '' }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD != '' }}
+          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE != '' }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 != '' }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID != '' }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID != '' }}
+          MODE: ${{ inputs.ios }}
+        run: |
+          required=(IOS_CERTIFICATE_P12_BASE64 IOS_CERTIFICATE_PASSWORD IOS_PROVISIONING_PROFILE)
+          if [[ "$MODE" == testflight ]]; then required+=(ASC_KEY_P8 ASC_ISSUER_ID ASC_KEY_ID); fi
+          status=0
+          for name in "${required[@]}"; do
+            if [[ "${!name}" != true ]]; then echo "::error::GitHub Secret fehlt: $name"; status=1; fi
+          done
+          exit "$status"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/ios-prepare.sh
+      - name: Signieren und IPA prüfen
+        env:
+          IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IOS_SIGNING_IDENTITY: ${{ secrets.IOS_SIGNING_IDENTITY }}
+        run: python3 scripts/ios.py sign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ascheplatz-iOS-${{ github.run_number }}-${{ github.run_attempt }}
+          path: Ascheplatz.ipa
+          retention-days: 7
+          if-no-files-found: error
+      - name: Bei Apple validieren und zu TestFlight hochladen
+        if: inputs.ios == 'testflight'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: bash scripts/testflight.sh
