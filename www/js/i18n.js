@@ -1,6 +1,69 @@
 (function(){
 'use strict';
-const entries=`Kiez-Parcours|Street circuit
+const entries=`Tippe zum Laufen auf den Boden. Fordere die Spieler mit dem Ring heraus.|Tap the ground to walk. Challenge the players with rings.
+Spielart|Match type
+Bolzplatz-Duell|Street duel
+1+1 · Mit Torwart|1+1 · With keepers
+Kleine Tore. Vor dem Schuss Tempo rausnehmen und mit dem linken Stick zielen.|Small goals. Slow down before shooting and aim with the left stick.
+Vorbeiziehen +1, Lupfer +2, Tunnel +3. Ein Tor zählt 1 plus deinen Bonus und löscht beide Bonuskonten.|Beat +1, flick over +2, nutmeg +3. Goals score 1 plus your bonus and clear both banks.
+Beide Seiten haben einen Torwart. Nutze die Ecken oder lege den Ball am Keeper vorbei.|Both teams have a keeper. Aim for the corners or take the ball around the keeper.
+Tricks, Jonglieren und Tore bringen Punkte. Wechsle die Tricks. Wiederholungen zählen erst nach 3,2 Sekunden.|Skills, juggling and goals earn points. Mix it up. Repeats only count after 3.2 seconds.
+Nächstes Tor gewinnt|Next goal wins
+Bei Gleichstand entscheidet das nächste Tor.|Tied at the whistle? Next goal wins.
+Punkte|Points
+Tore|Goals
+Jonglieren|Juggling
+Street-Karriere|Street career
+Street-Karriere →|Street career →
+King of the Kiez · Turnier →|King of the Kiez · Cup →
+Pokaltrick|Cup skill
+Sprint halten und Trick antippen oder den rechten Stick nach unten schnippen.|Hold sprint and tap trick or flick the right stick down.
+Viertelfinale|Quarterfinal
+Halbfinale|Semifinal
+Finale|Final
+Nächste Runde|Next round
+Turnier aufgeben|Leave tournament
+Wirklich aufgeben?|Confirm withdrawal?
+Pokal|Cup
+8 Spieler · 3 Runden|8 players · 3 rounds
+Zum Turnier|Enter cup
+Gewinne den Pokal für den nächsten Kiez. Siege bringen Ruf und Münzen.|Win the cup to reach the next district. Wins earn reputation and coins.
+Alle drei Pokale gewonnen!|All three cups won!
+Rivalen|Rivals
+Rivale|Rival
+Platzlegende|Court legend
+Platzrekord|Court record
+Ruf|Rep
+Münzen|Coins
+Fang mich an der Bande!|Catch me by the boards!
+Mach die Beine zu!|Watch out for the nutmeg!
+Lass mir bloß keine Lücke!|Give me an opening and I score!
+Versteckte Aufgabe|Secret challenge
+Gewinne mit drei erfolgreichen Tricks. Einmalig 45 Münzen extra.|Win with three successful skills for a one-time bonus of 45 coins.
+Herausfordern|Challenge
+Ins Team holen|Recruit to team
+Zur Übersicht|Overview
+Zum Rivalen|View rival
+Freigeschaltet|Unlocked
+Pokal gewonnen!|Cup won!
+Rekrutierung möglich|Available for recruitment
+Preis|Prize
+Ascheheber|Clay flick
+Hafenschere|Harbour scissors
+Neonrolle|Neon roll
+Anziehen|Equip
+Kupfer|Copper
+Flutlicht|Floodlights
+Flammen-Cap|Flame cap
+Eiskette|Ice chain
+Neonmütze|Neon beanie
+Aufgabe verpasst|Challenge missed
+Aufgabe geschafft!|Challenge complete!
+Aufgabe bereits geschafft|Challenge already complete
+Hier, spiel ab!|Over here!
+Über die Bande!|Off the wall!
+Mit links!|Left foot!
+Kiez-Parcours|Street circuit
 Laufe in die Ringe|Run into the rings
 Ascheglut|Ember
 Ascheglut freigeschaltet!|Ember unlocked!

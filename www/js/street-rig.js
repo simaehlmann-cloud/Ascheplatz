@@ -473,15 +473,16 @@ class StreetRig {
     const hairStyles=['sweep','buzz','locken','afro','zopf','dutt','zoepfe','iro'];
     const index=Math.max(0,i)%4;
     const skin=look.skin||['#b5744b','#704331','#e4a775','#955335'][index];
-    const jersey=gk?(team?'#ffb127':'#17b8dd'):team?'#e83346':look.shirt||'#d4fc61';
+    const jersey=gk?(team?'#ffb127':'#17b8dd'):team?look.shirt||'#e83346':look.shirt||'#d4fc61';
     const hair=hairStyles.includes(look.cut)?look.cut:(team?['iro','buzz','zoepfe','sweep']:['sweep','locken','afro','dutt'])[index];
     const fig=this.fig={street:player.street===true,skin,jersey,hair,hairCol:look.hair||['#25202b','#291a14','#431b13','#c08a47'][index],
       gender:look.appearance==='Mädchen / Frau'?'f':'m',shorts:team?'#291b45':'#102e46',
       shoe:{c:gk?'#182b4b':team?'#2a1743':'#132336',a:team?'#ffcb36':'#18dbd6'},
       hat:look.hat,neck:look.neck,ears:look.ears,age:look.type,
       width:look.body==='Kräftig'?1.38:look.body==='Schlank'?.80:1,keeper:gk,number:gk?1:i===0?10:4+i};
-    const fit={ember:['#ff495d','#ffe689','#351e43'],wave:['#008d9f','#59fbe6','#052b4e'],flare:['#ff5a26','#fff386','#462351'],midnight:['#5c39bb','#f19dff','#210f42']}[look.style];
+    const fit={copper:['#ff712e','#ffd794','#502834'],tide:['#12d5ce','#e6fff6','#101451'],nova:['#e860ff','#fbff68','#241143'],ember:['#ff495d','#ffe689','#351e43'],wave:['#008d9f','#59fbe6','#052b4e'],flare:['#ff5a26','#fff386','#462351'],midnight:['#5c39bb','#f19dff','#210f42']}[look.style];
     if(Array.isArray(fit)&&!gk&&!team){
+      if(['copper','tide','nova'].includes(look.style))fig.jersey=fit[0];
       fig.shoe={c:fit[0],a:fit[1],shine:true};fig.shorts=fit[2];fig.accent=fit[0];
     }
     HAARE.low=!preview;
@@ -632,10 +633,10 @@ class StreetRig {
     hairM.dispose();
     // Keep accessories in the same skinned draw as the kit. Under a hat
     // use cropped sides to avoid cutting the crown through long hair.
-    const hat=F.hat,covered=['cap','reverse','beanie','bucket'].includes(hat);
+    const hat=F.hat==='flame'?'cap':F.hat==='neon'?'beanie':F.hat,covered=['cap','reverse','beanie','bucket'].includes(hat);
     const hair=HAARE.build(this,covered?'buzz':F.hair,head,F,tieM,r);
-    const dark=mat('#122136'),cream=mat('#fff2c6'),gold=mat('#ffc64a',{roughness:.24,metalness:.70}),silver=mat('#cceafa',{roughness:.20,metalness:.75});
-    const metal=F.neck==='silver'?silver:gold;
+    const dark=mat(F.hat==='flame'?'#ff3e16':F.hat==='neon'?'#d9ff3a':'#122136'),cream=mat('#fff2c6'),gold=mat('#ffc64a',{roughness:.24,metalness:.70}),silver=mat('#cceafa',{roughness:.20,metalness:.75});
+    const metal=F.neck==='ice'?mat('#56f5ff',{emissive:0x0b4367,metalness:.2}):F.neck==='silver'?silver:gold;
     const piece=(parent,geometry,m,pos,rot,scale)=>{
      const obj=add(parent,geometry,m,pos,rot,scale);obj.userData.noHull=true;return obj;
     };
@@ -660,7 +661,7 @@ class StreetRig {
       piece(hatRoot,new T.CylinderGeometry(.397,.401,.013,32),jerM,[0,-.091,0]);
      }
     }
-    if(F.neck==='gold'||F.neck==='silver'){
+    if(F.neck==='gold'||F.neck==='silver'||F.neck==='ice'){
      const points=[[-.125,.443,.03],[-.108,.397,.116],[0,.306,.156],[.108,.397,.116],[.125,.443,.03]];
      const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));
      piece(J.spine,new T.TubeGeometry(curve,20,.009,6,false),metal,[0,0,0]);

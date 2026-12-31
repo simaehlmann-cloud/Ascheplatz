@@ -1,7 +1,27 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.27.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.35.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.35.0 · King of the Kiez
+
+Die Arbeitspakete 0.28 bis 0.35 sind in einer Veröffentlichung zusammengefasst. Für eine einzelne Partie unter **Schnelles Spiel → 1 VS 1 → Spielart** wählen. Über **Mein Kiez → King of the Kiez** oder **Karriere → Street-Karriere** geht es direkt zum Turnier und zu den Rivalen. Die bisherige 3+1-Liga bleibt separat spielbar.
+
+**0.28 · Start und Duelle.** Bis zur ersten gerenderten Jonglierszene steht das Zeichen von Ascheplatz im Staub. Das klassische Duell hat 68 statt 90 Einheiten breite Tore. Vor dem Schuss den linken Stick ausrichten und abbremsen. Querbewegung, schlechter Stand und ein zu weit vorgelegter Ball wirken sich auf Flugrichtung und Schusskraft aus. Die Zielvorschau berechnet dieselbe Abweichung. Wer ohne Ball umdreht, kann früher gegenhalten. Eine Rettungsgrätsche mit ausreichend Ausdauer reicht weiter und hat eine längere Erholungszeit. Die KI entscheidet anhand von Ballkontrolle, Winkel, Distanz und Abwehrposition. Auch eine freie Schussbahn erfordert eine sichtbare Ausholbewegung.
+
+**0.29 · Street Battle und Freestyle.** Im Battle zählt nur ein abgeschlossener Trick am Gegner mit Ballbesitz hinter der Abwehr. Ein erfolgreicher Trick bringt einen Bonuspunkt, ein hoher Trick zwei, ein Tunnel drei. Beide Seiten sammeln je bis zu 15 Punkte. Wer trifft, bekommt einen Punkt und den eigenen Bonus. Beide Konten verfallen bei jedem Treffer. Freestyle wertet zusätzlich kontrollierte Finten im freien Raum und jeden dritten Jonglierkontakt. Dort zählen Punkte sofort. Beide Modi sperren dieselbe Wertung für 3,2 Sekunden pro Seite. Tore und Punkte werden getrennt gezählt.
+
+**0.30 · 1+1.** Beide Seiten haben einen Feldspieler und einen KI-Torwart. Gespielt wird auf große Tore. Die Keeper reagieren auf Schussbahn und Höhe und eröffnen das Spiel wieder selbst. Der Feldspieler bleibt angewählt.
+
+**0.31 · Pokal.** Acht Teilnehmer spielen drei K.-o.-Runden. Pro Viertel gibt es einen gesetzten Titelverteidiger in der anderen Hälfte des Turnierbaums. Die anderen Begegnungen werden simuliert. Bei Gleichstand folgen Abschnitte von 25 Sekunden bis zum ersten Tor. Nach jeder abgeschlossenen Runde wird der Zwischenstand gespeichert. Ein abgebrochenes Spiel kann in derselben Runde neu begonnen werden. Eine Niederlage beendet den Lauf.
+
+**0.32 und 0.33 · Mein Kiez.** Zum Laufen auf den Boden tippen, zum Herausfordern auf einen der drei Spieler mit Ring. Auch das Fahrrad lohnt einen Blick. Beim ersten Sieg über einen Rivalen gibt es 10 Ruf und insgesamt 30 Münzen. Unter „Rivalen“ lassen sich besiegte Spieler einem der drei Kaderplätze zuweisen. Bereits verpflichtete Spieler bleiben bei einem Wechsel im Spielereditor verfügbar. Streetwear enthält drei neue Outfits und drei Accessoires für erspielte Münzen. Der Zeitparcours und die bisherigen Sternbelohnungen bleiben erhalten.
+
+**0.34 · Street-Karriere.** Der Aschehof spielt auf Asche mit Minitoren. Am Hafenring gibt es Street Battle im Regen und im Neonpark 1+1 in der Halle. Das nächste Viertel braucht den vorherigen Pokal und 30 beziehungsweise 60 Ruf. Es gibt sieben Rivalen und eine versteckte Aufgabe pro Viertel. Der Platzrekord erfasst die meisten gelungenen Tricks in einer einzelnen Herausforderung vor Ort.
+
+**0.35 · Inszenierung.** Rivalen werden mit Kamerafahrt und eigener Geste vorgestellt. Pokalsiege schalten Ascheheber, Hafenschere oder Neonrolle frei. Den gewünschten Pokaltrick unter „Schnelles Spiel“ bei der Spielvorbereitung wählen. Auf dem Platz Sprint halten und TRICK antippen. Mit zwei Sticks Sprint halten und den rechten Stick nach unten schnippen. Der zuletzt gewonnene Trick ist automatisch aktiv. Reduzierte Bewegung deaktiviert die zusätzliche Kamerafahrt.
+
+Die Offline-Browserversion ist frei testbar. In der nativen Testversion gilt die bisherige Vollversionsregel mit Proberunden. Neue Duellvarianten und die drei Pokalrunden je Viertel haben getrennte Proberunden. Spielstände, Münzen, Kader und Pokale bleiben lokal.
 
 ## Version 0.27.0
 

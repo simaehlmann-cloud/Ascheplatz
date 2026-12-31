@@ -4,7 +4,9 @@ const ready=page=>page.waitForFunction(()=>{const g=AscheplatzQA.game;return g&&
 const shaderErrors=msg=>{if(msg.type()==='error'&&/shader|WebGLProgram|VALIDATE_STATUS/i.test(msg.text()))errors.push(msg.text())};
 page.on('console',shaderErrors);
 page.on('pageerror',e=>errors.push(String(e)));await page.goto(process.env.ASCHE_URL||'http://127.0.0.1:8765/');await page.click('#langEN');assert.equal(await page.locator('[data-page=play]').textContent(),'Play');await page.reload();assert.equal(await page.locator('html').getAttribute('lang'),'en');await page.click('#langDE');await page.waitForFunction(()=>document.querySelector('#quickInfo').textContent.includes('Rasen'));assert(await page.evaluate(async()=>{
- const views=[document.body,document.querySelector('#play .hero')];
+ const hero=document.querySelector('#play .hero');
+ if(getComputedStyle(hero).backgroundImage.includes('url(')||!hero.querySelector('#dustLogo'))return false;
+ const views=[document.body,...document.querySelectorAll('#formats [data-format]')];
  for(const view of views){
   const url=getComputedStyle(view).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
   if(!url)return false;
@@ -12,7 +14,7 @@ page.on('pageerror',e=>errors.push(String(e)));await page.goto(process.env.ASCHE
   if(image.naturalWidth<1000)return false;
  }
  return true;
-}),'illustrated poster and city loaded');
+}),'old poster removed from title, both mode cards and city loaded');
 assert(await page.locator('#streetStage.ready canvas').isVisible(),'personal 3D menu');
 await page.screenshot({path:path.join(__dirname,'menu.png'),fullPage:true});
 assert(await page.locator('#fields').isHidden());
@@ -647,5 +649,64 @@ await mp.screenshot({path:path.join(__dirname,'replay-review.png')});
 await mp.tap('#skipGoal');
 assert(await mp.locator('#overlay').isVisible());
 await mp.evaluate(()=>AscheplatzQA.endGame());
+// Take the real mobile entry points. Simulate only the score to avoid three 90s waits.
+await mp.tap('#quickPlay');await mp.tap('[data-format=duel]');
+await mp.selectOption('#duelMode','keepers');
+await mp.screenshot({path:path.join(__dirname,'duel-rules.png')});
+await mp.tap('#start');await ready(mp);
+assert(await mp.evaluate(()=>AscheplatzQA.game.players.filter(u=>u.gk).length===2&&Arena3D.ready));
+await mp.screenshot({path:path.join(__dirname,'duel-keepers.png')});
+await mp.evaluate(()=>AscheplatzQA.endGame());
+await mp.tap('#quickPlay');await mp.tap('[data-format=duel]');await mp.selectOption('#duelMode','battle');
+await mp.tap('#start');await ready(mp);
+assert(await mp.evaluate(()=>{
+ const q=AscheplatzQA,g=q.game,[me,op]=g.players;
+ op.x=me.x+48;op.y=me.y;q.trickAction('nutmeg');
+ for(let i=0;i<27;i++)q.step(1/60);
+ g.paused=true;q.render();
+ return Arena3D.ready&&g.street.bank[0]===3&&g.score[0]===0;
+}),'mobile battle stores nutmeg bonus');
+await mp.screenshot({path:path.join(__dirname,'duel-battle.png')});
+await mp.evaluate(()=>AscheplatzQA.endGame());
+await mp.tap('#districtOpen');await mp.waitForSelector('#townView canvas');
+const map35=await mp.locator('#townView').boundingBox();
+await mp.tap('#townView',{position:{x:map35.width*.5,y:map35.height*.32}});
+await mp.waitForSelector('[data-city=challenge]');
+await mp.screenshot({path:path.join(__dirname,'rival-card.png')});
+await mp.tap('[data-city=list]');
+await mp.screenshot({path:path.join(__dirname,'tour-board.png')});
+await mp.tap('[data-city=enter]');
+for(let i=0;i<3;i++){
+ if(i===1){
+  await mp.reload();await mp.tap('#districtOpen');await mp.tap('#townStreet');
+  assert.equal(await mp.evaluate(()=>AscheplatzQA.state.street.tour.round),1);
+ }
+ await mp.screenshot({path:path.join(__dirname,'cup-'+i+'.png')});
+ await mp.tap('[data-city=start]');
+ assert(await mp.evaluate(i=>{
+  const q=AscheplatzQA,g=q.game;g.paused=true;
+  g.cinematic={type:'intro',duration:2.38,t:.82};q.render();
+  return g.cfg.round===i&&g.cfg.tour&&Arena3D.ready;
+ },i));
+ if(i===2)await mp.screenshot({path:path.join(__dirname,'boss.png')});
+ await mp.evaluate(()=>{
+  const q=AscheplatzQA,g=q.game;g.cinematic=null;g.paused=false;
+  g.score=[2,1];q.finish(true);
+ });
+ if(i===2){
+  assert(await mp.locator('#award35').isVisible());
+  await mp.screenshot({path:path.join(__dirname,'cup-award.png')});
+ }
+ await mp.tap('#resume');
+}
+await mp.tap('[data-city=sign][data-slot="0"]');
+assert(await mp.evaluate(()=>AscheplatzQA.state.roster[0]===11&&AscheplatzQA.state.street.cups.includes(0)));
+await mp.tap('[data-city=list]');await mp.tap('[data-city=zone][data-key="1"]');
+await mp.tap('[data-city=town]');await mp.waitForSelector('#townView canvas');
+await mp.screenshot({path:path.join(__dirname,'harbour.png')});
+await mp.tap('[data-stop=gear]');await mp.waitForSelector('#townRows button');
+await mp.locator('#townRows button').nth(5).tap();
+assert(await mp.evaluate(()=>AscheplatzQA.state.player.style==='copper'));
+
 assert.equal(errors.length,0,errors.join('\n'));console.log('navigation, persistence, league promotion, demo purchase and mobile input OK; uncaught errors:',errors.length);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
 

@@ -123,7 +123,7 @@ for(const format of ['duel','team'])for(const sign of [-1,1]){
  q.endGame();q.startGame({...base,format});g=q.game;g.restart=0;
  g.players[0].x=g.bounds.r-158;
  for(const u of g.players.slice(1)){u.x=300;u.y=120}
- q.shotAction(309+sign*(format==='duel'?33:73));contact17();
+ q.shotAction(309+sign*(format==='duel'?25:73));contact17();
  for(let i=0;i<32&&!g.cinematic;i++)q.step(1/60);
  check(g.score[0]===1&&g.cinematic.impact,'near-post tap inside '+format+' '+sign);
  const replay=g.cinematic.replay;
@@ -220,7 +220,7 @@ for(const field of ['cage','grass','hall','ash'])for(const difficulty of [0,1,2]
   if(!wind&&g.duel.wind)wind=tick;
   if(g.ball.owner===null&&g.ball.vx<0){hit=tick;break}
  }
- check(started>0&&wind>started+88&&hit>=wind+29,'visible wind-up after turnover '+field+' '+difficulty);
+ check(started>0&&wind>started&&hit>=wind+24,'visible wind-up after turnover '+field+' '+difficulty);
  q.endGame();
 }
 for(const [cmd,action] of [['w','nutmeg'],['d','trick'],['s','pull']]){
@@ -420,7 +420,7 @@ for(const difficulty of [0,1,2])for(const rush of [false,true]){
  const [runner,op]=g.players;
  const keys=code('keys');keys.w=rush;
  for(let n=0;n<126;n++)q.step(1/60);
- check(!!g.duel.escape?.committed===(rush&&difficulty>0),'react to straight charge only '+difficulty+' '+rush);
+ check(!!(g.duel.escape||g.duel.previousEscape)?.committed===(rush&&difficulty>0),'react to straight charge only '+difficulty+' '+rush);
  check(!g.score[1],'no immediate goal on restart');
  q.endGame();
 }
@@ -574,7 +574,7 @@ for(const difficulty of [0,1,2])for(const offset of [55,200]){
  const [p,r]=g.players;q.give(r);
  Object.assign(r,{x:g.bounds.l+155,y:309});Object.assign(p,{x:r.x-105,y:309+offset});ticks11(10);
  const duration=[.98,.80,.62][difficulty];
- g.duel.wind={duration,remaining:duration,y:339,lane:r.y};
+ g.duel.wind={duration,remaining:duration,y:333,lane:r.y};
  q.trickAction();
  check(g.duel.block>duration,'a block at the cue covers release');
  for(let i=0;i<130&&!g.cinematic&&g.ball.owner!==0;i++)q.step(1/60);
@@ -1107,7 +1107,7 @@ for(const outcome of ['miss','saved','post','goal','intercept','idle']){
  q.startGame({...base,format:'duel',field:'ash'});g=q.game;g.time=.006;g.restart=0;
  const [p,r]=g.players;
  Object.assign(p,{x:g.bounds.r-156,y:309});Object.assign(r,{x:300,y:145,stun:4});
- if(outcome==='idle')code('charge()');else q.shotAction(309+(outcome==='miss'?96:outcome==='post'?45:0));
+ if(outcome==='idle')code('charge()');else q.shotAction(309+(outcome==='miss'?96:outcome==='post'?34:0));
  ticks11(1);
  if(outcome==='idle')check(g.done,'holding a button cannot extend time');
  else{
@@ -1195,4 +1195,102 @@ for(const signature of ['tornado','meteor','quake','phantom','flash','fire'])for
  for(let i=0;i<340&&!g.done;i++)ticks11(1);
  check(g.done&&g.shotCount===1,'bicycle completes before whistle');q.endGame();
 }
+// Street rules, knockout bracket, restarts and persistent rewards.
+{
+ const old=storage.get('ascheplatz-v1');
+ code('state=defaults();settings=state.settings');
+ const street=(duelMode,props={})=>{
+  q.startGame({...base,format:'duel',field:'cage',duelMode,...props});g=q.game;g.restart=0;return g.players
+ };
+ for(const duelMode of ['classic','keepers','battle','freestyle']){
+  const [me,op,...keepers]=street(duelMode);
+  check(keepers.length===(duelMode==='keepers'?2:0),'keeper count '+duelMode);
+  check(g.goalSize===(keepers.length?86:34),'matching posts '+duelMode);
+  if(keepers.length){
+   for(const k of keepers){
+    q.give(k);k.cool=.2;ticks11(19);
+    check(g.active===0&&g.ball.owner!==k.id&&g.ball.delivery?.kind==='pass','keeper distributes '+k.team);
+   }
+  }
+  q.endGame();
+ }
+ for(const team of [0,1]){
+  const list=street('keepers',{field:'grass'}),k=list[team+2],x=team?g.bounds.r:g.bounds.l;
+  g.ball.last=team?0:10;
+  code('endLine('+x+',320)');
+  check(g.deadBall.id===k.id&&g.active===0,'keeper takes goal kick');
+  ticks11(86);check(!g.deadBall&&g.ball.owner!==k.id&&g.active===0,'goal kick releases to runner');
+  q.endGame();
+ }
+ for(const [move,points] of [['nutmeg',3],['rainbow',2],['chop',1]]){
+  const [me,op]=street('battle');op.x=me.x+48;op.y=me.y;
+  q.trickAction(move,1);check(!g.street.bank[0],'gesture alone has no value');
+  code('keys.d=true');ticks11(68);
+  check(g.street.bank[0]===points,'beat confirmed '+move);
+  code("stylePoint(1,'hook',1)");q.scoreGoal(0);
+  check(g.score[0]===points+1&&g.street.bank.join()==='0,0'&&g.street.goals[0]===1,'bonus conversion and reset');
+  q.endGame();
+ }
+ {
+  const [me,op]=street('freestyle');op.x=me.x+288;
+  q.trickAction('chop',1);ticks11(27);
+  check(g.score[0]===1,'clean freestyle trick');
+  code("stylePoint(0,'chop',1)");check(g.score[0]===1,'anti repeat');
+  q.endGame();
+ }
+ for(const level of [0,1,2]){
+  const [me,r]=street('classic',{difficulty:level});
+  q.give(r);r.x=g.bounds.l+132;r.y=309;me.x=r.x+180;
+  Object.assign(g.ball,{x:r.x-18,y:309});
+  ticks11(3);check(!!g.duel.wind,'clean lane gets instant decision '+level);
+  ticks11(50);check(g.ball.vx<0||g.score[1]===1,'no synthetic multi-second delay');
+  q.endGame();
+ }
+ {
+  const [me,r]=street('classic');me.x=g.bounds.r-165;r.x=300;r.stun=6;
+  Object.assign(g.ball,{x:me.x+18,y:309});
+  const straight=code('shotPlan(getActive(),309)');
+  me.vx=100;me.vy=220;
+  const rushed=code('shotPlan(getActive(),309)');
+  check(!straight.ny&&Math.abs(rushed.ny)>.10&&rushed.speed<straight.speed,'crossing stride changes plant and launch');
+  q.endGame();
+ }
+ check(!code('beginCup(2)')&&!code('wear(1)')&&!code('signRival(5,1)'),'locked districts and shop');
+ for(const zone of [0,1,2]){
+  check(code('beginCup('+zone+')'),'district open '+zone);
+  for(let round=0;round<3;round++){
+   const c=q.state.street.tour,id=c.draw[1];
+   check(c.draw.length===(8>>round)&&c.round===round,'draw sizes');
+   code('streetMatch('+id+',true)');g=q.game;g.cinematic=null;
+   check(g.cfg.tour&&g.cfg.round===round&&g.cfg.rival===id&&g.cfg.duelMode===['classic','battle','keepers'][zone],'cup match');
+   if(round===1){
+    q.finish(false);check(g.overtime&&!g.done,'tied cup stays open');
+    q.scoreGoal(0);ticks11(260);
+   }else{g.score=[2,0];q.finish(true)}
+   check(g.done&&q.state.street.beaten.includes(id),'win adds recruitment');
+   if(round===2)check(g.podium?.win&&id===zone*7+6&&!node('award35').hidden,'champion presentation');
+   const coins=q.state.street.coins;
+   q.finish(true);check(coins===q.state.street.coins,'award once');
+   q.endGame();code('state=load();settings=state.settings');
+   check(round===2?!q.state.street.tour:q.state.street.tour?.round===round+1,'resume bracket after reload');
+  }
+  check(q.state.street.cups.includes(zone),'earned trophy');
+  const [p,r]=street('classic');r.x=565;code('sprint=true');q.trickAction('pull');
+  check(p.action===['flickfire','switchback','orbit'][zone],'prize move equipped');
+  q.endGame();
+ }
+ check(code('signRival(6,0)')&&q.state.roster[0]===11,'recruit boss');
+ check(code('wear(1)')&&q.state.player.style==='tide','buy kit');
+ const balance=q.state.street.coins;
+ check(code('wear(1)')&&balance===q.state.street.coins,'no double charge');
+ code('state=load();settings=state.settings');check(q.state.roster[0]===11&&q.state.street.cups.length===3,'crew and cups saved');
+ q.startGame({...base});check(q.game.players[1].look.cut===code('rivalList[6].look.cut'),'rival joins 3+1');q.endGame();
+ code('beginCup(1);streetMatch(state.street.tour.draw[1],true)');g=q.game;
+ q.endGame();check(q.state.street.tour?.round===0,'exit does not advance cup');
+ code('streetMatch(state.street.tour.draw[1],true)');g=q.game;g.score=[0,3];q.finish(false);
+ check(!q.state.street.tour&&!g.podium.win,'knockout loss');q.endGame();
+ check(!code('restoreStreet({tour:{draw:[-1,300],round:2,zone:0}}).tour'),'bad bracket discarded');
+ storage.set('ascheplatz-v1',old);code('state=load();settings=state.settings');
+}
+
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

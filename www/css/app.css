@@ -570,3 +570,64 @@ background:linear-gradient(111deg,#ffac41 0 6%,#071426 6% 8%,transparent 8% 91%,
 #townView:focus{outline:none}#townView:focus-visible{outline:3px solid #fff77e;outline-offset:-4px}
 
 #filmList[hidden],#filmControls[hidden],#careerArchive[hidden]{display:none!important}
+
+/* Title and tournament sheets */
+#play #homeStep.hero{background:#10233a radial-gradient(ellipse at 86% 89%,#e56332 0,#853529 18%,#13263f 53%,#06162d 98%)}
+#play #homeStep.hero:before{pointer-events:none}
+#homeStep:has(.ready) #dustLogo{display:none}
+#dustLogo{position:absolute;inset:0 0 0 55%;display:grid;align-content:center;justify-items:center;transform:rotate(-8deg);pointer-events:none}
+#dustLogo b,#dustLogo span{font:italic 1000 clamp(12px,2.7vw,32px)/1 system-ui;color:#fff4cf;text-shadow:3px 4px #041327;z-index:1}
+#dustLogo b{background:#ff7436;color:#081529;font-size:clamp(48px,8vw,98px);border:4px solid #07182b;padding:0 .23em .1em .13em;box-shadow:4px 5px #07182b;text-shadow:none;margin-bottom:10px}
+#dustLogo i{position:absolute;inset:0;background:radial-gradient(#ffab4b 22%,transparent 26%) 0 0/14px 14px;mask-image:radial-gradient(ellipse,black,transparent 71%)}
+#play #homeStep:has(#streetStage.ready) h1{font-size:clamp(36px,6.1vw,80px)}
+#play #homeStep h1{font-size:clamp(36px,6.1vw,80px)}
+#duelRules,#learned{background:#142d44;border-left:5px solid #60f9dc;padding:11px 15px;margin-bottom:12px}
+#duelMode,#prizeMove{width:100%;margin:4px 0}
+#ruleText,#tourBody p,#learned small{font-weight:620;line-height:1.42;color:#cde2e4;margin:.4em 0;display:block}
+#matchStreet,#townStreet,#careerStreet{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%;padding:12px 16px;margin:0 auto 15px;transform:skew(-3deg);border:3px solid #091429;box-shadow:3px 4px #091429;color:#08172a;background:repeating-linear-gradient(130deg,#ffffff1c 0 4px,transparent 5px 11px),#53efcf;font:italic 1000 17px/1.1 system-ui;text-transform:uppercase}
+#play #matchStreet[hidden],#duelRules[hidden],#learned[hidden],#tourStep[hidden],#award35[hidden],#streetHUD[hidden]{display:none}
+.entry35 small{font-weight:850;font-size:12px}
+#tourStep{max-width:780px;margin:auto}
+#tourBody{--local:#ff944a;overflow-wrap:anywhere;display:grid;gap:13px;border-top:5px solid var(--local)}
+#tourBody h3,.cityBand{font:italic 1000 18px system-ui;margin:0;color:var(--local);text-transform:uppercase}
+.cityBand{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.cityBand span{font-size:13px;color:#ffefc1}
+.tabs35,.pairGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tabs35 button,.streetRow{padding:10px 6px;white-space:normal;overflow-wrap:anywhere;font-weight:950;line-height:1.15;background:#23415b;color:#fff4cd;border:2px solid #07182a;border-radius:4px}
+.tabs35 button{font-size:clamp(11px,3vw,16px)}
+.tabs35 button[aria-pressed=true],.streetRow.playNow{background:var(--local);color:#08172a}
+.tabs35 button small,.streetRow small{display:block;font:700 12px/1.35 system-ui;margin-top:4px}
+.tabs35 button:disabled{opacity:.68}
+.pairGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair,.streetRow{font:italic 850 16px/1.22 system-ui;text-align:left;background:#1f4257;padding:12px;border-left:4px solid var(--local)}
+.pair em,.allKings{color:#f3ff7e}
+#tourBody .nextRival{position:relative;isolation:isolate;padding:20px;border:3px solid #091428;box-shadow:4px 4px #091428;background:linear-gradient(109deg,#06162c 10%,#102334ee 43%,#10233470),url(../berlin.webp) center/cover}
+.nextRival::after{content:"";position:absolute;inset:0;background:radial-gradient(#ffebbd47 1px,transparent 1.5px) 0 0/7px 7px;mask-image:linear-gradient(90deg,transparent 40%,black);z-index:-1}
+#tourBody .nextRival h2{color:#fff1cf;background:none;text-shadow:2px 3px #0f1729,4px 5px #cc4728;padding:0;display:block;font:italic 1000 clamp(25px,6.5vw,47px)/1.07 system-ui;transform:rotate(-2deg);margin:14px 0}
+.nextRival h2 i{color:var(--local);font-size:.68em}
+.nextRival small{font:italic 950 14px system-ui;text-transform:uppercase;color:var(--local)}
+.nextRival .primary{margin-top:9px}
+#streetHUD{position:absolute;bottom:8px;left:50%;transform:translateX(-50%) skewX(-5deg);background:#07162deb;color:#ffefbc;font:italic 900 clamp(11px,2.4vw,16px)/1.2 system-ui;white-space:nowrap;pointer-events:none;z-index:4;border-bottom:3px solid #52f7d8;padding:5px 12px}
+#award35{width:min(185px,42vw,29dvh);margin:auto;filter:drop-shadow(3px 5px #0a1326)}
+#overlay:has(#award35:not([hidden])) .panel{border-top:5px solid #ffd168;background:radial-gradient(ellipse at 50% 0,#964422,#142944 59%)}
+@media(max-width:700px){#play #homeStep.hero h1,#play #homeStep:has(#streetStage.ready) h1{font-size:7.8vw}#tourBody{padding:12px}#townStreet{padding:9px 10px;font-size:15px}.pair{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){
+ #dustLogo i{animation:ashRise 1.15s ease-out infinite}
+ #dustLogo b{animation:stamp35 .32s ease-out}
+ #award35,.nextRival h2{animation:stamp35 .48s cubic-bezier(.2,1.3,.3,1)}
+ @keyframes stamp35{from{transform:scale(1.34) rotate(-8deg);opacity:0}to{opacity:1}}
+ @keyframes ashRise{from{transform:translate(-5%,40%) scale(.6);opacity:.2}45%{opacity:1}to{transform:translate(6%,-18%) scale(1.3);opacity:0}}
+}
+#cinematic.rival-intro{justify-content:flex-end;align-items:flex-start;text-align:left;padding:5%;background:linear-gradient(0deg,#07172cdc,transparent 51%)}
+#cinematic.rival-intro #cineKicker{background:#ffaf43;color:#091429;padding:5px 9px;transform:skew(-6deg);font:italic 1000 clamp(12px,2.1vw,21px) system-ui}
+#cinematic.rival-intro strong{font:italic 1000 clamp(36px,7vw,72px)/1 system-ui;text-transform:uppercase;transform:rotate(-3deg);text-shadow:3px 4px #0e1c32,5px 6px #ec5727;margin:6px 0}
+#cinematic.rival-intro #cineDetail{font:italic 900 clamp(14px,2.1vw,23px) system-ui;color:#71ffe7}
+#talk35{position:absolute;pointer-events:none;left:40%;top:51%;transform:rotate(-5deg);background:#fff4d2;box-shadow:2px 3px #0b1425;border:2px solid #0b1425;color:#14233b;padding:3px 6px;font:italic 950 11px system-ui}
+#talk35:after{content:"";position:absolute;left:12%;bottom:-6px;background:#fff4d2;width:11px;height:7px;clip-path:polygon(0 100%,30% 0,100% 0)}
+.in-course #talk35{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #talk35{animation:call35 5s infinite}
+ @keyframes call35{0%,55%,100%{opacity:0}60%,89%{opacity:1}}
+ #award35 svg{animation:liftCup .96s cubic-bezier(.08,.72,.24,1) both}
+ @keyframes liftCup{0%{transform:translateY(55px) rotate(-17deg);opacity:0}60%{transform:translateY(-13px) rotate(6deg);opacity:1}100%{transform:translateY(0)}}
+}
