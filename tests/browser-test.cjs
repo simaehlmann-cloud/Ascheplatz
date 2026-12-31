@@ -686,7 +686,21 @@ await mp.screenshot({path:path.join(__dirname,'mobile-countdown.png')});
 await mp.evaluate(()=>AscheplatzQA.endGame());
 await mp.tap('#districtOpen');await mp.waitForSelector('#townView canvas');
 const map35=await mp.locator('#townView').boundingBox();
+// The story: a scene, its goal, the match and the scene afterwards.
 await mp.tap('#townView',{position:{x:map35.width*.5,y:map35.height*.32}});
+await mp.waitForSelector('#storyBox:not([hidden])');
+await mp.screenshot({path:path.join(__dirname,'story.png')});
+await mp.tap('#storySkip');await mp.waitForSelector('#townPanel:not([hidden])');
+await mp.locator('#townRows button').first().tap();
+assert(await mp.evaluate(()=>{const q=AscheplatzQA,g=q.game;if(g.cfg.story!==0||g.cfg.rival!==0)return false;q.placeTeams();g.paused=false;g.score=[2,0];q.finish(true);return q.state.street.story===1}),'a won chapter counts');
+await mp.tap('#skipGoal');await mp.tap('#resume');
+await mp.waitForSelector('#storyBox:not([hidden])');
+await mp.tap('#storyNext');
+// On a slow machine a line may finish by itself, so the number of taps varies.
+await mp.evaluate(()=>{const box=document.getElementById('storyBox');for(let i=0;i<4&&!box.hidden;i++)document.getElementById('storyNext').click()});
+await mp.waitForSelector('#storyBox',{state:'hidden'});
+assert(await mp.evaluate(()=>AscheplatzQA.state.street.told===1));
+await mp.tap('#townView',{position:{x:map35.width*.3,y:map35.height*.59}});
 await mp.waitForSelector('[data-city=challenge]');
 await mp.screenshot({path:path.join(__dirname,'rival-card.png')});
 await mp.tap('[data-city=list]');

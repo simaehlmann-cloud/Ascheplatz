@@ -942,8 +942,63 @@ function atmosphere(g){
  };
 }
 // Fixed 3D upgrades use one group each. A full-size version appears on clay.
+// The club house of the story. 0 locked and boarded up, 1 open, 2 repaired,
+// 3 decorated, 4 full of life. Built 4.8 wide, the front faces +z.
+function clubHouse(parent,level,color,x,z,scale=1){
+ const o=new T.Group();o.name='club-house';o.position.set(x,0,z);o.scale.setScalar(scale);parent.add(o);
+ const fixed=level>1,ink=mat(0x14223a),wood=mat(0x8b6642),plaster=mat(fixed?0xf3dcae:0x9a8f80),roof=mat(fixed?0xc4482f:0x5e4a47),trim=mat(fixed?color:0x6b6a6c);
+ const block=(w,h,d,m,px,py,pz)=>box(w,h,d,m,px,py,pz,o);
+ const glow=new T.MeshBasicMaterial({color:0xffd98a}),black=mat(0x0c1424);
+ block(4.8,1.7,1.5,plaster,0,.85,0);block(4.9,.3,1.6,trim,0,.15,0);
+ for(const side of [-1,1]){const slab=block(5.2,.1,1.16,roof,0,2.02,side*.46);slab.rotation.x=side*.62}
+ for(const side of [-1,1]){
+  const gable=new T.Shape();gable.moveTo(-.75,0);gable.lineTo(.75,0);gable.lineTo(0,.56);
+  const g=mesh(new T.ShapeGeometry(gable),new T.MeshStandardMaterial({color:plaster.color,side:T.DoubleSide}),side*2.4,1.7,0,o);g.rotation.y=PI/2;
+ }
+ block(.32,.7,.32,mat(0x7d3b2c),1.6,2.42,-.3);
+ for(const wx of [-1.72,1.72]){
+  block(1.08,.78,.06,ink,wx,.95,.76);block(.92,.62,.07,level?glow:black,wx,.95,.78);
+  if(level){block(.05,.62,.09,ink,wx,.95,.79);block(.92,.05,.09,ink,wx,.95,.79)}
+  if(!level)for(const a of [-.22,.2]){const plank=block(1.25,.15,.05,wood,wx,.95+a*.7,.84);plank.rotation.z=a}
+  if(level>2){block(1.05,.14,.2,wood,wx,.5,.87);for(let i=-2;i<3;i++)mesh(new T.SphereGeometry(.09,7,5),mat([0xff5a6e,0xffd04a,0xff8fd0][(i+2)%3]),wx+i*.2,.63,.89,o)}
+ }
+ block(.86,1.3,.06,ink,0,.65,.76);
+ if(level){block(.7,1.18,.07,glow,0,.61,.78);const door=block(.68,1.18,.06,trim,-.62,.61,1.05);door.rotation.y=1.1}
+ else{block(.7,1.18,.07,mat(0x4a3a35),0,.61,.78);for(const a of [-.5,.5]){const plank=block(1.05,.15,.05,wood,0,.7,.85);plank.rotation.z=a}}
+ block(1.1,.1,.5,mat(0xa8a29a),0,.05,1.02);
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;
+ const c=canvas.getContext('2d');c.fillStyle=fixed?'#13294a':'#4b4a48';c.fillRect(0,0,512,96);
+ c.strokeStyle=fixed?color:'#6d6a64';c.lineWidth=8;c.strokeRect(6,6,500,84);
+ c.textAlign='center';c.textBaseline='middle';c.font='italic 1000 54px system-ui';c.fillStyle=fixed?'#fff0c8':'#8d877b';c.fillText('FC ASCHEPLATZ',256,51);
+ if(!fixed){c.fillStyle='#4b4a48';for(let i=0;i<26;i++)c.fillRect(i*97%500,i*41%90,5+i%4*5,4)}
+ const tx=new T.CanvasTexture(canvas);tx.encoding=T.sRGBEncoding;
+ const sign=mesh(new T.PlaneGeometry(2.5,.47),new T.MeshBasicMaterial({map:tx}),0,1.66,.98,o);sign.rotation.x=-.12;if(!level)sign.rotation.z=-.07;
+ if(level>2)for(let i=0;i<=12;i++){
+  const f=mesh(new T.ConeGeometry(.11,.24,3),new T.MeshBasicMaterial({color:[0xffd23f,0xff5a3c,0x38e0b8][i%3]}),(i-6)*.4,1.44-.16*Math.sin(i/12*PI),1.06,o);f.rotation.z=PI;
+ }
+ if(level>3){
+  for(let i=0;i<=14;i++)mesh(new T.SphereGeometry(.065,7,5),glow,(i-7)*.36,2.1-.22*Math.sin(i%7/7*PI),1.12,o);
+  const gold=mat(0xffc83d,.3);cyl(.2,.08,.26,gold,0,2.86,0,o);cyl(.05,.13,.2,gold,0,2.65,0,o);
+  for(const side of [-1,1]){block(.62,.07,.62,wood,side*1.75,.42,1.5);for(const a of [-.24,.24])block(.06,.42,.06,wood,side*1.75+a,.21,1.5);block(.62,.5,.06,wood,side*1.75,.7,1.22)}
+ }
+ return o;
+}
+// Stairs down to the trains, with a lamp of our own instead of a city's logo.
+function metroStop(parent,color,x,z){
+ const o=new T.Group();o.name='metro';o.position.set(x,0,z);parent.add(o);
+ const ink=mat(0x10213d),rail=mat(color);
+ box(2.5,.12,1.5,mat(0xb9b2a6),0,-.02,0,o);box(2.1,.02,1.1,mat(0x060b16),0,.05,0,o);
+ for(let i=0;i<5;i++)box(.24,.03,1.04,mat([0xd8cfbd,0xa9a192,0x7c766c,0x514d49,0x2d2b2c][i]),-.86+i*.27,.07,0,o);
+ for(const side of [-1,1]){box(2.2,.07,.07,rail,0,.62,side*.62,o);for(const a of [-1.05,0,1.05])box(.07,.6,.07,ink,a,.32,side*.62,o)}
+ box(.07,.07,1.3,rail,1.05,.62,0,o);cyl(.04,.05,1.5,ink,1.3,.75,.62,o);
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const c=canvas.getContext('2d');
+ c.fillStyle='#ffd23f';c.beginPath();c.arc(64,64,62,0,7);c.fill();c.fillStyle='#14223a';c.font='1000 88px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('U',64,70);
+ const tx=new T.CanvasTexture(canvas);tx.encoding=T.sRGBEncoding;
+ const disc=mesh(new T.CircleGeometry(.42,24),new T.MeshBasicMaterial({map:tx,transparent:true}),1.3,1.72,.62,o);disc.rotation.x=-.5;
+}
 function homeCourt(world,h,width,depth,mini=false){
  if(!h)return;
+ if(!mini&&h.house!=null)clubHouse(world,h.house,h.color,width*.5,-(depth+9.6),2.2);
  const owns=i=>h.works.includes(i),side=width-.14,far=depth+.45;
  const parent=new T.Group();world.add(parent);parent.name='home-court';
  const trim=mat(h.color),dark=mat(0x0d1d35),gold=mat(0xffbb39,.32);
@@ -953,7 +1008,9 @@ function homeCourt(world,h,width,depth,mini=false){
   if(cords?.material?.color)cords.material.color.set(h.color);
  }
  if(owns(1)){
-  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
+  const own=h.paint?.(),canvas=own||document.createElement('canvas');
+  if(!own){
+  canvas.width=768;canvas.height=192;
   const c=canvas.getContext('2d');c.fillStyle='#0a1935';c.fillRect(0,0,768,192);
   for(let i=0;i<35;i++){
    c.fillStyle=i%2?'#203459':'#112546';
@@ -964,12 +1021,16 @@ function homeCourt(world,h,width,depth,mini=false){
   for(const [x,y,col] of [[5,10,'#fb643a'],[0,4,'#030915'],[0,0,h.color]]){
    c.fillStyle=col;c.fillText(h.tag+'  KIEZ  '+h.tag,x,y+30);
   }
-  c.restore();const tx=new T.CanvasTexture(canvas);tx.encoding=T.sRGBEncoding;
+  c.restore();
+  }
+  const tx=new T.CanvasTexture(canvas);tx.encoding=T.sRGBEncoding;
   const banner=new T.MeshBasicMaterial({map:tx,side:T.DoubleSide});
-  const w=mini?3.7:8.8;
+  const w=own?mini?3.3:7.6:mini?3.7:8.8,tall=own?w/2.5:w/4;
   for(const sign of [-1,1]){
-   const tag=mesh(new T.PlaneGeometry(w,w/4),banner,sign*width*.64,w/8+.15,-far,parent);
+   const tag=mesh(new T.PlaneGeometry(w,tall),banner,sign*width*.64,tall/2+.15,-far,parent);
    tag.rotation.x=mini?-.65:0;
+   // In town the label boards cover the kiosks, so it also hangs by the trains.
+   if(mini&&own){const board=mesh(new T.PlaneGeometry(3.7,1.48),banner,sign*3.9,2.75,9.1,parent);board.rotation.x=-.93}
   }
  }
  if(owns(2)){
@@ -2905,9 +2966,12 @@ function districtTick(now){
  for(const tree of h.trees)tree.rotation.z=.034*Math.sin(t*1.55+tree.position.z);
  const test=h.course||h.range;
  const v=(t*.84)%2,u=v>1?2-v:v;
- h.play.visible=h.keep.visible=h.token.visible=!test;
+ const hide=test||h.talk;
+ h.play.visible=h.keep.visible=h.token.visible=actor.group.visible=ball.visible=h.friend.group.visible=!h.talk;
+ if(test)h.play.visible=h.keep.visible=h.token.visible=false;
+ h.quest.visible=h.wants&&!hide;h.quest.position.y=1.98+.09*Math.sin(t*3.4);h.quest.rotation.y=.5*Math.sin(t*2);
  h.group.forEach((a,i)=>{
-  a.group.visible=!test;if(test)return;
+  a.group.visible=!hide;if(hide)return;
   const age=i===2?t*1.52%1:(v+i)%2;
   let pose=basePose(.08,t*3,t,{},a,0);
   if(i===2){
@@ -2934,6 +2998,7 @@ function districtTick(now){
   }
  }
  h.beacon.visible=!!h.course;
+ if(h.talk){playTalk(h,dt,t,w,b);stage.gpu.render(world,h.talk.lens);return}
  if(h.course){
   const [x,z]=route27[h.course.index];
   h.beacon.position.set(x,.065,z);
@@ -2941,14 +3006,58 @@ function districtTick(now){
  }
  stage.gpu.render(world,eye);
 }
-function visitDistrict(el,look,zone=0,meet=null,locals=[],home=null){
+// Dialogue: a close camera on the court. The first look is the player, the
+// others stand opposite. Whoever speaks is in the picture and moves the hands.
+function districtScene(looks){
+ const h=district;if(!h)return;
+ if(h.talk){for(const a of h.talk.cast){a.group.removeFromParent();disposeObject(a.group)}h.talk=null}
+ if(!looks)return;
+ h.goal=null;
+ const n=looks.length-1,cast=looks.map((look,i)=>{
+  const a=character({id:60+i,team:i?1:0,i,look:{...look}},h.world);
+  a.group.scale.multiplyScalar(.66);a.ring.visible=a.marker.visible=false;a.cast.visible=true;
+  // The captain of the other side keeps a distance.
+  const spot=!i?[-1.05,-2.2]:n===1?[1.05,-2.5]:[[.1,-3.15],[1.15,-3.05],[2.1,-2.5],[3.5,-1.3]][i-1];
+  a.group.position.set(spot[0],0,spot[1]);return a;
+ });
+ h.talk={cast,who:0,speaking:false,lens:new T.PerspectiveCamera(34,.83,.1,60),from:null};
+}
+function districtSpeak(i){
+ const k=district?.talk;if(!k)return;
+ if(i==null)k.speaking=false;else{k.who=i;k.speaking=true}
+ if(reducedDistrict())districtTick(performance.now());
+}
+function playTalk(h,dt,t,w,b){
+ const k=h.talk,speaker=k.cast[k.who]||k.cast[0],s=speaker.group.position;
+ // The player looks at the last other speaker and the others at whoever talks.
+ if(k.who)k.other=k.who;
+ k.cast.forEach((a,i)=>{
+  const p=a.group.position,at=i===k.who?k.cast[i?0:k.other||1].group.position:s;
+  // Three quarters towards the lens, so that nobody shows only a profile.
+  const yaw=Math.atan2(at.x-p.x,at.z-p.z+(i===k.who?1.5:1.1));
+  a.group.rotation.y=k.from?swingAngle(a.group.rotation.y,yaw,Math.min(1,dt*7)):yaw;
+  const v=basePose(0,0,t+i*1.7,{},a,0);
+  if(i===k.who&&k.speaking){
+   const beat=Math.sin(t*5.1),slow=Math.sin(t*2.3);
+   v.rax=-.55-.28*beat;v.rey=-1.05+.22*slow;v.raz=-.34-.12*slow;v.lax=-.28+.16*slow;v.ley=-.8;v.laz=.26;
+   v.tw=(v.tw||0)+.09*slow;v.bx=(v.bx||0)+.035*beat;
+  }
+  applyPose(a,v);
+ });
+ const side=s.x<0?-1:1,to=new T.Vector3(s.x-side*.72,1.66,s.z+4.75),look=new T.Vector3(s.x-side*.12,1.02,s.z);
+ const ease=k.from?Math.min(1,dt*5.5):1;
+ k.from=k.from||to.clone();k.look=k.look||look.clone();
+ k.from.lerp(to,ease);k.look.lerp(look,ease);
+ k.lens.aspect=w/Math.max(1,b);k.lens.position.copy(k.from);k.lens.position.x+=.05*Math.sin(t*.7);k.lens.updateProjectionMatrix();k.lens.lookAt(k.look);
+}
+function visitDistrict(el,look,zone=0,meet=null,locals=[],home=null,quest=false,club=null,tap=null){
  if(!stage||!T)return false;
  stopStage();leaveDistrict();
  const world=new T.Scene(),eye=new T.OrthographicCamera(-7,7,8.4,-8.4,.1,65);
  eye.position.set(0,24,18);eye.lookAt(0,0,0);
  const actor=character({id:0,team:0,i:0,look},world);
  const friend=character({id:10,team:1,i:1,look:{}},world);
- friend.group.position.z=-8.55;
+ friend.group.position.z=-7.45;
  for(const a of [actor,friend]){
   a.group.scale.multiplyScalar(a===actor?.66:.43);a.ring.visible=a.marker.visible=false;
   a.cast.visible=true;
@@ -2986,6 +3095,8 @@ function visitDistrict(el,look,zone=0,meet=null,locals=[],home=null){
   block(.065,.02,11.9,ivory,sign*5.2,.005,0);
   block(10.4,.02,.065,ivory,0,.005,sign*5.95);
   for(let i=0;i<5;i++){
+   // Room for the trains in front and for the club house behind the goal.
+   if(i===2&&(sign===1||zone===0))continue;
    const height=1.6+i%3*.45;
    const x=(i-2)*3.1;
    block(3,height,2.9,[orange,mint,ivory][i%3],x,height/2,sign*11.05);
@@ -3030,6 +3141,8 @@ function visitDistrict(el,look,zone=0,meet=null,locals=[],home=null){
   if(o.material?.wireframe){o.material.color.set(home.color);o.material.opacity=.88}
  });
  homeCourt(world,home,5.35,6.52,true);
+ if(zone===0)clubHouse(world,home?.house||0,home?.color||'#d4fc61',0,-9.35,1.2);
+ metroStop(world,[0xff944a,0x5dece1,0xec8aff][zone],0,8.9);
  // A bicycle leans against the courtside rail.
  for(const x of [-.56,.56])mesh(new T.TorusGeometry(.41,.049,5,20),ink,x,.44,6.77,world);
  for(const [a,b] of [[[-.56,.44],[.08,.44]],[[.08,.44],[-.11,1.03]],[[-.56,.44],[-.11,1.03]],[[.08,.44],[.46,1.01]],[[.46,1.01],[.56,.44]],[[-.11,1.03],[.46,1.01]]])line([...a,6.77],[...b,6.77],lime,world);
@@ -3049,11 +3162,18 @@ function visitDistrict(el,look,zone=0,meet=null,locals=[],home=null){
  const play=matchBall(world),keep=matchBall(world);
  play.scale.setScalar(.42);keep.scale.setScalar(.43);
  const token=mesh(new T.OctahedronGeometry(.22),new T.MeshStandardMaterial({color:0xffe041,emissive:0x994100}),.35,.67,6.76,world);
- district={group,play,keep,token,world,actor,friend,ball,marker,trees,eye,beacon,pitch:el,last:0,yaw:.26,stride:0};
+ // The golden exclamation mark: this legend has something to tell.
+ const sign=new T.Group(),bright=new T.MeshBasicMaterial({color:0xffd52e}),edge=new T.MeshBasicMaterial({color:0x14223a});
+ sign.position.set(0,0,-3.18);world.add(sign);sign.name='quest-mark';
+ for(const [m,f,z] of [[edge,1.5,-.05],[bright,1,.03]]){box(.17*f,.46+.09*(f-1)*2,.1,m,0,.36,z,sign);box(.17*f,.16*f,.1,m,0,0,z,sign)}
+ sign.scale.setScalar(1.25);sign.rotation.order='YXZ';
+ district={quest:sign,wants:quest,talk:null,group,play,keep,token,world,actor,friend,ball,marker,trees,eye,beacon,pitch:el,last:0,yaw:.26,stride:0};
  el.onpointerdown=e=>{
   const r=el.getBoundingClientRect();
   const x=14*((e.clientX-r.left)/r.width-.5),z=21*((e.clientY-r.top)/r.height-.5);
+  if(district?.talk){tap?.();return}
   if(district?.range){aimDistrict(district,x,z);return}
+  if(club&&zone===0&&!district?.course&&Math.abs(x)<2.4&&z<-7.7){districtWalk(0,-5.4,club);return}
   if(meet&&!district?.course){
    const i=group.findIndex(a=>Math.hypot(x-a.group.position.x,z-a.group.position.z+.62)<1.17);
    if(i>=0){
@@ -3066,6 +3186,7 @@ function visitDistrict(el,look,zone=0,meet=null,locals=[],home=null){
  };
  el.onkeydown=e=>{
   if(!district||district.range)return;
+  if(district.talk){if(e.key==='Enter'||e.key===' '){e.preventDefault();tap?.()}return}
   const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(!dir)return;
   e.preventDefault();
@@ -3234,6 +3355,6 @@ function targetPoint(p){
  const v=new T.Vector3(X(p.x),3.7,Z(p.y)).project(camera);
  return v.z>=-1&&v.z<=1?{x:(1+v.x)*50,y:(1-v.y)*50}:null;
 }
-window.Arena3D={visitDistrict,districtTargets,districtCourse,districtWalk,menuStage,stopStage,begin,draw,pick,targetPoint,end,preview,turnPreview,closePreview,setQuality,get quality(){return quality},get cinema(){return !!cinema},get level(){return level},get ready(){return ready}};
+window.Arena3D={districtScene,districtSpeak,visitDistrict,districtTargets,districtCourse,districtWalk,menuStage,stopStage,begin,draw,pick,targetPoint,end,preview,turnPreview,closePreview,setQuality,get quality(){return quality},get cinema(){return !!cinema},get level(){return level},get ready(){return ready}};
 })();
 
