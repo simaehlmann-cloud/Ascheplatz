@@ -1453,4 +1453,33 @@ for(const move of ['header','volley','plunge','bicycle']){
  q.endGame();
 }
 
+// 0.47. Stick direction wins even when the nearby runner is only 15 degrees off.
+{
+ q.startGame({...base});const g=q.game,[p,near,far]=g.players;
+ g.restart=0;g.chase=false;
+ Object.assign(p,{x:310,y:300});Object.assign(near,{x:410,y:327});Object.assign(far,{x:920,y:300});
+ code('pad.x=1;pad.y=0;passDown();pad.x=0;passUp()');
+ check(g.tapPass?.to===far.id,'brief neutral stick preserves precise aim');
+ code('g.tapPass=null;pad.x=1;passDown();pad.x=0;g.elapsed+=.15');
+ check(code('passStick()[0]')===0,'stale direction expires');
+ code('shotImpact(640)');check(!g.recoil,'no recoil on soft contact');
+ code('shotImpact(920)');check(g.recoil.force>0&&g.impact>0,'hard contact feedback');
+ q.endGame();
+}
+{
+ q.startGame({...base});const g=q.game,[p,r,s]=g.players;
+ g.restart=0;g.chase=true;
+ Object.assign(p,{x:600,y:70});Object.assign(r,{x:300,y:155});
+ Object.assign(s,{x:710,y:309,dx:1,vx:0});
+ for(const u of g.players.filter(o=>o.team))Object.assign(u,{x:g.bounds.l+55,y:300,stun:4});
+ code("crossBall();charge();fire()");
+ const f=g.ball.delivery;
+ ticks11(f.ticks-10);
+ check(f.started&&f.finish==='header','automatic header has begun');
+ code("flick(0,1);requestFinish('auto')");
+ check(f.manual&&f.finish==='bicycle','late swipe overrides automatic header');
+ ticks11(10);
+ check(g.shotCount===1&&s.action==='bicycle'&&g.recoil,'single corrected aerial contact');
+ q.endGame();
+}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

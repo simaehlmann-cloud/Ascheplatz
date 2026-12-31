@@ -193,15 +193,15 @@ function billow(cine,replay,b){
   if(hit){
    const t=cine.live?cine.live.t/cine.live.duration:clamp((cine.t-cine.impact.start)/((cine.replayTime||.95)-cine.impact.start),0,1);
    const cx=sign*Z(cine.impact.y??b.y)/half,cy=(.36+(cine.impact.z??b.z)*scale)*1.2/h;
-   const amp=.24+.39*(cine.impact.force??.7);
+   const force=cine.impact.force??.7,amp=.16+.55*force;
    for(let i=0;i<base.length;i+=3){
     const u=base[i],v=base[i+1];
     if(base[i+2]>=0||v<=0||v>=1.103||Math.abs(u)>=.999)continue;
     const d=Math.hypot((u-cx)*half,(v-cy)*h/1.2);
     // Tension reaches neighbouring knots later. The second, smaller lobe
     // returns through the fabric. The attachments never move.
-    const age=clamp((t-.18-d*.115)/.82,0,1);
-    const pulse=Math.sin(PI*Math.pow(age,.74))+.19*Math.sin(3*PI*age);
+    const age=clamp((t-.18-d*(.15-.065*force))/.82,0,1);
+    const pulse=Math.sin(PI*Math.pow(age,.74))+(.10+.16*force)*Math.sin(3*PI*age);
     const weight=Math.min(1,v*4,(1.104-v)*5,6*(1-Math.abs(u)));
     const wake=Math.sin(PI*t)*Math.exp(-((d-4*age)**2)*3);
     pos.array[i+2]-=amp*weight*(pulse*Math.exp(-d*d*.68)-.21*wake);
@@ -1951,9 +1951,9 @@ function draw(g){
    a.ring.material.color.setHex(selected?0x46ffe3:p.team===0?0xc7f65c:0xff6859);
    if(selected){
     const pulse=reduced?0:Math.sin(g.elapsed*6)*.055;
-    groundFx(X(p.x),Z(p.y),1.27+pulse,0x45ffeb,0,false);
+    groundFx(X(p.x),Z(p.y),1.44+pulse,0x45ffeb,0,false);
    }
-   a.ring.visible=!cine;a.ring.material.opacity=p.id===g.active||selected?.97:.35;a.ring.scale.setScalar(selected?1.03:p.id===g.active?1.18:.81);a.marker.visible=!cine&&g.cfg.drill!=='penalty'&&p.id===g.active&&!aerial&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
+   a.ring.visible=!cine;a.ring.material.opacity=p.id===g.active||selected?.97:.35;a.ring.scale.setScalar(selected?1.12:p.id===g.active?1.18:.81);a.marker.visible=!cine&&g.cfg.drill!=='penalty'&&p.id===g.active&&!aerial&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
   }
   for(let i=0;i<cones.length;i++)cones[i].halo.visible=i===g.drillCount;if(tackleRing){const opponent=g.players.find(p=>p.team===1),me=g.players.find(p=>p.team===0);tackleRing.visible=!!opponent&&!g.done&&!g.tackleReset;if(opponent&&me){tackleRing.position.set(X(opponent.x),.06,Z(opponent.y));const d=(g.drillCount%2===0?54+(me.stats[2]-40)*.47:33+(me.stats[2]-40)*.24)*scale;tackleRing.scale.setScalar(d)}}
   ball.visible=!celebrating;shadow.visible=!celebrating;
@@ -2328,6 +2328,12 @@ function draw(g){
   if(mode==='play'&&g.chase&&beat?.kind==='turbo'&&!g.out&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
    const k=clamp((g.elapsed-beat.at)/.30,0,1);
    wantFov+=3.8*Math.sin(PI*Math.sqrt(k));
+  }
+  if(mode==='play'&&!reduced&&g.recoil&&!g.out&&!cine){
+   const t=clamp((g.elapsed-g.recoil.at)/.15,0,1);
+   const kick=g.recoil.force*Math.sin(PI*t)*(1-t);
+   wantFov+=2.6*kick;
+   camera.rotateX(.009*kick*Math.cos(2*PI*t));
   }
   camera.fov=wantFov;camera.updateProjectionMatrix();present(cut,resized);return true;
  }catch(e){console.warn('Render fallback:',e.message);ready=false;container.classList.remove('ready');return false}
