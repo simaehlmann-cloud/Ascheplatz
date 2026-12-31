@@ -1233,10 +1233,12 @@ function bump(p){if(!g||!p||g.done||g.paused||g.restart>0||g.cinematic||p.stun>0
 // skips the walk to the new formation, never the kick or the pickup.
 // The shooter shows the missed chance, the others relief. A narrow miss also
 // earns a short look at the shooter. The match clock is stopped by then.
-function chanceGone(id){
+function chanceGone(id,keeper){
  const shooter=g.players.find(p=>p.id===id);
  if(!shooter||g.cfg.drill)return;
- for(const p of g.players)if(!p.gk)p.mood={kind:p.id===id?'regret':p.team===shooter.team?'pity':'relief',at:g.elapsed,way:g.shotCount%3};
+ // Nobody mirrors a team-mate: everyone starts a little later in another way.
+ for(const p of g.players)p.mood={kind:p.id===id?'regret':p.id===keeper?'proud':p.team===shooter.team?'pity':'relief',
+  at:g.elapsed+(p.id===id||p.id===keeper?0:.09*(p.i||0)),way:p.id===id?g.shotCount%3:(g.shotCount+(p.i||0))%3};
 }
 function outOfPlay(kind,team,x,y){
  const b=g.ball;
@@ -1252,7 +1254,15 @@ function outOfPlay(kind,team,x,y){
    }
   }
   chanceGone(b.delivery.from);
+ }else if(g.saved&&g.elapsed-g.saved.at<1.6){
+  // A parry over the line belongs to the keeper.
+  if(!g.cfg.drill&&!g.lastPlay&&g.saved.dive&&g.elapsed-(g.lastLook??-99)>12&&
+   !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+   g.lastLook=g.elapsed;g.out.look={id:g.saved.id,left:1.05};
+  }
+  chanceGone(g.saved.from,g.saved.id);
  }
+ g.saved=null;
  b.delivery=null;b.power=b.spin=b.scramble=0;
  for(const p of g.players){p.sprinting=false;p.feint=p.touch=null}
  if(!g.lastPlay)sfx('whistle');
@@ -3027,6 +3037,7 @@ function stopShot(p,b,speed){
   b.vx*=.66;b.vy+=p.moveSide*43;b.vz=68;b.last=p.id;b.lock=.44;
   b.delivery.deflected=true;g.impact=.14;accent('power',p);sfx('boom');return true;
  }
+ g.saved={id:p.id,from:b.delivery?.from,at:g.elapsed,dive:!!d};
  const catchable=!b.power&&speed<=(d?492:700)*(g.cfg.weather==='rain'?.77:1)&&(!d||d.type==='rise'||Math.abs(b.y-p.y)<14);
  if(d){
   p.dive={...d,contact:t,gloveY:b.y,gloveZ:b.z};
@@ -3034,6 +3045,7 @@ function stopShot(p,b,speed){
  }
  if(d){accent('save',p,.48);g.impact=Math.max(g.impact||0,.085)}
  if(catchable){
+  chanceGone(g.saved.from,p.id);g.saved=null;
   give(p);
   if(!d)pose(p,'save',.46,p.team?-1:1,0);
   p.cool=d?p.actionT+.26:.58;notify('GEHALTEN!',.7);sfx('catch');

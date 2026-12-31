@@ -1,7 +1,16 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.50.1 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.51.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.51.0 · 3+1, 1+1 und Torhüter
+
+Schusskraft, Flugbahnen, Reichweite der Torhüter und KI sind unverändert.
+
+- **Torhüter.** Sie stehen aufrecht, solange der Ball weit weg ist, und gehen mit offenen Handschuhen tief, wenn er näher kommt. Gerade Schüsse fangen sie mit beiden Händen und tragen den Ball vor dem Körper. Beim Hechten greift eine Hand zum Ball, die zweite schützt vor dem Körper statt in die Luft zu zeigen.
+- **Paraden.** Lenkt der Torwart einen Schuss ins Aus, zeigt die Kamera ihn kurz. Es gilt dieselbe Grenze wie bei vergebenen Chancen: höchstens alle zwölf Sekunden, die Spieluhr steht.
+- **Körpersprache.** Freie Mitspieler heben den Arm und fordern den Ball. Nach Chancen, Paraden und Gegentoren reagiert jeder etwas später und anders: Applaus, Hand über die Stirn, Hände in den Hüften.
+- **Kamera.** Im 3+1 ist sie im Querformat näher dran und steht leicht seitlich. Sie weitet sich, wenn ein Mitspieler sonst aus dem Bild liefe. Bei Paraden rückt sie jetzt auch im 1+1 näher heran.
 
 ## Version 0.50.1 · Außenrist und Hände
 

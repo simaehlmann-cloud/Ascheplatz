@@ -1074,7 +1074,8 @@ const tracks={
  slide:[[0,{bx:-.28,by:.01,ry:-.65,rk:.14,ly:-.22,lk:.75,raz:-.65,laz:.65}],[.19,{bx:-1.02,by:.12,bz:.2,ry:-.34,rk:.14,ly:-.14,lk:.84,rax:-.30,lax:-.12,raz:-.86,laz:.76}],[.62,{bx:-.92,by:.14,bz:.21,ry:-.35,rk:.14,ly:-.13,lk:.75,raz:-.65,laz:.63}],[.88,{bx:.34,by:.03,ry:-.56,rk:1.18,ly:-.50,lk:1.18,rax:-.42,lax:-.44}],[1,{}]],
  trick:[[0,{bx:.15,tw:-.5,ly:-.72,lk:.6,ry:.2,rk:.45,raz:-.65,laz:.65}],[.32,{tw:.95,roll:.25,ly:-1.03,lk:.7,ry:.18,rk:.48,raz:-1.1,laz:.74}],[.70,{tw:-.55,roll:-.2,ry:-.77,rk:.66,ly:.16,lk:.48,raz:-.5,laz:.75}],[1,{}]],
  hook:[[0,{bx:.18,tw:.75,ry:-.55,rk:.45,ly:.12,lk:.45,raz:-.5,laz:.68}],[.38,{tw:1.42,roll:-.24,ry:-.85,rk:1.0,ly:-.15,lk:.65,raz:-.85,laz:.48}],[.77,{tw:.4,ry:.22,rk:.52,ly:-.35,lk:.66}],[1,{}]],
- save:[[0,{bx:.12,by:.10,roll:.35,ly:-.28,ry:-.35,lk:.65,rk:.62,rax:-.90,lax:-.9,raz:-1.8,laz:1.8}],[.33,{by:.35,roll:.88,ly:.30,ry:-.45,lk:.20,rk:.55,rax:-1.2,lax:-1.2,raz:-1.9,laz:1.9}],[.70,{by:.08,roll:.60,ly:-.40,ry:-.42,lk:.85,rk:.85,raz:-1.05,laz:1.05}],[1,{}]],
+ // The gloves themselves are led to the ball in keeperHands.
+ save:[[0,{bx:.06,by:.06,ly:-.34,ry:-.20,lk:.55,rk:.42,spread:.16,lax:-1.25,rax:-1.25,laz:.08,raz:-.08,ley:-.5,rey:-.5}],[.30,{bx:.46,by:0,ly:-.62,ry:-.40,lk:.98,rk:.86,spread:.19,lax:-1.15,rax:-1.15,ley:-.8,rey:-.8}],[.68,{bx:.30,ly:-.36,ry:-.24,lk:.58,rk:.50,lax:-.95,rax:-.95,ley:-1.0,rey:-1.0}],[1,{}]],
  bump:[[0,{bx:.18,tw:.36,roll:-.25,ry:-.25,rk:.45,ly:.07,lk:.32,raz:-.6,laz:.22,rax:-.4}],[.38,{bx:.30,tw:.70,roll:-.39,raz:-.6,laz:.28,ry:-.45,rk:.42}],[1,{}]],
  recoil:[[0,{bx:-.24,tw:-.32,roll:.28,ry:.25,rk:.26,ly:-.30,lk:.35,raz:-1.45,laz:1.25}],[.45,{bx:-.4,roll:.46,tw:-.5,ry:-.28,rk:.60,ly:-.23,lk:.65,raz:-1.2,laz:1.2}],[1,{}]]
 };
@@ -1186,8 +1187,8 @@ function airborne(a,act,u,p){
    head.rotation.x+=.18*land*(1-stand);
   }
   for(const l of a.limbs){
-   const lead=l.side===-sign;
-   l.arm.rotation.set(-.31*push,0,l.side*(.55+(lead||vertical?2.36:1.55)*push));
+   const lead=l.side===-sign,rest=vertical||lead?0:land;
+   l.arm.rotation.set((-.31-.85*rest)*push,0,l.side*(.55+(lead||vertical?2.36:1.55-1.35*rest)*push));
    l.elbow.rotation.x=-.18-.47*load;
    l.leg.rotation.x=-.24-.46*load+(lead?-.56:.32)*push;
    l.leg.rotation.z=l.side*(.17+.27*push);
@@ -1201,12 +1202,18 @@ function airborne(a,act,u,p){
   }
   // Aim the leading glove at the predicted crossing. Short shots may pass
   // outside its reach. The collision in the match model remains authoritative.
-  const blend=smooth(clamp((launch-.13)/.8,0,1))*(1-smooth(land));
-  if(blend>0){
+  const follow=smooth(clamp((launch-.13)/.8,0,1))*(1-smooth(land));
+  if(follow>0){
    const aimZ=d.gloveZ??d.targetZ,aimY=d.gloveY??d.targetY;
    for(const l of a.limbs){
-    if(!vertical&&l.side!==-sign)continue;
-    glove.set(X(p.x)+(p.team?-1:1)*.16,.36+aimZ*scale,Z(aimY)+(vertical?l.side*.15:0));
+    // The second glove follows on top of the ball.
+    const top=!vertical&&l.side!==-sign,blend=top?.86*follow:follow;
+    glove.set(X(p.x)+(p.team?-1:1)*.16,.36+aimZ*scale+(top?.24:0),Z(aimY)+(vertical?l.side*.15:0));
+    if(top){
+     // It can't pass through the oversized head, so it reaches in front of the chin.
+     const aim=spine.worldToLocal(glove).set(-l.side*.02,.68,.40);
+     layHand(l,aim,handPole.set(-l.side*.2,-.5,1),handFace.set(aim.x-l.side*.2,aim.y-.1,aim.z),blend);continue;
+    }
     spine.worldToLocal(glove);glove.sub(l.arm.position);
     const reach=glove.length(),bend=Math.acos(clamp(reach/.524,.20,1));
     aimQuat.setFromUnitVectors(armDown,glove.normalize()).multiply(bendQuat.setFromAxisAngle(axisX,bend));
@@ -1542,10 +1549,17 @@ function readyPose(v,p,t,w,duel){
 // Three ways to show a missed chance, so that not everybody reacts alike.
 function moodPose(v,p,age,w){
  const to=(o)=>{for(const k in o)v[k]=lerp(v[k],o[k],w)};
- if(p.mood.kind==='relief'){
+ if(p.mood.kind==='relief'&&!p.mood.way){
   const pump=Math.abs(Math.sin(age*7));
   to({bx:.10,rax:-1.05-.35*pump,rey:-1.95,raz:-.35,laz:.35,ley:-.6,lk:.22+.18*pump,rk:.22+.18*pump,ly:-.12,ry:-.12});
- }else if(p.mood.kind==='pity')to({lax:-1.25,rax:-1.25,ley:-1.5,rey:-1.5,laz:.12,raz:-.12,bx:-.05});
+ }else if(p.mood.kind==='proud'){
+  const thump=Math.abs(Math.sin(age*9));
+  to({bx:-.10,by:.05*thump,lk:.26,rk:.26,ly:-.16,ry:-.12,spread:.20,lax:-1.1,rax:-1.1,ley:-1.7,rey:-1.7,laz:.4,raz:-.4});
+ }else if(p.mood.kind!=='regret'){
+  // Applause, a hand over the forehead or both hands on the hips.
+  const way=p.mood.way;
+  to({bx:way===1?.10:-.05,tw:.08*Math.sin(age*3),lk:.18,rk:.12,ly:-.08,ry:.02,spread:.12,laz:.5,raz:-.5,lax:-.6,rax:-.6,ley:-1.2,rey:-1.2});
+ }
  else switch(p.mood.way){
   case 0:to({bx:-.20,lax:-2.7,rax:-2.7,laz:.40,raz:-.40,ley:-1.5,rey:-1.5,ly:.05,ry:-.10,lk:.12,rk:.16,tw:.10*Math.sin(age*3)});break;
   case 1:to({bx:.95,lax:-.95,rax:-.95,laz:.10,raz:-.10,ley:-.12,rey:-.12,tw:.07*Math.sin(age*4),lk:.70,rk:.70,ly:-1.12,ry:-1.12,spread:.17});break;
@@ -1575,20 +1589,42 @@ function layHand(l,target,pole,face,w){
  l.elbow.quaternion.slerp(armR.multiply(armTurn),w);
 }
 const handAt=new T.Vector3(),handPole=new T.Vector3(),handFace=new T.Vector3();
-function moodHands(a,p,w){
- if(p.mood.kind!=='regret')return;
- const {spine}=a.rig.ch.J,way=p.mood.way;
- if(way===1)a.group.updateMatrixWorld(true);
+function moodHands(a,mood,w,age){
+ const {spine}=a.rig.ch.J,{kind,way}=mood;
+ if(kind==='relief'&&!way)return;
+ if(kind==='regret'&&way===1)a.group.updateMatrixWorld(true);
  for(const l of a.limbs){
   const s=l.side;
-  // 0: both palms on the head, elbows wide. 1: on the knees. 2: on the hips.
-  if(way===0)layHand(l,handAt.set(s*.262,.80,.075),handPole.set(s,.05,.25),handFace.set(0,.80,0),w);
-  else if(way===1){
+  if(kind==='proud'){
+   // Fists drum on the chest in turn.
+   const out=Math.max(0,s*Math.sin(age*13));
+   layHand(l,handAt.set(s*.125,.26,.17+.20*out),handPole.set(s,-.35,0),handFace.set(s*.10,.26,-.3),w);
+  }else if(kind==='pity'&&!way){
+   const open=Math.abs(Math.sin(age*8.5));
+   layHand(l,handAt.set(s*(.045+.15*open),.30,.36),handPole.set(s,-.8,0),handFace.set(0,.30,.36),w);
+  }else if(kind!=='regret'&&way===1&&s<0){
+   layHand(l,handAt.set(s*(.12-.10*Math.sin(age*3)),.86,.285),handPole.set(s,-.2,.3),handFace.set(0,.84,0),w);
+  }else if(kind==='regret'&&way===0){
+   // Both palms on the head, elbows wide.
+   layHand(l,handAt.set(s*.262,.80,.075),handPole.set(s,.05,.25),handFace.set(0,.80,0),w);
+  }else if(kind==='regret'&&way===1){
    spine.worldToLocal(l.knee.localToWorld(handAt.set(0,.115,.08)));
    spine.worldToLocal(l.knee.localToWorld(handFace.set(0,.09,-.1)));
    layHand(l,handAt,handPole.set(s,0,-.4),handFace,w);
   }else layHand(l,handAt.set(s*.172,.035,.035),handPole.set(s,.1,-.35),handFace.set(0,.035,0),w);
  }
+}
+// Both gloves on the ball: at the catch, while it is carried and shortly
+// before a straight shot arrives. `ball` is a point in the world.
+const holdAt=new T.Vector3(),ballPoint=new T.Vector3(),holdSize=new T.Vector3();
+function keeperHands(a,ball,w){
+ const {spine}=a.rig.ch.J;
+ a.group.updateMatrixWorld(true);
+ holdAt.copy(ball);spine.worldToLocal(holdAt);
+ if(holdAt.length()>1.35)return;
+ const r=.36/spine.getWorldScale(holdSize).y;
+ for(const l of a.limbs)layHand(l,handAt.set(holdAt.x+l.side*r*1.02,holdAt.y-r*.10,holdAt.z+r*.10),
+  handPole.set(l.side,-.9,-.2),handFace.copy(holdAt),w);
 }
 function meetBall(a,p){
  const aim=p.contactAim;
@@ -1696,7 +1732,14 @@ function basePose(run,phase,time,p,a,charging){
   v.lax+=stride*drive;v.rax-=stride*drive;
   v.by+=Math.sin(phase*2)**2*stride*.14;
  }
- if(p.gk&&!p.actionT){v.bx=.25;v.laz=.66;v.raz=-.66;v.spread=.21;v.lk+=.3;v.rk+=.3;v.ly-=.22;v.ry-=.22}
+ if(p.gk&&!p.actionT){
+  // Upright while the ball is far away, low with open gloves when it is near.
+  const alert=a.alert||0,beat=time*(4.2+2.6*alert)+p.id,hop=Math.abs(Math.sin(beat)),free=1-smooth(clamp(run*2.4,0,1));
+  v.bx=.16+.24*alert;v.spread=.15+.12*alert;
+  v.lk+=.30+.46*alert+.10*hop*free;v.rk+=.30+.46*alert+.10*hop*free;v.ly-=.20+.27*alert;v.ry-=.20+.27*alert;
+  v.sway=(.07-.02*alert)*Math.sin(beat)*free;v.roll=.05*Math.sin(beat)*free;v.by+=.02*hop*free*alert;
+  v.lax=v.rax=-.30-.52*alert;v.laz=.40+.26*alert;v.raz=-v.laz;v.ley=v.rey=-.62-.22*alert;
+ }
  if(p.stun>0&&!p.actionT){v.bx=.30;v.roll=.11;v.ly=v.ry=-.25;v.lk=v.rk=.52;v.laz=.32;v.raz=-.32}
  if(charging>0){const t=smooth(charging);v={...v,bx:lerp(v.bx,.29,t),tw:-.23*t,ly:-.25*t,lk:.48*t,ry:.61*t,rk:.92*t,lax:-.38*t,rax:.52*t,laz:.35,raz:-.48}}
  return v;
@@ -1891,6 +1934,10 @@ function draw(g){
     a.walk=t*12+p.id;
    }
    const moveRate=arrival?.71:celebrating||cine?.type==='intro'?0:replay?clamp((p.visualSpeed||0)/235,0,1.15):p.sprinting?Math.min(1.13,a.pace*1.14):a.pace;
+   if(p.gk){
+    const near=b.owner===p.id||visualPlayers.some(q=>q.id===b.owner&&q.team===p.team)?0:clamp((620-Math.abs(b.x-p.x))/330,0,1);
+    a.alert=lerp(a.alert??near,near,1-Math.exp(-6*dt));
+   }
    let v=basePose(moveRate,replay?(p.run||0):a.walk,g.elapsed,p,a,!cine&&g.active===p.id?g.renderCharge||0:0);
    if(arrival>0){v.laz+=.21*arrival;v.raz-=.23*arrival}
    if(cine?.type==='intro'&&g.cfg.rival!=null&&p.id===10){
@@ -1904,7 +1951,8 @@ function draw(g){
     v.lk=v.rk=.68+load;v.ly=v.ry=-v.lk*.54;
     v.lax=v.rax=-.4;v.laz=.86+.19*load;v.raz=-v.laz;
    }
-   if(celebrating){const t=Math.max(0,cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0));v=celebrationPose(v,p,cine,scorer,t);if(p.id===scorer?.id&&t<.53){const k=t/.53;groundFx(X(p.x),Z(p.y),.8+k*2.35,cine.team===0?0xcdf96a:0xff9a5c,k);for(let j=0;j<20;j++){const a=j*2.399,k=t/.65;const radius=1.3+2.6*k;const height=.8+Math.sin(k*PI)*1.85+(j%4)*.17;mote(X(p.x)+Math.cos(a)*radius,height,Z(p.y)+Math.sin(a)*radius,.052+(j%3)*.019,j%3===0?0xff9a5b:j%3===1?0xeaff70:0xffe6bd,a+t*5,t*4,2)}}}
+   let sorrow=null,sorrowW=0;
+   if(celebrating){const t=Math.max(0,cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0));v=celebrationPose(v,p,cine,scorer,t);if(p.team!==cine.team&&!reduced){sorrow={kind:'regret',way:p.gk?2:(p.i+1)%3};sorrowW=smooth(clamp((t-.12*p.i)/.3,0,1));moodPose(v,{mood:sorrow},9,sorrowW)}if(p.id===scorer?.id&&t<.53){const k=t/.53;groundFx(X(p.x),Z(p.y),.8+k*2.35,cine.team===0?0xcdf96a:0xff9a5c,k);for(let j=0;j<20;j++){const a=j*2.399,k=t/.65;const radius=1.3+2.6*k;const height=.8+Math.sin(k*PI)*1.85+(j%4)*.17;mote(X(p.x)+Math.cos(a)*radius,height,Z(p.y)+Math.sin(a)*radius,.052+(j%3)*.019,j%3===0?0xff9a5b:j%3===1?0xeaff70:0xffe6bd,a+t*5,t*4,2)}}}
    else if(actionT>0&&act&&cine?.type!=='intro'){
     v=keyPose(v,act,phase);
     if(act==='juggle'&&p.moveSide>0){
@@ -1944,13 +1992,22 @@ function draw(g){
    if(act==='throwIn'&&actionT>0)v.reach=1-smooth(clamp((phase-.57)/.29,0,1));
    // Body language needs a free body: nobody poses while running or acting.
    const idle=!cine&&!p.gk&&actionT<=0&&!(p.stun>0)&&!p.slide&&!p.guard&&!(p.trap>0);
-   const still=idle?1-smooth(clamp((moveRate-.10)/.32,0,1)):0;
+   const rest=!cine&&p.gk&&g.out&&actionT<=0&&!(p.stun>0);
+   const still=idle||rest?1-smooth(clamp((moveRate-.10)/.32,0,1)):0;
    const moodAge=p.mood?g.elapsed-p.mood.at:9;
    const moodW=reduced||moodAge<0?0:still*smooth(clamp((moodAge-.10)/.20,0,1))*(1-smooth(clamp((moodAge-1.5)/.4,0,1)));
    const readyW=reduced||b.owner===p.id||g.out||g.deadBall||g.throwIn||g.active===p.id&&g.renderCharge?0:still*(1-moodW);
    a.ready=lerp(a.ready||0,readyW,1-Math.exp(-9*dt));
    if(idle&&a.ready>.01)readyPose(v,p,g.elapsed,a.ready,g.cfg.format==='duel');
    if(moodW>0)moodPose(v,p,moodAge,moodW);
+   // Free team-mates put an arm up and ask for the pass.
+   const holder=g.cfg.format==='team'&&!g.cfg.drill&&!cine&&!reduced&&b.owner!=null&&b.owner!==p.id&&!p.gk?visualPlayers.find(q=>q.id===b.owner):null;
+   const asks=holder&&holder.team===p.team&&actionT<=0&&!(p.stun>0)&&Math.hypot(holder.x-p.x,holder.y-p.y)<360&&(p.x-holder.x)*(p.team?-1:1)>-70&&(g.elapsed*.42+p.i*.37)%1<.42;
+   a.call=lerp(a.call||0,asks?1:0,1-Math.exp(-10*dt));
+   if(a.call>.01&&actionT<=0){
+    const up=2.62+.16*Math.sin(g.elapsed*11),arm=p.y<309?'raz':'laz';
+    v[arm]=lerp(v[arm],arm==='raz'?-up:up,a.call);v[arm==='raz'?'rax':'lax']*=1-a.call;v[arm==='raz'?'rey':'ley']*=1-.8*a.call;
+   }
    // Short phase-aware blends hide hard pose switches. Never delay a
    // contact frame or import an old pose into a replay or a set piece.
    const poseId=actionT>0?p.actionSerial||act:'run';
@@ -1965,7 +2022,8 @@ function draw(g){
     if(k===1)a.fade=null;
    }
    a.poseId=poseId;a.prevPose=v;
-   applyPose(a,v);if(moodW>0)moodHands(a,p,moodW);
+   applyPose(a,v);if(moodW>0)moodHands(a,p.mood,moodW,moodAge);
+   if(sorrow)moodHands(a,sorrow,sorrowW,cine.t);
    a.rig.cloth.value.set(a.walk,moveRate);
    const wet=g.cfg.weather==='rain',clay=g.cfg.field==='ash';
    const marks=clamp((p.dirt||0)+(clay?.06:0),0,1);
@@ -2028,6 +2086,21 @@ function draw(g){
     a.body.position.z+=.81*smooth(clamp((t-.46)/.72,0,1));
    }
    if(actionT>0&&!celebrating){airborne(a,act,phase,p)}
+   if(p.gk&&!cine&&!g.out&&!['pass','shot','power','windUp','loadPower','throwIn','pickUp','tumble'].includes(act&&actionT>0?act:'')){
+    let w=0;const front=p.team?-1:1;
+    if(b.owner===p.id){
+     const d=act==='dive'&&actionT>0?p.dive:null;
+     w=d?smooth(clamp((p.actionDuration-actionT-(d.contact??d.flight))/.16,0,1)):1;
+     holdAt.set(X(b.x),.36+(b.z||0)*scale,Z(b.y));
+    }else if(!(actionT>0)&&b.owner==null&&b.delivery?.kind==='shot'&&b.delivery.team!==p.team&&b.vx*front<-150){
+     const eta=(p.x+front*10-b.x)/b.vx,y=b.y+(b.vy||0)*eta,z=b.z||0;
+     if(eta>0&&eta<.28&&Math.abs(y-p.y)<20&&z<46)w=smooth(1-eta/.28);
+     holdAt.set(X(p.x)+front*.46,.36+z*scale,Z(y));
+    }
+    // Ease in when the keeper picks the ball up without a shot.
+    a.hold=Math.min(w,(a.hold||0)+dt*12);
+    if(a.hold>0)keeperHands(a,ballPoint.copy(holdAt),smooth(a.hold));
+   }else a.hold=0;
    if(actionT>0&&!celebrating&&footSkills.has(act)&&(replay||b.owner===p.id))skillLegs(a,p,b,phase);
    if(!cine&&!actionT&&!p.gk&&!p.guard&&moveRate>.18&&!p.trap&&Number.isFinite(p.run))runningFeet(a,p,moveRate,b.owner===p.id?b:null);
    else for(const l of a.limbs)l.lock=null;
@@ -2058,19 +2131,21 @@ function draw(g){
     }
    }
    const reacting=act==='stumble'||act==='recoil'||act==='gate'||act==='tumble';
-   const mood=celebrating?(p.team===cine.team?'cheer':'shock'):p.stun>0||reacting&&actionT>0||moodW>.3&&p.mood.kind!=='relief'?'shock':moodW>.3?'cheer':g.chain?.id===p.id&&g.chain.moves.length>=2&&actionT>0?'cheer':'focus';
+   const mood=celebrating?(p.team===cine.team?'cheer':'shock'):p.stun>0||reacting&&actionT>0||moodW>.3&&!['relief','proud'].includes(p.mood.kind)?'shock':moodW>.3?'cheer':g.chain?.id===p.id&&g.chain.moves.length>=2&&actionT>0?'cheer':'focus';
    if(a.rig.mood!==mood)a.rig.setFace(mood);
    const face=a.rig.ch.face,blink=(g.elapsed+p.id*.68)%3.83;
+   // In the close-up the eyes stay with the camera instead of the ball.
+   const watch=g.out?.look?.id===p.id&&g.out.t>=.5;
    const intense=!cine&&(p.sprinting||act==='power'&&actionT>0||p.id===g.active&&g.renderCharge>.12);
    face.eyes.forEach((e,i)=>{
     const sign=i?1:-1;
-    e.scale.y=mood==='cheer'?.32:mood==='shock'?1.25:blink<.11?1-.94*Math.sin(PI*blink/.11):intense?.81:1;
+    e.scale.y=mood==='cheer'?(watch?.72:.32):mood==='shock'?1.25:blink<.11?1-.94*Math.sin(PI*blink/.11):intense?.81:1;
     face.brows[i].rotation.z=sign*(intense?.30:mood==='shock'?-.35:mood==='cheer'?-.22:0);
    });
    const breath=1+Math.sin(g.elapsed*13+p.id)*.17;
    face.open.scale.y=mood==='cheer'?breath:1;
    face.smile.scale.y=intense?.32:1;
-   if(!actionT&&!celebrating){
+   if(!actionT&&!celebrating&&!watch){
     const look=Math.atan2(b.x-p.x,b.y-p.y)-a.heading;
     a.rig.ch.J.head.rotation.y+=clamp(Math.atan2(Math.sin(look),Math.cos(look)),-.62,.62)*.67;
     a.rig.ch.J.head.rotation.x-=Math.min(.33,(b.z||0)/Math.max(60,Math.hypot(b.x-p.x,b.y-p.y)));
@@ -2079,7 +2154,7 @@ function draw(g){
    const accentuated=mood==='shock'?.08*Math.sin(phase*PI):0;
    a.rig.ch.J.head.rotation.z+=accentuated;
    face.open.scale.x=1.08+.22*Math.sin(g.elapsed*11);
-   if(!celebrating){
+   if(!celebrating&&!watch){
     const toward=Math.atan2(b.x-p.x,b.y-p.y)-a.heading;
     a.rig.ch.J.head.rotation.y+=clamp(Math.atan2(Math.sin(toward),Math.cos(toward)),-.62,.62);
     if(act!=='throwIn'||actionT<=0)a.rig.ch.J.head.rotation.x+=b.owner===p.id?.26:.07;
@@ -2332,20 +2407,22 @@ function draw(g){
    // Widen smoothly, and return to the tight dribbling view after the catch.
    const behind=bx-X(active.x),across=Math.abs(bz-Z(active.y));
    // The close duel view has less room behind the player, so it opens earlier.
-   const extra=clamp(Math.max(one&&!portrait?(behind-2.5)/9:(behind-7)/19,(across-(portrait?7:12))/18),0,.68);
+   let extra=clamp(Math.max(one&&!portrait?(behind-2.5)/9:(behind-7)/19,(across-(portrait?7:12))/18),0,.68);
+   // In 3+1 the attack stays in the picture although the camera is closer.
+   if(!one&&!defending)for(const q of visualPlayers)if(q.team===0&&!q.gk&&q.x>b.x-60&&q.x<b.x+330)extra=clamp(Math.max(extra,(Math.abs(Z(q.y)-anchor.y)-(portrait?5.6:10.5))/16),0,.68);
    const pull=camera.userData.pull=cut?extra:lerp(camera.userData.pull??0,extra,1-Math.exp(-dt*5));
    // Low three-quarter duels. On a turnover raise the view and bring
    // our own goal into frame; the attack axis never flips under the stick.
    const focus=adjust('focus',!!g.juggle&&g.juggle.id===active.id||one&&active.actionT>0&&['orbit','switchback','flickfire','chop','hocus','reverse','heel','around','sombrero','wall','pop','scissors','vcut','double','scoop','rainbow','roulette','elastic','hook','nutmeg','trick','pull'].includes(active.action)?1:0,9);
    const air=adjust('air',b.delivery?.kind==='cross'&&b.delivery.remaining<34?1:0,7);
-   const save=adjust('save',!one&&visualPlayers.some(p=>p.action==='dive'&&p.actionT>.28)?1:0,10);
+   const save=adjust('save',visualPlayers.some(p=>p.action==='dive'&&p.actionT>.28)?1:0,10);
    const restart=adjust('restart',g.throwIn?1:0,7);
    const dash=adjust('dash',active.sprinting&&mode==='play'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?1:0,6);
    const framing=adjust('passing',!one&&b.delivery?.kind==='pass'&&!reduced?1:0,6);
    const mult=(1+framing*.14+pull*.87+restart*(portrait?.48:.14)+.055*dash)*(1-focus*.15-air*.18-save*.21);
-   const back=one?lerp(portrait?14.8:14.4,portrait?17:17.2,defense):portrait?18.4:22.3;
-   const elevation=one?lerp(portrait?10.3:7.1,portrait?15.5:12.4,defense):portrait?14.3:12.45;
-   const shoulder=one?(portrait?1.3:3.35)*(1-defense)+focus*.75:air*(portrait?3:6)+save*(portrait?2.1:5);
+   const back=one?lerp(portrait?14.8:14.4,portrait?17:17.2,defense):portrait?16.9:18.8;
+   const elevation=one?lerp(portrait?10.3:7.1,portrait?15.5:12.4,defense):portrait?12.7:10.7;
+   const shoulder=one?(portrait?1.3:3.35)*(1-defense)+focus*.75:(portrait?0:1.9)*(1-adjust('flank',defending?1:0,4))+air*(portrait?3:6)+save*(portrait?2.1:5);
    at.set(anchor.x,1.2+.65*t+air*.45,anchor.y);
    pos.set(anchor.x-lerp(back*mult,9,t),lerp(elevation*mult,3.8,t),anchor.y+t*5+shoulder);
    if(!reduced){
