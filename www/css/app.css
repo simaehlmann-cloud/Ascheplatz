@@ -724,3 +724,28 @@ body{padding:var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset
 #again[hidden],#bestPlayer[hidden]{display:none}
 .match.staged .controls,.match.staged .gameinfo,.match.staged #toast{opacity:0;pointer-events:none}
 @media (orientation:landscape) and (max-height:500px){.arena #skipGoal{top:56px}.match.staged #cinematic.rival-intro{padding-left:5%}}
+
+/* 0.65: the story of the neighbourhood, trains and the player's own wall. */
+#storyOpen{display:block;width:min(100%,64dvh);margin:0 auto 10px;padding:11px 14px;text-align:left;font:italic 950 clamp(14px,4vw,17px)/1.15 system-ui;color:#14223a;background:#ffd23f;border:3px solid #091429;box-shadow:3px 4px #091429}
+#neighbourhood.in-scene [data-stop],#neighbourhood.in-scene #talk35,#district:has(.in-scene,.in-course) #storyOpen{display:none}
+#district:has(.in-scene) :is(#job45,#shops45,.courseRow,.townTip,#townStreet){visibility:hidden}
+#storyBox{position:absolute;z-index:5;left:3%;right:3%;bottom:3%;padding:12px 14px 10px;background:#fff4d8;color:#14223a;border:3px solid #091429;box-shadow:4px 5px #091429}
+#storyBox[hidden],#metro[hidden]{display:none}
+#storyBox b{position:absolute;top:-17px;left:10px;padding:4px 12px;background:#ff8a4a;border:3px solid #091429;font:italic 1000 15px/1.1 system-ui;transform:skew(-6deg)}
+#storyBox b.me{background:#d4fc61}
+#neighbourhood #storyBox p{color:#14223a;margin:6px 0 8px;min-height:4.2em;font:750 clamp(14px,4vw,17px)/1.4 system-ui}
+#storyBox div{display:flex;justify-content:space-between;gap:10px}
+#storyBox button{min-height:44px;padding:8px 16px;border:2px solid #091429;border-radius:3px;font:italic 950 15px system-ui;background:#14223a;color:#ffe9b8}
+#storyBox #storySkip{background:none;border-color:transparent;color:#4b5870;padding-left:2px}
+#metro{--local:#ffd23f;position:absolute;inset:0;z-index:7;overflow:hidden;background:#050a14;display:grid;place-content:center;text-align:center;color:#fff0cc}
+#metro small{position:relative;font:800 14px system-ui;color:var(--local)}#metro b{position:relative;font:italic 1000 clamp(28px,9vw,44px)/1.1 system-ui;text-shadow:3px 3px #050a14}
+#metro i{position:absolute;left:-60%;width:220%;height:44px;top:18%;background:repeating-linear-gradient(90deg,#ffe7a3 0 74px,#1b2b47 74px 96px);border-block:9px solid var(--local);animation:metro .42s linear infinite}
+#metro i:nth-of-type(2){top:auto;bottom:16%}#metro i:nth-of-type(3){top:48%;height:3px;border:0;opacity:.35}
+@keyframes metro{to{transform:translateX(-96px)}}
+@media (prefers-reduced-motion:reduce){#metro i{animation:none}}
+#sprayWall{display:block;width:100%;aspect-ratio:5/2;touch-action:none;border:3px solid #061126;margin-bottom:10px}
+#townRows #sprayTools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px}
+#townRows #sprayTools button{width:40px;height:40px;min-height:0;margin:0;padding:0;border:3px solid #061126;border-radius:50%;display:grid;place-content:center}
+#townRows #sprayTools .can{border-color:#8fa3bd}
+#townRows #sprayTools .cap{border-radius:6px}#sprayTools .cap i{display:block;border-radius:50%;background:#fff2d6}
+#townRows #sprayTools [aria-pressed=true]{border-color:#fff;outline:3px solid #ffb745}

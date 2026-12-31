@@ -1,6 +1,116 @@
 (function(){
 'use strict';
-const entries=`Zuhause|Home
+const entries=`Geschichte|Story
+Vereinsheim|Club house
+Selbst sprühen|Spray your own
+U-Bahn|Subway
+Nächster Halt|Next stop
+Kapitel|Chapter
+Los|Go
+wartet hier:|is waiting here:
+Mit der U-Bahn hinfahren|Take the subway there
+Noch mal anhören|Listen again
+Der Platz gehört dem Kiez. Und du gehörst dazu.|The pitch belongs to the neighbourhood. And so do you.
+Das Vereinsheim lebt!|The club house is alive!
+Abgeschlossen. Roxy hat den Schlüssel.|Locked. Roxy has the key.
+Der Schlüssel|The key
+Das Foto von früher|The old photo
+Der Ball vom letzten Finale|The ball from the last final
+Dein Stuhl|Your chair
+Die Geschichte noch einmal ansehen|Watch the story again
+Kapitel geschafft!|Chapter complete!
+Kapitelziel verpasst|Chapter goal missed
+Kapitel noch offen|Chapter still open
+Weiter in der Geschichte|Continue the story
+Die Wand ist voll.|The wall is full.
+Mit dem Finger sprühen|Spray with your finger
+Strichbreite|Line width
+Farbe|Colour
+Sprühe mit dem Finger. Dein Bild hängt im Kiez und auf dem Ascheplatz.|Spray with your finger. Your picture hangs in the neighbourhood and on the clay pitch.
+An die Wand damit|Put it on the wall
+Letzten Strich weg|Undo last stroke
+Wand leeren|Clear the wall
+Das alte Vereinsheim|The old club house
+Besiege Kaya auf dem Aschehof.|Beat Kaya at the Aschehof.
+Du bist neu hier, oder? Siehst du das Haus hinter dem Tor? Das war mal unser Vereinsheim.|You're new here, right? See the house behind the goal? That used to be our club house.
+Keno, Nova und ich. Drei Sommer lang hat uns keiner geschlagen. Dann gab es Streit, und jeder ist in sein Viertel verschwunden.|Keno, Nova and me. Nobody beat us for three summers. Then we fell out, and everyone went back to their own part of town.
+Jetzt will die Straßen-Elite den Platz haben. Aus dem Haus soll ein Parkdeck werden.|Now the Straßen-Elite want the pitch. They plan to turn the house into a car park.
+Dann holen wir die beiden zurück.|Then let's bring those two back.
+Langsam. Kaya da drüben hat seit Monaten nicht verloren. Fang damit an.|Slow down. Kaya over there hasn't lost in months. Start with that.
+Kaya guckt immer noch auf den Boden. Nicht schlecht.|Kaya is still staring at the ground. Not bad.
+Aber ein Sieg macht noch keine Mannschaft.|But one win doesn't make a team.
+Mut zählt|Courage counts
+Gewinne gegen Enes mit mindestens zwei gelungenen Tricks.|Beat Enes and land at least two tricks.
+Früher standen hier abends hundert Leute am Zaun. Weißt du, warum?|There used to be a hundred people at this fence every evening. Know why?
+Weil ihr gewonnen habt?|Because you won?
+Weil wir uns was getraut haben. Zeig Enes zwei Tricks. Und dann mach das Tor.|Because we dared to try things. Show Enes two tricks. Then score.
+Hast du die Kinder am Zaun gehört? Das war lange weg.|Did you hear the kids at the fence? That sound was gone for a long time.
+Gut. Dann jetzt wir zwei.|Good. Now it's you and me.
+Roxy macht Ernst|Roxy means business
+Besiege Roxy.|Beat Roxy.
+Ich habe den Schlüssel zum Vereinsheim. Den bekommt niemand geschenkt.|I have the key to the club house. Nobody gets it for free.
+Und wenn ich gewinne?|And if I win?
+Dann schließe ich auf. Und dann reden wir über Keno.|Then I'll unlock it. And then we'll talk about Keno.
+Hier. Der Schlüssel. Drinnen ist alles voll Staub, aber unser Tisch steht noch.|Here. The key. It's all dust in there, but our table is still standing.
+Keno spielt unten am Hafenring. Sag, dass ich dich schicke. Oder sag es lieber nicht.|Keno plays down at the Hafenring. Say I sent you. Or better not.
+Keno will nicht reden|Keno won't talk
+Gewinne den Street Battle gegen Luc.|Win the street battle against Luc.
+Roxy schickt dich, stimmt’s? Dann richte aus: Ich bin fertig mit dem Verein.|Roxy sent you, right? Then pass this on: I'm done with the club.
+Letztes Finale, letzter Elfmeter. Ich habe ihn verschossen. Keiner hat ein Wort gesagt. Das war schlimmer als jedes Gebrüll.|Last final, last penalty. I missed it. Nobody said a word. That was worse than any shouting.
+Dann red jetzt. Ich höre zu.|Then talk now. I'm listening.
+Hier redet man mit dem Ball. Luc wartet schon.|Here we talk with the ball. Luc is waiting.
+Du spielst wie Roxy damals. Stur geradeaus.|You play like Roxy back then. Stubborn and straight ahead.
+War das ein Lob?|Was that a compliment?
+Vielleicht.|Maybe.
+Der letzte Elfmeter|The last penalty
+Verwandle drei Elfmeter in 60 Sekunden.|Score three penalties in 60 seconds.
+Seit dem Finale habe ich keinen Elfmeter mehr geschossen.|I haven't taken a penalty since that final.
+Dann schießen wir jetzt. Ich fange an.|Then we shoot now. I'll start.
+Drei Stück müssen rein. Bei weniger gehe ich nach Hause.|Three have to go in. Any fewer and I'm going home.
+Drei Stück. Und der Ball fliegt immer noch geradeaus.|Three of them. And the ball still flies straight.
+Gib mal her. … Drin. Hast du das gesehen? Drin!|Give it here. … It's in. Did you see that? It's in!
+Keno taut auf|Keno thaws
+Besiege Keno im Street Battle.|Beat Keno in the street battle.
+Eine Sache noch, bevor ich mitkomme.|One more thing before I come along.
+Du willst gegen mich spielen.|You want to play me.
+Ich will gegen dich verlieren. Aber das musst du schaffen.|I want to lose to you. But you have to earn it.
+Das Foto hier hatte ich all die Jahre in der Tasche. Wir drei, vor dem Haus. Häng es wieder auf.|I've carried this photo all these years. The three of us in front of the house. Hang it up again.
+Nova findest du im Neonpark. Da, wo es am lautesten ist.|You'll find Nova at the Neonpark. Wherever it's loudest.
+Lichter im Neonpark|Lights at the Neonpark
+Gewinne das 1+1 gegen Rafa.|Win the 1+1 against Rafa.
+Autogramme gibt es später. … Moment. Du kommst vom Aschehof?|Autographs later. … Wait. You're from the Aschehof?
+Mich hat damals ein großer Verein angerufen. Ich bin noch in der Nacht gefahren. Ohne Tschüss zu sagen.|A big club called me back then. I left that same night. Without saying goodbye.
+Roxy hat euren Tisch behalten. Drei Stühle.|Roxy kept your table. Three chairs.
+… Drei? Spiel erst mal gegen Rafa. Ich muss kurz nachdenken.|… Three? Play Rafa first. I need a moment to think.
+Drei Stühle. Dabei habe ich nicht mal angerufen.|Three chairs. And I never even called.
+Ruf jetzt an.|Call now.
+Noch nicht.|Not yet.
+Dichthalten|Hold the line
+Gewinne gegen Vale mit höchstens einem Gegentor.|Beat Vale and concede one goal at most.
+Im großen Stadion habe ich vor allem auf der Bank gesessen. Weißt du, was ich da gelernt habe?|In the big stadium I mostly sat on the bench. Know what I learned there?
+Geduld?|Patience?
+Verteidigen. Halte Vale bei höchstens einem Tor. Dann glaube ich dir, dass ihr das Haus halten könnt.|Defending. Hold Vale to one goal at most. Then I'll believe you can hold on to that house.
+Ein Haus hält man genauso wie ein Ergebnis. Zusammen.|You hold a house the way you hold a lead. Together.
+Nova kommt heim|Nova comes home
+Besiege Nova im 1+1.|Beat Nova in the 1+1.
+Wenn ich zurückkomme, dann nicht als Star.|If I come back, it won't be as a star.
+Sondern?|But?
+Als jemand, der auf Asche verlieren kann. Los, zeig es mir.|As someone who can lose on clay. Go on, show me.
+Schürfwunde am Knie. Die erste seit sechs Jahren. Herrlich.|A grazed knee. My first in six years. Wonderful.
+Den Ball vom letzten Finale habe ich noch. Er gehört ins Vereinsheim. Fahren wir.|I still have the ball from the last final. It belongs in the club house. Let's go.
+Unser Platz|Our pitch
+Gewinnt zu viert das 3+1 gegen die Straßen-Elite.|Win the 3+1 against the Straßen-Elite, all four of you.
+Süß. Ein Klassentreffen. Morgen früh kommt der Bagger.|Cute. A class reunion. The digger comes tomorrow morning.
+Ein Spiel, Samir. Wenn wir gewinnen, bleibt das Haus stehen.|One match, Samir. If we win, the house stays.
+Ihr habt seit Jahren nicht zusammen gespielt.|You haven't played together in years.
+Stimmt. Diesmal schieße ich den Elfmeter.|True. This time I'm taking the penalty.
+Und ich gehe ins Tor. Weglaufen kann ich da nicht.|And I'm going in goal. I can't run away from there.
+Roxy, Keno, Nova. Raus auf die Asche.|Roxy, Keno, Nova. Out onto the clay.
+… Das Parkdeck bauen wir woanders. Gutes Spiel.|… We'll build the car park somewhere else. Good game.
+Hört ihr das? Der ganze Zaun ist voll.|Hear that? The whole fence is packed.
+Ich habe die Stühle gezählt, Roxy. Es sind vier.|I counted the chairs, Roxy. There are four.
+Natürlich sind es vier. Der ist für dich. Willkommen im Verein.|Of course there are four. That one is yours. Welcome to the club.
+Zuhause|Home
 Hinterhof|Backyard
 Fahrrad|Bike
 Kiosk|Kiosk

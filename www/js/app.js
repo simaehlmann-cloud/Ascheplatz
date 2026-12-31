@@ -66,6 +66,86 @@ function clubLook(c,i,ownShirt){
   body:c.trait==='heft'&&i<2?'Kräftig':c.trait==='fast'?'Schlank':'Durchschnittlich',
   hat:c.name==='Käfig Crew'&&i===1?'reverse':'none',neck:i===0?'gold':'none'};
 }
+// The story of the neighbourhood. Speakers: -1 is the player, 21 the captain of
+// the Straßen-Elite, everyone else is a rival ID. A chapter is won on the pitch.
+const chapters=[
+ {zone:0,who:6,title:'Das alte Vereinsheim',goal:'Besiege Kaya auf dem Aschehof.',rival:0,coins:15,
+  before:[[6,'Du bist neu hier, oder? Siehst du das Haus hinter dem Tor? Das war mal unser Vereinsheim.'],
+   [6,'Keno, Nova und ich. Drei Sommer lang hat uns keiner geschlagen. Dann gab es Streit, und jeder ist in sein Viertel verschwunden.'],
+   [6,'Jetzt will die Straßen-Elite den Platz haben. Aus dem Haus soll ein Parkdeck werden.'],
+   [-1,'Dann holen wir die beiden zurück.'],[6,'Langsam. Kaya da drüben hat seit Monaten nicht verloren. Fang damit an.']],
+  after:[[6,'Kaya guckt immer noch auf den Boden. Nicht schlecht.'],[6,'Aber ein Sieg macht noch keine Mannschaft.']]},
+ {zone:0,who:6,title:'Mut zählt',goal:'Gewinne gegen Enes mit mindestens zwei gelungenen Tricks.',rival:4,coins:20,ok:g=>g.tricks>=2,
+  before:[[6,'Früher standen hier abends hundert Leute am Zaun. Weißt du, warum?'],[-1,'Weil ihr gewonnen habt?'],
+   [6,'Weil wir uns was getraut haben. Zeig Enes zwei Tricks. Und dann mach das Tor.']],
+  after:[[6,'Hast du die Kinder am Zaun gehört? Das war lange weg.'],[6,'Gut. Dann jetzt wir zwei.']]},
+ {zone:0,who:6,title:'Roxy macht Ernst',goal:'Besiege Roxy.',rival:6,coins:30,
+  before:[[6,'Ich habe den Schlüssel zum Vereinsheim. Den bekommt niemand geschenkt.'],[-1,'Und wenn ich gewinne?'],
+   [6,'Dann schließe ich auf. Und dann reden wir über Keno.']],
+  after:[[6,'Hier. Der Schlüssel. Drinnen ist alles voll Staub, aber unser Tisch steht noch.'],
+   [6,'Keno spielt unten am Hafenring. Sag, dass ich dich schicke. Oder sag es lieber nicht.']]},
+ {zone:1,who:13,title:'Keno will nicht reden',goal:'Gewinne den Street Battle gegen Luc.',rival:7,coins:30,
+  before:[[13,'Roxy schickt dich, stimmt’s? Dann richte aus: Ich bin fertig mit dem Verein.'],
+   [13,'Letztes Finale, letzter Elfmeter. Ich habe ihn verschossen. Keiner hat ein Wort gesagt. Das war schlimmer als jedes Gebrüll.'],
+   [-1,'Dann red jetzt. Ich höre zu.'],[13,'Hier redet man mit dem Ball. Luc wartet schon.']],
+  after:[[13,'Du spielst wie Roxy damals. Stur geradeaus.'],[-1,'War das ein Lob?'],[13,'Vielleicht.']]},
+ {zone:1,who:13,title:'Der letzte Elfmeter',goal:'Verwandle drei Elfmeter in 60 Sekunden.',drill:'penalty',coins:35,
+  before:[[13,'Seit dem Finale habe ich keinen Elfmeter mehr geschossen.'],[-1,'Dann schießen wir jetzt. Ich fange an.'],
+   [13,'Drei Stück müssen rein. Bei weniger gehe ich nach Hause.']],
+  after:[[13,'Drei Stück. Und der Ball fliegt immer noch geradeaus.'],[13,'Gib mal her. … Drin. Hast du das gesehen? Drin!']]},
+ {zone:1,who:13,title:'Keno taut auf',goal:'Besiege Keno im Street Battle.',rival:13,coins:40,
+  before:[[13,'Eine Sache noch, bevor ich mitkomme.'],[-1,'Du willst gegen mich spielen.'],[13,'Ich will gegen dich verlieren. Aber das musst du schaffen.']],
+  after:[[13,'Das Foto hier hatte ich all die Jahre in der Tasche. Wir drei, vor dem Haus. Häng es wieder auf.'],
+   [13,'Nova findest du im Neonpark. Da, wo es am lautesten ist.']]},
+ {zone:2,who:20,title:'Lichter im Neonpark',goal:'Gewinne das 1+1 gegen Rafa.',rival:16,coins:40,
+  before:[[20,'Autogramme gibt es später. … Moment. Du kommst vom Aschehof?'],
+   [20,'Mich hat damals ein großer Verein angerufen. Ich bin noch in der Nacht gefahren. Ohne Tschüss zu sagen.'],
+   [-1,'Roxy hat euren Tisch behalten. Drei Stühle.'],[20,'… Drei? Spiel erst mal gegen Rafa. Ich muss kurz nachdenken.']],
+  after:[[20,'Drei Stühle. Dabei habe ich nicht mal angerufen.'],[-1,'Ruf jetzt an.'],[20,'Noch nicht.']]},
+ {zone:2,who:20,title:'Dichthalten',goal:'Gewinne gegen Vale mit höchstens einem Gegentor.',rival:19,coins:45,ok:g=>g.score[1]<=1,
+  before:[[20,'Im großen Stadion habe ich vor allem auf der Bank gesessen. Weißt du, was ich da gelernt habe?'],[-1,'Geduld?'],
+   [20,'Verteidigen. Halte Vale bei höchstens einem Tor. Dann glaube ich dir, dass ihr das Haus halten könnt.']],
+  after:[[20,'Ein Haus hält man genauso wie ein Ergebnis. Zusammen.']]},
+ {zone:2,who:20,title:'Nova kommt heim',goal:'Besiege Nova im 1+1.',rival:20,coins:50,
+  before:[[20,'Wenn ich zurückkomme, dann nicht als Star.'],[-1,'Sondern?'],[20,'Als jemand, der auf Asche verlieren kann. Los, zeig es mir.']],
+  after:[[20,'Schürfwunde am Knie. Die erste seit sechs Jahren. Herrlich.'],
+   [20,'Den Ball vom letzten Finale habe ich noch. Er gehört ins Vereinsheim. Fahren wir.']]},
+ {zone:0,who:6,cast:[6,13,20,21],title:'Unser Platz',goal:'Gewinnt zu viert das 3+1 gegen die Straßen-Elite.',team:[6,13,20],coins:150,
+  before:[[21,'Süß. Ein Klassentreffen. Morgen früh kommt der Bagger.'],[6,'Ein Spiel, Samir. Wenn wir gewinnen, bleibt das Haus stehen.'],
+   [21,'Ihr habt seit Jahren nicht zusammen gespielt.'],[13,'Stimmt. Diesmal schieße ich den Elfmeter.'],[20,'Und ich gehe ins Tor. Weglaufen kann ich da nicht.'],
+   [-1,'Roxy, Keno, Nova. Raus auf die Asche.']],
+  after:[[21,'… Das Parkdeck bauen wir woanders. Gutes Spiel.'],[13,'Hört ihr das? Der ganze Zaun ist voll.'],[20,'Ich habe die Stühle gezählt, Roxy. Es sind vier.'],
+   [6,'Natürlich sind es vier. Der ist für dich. Willkommen im Verein.']]}
+];
+const elite=()=>clubs.find(c=>c.name==='Straßen-Elite');
+const castName=id=>id===-1?state.player.name:id===21?elite().star:rivalList[id].name;
+const castLook=id=>id===-1?targetLook('own'):id===21?clubLook(elite(),0,state.player.shirt):rivalList[id].look;
+// What the player sprayed: strokes of [colour, width, x, y, x, y …] on 640 × 256.
+const sprayColors=['#fff3d0','#ff5a3c','#ffc42e','#38e0b8','#3fa9ff','#c77bff','#ff6fb5','#0b1428'],sprayWidths=[8,18,34];
+function restoreArt(raw){
+ if(!Array.isArray(raw))return [];
+ let points=0;const out=[];
+ for(const s of raw.slice(0,80)){
+  if(!Array.isArray(s)||s.length<4||s.length%2||s.length>402||!s.every(v=>Number.isInteger(v)&&v>=0&&v<=640)||!sprayColors[s[0]]||!sprayWidths[s[1]])continue;
+  points+=s.length/2-1;if(points>2400)break;
+  out.push(s.slice());
+ }
+ return out;
+}
+function paintArt(canvas,art){
+ canvas.width=640;canvas.height=256;
+ const c=canvas.getContext('2d');c.fillStyle='#17294a';c.fillRect(0,0,640,256);
+ for(let y=0;y<8;y++)for(let x=-1;x<9;x++){c.fillStyle=(x*3+y*5)%4?'#1d3459':'#223c66';c.fillRect(x*80+(y%2?40:0)+1,y*32+1,77,29)}
+ c.lineCap=c.lineJoin='round';
+ for(const [col,wide,...p] of art){
+  const w=sprayWidths[wide];c.strokeStyle=c.fillStyle=sprayColors[col];
+  const path=()=>{c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);if(p.length===2)c.lineTo(p[0]+.1,p[1]);c.stroke()};
+  c.globalAlpha=.16;c.lineWidth=w*1.75;path();c.globalAlpha=.3;c.lineWidth=w*1.3;path();c.globalAlpha=1;c.lineWidth=w;path();
+  // Thick paint runs a little before it dries.
+  if(wide){c.lineWidth=w*.17;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0],p[1]+w*.6+(p[0]*7+p[1]*3)%26);c.stroke()}
+ }
+ return canvas;
+}
 function restoreStreet(raw){
  const nonneg=x=>Number.isSafeInteger(x)&&x>=0?Math.min(x,999999):0;
  const ids=(list,max)=>Array.isArray(list)?[...new Set(list.filter(i=>Number.isInteger(i)&&i>=0&&i<max))]:[];
@@ -77,6 +157,7 @@ function restoreStreet(raw){
  st.shoe=st.shoes.includes(raw?.shoe)?raw.shoe:0;st.badge=Math.min(3,nonneg(raw?.badge));
  for(const k of ['games','victories','goals','actions','progress'])st[k]=nonneg(raw?.[k]);
  st.targets=Math.min(5,nonneg(raw?.targets));st.task=Math.min(6,nonneg(raw?.task));st.lastRival=streetRival(raw?.lastRival)?raw.lastRival:-1;
+ st.story=Math.min(chapters.length,nonneg(raw?.story));st.told=Math.min(st.story,nonneg(raw?.told));st.art=restoreArt(raw?.art);
  st.wins=rivalList.map(r=>Math.max(Number(beaten.includes(r.id)),nonneg(raw?.wins?.[r.id])));
  st.album=Array.isArray(raw?.album)?raw.album.filter(a=>a&&own(FIELDS,a.field)&&Array.isArray(a.score)&&a.score.length===2)
   .slice(0,5).map(a=>({field:a.field,rival:streetRival(a.rival)?a.rival:-1,score:a.score.map(nonneg),tricks:nonneg(a.tricks),air:a.air===true})):[];
@@ -221,15 +302,17 @@ const styles=[
 const works45=[['Fangnetze',20],['Graffitiwand',30],['Neue Banden',35],['Flutlicht',50],['Fantribüne',70]];
 const kicks45=[['Original','#102339','#41d8e4',0],['Magma','#ed4830','#ffe671',25],['Gletscher','#d9ffff','#1b79f9',30],['Limette','#bcff32','#41058e',45]];
 const badges45=['⚡','★','◆','✦'];
-const stops45={base:'Zuhause',garage:'Platz ausbauen',yard:'Hinterhof',kiosk:'Kiosk',barber:'Friseur',boots:'Sneakerladen',wall:'Graffitiwand',bike:'Fahrrad',court:'Bolzplatz'};
+const stops45={base:'Zuhause',garage:'Platz ausbauen',story:'Geschichte',club:'Vereinsheim',spray:'Selbst sprühen',yard:'Hinterhof',kiosk:'Kiosk',barber:'Friseur',boots:'Sneakerladen',wall:'Graffitiwand',bike:'U-Bahn',court:'Bolzplatz'};
 const tasks45=[
  ['Schließe eine Übung ab',1,15],['Gewinne zweimal im Hinterhof',2,35],
  ['Erziele ein Tor per Fallrückzieher',1,45],['Gewinne mit einem Tunnel',1,40],
  ['Gewinne eine Revanche',1,35],['Gewinne im 3+1 ohne Gegentor',1,50]
 ];
+// The club house wakes up with the story: locked, open, repaired, decorated, alive.
+const clubStage=()=>{const n=state.street.story;return n>=chapters.length?4:Math.floor(n/3)};
 function homeLook(){
  const st=state.street;
- return {works:st.build.slice(),tag:badges45[st.badge],fans:Math.min(24,Math.floor(st.rep/5)),cups:st.cups.length,
+ return {house:clubStage(),paint:st.art.length?()=>paintArt(document.createElement('canvas'),st.art):null,works:st.build.slice(),tag:badges45[st.badge],fans:Math.min(24,Math.floor(st.rep/5)),cups:st.cups.length,
    color:/^#[0-9a-f]{6}$/i.test(state.player.shirt)?state.player.shirt:'#d4fc61'};
 }
 function recordDay(success){
@@ -301,8 +384,37 @@ function townRoom(room){
   if(!st.build.includes(1)){info(tr('Baue zuerst die Graffitiwand.'));open('garage');return}
   info(tr('Wappen und Teamfarbe'));
   badges45.forEach((v,i)=>row(v+(i===st.badge?' ✓':''),()=>{st.badge=i;save();refresh()}));
+  open('spray');
   for(const [name,c] of [['Sonne','#ffb43a'],['Minze','#36fbd7'],['Violett','#b990ff'],['Limette','#d4fc61']])
    row(tr(name)+(state.player.shirt===c?' ✓':''),()=>{state.player.shirt=c;state.player.style='original';save();refresh()},c);
+ }else if(room==='spray'){
+  sprayRoom(rows,row,info);
+ }else if(room==='story'){
+  const n=st.story,ch=chapters[n];
+  if(!ch){info(tr('Der Platz gehört dem Kiez. Und du gehörst dazu.'));open('club');return}
+  info(tr('Kapitel')+' '+(n+1)+' / '+chapters.length+' · '+tr(ch.title));
+  if(st.tour){info(tr('Beende zuerst das Turnier.'));row('King of the Kiez →',tourHome);return}
+  if(!zoneOpen(st,ch.zone)){
+   const before=boroughs[ch.zone-1];
+   info(castName(ch.who)+' '+tr('wartet hier:')+' '+boroughs[ch.zone].name);
+   info((st.cups.includes(ch.zone-1)?'✓ ':'○ ')+tr('Pokal')+' '+before.name+' · '+(st.rep>=ch.zone*30?'✓ ':'○ ')+Math.min(st.rep,ch.zone*30)+' / '+ch.zone*30+' '+tr('Ruf'));
+   row('King of the Kiez →',tourHome);return;
+  }
+  if(ch.zone!==zone){
+   info(castName(ch.who)+' '+tr('wartet hier:')+' '+boroughs[ch.zone].name);
+   row(tr('Mit der U-Bahn hinfahren')+' →',()=>rideTrain(ch.zone),boroughs[ch.zone].color);return;
+  }
+  info('★ '+tr(ch.goal)+' · +'+money(ch.coins));
+  row(tr('Anpfiff')+' →',()=>startChapter(n),'#d4fc61');
+  row(tr('Noch mal anhören'),()=>playScene(ch,ch.before,()=>townRoom('story')));
+ }else if(room==='club'){
+  if(!clubStage()){info(tr('Abgeschlossen. Roxy hat den Schlüssel.'));open('story');return}
+  const n=st.story;
+  info([[3,'🔑','Der Schlüssel'],[6,'🖼️','Das Foto von früher'],[9,'⚽','Der Ball vom letzten Finale'],[10,'🪑','Dein Stuhl']]
+   .filter(v=>n>=v[0]).map(v=>v[1]+' '+tr(v[2])).join('   '));
+  if(n<chapters.length)open('story');
+  info(tr('Die Geschichte noch einmal ansehen'));
+  chapters.slice(0,n).forEach((ch,i)=>row((i+1)+' · '+tr(ch.title),()=>playScene(ch,[...ch.before,...ch.after],()=>{enterTown();townRoom('club')}),boroughs[ch.zone].color));
  }else if(room==='boots'){
   balance();kicks45.forEach(([name,color,accent,price],i)=>{
    const owned=st.shoes.includes(i);
@@ -318,7 +430,8 @@ function townRoom(room){
  }else if(room==='bike'){
   info(tr('Wähle dein Viertel'));
   boroughs.forEach((a,i)=>row(a.name+(zone===i?' ✓':zoneOpen(st,i)?' →':' · '+tr('Pokal')+' + '+i*30+' '+tr('Ruf')),()=>{
-   st.zone=i;save();enterTown();
+   if(i===zone){enterTown();return}
+   rideTrain(i);
   },a.color,!zoneOpen(st,i)||!!st.tour));
   if(st.tour)info(tr('Beende zuerst das Turnier.'));
   row(tr('Versteckte Aufgabe'),()=>openFromPitch(-1));
@@ -380,21 +493,128 @@ function streetPanel(kind){
 document.querySelectorAll('[data-shop]').forEach(el=>el.onclick=()=>{
  const id=el.dataset.shop;
  if(id==='training'){page(id);return}
- const [x,z]=({garage:[-4.9,5],boots:[4.8,5],wall:[-4.7,-5.7],barber:[4.1,-5.6],bike:[0,6.1]})[id];
+ const [x,z]=({garage:[-4.9,5],boots:[4.8,5],wall:[-4.7,-5.7],club:[0,-5.3],barber:[4.1,-5.6],bike:[0,6.1]})[id];
  const open=()=>townRoom(id);
  if(window.Arena3D?.districtWalk)window.Arena3D.districtWalk(x,z,open);else open();
 });
+// Lines appear letter by letter. The first tap completes one, the next moves on.
+let scene=null;
+function closeScene(){
+ if(!scene)return;
+ clearInterval(scene.type);scene=null;$('storyBox').hidden=true;$('neighbourhood').classList.remove('in-scene');
+}
+function playScene(ch,lines,then){
+ closeScene();
+ const ids=[-1,...(ch.cast||[ch.who])];
+ $('townPanel').hidden=true;$('neighbourhood').classList.add('in-scene');$('storyBox').hidden=false;
+ window.Arena3D?.districtScene?.(ids.map(castLook));
+ scene={ids,lines,then,at:-1,shown:0,type:0};nextLine();
+}
+function sceneDone(){const then=scene?.then;closeScene();window.Arena3D?.districtScene?.(null);then?.()}
+function nextLine(){
+ const s=scene;if(!s)return;
+ const text=s.at>=0?tr(s.lines[s.at][1]):'';
+ if(s.shown<text.length){s.shown=text.length;$('storyText').textContent=text;clearInterval(s.type);window.Arena3D?.districtSpeak?.(null);return}
+ clearInterval(s.type);
+ if(++s.at>=s.lines.length){sceneDone();return}
+ const [who,line]=s.lines[s.at],full=tr(line);
+ s.shown=0;$('storyName').textContent=castName(who);$('storyName').classList.toggle('me',who===-1);
+ $('storyText').textContent='';$('storyText').ariaLabel=full;
+ $('storyNext').textContent=tr(s.at===s.lines.length-1?'Los':'Weiter')+' →';
+ window.Arena3D?.districtSpeak?.(s.ids.indexOf(who));
+ s.type=setInterval(()=>{
+  if(scene!==s)return;
+  s.shown=Math.min(full.length,s.shown+1);$('storyText').textContent=full.slice(0,s.shown);
+  if(s.shown===full.length){clearInterval(s.type);window.Arena3D?.districtSpeak?.(null)}
+ },24);
+}
+$('storyNext').onclick=nextLine;$('storySkip').onclick=sceneDone;
+function openStory(){
+ const st=state.street,ch=chapters[st.story];
+ if(!ch||st.tour||ch.zone!==st.zone||!zoneOpen(st,ch.zone)){townRoom('story');return}
+ playScene(ch,ch.before,()=>townRoom('story'));
+}
+$('storyOpen').onclick=()=>{if(!scene&&!$('neighbourhood').classList.contains('in-course'))openStory()};
+function startChapter(n){
+ const ch=chapters[n],st=state.street;
+ if(!ch||n!==st.story||st.tour||!zoneOpen(st,ch.zone))return false;
+ const goal={story:n,tour:false,secret:false};
+ if(ch.drill)startGame({...settings,...goal,format:'duel',field:'cage',difficulty:1,seconds:DRILLS.find(d=>d.id===ch.drill).sec,drill:ch.drill,lesson:'free',trainingTarget:'own'});
+ else if(ch.team)startGame({...settings,...goal,format:'team',field:'ash',weather:'clear',seconds:90,opponent:elite().name,crew:ch.team.map(i=>regularRoster+i)});
+ else startGame({...rivalMatch(ch.rival),...goal});
+ return !!g;
+}
+// Called once with the final whistle, before the save.
+function settleStory(success){
+ const n=g.cfg.story,ch=chapters[n],st=state.street;
+ if(!ch||n!==st.story)return '';
+ const won=ch.drill?!!success:g.score[0]>g.score[1],ok=won&&(!ch.ok||ch.ok(g));
+ g.chapterDone=ok;
+ if(!ok)return ' · '+tr(won?'Kapitelziel verpasst':'Kapitel noch offen')+': '+tr(ch.goal);
+ st.story=n+1;st.coins=Math.min(999999,st.coins+ch.coins);save();
+ return ' · '+tr('Kapitel geschafft!')+' +'+ch.coins+' '+tr('Münzen');
+}
+function rideTrain(to){
+ const st=state.street;if(!zoneOpen(st,to)||st.tour)return;
+ st.zone=to;save();
+ const quiet=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ $('metroName').textContent=boroughs[to].name;$('metro').style.setProperty('--local',boroughs[to].color);
+ $('metro').hidden=false;sfx('turbo');
+ setTimeout(()=>{$('metro').hidden=true;if($('play').dataset.step==='town'&&!g)enterTown()},quiet?500:1900);
+}
+function sprayRoom(rows,row,info){
+ const st=state.street,art=restoreArt(st.art);let col=1,wide=1,stroke=null;
+ if(!st.build.includes(1)){info(tr('Baue zuerst die Graffitiwand.'));row(tr('Platz ausbauen')+' →',()=>townRoom('garage'));return}
+ const c=document.createElement('canvas');c.id='sprayWall';c.setAttribute('aria-label',tr('Mit dem Finger sprühen'));rows.appendChild(c);
+ const show=()=>paintArt(c,stroke?[...art,stroke]:art),at=e=>{const r=c.getBoundingClientRect();
+  return [clamp(Math.round((e.clientX-r.left)/r.width*640),0,640),clamp(Math.round((e.clientY-r.top)/r.height*256),0,256)]};
+ c.onpointerdown=e=>{
+  e.preventDefault();c.setPointerCapture?.(e.pointerId);
+  if(restoreArt([...art,[col,wide,0,0]]).length<=art.length){note.textContent=tr('Die Wand ist voll.');return}
+  stroke=[col,wide,...at(e)];show();
+ };
+ c.onpointermove=e=>{
+  if(!stroke||stroke.length>=400)return;
+  const [x,y]=at(e),n=stroke.length;
+  if(hypot(x-stroke[n-2],y-stroke[n-1])<5)return;
+  stroke.push(x,y);show();
+ };
+ c.onpointerup=c.onpointercancel=()=>{if(!stroke)return;const all=restoreArt([...art,stroke]);if(all.length>art.length)art.push(stroke);stroke=null;show()};
+ const tools=document.createElement('div');tools.id='sprayTools';rows.appendChild(tools);
+ const pick=(list,cls,use)=>list.forEach((v,i)=>{
+  const b=document.createElement('button');b.type='button';b.className=cls;use(b,v,i);tools.appendChild(b);
+  b.onclick=()=>{if(cls==='can')col=i;else wide=i;mark()};
+ });
+ pick(sprayColors,'can',(b,v,i)=>{b.style.background=v;b.setAttribute('aria-label',tr('Farbe')+' '+(i+1))});
+ pick(sprayWidths,'cap',(b,v,i)=>{b.innerHTML='<i style="width:'+(6+i*7)+'px;height:'+(6+i*7)+'px"></i>';b.setAttribute('aria-label',tr('Strichbreite')+' '+(i+1))});
+ const mark=()=>{for(const [cls,n] of [['can',col],['cap',wide]])tools.querySelectorAll('.'+cls).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))};
+ mark();
+ const note=document.createElement('p');note.textContent=tr('Sprühe mit dem Finger. Dein Bild hängt im Kiez und auf dem Ascheplatz.');rows.appendChild(note);
+ row(tr('An die Wand damit')+' ✓',()=>{st.art=restoreArt(art);save();sfx('link');enterTown()},'#d4fc61');
+ row(tr('Letzten Strich weg'),()=>{art.pop();show()});
+ row(tr('Wand leeren'),()=>{art.length=0;show()},'#ff5a3c');
+ show();
+}
 function enterTown(){
+ closeScene();
  titleCourt();quickStep('town');townStats();
  $('townPanel').hidden=true;
  $('talk35').textContent=tr(['Hier, spiel ab!','Über die Bande!','Mit links!'][state.street.zone]);
- const ready=window.Arena3D?.visitDistrict?.($('townView'),targetLook('own'),state.street.zone,openFromPitch,[0,1,6].map(i=>streetRival(7*state.street.zone+i).look),homeLook());
+ const ready=window.Arena3D?.visitDistrict?.($('townView'),targetLook('own'),state.street.zone,openFromPitch,[0,1,6].map(i=>streetRival(7*state.street.zone+i).look),homeLook(),state.street.story<chapters.length&&!state.street.tour&&chapters[state.street.story].zone===state.street.zone,()=>{if(!scene)townRoom('club')},()=>nextLine());
+ const next=chapters[state.street.story];
+ $('storyOpen').textContent=next?tr('Kapitel')+' '+(state.street.story+1)+' · '+tr(next.title)+' →':'★ '+tr('Das Vereinsheim lebt!');
  $('neighbourhood').classList.remove('in-course');
  $('range45').hidden=!ready;$('talk35').hidden=!ready;$('courseStart').hidden=!ready;
  $('courseStart').textContent=tr('Kiez-Parcours');
  $('job45').textContent=state.street.task<tasks45.length?tr('Auftrag')+' · '+tr(tasks45[state.street.task][0])+'  '+state.street.progress+'/'+tasks45[state.street.task][1]:'★ '+tr('Alle Aufträge geschafft!');
- $('job45').onclick=()=>townRoom('kiosk');
+ $('job45').onclick=()=>{if(!scene)townRoom('kiosk')};
  $('courseText').textContent=state.courseBest?tr('Bestzeit')+' '+state.courseBest.toFixed(2)+' s':'';
+ // The scene after a won chapter waits here, even if the app was closed.
+ const st=state.street;
+ if(st.told<st.story){
+  const ch=chapters[st.story-1];st.told=st.story;save();
+  playScene(ch,ch.after,()=>{enterTown();if(!chapters[st.story])townRoom('club');else if(chapters[st.story].zone!==st.zone)townRoom('story')});
+ }
 }
 $('range45').onclick=()=>{
  const panel=$('neighbourhood');
@@ -447,6 +667,7 @@ document.querySelectorAll('[data-stop]').forEach((el,i)=>{
  };
 });
 function quickStep(step){
+ if(step!=='town')closeScene();
  if($('play').dataset.step==='town')window.Arena3D?.stopStage?.();
  $('districtOpen').hidden=step!=='home';$('district').hidden=step!=='town';
  const home=step==='home';$('tourStep').hidden=step!=='tour';
@@ -555,10 +776,12 @@ function streetNameFromSlot(i){return ROSTER[state.roster[i]].name}
 function streetMatch(id,tour=false,secret=false){
  const rival=streetRival(id),st=state.street;
  if(!rival||!zoneOpen(st,rival.zone)||tour&&st.tour?.draw[1]!==id)return;
- const zone=rival.zone,area=boroughs[zone];
- startGame({...settings,format:'duel',duelMode:area.rule,field:area.field,weather:area.weather,
-  difficulty:Math.min(2,Math.floor(zone/2)+(rival.boss?2:id%7>=2?1:0)),rival:id,opponent:rival.name,
-  seconds:90,tour,secret,round:tour?st.tour.round:null});
+ startGame({...rivalMatch(id),tour,secret,round:tour?st.tour.round:null});
+}
+function rivalMatch(id){
+ const rival=streetRival(id),zone=rival.zone,area=boroughs[zone];
+ return {...settings,format:'duel',duelMode:area.rule,field:area.field,weather:area.weather,
+  difficulty:Math.min(2,Math.floor(zone/2)+(rival.boss?2:id%7>=2?1:0)),rival:id,opponent:rival.name,seconds:90};
 }
 function townStats(){
  const s=state.street;
@@ -566,8 +789,9 @@ function townStats(){
 }
 function openFromPitch(i){
  const s=state.street;
- if(g||$('play').dataset.step!=='town'||$('neighbourhood').classList.contains('in-course'))return;
- const id=s.zone*7+(i===-1?5:i);
+ if(g||scene||$('play').dataset.step!=='town'||$('neighbourhood').classList.contains('in-course'))return;
+ const id=s.zone*7+(i===-1?5:i),ch=chapters[s.story];
+ if(i===6&&ch&&!s.tour&&ch.zone===s.zone){openStory();return}
  tourHome();rivalCard(id,i===-1);
 }
 function configureTown(){
@@ -711,8 +935,8 @@ const crossbar=()=>bigGoal()?49:25;
 const groundReach=b=>(b.z||0)<=18;
 const getActive=()=>g.players.find(p=>p.id===g.active);
 function makePlayer(team,i,x,y,stats,look={},gk=false){return {id:team*10+i,team:i===-1?2:team,i,x,y,homeX:x,homeY:y,vx:0,vy:0,dx:team===0?1:-1,dy:0,stats:[...stats.slice(0,4),stats[4]??50],look,gk,energy:1,stun:0,skill:0,slide:0,slideCD:0,bumpCD:0,trickCD:0,protect:0,cool:0,run:0,action:null,actionT:0}}
-function makeTeams(){const cfg=g.cfg,arr=[];const formation=cfg.formation==='wide'?[[315,190],[315,428],[420,CY]]:[[265,CY],[380,190],[420,428]];for(let t=0;t<2;t++){const mirror=x=>t?1000-x:x;const other=[48+cfg.difficulty*10,50+cfg.difficulty*11,47+cfg.difficulty*10,50+cfg.difficulty*8,45+cfg.difficulty*12];const add=(i,x,y,s,l,k=false)=>arr.push(makePlayer(t,i,mirror(x),y,s,l,k));const own=state.player;const target=cfg.drill?cfg.trainingTarget:'own';const ownLook=targetLook(target);if(cfg.format==='duel'){add(0,CX-(R-L)*.29,CY,t?other:targetStats(target),t?{}:ownLook);continue}const m=state.roster;for(let i=0;i<3;i++){const pp=ROSTER[m[Math.max(0,i-1)]];add(i,CX+(formation[i][0]-CX)*(R-L)/870,CY+(formation[i][1]-CY)*(B-T)/488,t?other:i===0?strength():trainedStrength(m[Math.max(0,i-1)]),t?{}:i===0?ownLook:{skin:pp.skin,hair:'#36251b',...pp.look,shirt:own.shirt})}add(3,L+33,CY,t?other:trainedStrength(m[2]),t?{}:{skin:ROSTER[m[2]].skin},true)}return arr}
-function startGame(cfg){window.Arena3D?.closePreview?.();if(g)endGame();window.Arena3D?.stopStage?.();let trial=null;if(nativeMode()&&!isFull()){const free=!cfg.drill&&!cfg.career&&cfg.format==='team'&&cfg.field==='grass'||cfg.drill==='slalom';const key=cfg.yard?'yard:'+cfg.duelMode:cfg.tour?'cup:'+state.street.tour?.zone+':'+cfg.round:cfg.drill?'drill:'+cfg.drill:cfg.career?'career':'match:'+cfg.format+':'+cfg.field+(cfg.format==='duel'&&cfg.duelMode&&cfg.duelMode!=='classic'?':'+cfg.duelMode:'');if(!free){if(state.trials[key]){page('full');$('iapStatus').textContent=tr('Die Proberunde ist verbraucht.');return}trial=key}}window.SFX?.init();window.SFX?.scene?.('game');cfg={...cfg,signature:cfg.signature||settings.signature,weather:cfg.field==='hall'||cfg.drill?'clear':cfg.weather||settings.weather,switching:allowed.switching.includes(cfg.switching)?cfg.switching:settings.switching,tempo:allowed.tempo.includes(cfg.tempo)?cfg.tempo:settings.tempo,trainingTarget:cfg.drill&&targetValid(cfg.trainingTarget)?cfg.trainingTarget:'own',difficulty:clamp(Number(cfg.difficulty)||0,0,2),seconds:clamp(+cfg.seconds||90,10,180)};const dims=FIELDS[cfg.field].size;
+function makeTeams(){const cfg=g.cfg,arr=[];const formation=cfg.formation==='wide'?[[315,190],[315,428],[420,CY]]:[[265,CY],[380,190],[420,428]];for(let t=0;t<2;t++){const mirror=x=>t?1000-x:x;const other=[48+cfg.difficulty*10,50+cfg.difficulty*11,47+cfg.difficulty*10,50+cfg.difficulty*8,45+cfg.difficulty*12];const add=(i,x,y,s,l,k=false)=>arr.push(makePlayer(t,i,mirror(x),y,s,l,k));const own=state.player;const target=cfg.drill?cfg.trainingTarget:'own';const ownLook=targetLook(target);if(cfg.format==='duel'){add(0,CX-(R-L)*.29,CY,t?other:targetStats(target),t?{}:ownLook);continue}const m=cfg.crew||state.roster;for(let i=0;i<3;i++){const pp=ROSTER[m[Math.max(0,i-1)]];add(i,CX+(formation[i][0]-CX)*(R-L)/870,CY+(formation[i][1]-CY)*(B-T)/488,t?other:i===0?strength():trainedStrength(m[Math.max(0,i-1)]),t?{}:i===0?ownLook:{skin:pp.skin,hair:'#36251b',...pp.look,shirt:own.shirt})}add(3,L+33,CY,t?other:trainedStrength(m[2]),t?{}:{skin:ROSTER[m[2]].skin},true)}return arr}
+function startGame(cfg){window.Arena3D?.closePreview?.();if(g)endGame();window.Arena3D?.stopStage?.();let trial=null;if(nativeMode()&&!isFull()){const free=!cfg.drill&&!cfg.career&&cfg.format==='team'&&cfg.field==='grass'||cfg.drill==='slalom';const key=cfg.story!=null?'story:'+cfg.story:cfg.yard?'yard:'+cfg.duelMode:cfg.tour?'cup:'+state.street.tour?.zone+':'+cfg.round:cfg.drill?'drill:'+cfg.drill:cfg.career?'career':'match:'+cfg.format+':'+cfg.field+(cfg.format==='duel'&&cfg.duelMode&&cfg.duelMode!=='classic'?':'+cfg.duelMode:'');if(!free){if(state.trials[key]){page('full');$('iapStatus').textContent=tr('Die Proberunde ist verbraucht.');return}trial=key}}window.SFX?.init();window.SFX?.scene?.('game');cfg={...cfg,signature:cfg.signature||settings.signature,weather:cfg.field==='hall'||cfg.drill?'clear':cfg.weather||settings.weather,switching:allowed.switching.includes(cfg.switching)?cfg.switching:settings.switching,tempo:allowed.tempo.includes(cfg.tempo)?cfg.tempo:settings.tempo,trainingTarget:cfg.drill&&targetValid(cfg.trainingTarget)?cfg.trainingTarget:'own',difficulty:clamp(Number(cfg.difficulty)||0,0,2),seconds:clamp(+cfg.seconds||90,10,180)};const dims=FIELDS[cfg.field].size;
  cfg.duelMode=cfg.format==='duel'&&!cfg.drill&&['battle','keepers','freestyle','tunnel'].includes(cfg.duelMode)?cfg.duelMode:'classic';
  const [width,height]=cfg.drill?[870,488]:cfg.format==='duel'?dims.map(n=>Math.round(n*.75)):dims;
  L=CX-width/2;R=CX+width/2;T=CY-height/2;B=CY+height/2;
@@ -726,7 +950,7 @@ function startGame(cfg){window.Arena3D?.closePreview?.();if(g)endGame();window.A
  if(!cfg.drill&&cfg.format==='team')for(const p of g.players){
   if(p.gk)continue;
   p.job=p.team?['creator','wing','stopper'][(p.i+(cfg.rivalStyle||0))%3]:
-   p.i?['wing','creator','stopper','finisher','creator'][state.roster[p.i-1]]||['wing','creator','finisher'][streetRival(state.roster[p.i-1]-regularRoster)?.kind]:
+   p.i?['wing','creator','stopper','finisher','creator'][(cfg.crew||state.roster)[p.i-1]]||['wing','creator','finisher'][streetRival((cfg.crew||state.roster)[p.i-1]-regularRoster)?.kind]:
     ({Sprinter:'wing',Abwehrchef:'stopper',Torjäger:'finisher',Techniker:'creator'})[state.player.role];
   if(p.team){const stat={wing:0,creator:3,stopper:2}[p.job];p.stats[stat]+=6}
   if(p.team&&g.club){
@@ -988,7 +1212,7 @@ function equipped(p){
 }
 const specials={...superNames,Allrounder:'SPRINGBALL',Techniker:'BANANE',Sprinter:'BLITZ',Abwehrchef:'SENKRECHTSTART',Torjäger:'FLATTERBALL'};
 function roleName(p){
- const id=g.cfg.drill?g.cfg.trainingTarget:p.i===0?'own':state.roster[p.i-1];
+ const id=g.cfg.drill?g.cfg.trainingTarget:p.i===0?'own':(g.cfg.crew||state.roster)[p.i-1];
  const role=id==='own'?state.player.role:ROSTER[id]?.style;
  const key=role==='Technikerin'?'Techniker':role==='Abwehr'?'Abwehrchef':role;
  return own(specials,key)?key:'Allrounder';
@@ -1860,7 +2084,7 @@ const mates60=['Nils','Aylin','Tarek','Mara','Pelle','Defne','Olli','Svea','Kema
 function playerName(p){
  if(p.team===0){
   if(p.i===0)return state.player.name;
-  return ROSTER[state.roster[p.gk?2:p.i-1]]?.name||'Nr. '+(p.i+1);
+  return ROSTER[(g.cfg.crew||state.roster)[p.gk?2:p.i-1]]?.name||'Nr. '+(p.i+1);
  }
  if(isDuel())return p.gk?tr('Torwart'):g.cfg.opponent||tr('KI');
  return g.club?p.i===0?g.club.star:mates60[clubs.indexOf(g.club)*3+p.i-1]:tr('Gegner')+' '+(p.i+1);
@@ -4175,11 +4399,12 @@ function finish(success){if(!g||g.done)return;
  filmList();window.SFX?.scene?.('result');g.done=true;$('pauseHelp').hidden=true;g.cinematic=null;sfx(g.cfg.drill?'whistle':'final');resetInput();const cfg=g.cfg;let title,text;if(cfg.drill){const d=DRILLS.find(d=>d.id===cfg.drill);title=success?'Training geschafft!':'Zeit abgelaufen';if(success){const id=cfg.trainingTarget,old=targetStats(id)[d.attr],trained=id==='own'?state.player.trained:state.rosterTrained[Number(id)];if(old<95)trained[d.attr]=Math.min(55,trained[d.attr]+1);const gain=targetStats(id)[d.attr]-old;const elapsed=clamp(cfg.seconds-g.time,0,d.sec),key=id+':'+d.id,previous=state.trainingRecords[key];const best=Math.min(elapsed,previous?.best??elapsed);state.trainingRecords[key]={best,passes:Math.min(Number.MAX_SAFE_INTEGER,(previous?.passes??0)+1)};const stored=save();text=targetName(id)+' · '+d.name+' · '+g.drillCount+'/'+d.goal+' · '+(gain?'+1 '+ATTR[d.attr]+(stored?' gespeichert':' für diese Sitzung'):'Attribut-Maximum erreicht')+' · '+tr(medal(elapsed,d))+' · '+tr('Zeit')+' '+elapsed.toFixed(1)+'s'}else text=g.drillCount+'/'+d.goal+' Ziele. Versuch es noch einmal.'}else{title=g.score[0]>g.score[1]?'Sieg!':g.score[0]===g.score[1]?'Unentschieden':'Niederlage';text=g.score[0]+' : '+g.score[1]+' · '+FIELDS[cfg.field].name+' · '+g.tricks+' erfolgreiche Tricks · '+g.combos+' '+tr('Kombinationen');if(isDuel()){
  const label=tr(rules35[cfg.duelMode][0]);
  text=label+' · '+g.score.join(' : ')+' · '+g.tricks+' '+tr('Tricks')+settleStreet();
-}if(cfg.career&&leagueResult(g.score[0],g.score[1],g))text+=' · ★ '+tr('Spielziel erreicht')}$('overlayKicker').textContent=tr(cfg.drill?'TRAININGSERGEBNIS':'ABPFIFF');$('overlayTitle').textContent=tr(title);$('overlayText').textContent=tr(text);$('resume').textContent=tr('Zum Menü');$('exit').hidden=true;$('overlay').hidden=false;configureStreetResult();
+}if(cfg.career&&leagueResult(g.score[0],g.score[1],g))text+=' · ★ '+tr('Spielziel erreicht')}if(cfg.story!=null)text=tr(text)+settleStory(success);$('overlayKicker').textContent=tr(cfg.drill?'TRAININGSERGEBNIS':'ABPFIFF');$('overlayTitle').textContent=tr(title);$('overlayText').textContent=tr(text);$('resume').textContent=tr('Zum Menü');$('exit').hidden=true;$('overlay').hidden=false;configureStreetResult();
  if(!cfg.drill){g.best=bestPlayer();const t=tallyText(g.best);$('bestPlayer').textContent=tr('Spieler des Spiels')+': '+playerName(g.best)+(t?' · '+t:'')}
- $('bestPlayer').hidden=!!cfg.drill;$('again').hidden=!!(cfg.career||cfg.tour||cfg.drill);
+ $('bestPlayer').hidden=!!cfg.drill;if(g.chapterDone)$('resume').textContent=tr('Weiter in der Geschichte')+' →';
+ $('again').hidden=!!(cfg.story!=null||cfg.career||cfg.tour||cfg.drill);
  startCeremony()}
-function endGame(){if(!g)return;cancelAnimationFrame(galleryFrame);g.ceremony=null;$('again').hidden=true;$('filmControls').hidden=true;window.SFX?.scene?.('menu');const cfg=g.cfg,won=g.done&&g.score[0]>g.score[1],pod=g.podium;cancelAnimationFrame(raf);window.Arena3D?.end();g=null;resetInput();$('match').hidden=true;$('app').hidden=false;$('overlay').hidden=true;if(cfg.yard||cfg.homeMatch){page('play');enterTown();townRoom(cfg.yard?'yard':'court');return}
+function endGame(){if(!g)return;cancelAnimationFrame(galleryFrame);g.ceremony=null;$('again').hidden=true;$('filmControls').hidden=true;window.SFX?.scene?.('menu');const cfg=g.cfg,won=g.done&&g.score[0]>g.score[1],pod=g.podium;cancelAnimationFrame(raf);window.Arena3D?.end();g=null;resetInput();$('match').hidden=true;$('app').hidden=false;$('overlay').hidden=true;if(cfg.story!=null){const failed=state.street.story===cfg.story;page('play');enterTown();if(failed)townRoom('story');return}if(cfg.yard||cfg.homeMatch){page('play');enterTown();townRoom(cfg.yard?'yard':'court');return}
  if(streetRival(cfg.rival)){
   tourHome();if(won&&(!cfg.tour||pod?.win))rivalCard(cfg.rival);
  }else page(cfg.career?'career':cfg.drill?'training':'play')}
@@ -4329,7 +4554,7 @@ function goBack(){
  if(!$('legal').hidden){$('legalBack').onclick();return true}
  if($('play').hidden){page('play');return true}
  const step=$('play').dataset.step;
- if(step==='town'&&(!$('townPanel').hidden||$('neighbourhood').classList.contains('in-course'))){enterTown();return true}
+ if(step==='town'&&(scene||!$('townPanel').hidden||$('neighbourhood').classList.contains('in-course'))){enterTown();return true}
  if(!step||step==='home')return false;
  quickStep(step==='setup'?'pick':'home');return true;
 }

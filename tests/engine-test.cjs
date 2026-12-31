@@ -1676,5 +1676,29 @@ for(const move of ['header','volley','plunge','bicycle']){
  realStart({...base,field:'ash',club:'2'});for(let i=0;i<30;i++)q.step(1/60);check(code('skipIntro()'),'a tap skips the walk-in');q.step(1/60);check(!q.game.cinematic&&!q.game.players[0].clap,'straight to kick-off');q.game.score=[1,1];q.finish(false);check(!q.game.cinematic,'a draw has no ceremony');q.endGame();
  sandbox.window.Arena3D=old;
 }
+// 0.75. The story: ten chapters, each won on the pitch and saved once.
+{
+ code('state.street=restoreStreet({cups:[0,1,2],rep:99});state.street.told=0');
+ sandbox.setInterval=()=>0;sandbox.clearInterval=()=>{};code('townRoom=()=>{}');
+ const st=()=>q.state.street,n=code('chapters.length');
+ check(n===10&&code('chapters.every(c=>boroughs[c.zone]&&c.before.length&&c.after.length&&[...c.before,...c.after].every(([w,t])=>w===-1||w===c.who||c.cast?.includes(w)))'),'every line has a speaker in the scene');
+ check(!code('startChapter(3)')&&!q.game,'chapters come in order');
+ for(let i=0;i<n;i++){
+  code('state.street.zone=chapters['+i+'].zone');
+  check(code('startChapter('+i+')')&&q.game.cfg.story===i,'chapter '+(i+1)+' starts');
+  let g=q.game;
+  if(i===9)check(g.players.filter(p=>p.team===0).length===4&&g.club.name==='Straßen-Elite'&&code('playerName(g.players.find(p=>p.team===0&&p.gk))')==='Nova','the legends play the final');
+  // Losing, or winning without the task, leaves the chapter open.
+  if(!g.cfg.drill){g.score=i===7?[3,2]:i===1?[2,0]:[0,1];g.tricks=0;q.finish(false);check(st().story===i,'chapter stays open');q.endGame();code('startChapter('+i+')');g=q.game}
+  g.score=[3,0];g.tricks=3;const coins=st().coins;q.finish(true);
+  check(st().story===i+1&&st().coins>coins,'chapter '+(i+1)+' counts');
+  q.finish(true);check(st().story===i+1,'only once');q.endGame();
+ }
+ check(code('clubStage()')===4&&!code('startChapter(9)'),'the club house lives');
+ code('save();state=load();settings=state.settings');check(st().story===10&&st().told===10,'the story is saved');
+ check(code('restoreStreet({}).story===0&&restoreStreet({story:99,told:-3}).story===10&&restoreStreet({story:"x"}).story===0'),'old and broken saves');
+ check(code('restoreArt([[1,1,5,5],[9,1,5,5],[1,1,5],[0,0,-1,4],"x",[2,2,640,256,3,3]]).length')===2,'only valid strokes');
+ check(code('restoreArt(Array.from({length:200},()=>[1,1,...Array(400).fill(7)])).length')===12,'the wall has a limit');
+}
 function clampTo(v){return Math.max(-1,Math.min(1,v))}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')
