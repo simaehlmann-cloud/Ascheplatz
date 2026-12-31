@@ -1497,6 +1497,63 @@ function groundKick(a,act,u){
  move(boot.ankle,loading?lerp(.22,-hit-bend,extend):lerp(-hit-bend,.39,sweep));
 }
 
+// The three techniques share one contact point and differ around it: how the
+// foot opens, where the torso goes and where the leg swings afterwards.
+// u is the wind-up or the follow-through, both running from 0 to 1.
+function techniquePose(a,kind,loading,u,strong){
+ const J=a.rig.ch.J,[plant,boot]=a.limbs;
+ const arc=loading?Math.sin(PI*Math.pow(u,.8)):0;
+ const out=loading?0:smooth(clamp(u/.3,0,1))*(1-smooth(clamp((u-.52)/.48,0,1)));
+ const foot=loading?smooth(clamp((u-.35)/.65,0,1)):1-smooth(clamp((u-.45)/.45,0,1));
+ if(kind==='inside'){
+  boot.ankle.rotation.y+=boot.side*.92*foot;boot.leg.rotation.y+=boot.side*.34*foot;
+  boot.leg.rotation.z-=boot.side*.62*out;
+  J.spine.rotation.y+=-boot.side*.34*arc+boot.side*.52*out;
+  J.spine.rotation.x-=.16*arc+.10*out;J.spine.rotation.z+=boot.side*.14*out;
+  plant.arm.rotation.z+=plant.side*.75*(arc+out);boot.arm.rotation.z+=boot.side*.62*(arc+out*.6);
+ }else if(kind==='outside'){
+  boot.ankle.rotation.y-=boot.side*.86*foot;boot.leg.rotation.y-=boot.side*.24*foot;
+  boot.leg.rotation.z+=boot.side*.78*out;
+  J.spine.rotation.y+=boot.side*.42*arc-boot.side*.66*out;
+  J.spine.rotation.x+=.22*arc+.14*out;J.spine.rotation.z-=boot.side*.30*out;
+  plant.arm.rotation.z+=plant.side*1.05*out;boot.arm.rotation.x-=.8*out;
+ }else{
+  const k=strong?1.3:1;
+  boot.ankle.rotation.x+=.34*out;
+  J.spine.rotation.x+=-.34*k*arc+.40*k*out;
+  J.spine.rotation.y+=-boot.side*.30*arc+boot.side*.36*out;
+  plant.arm.rotation.x-=.55*k*arc;plant.arm.rotation.z+=plant.side*.85*k*(arc+out);
+  boot.arm.rotation.x+=.9*k*out;
+  // A full strike carries the whole body off the planted foot.
+  a.body.position.y+=.17*k*out;plant.knee.rotation.x+=.5*k*out;
+ }
+}
+// Ready stance without the ball: low, on the toes, weight moving side to side.
+function readyPose(v,p,t,w,duel){
+ const beat=t*(p.team?6.1:5.6)+p.id*1.7,hop=Math.abs(Math.sin(beat));
+ v.bx+=.17*w;v.spread+=(duel?.20:.12)*w;
+ v.lk+=(.42+.14*hop)*w;v.rk+=(.42+.14*hop)*w;v.ly-=.27*w;v.ry-=.27*w;
+ v.sway+=.045*Math.sin(beat)*w;v.roll+=.05*Math.sin(beat)*w;v.by+=.026*hop*w;
+ v.laz+=(duel?.62:.34)*w;v.raz-=(duel?.62:.34)*w;v.ley-=.42*w;v.rey-=.42*w;
+}
+// Three ways to show a missed chance, so that not everybody reacts alike.
+function moodPose(v,p,age,w){
+ const to=(o)=>{for(const k in o)v[k]=lerp(v[k],o[k],w)};
+ if(p.mood.kind==='relief'){
+  const pump=Math.abs(Math.sin(age*7));
+  to({bx:.10,rax:-1.05-.35*pump,rey:-1.95,raz:-.35,laz:.35,ley:-.6,lk:.22+.18*pump,rk:.22+.18*pump,ly:-.12,ry:-.12});
+ }else if(p.mood.kind==='pity')to({lax:-1.25,rax:-1.25,ley:-1.5,rey:-1.5,laz:.12,raz:-.12,bx:-.05});
+ else switch(p.mood.way){
+  case 0:to({bx:-.20,lax:-2.7,rax:-2.7,laz:.40,raz:-.40,ley:-1.5,rey:-1.5,ly:.05,ry:-.10,lk:.12,rk:.16,tw:.10*Math.sin(age*3)});break;
+  case 1:to({bx:.74,lax:-.95,rax:-.95,laz:.10,raz:-.10,ley:-.12,rey:-.12,tw:.07*Math.sin(age*4),lk:.62,rk:.62,ly:-.45,ry:-.45,spread:.17});break;
+  default:{
+   const swing=Math.sin(PI*clamp(age/.7,0,1));
+   // Kick at the ash, then stand there with the hands on the hips.
+   to({bx:.12+.2*swing,tw:.45*swing,lax:.42,rax:.42-.9*swing,laz:.95,raz:-.95,ley:-1.75,rey:-1.75,ry:-1.05*swing,rk:.18+.5*(1-swing)*(age<.7),lk:.18,ly:.05,spread:.14});
+  }
+ }
+}
+
 function meetBall(a,p){
  const aim=p.contactAim;
  if(!aim)return;
@@ -1849,6 +1906,15 @@ function draw(g){
    }
    if(act==='pickUp'&&actionT>0)v.reach=smooth(clamp((phase-.56)/.44,0,1));
    if(act==='throwIn'&&actionT>0)v.reach=1-smooth(clamp((phase-.57)/.29,0,1));
+   // Body language needs a free body: nobody poses while running or acting.
+   const idle=!cine&&!p.gk&&actionT<=0&&!(p.stun>0)&&!p.slide&&!p.guard&&!(p.trap>0);
+   const still=idle?1-smooth(clamp((moveRate-.10)/.32,0,1)):0;
+   const moodAge=p.mood?g.elapsed-p.mood.at:9;
+   const moodW=reduced||moodAge<0?0:still*smooth(clamp((moodAge-.10)/.20,0,1))*(1-smooth(clamp((moodAge-1.5)/.4,0,1)));
+   const readyW=reduced||b.owner===p.id||g.out||g.deadBall||g.throwIn||g.active===p.id&&g.renderCharge?0:still*(1-moodW);
+   a.ready=lerp(a.ready||0,readyW,1-Math.exp(-9*dt));
+   if(idle&&a.ready>.01)readyPose(v,p,g.elapsed,a.ready,g.cfg.format==='duel');
+   if(moodW>0)moodPose(v,p,moodAge,moodW);
    // Short phase-aware blends hide hard pose switches. Never delay a
    // contact frame or import an old pose into a replay or a set piece.
    const poseId=actionT>0?p.actionSerial||act:'run';
@@ -1904,8 +1970,21 @@ function draw(g){
    if(!celebrating&&actionT>0&&act==='pass'){
     groundKick(a,'shot',phase);a.limbs[1].ankle.rotation.y+=.69*(1-phase);
    }
-   if(!celebrating&&actionT>0&&(act==='windUp'||act==='loadPower'||act==='shot'||act==='power'))
-    groundKick(a,act,phase);
+   if(!celebrating&&actionT>0&&(act==='windUp'||act==='loadPower'||act==='shot'||act==='power')){
+    const loading=act==='windUp'||act==='loadPower',strong=act==='power';
+    if(act==='shot'||strong)a.kick={at:g.elapsed-phase*(p.actionDuration||durations[act]),strong,kind:p.technique};
+    // The match only needs a short action. The leg may swing on for longer.
+    const u=loading||cine||reduced?phase:clamp((g.elapsed-a.kick.at)/(strong?.74:.56),0,1);
+    groundKick(a,act,u);techniquePose(a,p.technique||'laces',loading,u,strong||act==='loadPower');
+   }else if(a.kick){
+    const u=(g.elapsed-a.kick.at)/(a.kick.strong?.74:.56);
+    if(cine||reduced||actionT>0||u>=1||u<0||p.stun>0||p.slide>0||teleported||b.owner===p.id||moodW>0)a.kick=null;
+    else{
+     const free=1-smooth(clamp((moveRate-.35)/.4,0,1));
+     if(free>.5){groundKick(a,a.kick.strong?'power':'shot',u);techniquePose(a,a.kick.kind||'laces',false,u,a.kick.strong)}
+     else a.kick=null;
+    }
+   }
    if(celebrating&&p.id===scorer?.id&&p.i===0&&(!p.look?.role||p.look.role==='Allrounder')){
     const t=cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0);
     const k=smooth(clamp((t-.42)/.26,0,1));
@@ -1943,7 +2022,7 @@ function draw(g){
     }
    }
    const reacting=act==='stumble'||act==='recoil'||act==='gate'||act==='tumble';
-   const mood=celebrating?(p.team===cine.team?'cheer':'shock'):p.stun>0||reacting&&actionT>0?'shock':g.chain?.id===p.id&&g.chain.moves.length>=2&&actionT>0?'cheer':'focus';
+   const mood=celebrating?(p.team===cine.team?'cheer':'shock'):p.stun>0||reacting&&actionT>0||moodW>.3&&p.mood.kind!=='relief'?'shock':moodW>.3?'cheer':g.chain?.id===p.id&&g.chain.moves.length>=2&&actionT>0?'cheer':'focus';
    if(a.rig.mood!==mood)a.rig.setFace(mood);
    const face=a.rig.ch.face,blink=(g.elapsed+p.id*.68)%3.83;
    const intense=!cine&&(p.sprinting||act==='power'&&actionT>0||p.id===g.active&&g.renderCharge>.12);
@@ -1995,7 +2074,7 @@ function draw(g){
     const pulse=reduced?0:Math.sin(g.elapsed*6)*.055;
     groundFx(X(p.x),Z(p.y),1.44+pulse,0x45ffeb,0,false);
    }
-   a.ring.visible=!cine;a.ring.material.opacity=p.id===g.active||selected?.97:.35;a.ring.scale.setScalar(selected?1.12:p.id===g.active?1.18:.81);a.marker.visible=!cine&&g.cfg.drill!=='penalty'&&p.id===g.active&&!aerial&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
+   a.ring.visible=!cine&&!(g.out?.look?.left>0&&g.out.t>=.55);a.ring.material.opacity=p.id===g.active||selected?.97:.35;a.ring.scale.setScalar(selected?1.12:p.id===g.active?1.18:.81);a.marker.visible=a.ring.visible&&g.cfg.drill!=='penalty'&&p.id===g.active&&!aerial&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
   }
   for(let i=0;i<cones.length;i++)cones[i].halo.visible=i===g.drillCount;if(tackleRing){const opponent=g.players.find(p=>p.team===1),me=g.players.find(p=>p.team===0);tackleRing.visible=!!opponent&&!g.done&&!g.tackleReset;if(opponent&&me){tackleRing.position.set(X(opponent.x),.06,Z(opponent.y));const d=(g.drillCount%2===0?54+(me.stats[2]-40)*.47:33+(me.stats[2]-40)*.24)*scale;tackleRing.scale.setScalar(d)}}
   ball.visible=!celebrating;shadow.visible=!celebrating;
@@ -2143,7 +2222,7 @@ function draw(g){
   const portrait=camera.aspect<1.38;
   const frame=Math.max(.82,(bounds.r-bounds.l)/870);
   const fit=portrait?1:Math.max(1,1.62/camera.aspect);
-  const mode=replay?'replay':celebrating?'goal':cine?.type==='intro'?'intro':'play';
+  const mode=replay?'replay':celebrating?'goal':cine?.type==='intro'?'intro':g.out?.look?.left>0&&g.out.t>=.55?'chance':'play';
   const cut=firstDraw||resized||!!(g.out?.placed&&g.out.t<.98)||camera.userData.mode!==mode||camera.userData.chase!==g.chase;camera.userData.chase=g.chase;
   camera.userData.mode=mode;
   let at=new T.Vector3(clamp(X(b.x)*.09,-2.5,2.5),0,clamp(Z(b.y)*.07,-.75,.75));
@@ -2216,7 +2295,8 @@ function draw(g){
    // Long passes can carry the focus far beyond the selected player.
    // Widen smoothly, and return to the tight dribbling view after the catch.
    const behind=bx-X(active.x),across=Math.abs(bz-Z(active.y));
-   const extra=clamp(Math.max((behind-7)/19,(across-(portrait?7:12))/18),0,.68);
+   // The close duel view has less room behind the player, so it opens earlier.
+   const extra=clamp(Math.max(one&&!portrait?(behind-2.5)/9:(behind-7)/19,(across-(portrait?7:12))/18),0,.68);
    const pull=camera.userData.pull=cut?extra:lerp(camera.userData.pull??0,extra,1-Math.exp(-dt*5));
    // Low three-quarter duels. On a turnover raise the view and bring
    // our own goal into frame; the attack axis never flips under the stick.
@@ -2227,8 +2307,8 @@ function draw(g){
    const dash=adjust('dash',active.sprinting&&mode==='play'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?1:0,6);
    const framing=adjust('passing',!one&&b.delivery?.kind==='pass'&&!reduced?1:0,6);
    const mult=(1+framing*.14+pull*.87+restart*(portrait?.48:.14)+.055*dash)*(1-focus*.15-air*.18-save*.21);
-   const back=one?lerp(portrait?14.8:17.2,portrait?17:19.2,defense):portrait?18.4:22.3;
-   const elevation=one?lerp(portrait?10.3:8.45,portrait?15.5:14.2,defense):portrait?14.3:12.45;
+   const back=one?lerp(portrait?14.8:14.4,portrait?17:17.2,defense):portrait?18.4:22.3;
+   const elevation=one?lerp(portrait?10.3:7.1,portrait?15.5:12.4,defense):portrait?14.3:12.45;
    const shoulder=one?(portrait?1.3:3.35)*(1-defense)+focus*.75:air*(portrait?3:6)+save*(portrait?2.1:5);
    at.set(anchor.x,1.2+.65*t+air*.45,anchor.y);
    pos.set(anchor.x-lerp(back*mult,9,t),lerp(elevation*mult,3.8,t),anchor.y+t*5+shoulder);
@@ -2358,6 +2438,17 @@ function draw(g){
     const x=X(r.x),z=Z(r.y);
     pos.lerp(new T.Vector3(x-7.9+u*1.65,2.16+u*.44,z-2.8+u*6.9),k);
     at.lerp(new T.Vector3(x,1.24,z),k);wantFov=lerp(wantFov,39,k);
+   }
+  }
+  if(mode==='chance'){
+   // Straight into the face of the shooter, slowly closing in.
+   const p=visualPlayers.find(q=>q.id===g.out.look.id);
+   if(p){
+    const k=smooth(clamp(1-g.out.look.left/1.05,0,1)),size=p.look?.type==='Kind'?.82:1;
+    const x=X(p.x),z=Z(p.y),away=lerp(portrait?7.2:6.3,portrait?6.2:5.4,k);
+    at.set(x,1.78*size,z);
+    pos.set(x+p.dx*away-p.dy*1.5,1.5+.5*k,z+p.dy*away+p.dx*1.5);
+    wantFov=portrait?46:36;
    }
   }
   const blend=cut||g.gallery||throwBlend||portrait||g.chase?1:1-Math.exp(-(celebrating?13:replay?12:7)*dt);

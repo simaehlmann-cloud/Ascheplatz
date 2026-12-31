@@ -67,6 +67,26 @@ const prior=JSON.parse(storage.get('ascheplatz-v1'));prior.player.alloc=[12,10,8
  vm.runInContext('Object.hasOwn=hasOwnBefore',sandbox);
  storage.set('ascheplatz-v1',good);reload();
 }
+// 0.50. The boot follows the curl, and a narrow miss holds the restart, not the clock.
+{
+ const kinds=[];
+ for(const x of [1,-1,0]){
+  q.startGame({...base,format:'duel',field:'ash'});const g=q.game,p=g.players[0];g.restart=0;q.give(p);
+  if(x)g.strikeStyle={x,y:0};vm.runInContext('hold='+(x?.2:.6),sandbox);q.shotAction();kinds.push(p.technique);q.endGame();
+ }
+ check(kinds.join()==='inside,outside,laces','boot matches the shot: '+kinds);
+ const miss=(aim,again)=>{
+  if(!again){q.startGame({...base,format:'duel',field:'ash'});q.game.restart=0}
+  const g=q.game,p=g.players[0];g.deadBall=null;g.restart=0;g.keeperReset=0;p.stun=p.slide=0;p.x=g.bounds.r-230;p.y=309;g.players[1].x=g.bounds.l+60;q.give(p);
+  q.release(p,1,aim,760,false,'shot',40);for(let i=0;i<90&&!g.out;i++)q.step(1/60);
+  check(g.out&&p.mood.kind==='regret'&&g.players[1].mood.kind==='relief','missed chance is felt');
+  const time=g.time;let n=0;while(g.out&&n++<400)q.step(1/60);
+  check(!g.out&&g.time===time,'clock stands during the look');return n;
+ };
+ const near=miss(.25),next=miss(.25,true);q.endGame();const wide=miss(.36);q.endGame();
+ check(near-wide>55&&near-wide<70,'about one second for a narrow miss '+near+'/'+wide);
+ check(next===wide,'no second look right away');
+}
 // Android back: pause, resume, leave the result, then step out of the app.
 q.startGame({...base});check(sandbox.window.AppPlatform.back()&&q.game.paused,'back pauses');check(sandbox.window.AppPlatform.back()&&!q.game.paused,'back resumes');
 q.finish(true);check(sandbox.window.AppPlatform.back()&&!q.game,'back leaves the result');
