@@ -100,7 +100,7 @@ varying vec2 vAt;varying vec3 vBase,vOne,vTwo,vBind,vSelf;varying vec2 vKind;var
  };
  m.customProgramCacheKey=()=>'street-body';return m;
 }
-const clips={},qa=new T.Quaternion(),qb=new T.Quaternion(),qs=[new T.Quaternion(),new T.Quaternion()],sole=new T.Vector3();
+const clips={},qa=new T.Quaternion(),qb=new T.Quaternion(),qs=[new T.Quaternion(),new T.Quaternion()];
 function clip(id){return clips[id]||(clips[id]={...data.run[id],q:Float32Array.from(raw(data.run[id].q,Int16Array),v=>v/32000)})}
 class SeamlessRig{
  constructor(scene,player,preview){
@@ -159,24 +159,23 @@ class SeamlessRig{
   const [r,l]=this.ch.face.brows,put=(bone,b)=>{bone.position.y=.076+(b.position.y-.115)*.9;bone.rotation.z=b.rotation.z*.55};
   put(s.browR,r);put(s.browL,l);
  }
- // Blend an animator's jog and sprint over the computed stride.
- run(phase,w,fast){
+ // The stride from grafik/lauf.py: planted feet, flight and a real heel
+ // recovery. The phase is shared with runningFeet, left touch-down at pi.
+ run(phase,w,fast,body){
   if(!data.run||w<.01)return;
   const {J,Lg,Rg,La,Ra}=this.ch,list=[J.hips,J.spine,J.head,Lg.hip,Lg.knee,Lg.ank,Rg.hip,Rg.knee,Rg.ank,La.sh,La.el,Ra.sh,Ra.el];
-  const turn=phase/(2*Math.PI)-.25,clips=[clip('jog'),clip('sprint')];
+  const turn=((phase/(2*Math.PI)+.5)%1+1)%1;let height=0;
+  const clips=[clip('jog'),clip('sprint')];
+  clips.forEach((c,k)=>{const t=turn*c.n,a=Math.floor(t)%c.n;height+=(k?fast:1-fast)*(c.y[a]+(c.y[(a+1)%c.n]-c.y[a])*(t%1))});
   list.forEach((o,i)=>{
-   if(i===2)return; // the head keeps watching the ball
    clips.forEach((c,k)=>{
-    const t=(((turn+c.lead/c.n)%1+1)%1)*c.n,a=Math.floor(t)%c.n,b=(a+1)%c.n;
+    const t=turn*c.n,a=Math.floor(t)%c.n,b=(a+1)%c.n;
     qa.fromArray(c.q,(a*13+i)*4);qb.fromArray(c.q,(b*13+i)*4);qs[k].copy(qa.slerp(qb,t%1)).normalize();
    });
-   o.quaternion.slerp(qs[0].slerp(qs[1],fast),w);
+   // The head keeps watching the ball and only loses part of the sway.
+   o.quaternion.slerp(qs[0].slerp(qs[1],fast),i===2?w*.5:w);
   });
-  let floor=Infinity;
-  for(const l of [Lg,Rg])for(const z of [-.045,.136]){
-   sole.set(0,-.072,z);for(const o of [l.ank,l.knee,l.hip,J.hips])sole.applyQuaternion(o.quaternion).add(o.position);floor=Math.min(floor,sole.y);
-  }
-  J.hips.position.y-=floor;
+  J.hips.position.y+=(height+.02-J.hips.position.y)*w;if(body)body.position.y*=1-w;
  }
  setFace(m){this.mood=m;this.ch.face.brows.forEach(b=>b.position.y=m==='shock'?.14:m==='cheer'?.13:.115);this.look()}
 }

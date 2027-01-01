@@ -9,5 +9,5 @@ out = {'p': b(np.round(d['P'] * 16000).astype('<i2')), 'n': b(np.round(d['N'] * 
        'j': b(d['J']), 'w': b(d['W']), 'k': b(d['K']), 'i': b(d['I'].astype('<u2')),
        'normal': pic(sys.argv[1] + '/figur-n.png', quality=95, use_sharp_yuv=True), 'mask': pic(sys.argv[1] + '/figur-m.png', lossless=True)}
 run = json.load(open(sys.argv[1] + '/run.json'))                               # jog and sprint, see lauf.py
-out['run'] = {k: {'n': v['n'], 'lead': v['lead'], 'q': b(np.round(np.array(v['q']) * 32000).astype('<i2'))} for k, v in run.items()}
+out['run'] = {k: {'n': v['n'], 'stride': v['stride'], 'y': v['y'], 'q': b(np.round(np.array(v['q']) * 32000).astype('<i2'))} for k, v in run.items()}
 s = 'window.StreetFigur=' + json.dumps(out, separators=(',', ':')) + ';\n'; open(sys.argv[2], 'w').write(s); print(len(s) // 1024, 'KB')

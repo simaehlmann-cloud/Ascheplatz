@@ -1879,7 +1879,10 @@ function runningFeet(a,p,pace,ballAtFoot){
    forward=lerp(forward,clamp((depth(dx,dz)-.31)/size-.11,-.05,.51),k);
    height=lerp(height,.14,k);
   }
-  bendLeg(l,hips,across,height,forward,w,Math.max(0,1-2*phase)*lift);
+  // A full running stride already plants its feet: correct it only where the
+  // boot meets the ball or braces, and lightly while it carries the weight.
+  const held=Math.max(ballAtFoot&&p.toe>0&&p.boot===-l.side?p.toe:0,p.brake>0&&p.plant?Math.sin(PI*clamp(p.brake/.16,0,1)):0);
+  bendLeg(l,hips,across,height,forward,w*(1-(a.stride||0)*(1-held)),Math.max(0,1-2*phase)*lift);
  }
 }
 function groundKick(a,act,u){
@@ -2631,7 +2634,7 @@ function draw(g){
    if(jeer)tauntPose(v,jeer,jeerT);
    applyPose(a,v);if(jeer)tauntHands(a,jeer,jeerT);if(moodW>0)moodHands(a,p.mood,moodW,moodAge);
    if(sorrow)moodHands(a,sorrow,sorrowW,cine.t);
-   if(a.rig.run){const free=idle&&!g.duel?.wind&&!(a.call>.01)&&!a.fade?smooth(clamp((moveRate-.22)/.3,0,1)):0;a.stride=lerp(a.stride||0,free,1-Math.exp(-14*dt));a.rig.run(a.walk,a.stride*.85,smooth(clamp((moveRate-.7)/.3,0,1)))}
+   if(a.rig.run){const free=idle&&!g.duel?.wind&&!(a.call>.01)&&!a.fade?smooth(clamp((moveRate-.22)/.3,0,1)):0;a.stride=lerp(a.stride||0,free,1-Math.exp(-14*dt));a.rig.run(a.walk,a.stride,smooth(clamp((moveRate-.7)/.3,0,1)),a.body)}
    a.rig.cloth.value.set(a.walk,moveRate);
    const wet=g.cfg.weather==='rain',clay=g.cfg.field==='ash';
    const marks=clamp((p.dirt||0)+(clay?.06:0),0,1);
