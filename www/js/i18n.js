@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const entries=`Zu zweit|Two players
-1 gegen 1 an einem Handy|1 on 1 on one phone
+1 gegen 1 an einem Gerät|1 on 1 on one device
 Spieler 2|Player 2
 gewinnt!|wins!
 AUSGESPIELT!|BEATEN!
@@ -689,23 +689,29 @@ Verteile 50 Startpunkte auf fünf Fähigkeiten. Training kommt zusätzlich hinzu
 Kader · 3+1|Squad · 3+1
 Wähle die beiden Mitspieler. Der Torwart wird separat besetzt.|Select two teammates and a goalkeeper.
 Spieler & Team speichern|Save player & team
-Einmal freischalten|Unlock once
-Keine Werbung, kein Abo, keine gekauften Stärkepunkte.|No ads, subscriptions or paid attribute boosts.
-Alle vier Plätze und beide Spielarten|All four arenas and both formats
+Einmal zahlen, alles spielen|Pay once, play everything
+Ein Kauf für immer. Keine Werbung, kein Abo, keine gekauften Stärkepunkte.|One purchase, yours forever. No ads, no subscription, no paid attribute boosts.
+Die ganze Geschichte: alle zehn Kapitel im Kiez|The whole story: all ten chapters in the neighbourhood
+1 gegen 1, 1+1 mit Torwart und Hinterhof-Regeln|1 vs 1, 1+1 with goalkeepers and backyard rules
+Alle vier Plätze, Tag und Nacht, jedes Wetter|All four pitches, day and night, any weather
+Zu zweit an einem Gerät|Two players on one device
+Karriere mit drei Ligen und alle Pokale|Career with three leagues and every cup
+Browser-Test: Es wird kein Geld abgebucht.|Browser test only. No money is charged.
+3+1 auf Rasen, so oft du willst, gegen alle fünf Stufen|3+1 on grass as often as you like, on all five levels
+Die ersten drei Kapitel der Geschichte|The first three chapters of the story
+Slalom-Training, eigene Figur, Ziele und Medaillen|Slalom training, your own player, goals and medals
+Zum Ausprobieren|Try before you buy
+Jede andere Spielart, jeder Platz, jede Übung und ein Ligaspieltag: eine ganze Partie gratis. Sie zählt erst, wenn du sie zu Ende spielst.|Every other mode, pitch and drill and one league matchday: one full round for free. It only counts once you play it to the end.
+Das gehört zur Vollversion.|This is part of the full game.
+Proberunde gespielt · gehört zur Vollversion.|Free round played · part of the full game.
 Alle Trainingsübungen ohne Limit|Unlimited training drills
-Karriere mit drei Ligen|Three-league career
-Alle Steuerungen und Spieleroptionen|All controls and player options
 Vollversion simulieren|Test full game
 Vollversion kaufen|Unlock full game
-Nur Prototyp: Es wird kein Geld abgebucht. In der finalen App muss dieser Knopf durch einen nativen Store-Kauf ersetzt werden.|Browser test only. No money is charged.
 Käufe wiederherstellen|Restore purchases
 Demo-Freischaltung zurücksetzen|Reset test unlock
 Immer kostenlos|Always free
-3+1 auf Rasen gegen jede KI-Stufe bleibt dauerhaft kostenlos, mit beiden Steuerungen. Alle weiteren Angebote sind im Prototyp ohne Begrenzung als Vorschau spielbar.|3+1 on grass is always free, against every AI level with both controls. Other modes can be previewed.
 Offline|Offline
 Deine Figur, Aufstellung, Trainingsfortschritte und Liga werden lokal auf diesem Gerät gespeichert.|Your player, lineup, training and league are stored on this device.
-Gegen Freunde|Play with friends
-Geplant: 1 gegen 1 auf demselben Gerät mit zwei Controllern oder lokal im WLAN. Noch nicht in dieser Fassung implementiert.|Planned: local 1 vs 1 with two controllers or over Wi-Fi. Not implemented yet.
 Impressum|Legal notice
 Datenschutz|Privacy
 Lizenzen|Licences
@@ -717,6 +723,7 @@ Ball bereit|Ball ready
 WASD / Pfeile · Leertaste Schuss/Grätsche|WASD / arrows · Space shoot/tackle
 Zum Anstoß bewegen|Move to kick off
 Du hast Anstoß|Your kick-off
+Gegner hat Anstoß|Opponent kicks off
 X Haken/Rempeln · C Trick/Block · Shift Sprint/Jagen · P Pause|X cut/bump · C skill/block · Shift sprint/chase · P pause
 X Rempeln · C Trick · Shift Sprint · P Pause|X bump · C skill · Shift sprint · P pause
 X Pass (halten für Flanke) · C Trick/Rempeln · Shift Sprint · P Pause|X pass (hold to cross) · C skill/bump · Shift sprint · P pause

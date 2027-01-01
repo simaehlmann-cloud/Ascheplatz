@@ -1,7 +1,17 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.95.1 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.96.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.96.0 · Flüssiger, fairer, bereit für TestFlight
+- Die fünf Gegnerstufen steigen gleichmäßig an. Der Sprung zwischen Amateur und Halbprofi ist weg, Profi und Weltklasse lassen mehr Gegenwehr zu.
+- iPad: Spielfeld im Vollbild, größere Knöpfe und Menüs, hoch und quer.
+- Wiederholungen ohne die dunkle Fläche oben links.
+- Publikum mit weniger als der Hälfte der bisherigen Dreiecke, auf niedriger Grafikstufe noch sparsamer.
+- Menütexte mindestens 12 Pixel groß, Beschriftungen im Spiel mindestens 10.
+- Klare Grenze zwischen Gratis und Vollversion (`taste` in `app.js`): immer gratis sind 3+1 auf Rasen, die ersten drei Kapitel, der Slalom und die Figur. Alles andere lässt sich eine ganze Partie lang ausprobieren, spätere Kapitel und Pokale gehören zur Vollversion.
+- Impressum, Datenschutz und Lizenzen in Endfassung; Support- und Datenschutzseite für die Stores in `docs/`.
+- iOS-Paket meldet Deutsch und Englisch sowie die Verschlüsselungsangabe selbst.
 
 ## Version 0.95.1 · Entwicklercheck
 
@@ -402,7 +412,7 @@ npx cordova build android --debug
 npx cordova platform add ios@8.1.1
 npx cordova build ios --debug --emulator
 ```
-App-ID: `de.ascheplatz.app` (vor Store-Anlage bestätigen). Produkt: `de.ascheplatz.app.vollversion`, nicht verbrauchbar, Zielpreis 1,99 €. Native Freischaltung bleibt von Browser-Demo getrennt. Gratis: dauerhaft 3+1 auf Rasen in allen Schwierigkeitsstufen, Slalom; je andere Spielart/Platz-Kombination, Übung und Karriere eine Proberunde. Store-Preisabfrage, Wiederherstellung und Pending-Handling sind im Adapter vorbereitet; kein tatsächlicher Kauf oder Store-Test in diesem Entwicklungsstand.
+App-ID: `de.ascheplatz.app` (vor Store-Anlage bestätigen). Produkt: `de.ascheplatz.app.vollversion`, nicht verbrauchbar, empfohlener Preis 3,99 €. Native Freischaltung bleibt von Browser-Demo getrennt. Gratis: dauerhaft 3+1 auf Rasen in allen Stufen, Kapitel 1 bis 3, Slalom; je andere Spielart, Platz, Übung und Karriere eine Proberunde. Store-Preisabfrage, Wiederherstellung und Pending-Handling sind im Adapter vorbereitet; kein tatsächlicher Kauf oder Store-Test in diesem Entwicklungsstand.
 
 Die GitHub-Prüfkette testet Engine, Szenegraph, Struktur und Browser und versucht danach einen Android-Debug-Build. APK nur verfügbar, wenn der Workflow erfolgreich ist. Der iOS-Build läuft auf macOS. Signieren und Hochladen erfordern einen manuellen Start. Die Einreichung zur Prüfung erfolgt separat in App Store Connect.
 

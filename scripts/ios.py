@@ -142,6 +142,8 @@ def check_bundle(read):
     require(set(info['UIDeviceFamily']) == {1, 2}, 'iPhone und iPad müssen unterstützt werden')
     orientations = info.get('UISupportedInterfaceOrientations~ipad', info.get('UISupportedInterfaceOrientations', []))
     require(len(set(orientations)) == 4, 'iPad-Ausrichtungen unvollständig')
+    require(info.get('ITSAppUsesNonExemptEncryption') is False, 'Verschlüsselungsangabe fehlt')
+    require({'de', 'en'} <= set(info.get('CFBundleLocalizations', [])), 'Sprachen im Paket prüfen')
     manifest = plistlib.loads(read('PrivacyInfo.xcprivacy'))
     require(manifest.get('NSPrivacyTracking') is False and any(
         item['NSPrivacyAccessedAPIType'] == 'NSPrivacyAccessedAPICategoryUserDefaults'
