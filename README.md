@@ -1,7 +1,16 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.96.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.96.1 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.96.1 · U-Bahn-Liste
+
+- Gesperrte Viertel nennen ihre Bedingungen einzeln mit Häkchen und Fortschritt, statt „Pokal + 30 Ruf“. Dasselbe gilt im Turniermenü.
+- Im Kiez bleiben Überschrift und „Zurück“ über der Liste stehen; nur die Einträge scrollen.
+- Ruf und Münzen stehen im Kiez groß oben rechts.
+- Nach einem Gegner, den man auf der Straße anspricht, und nach Kapiteln geht es an derselben Stelle im Kiez weiter.
+- Graffitiwand: Wappen und Farbe erscheinen beim Antippen sofort an der Wand im Kiez, auch neben einem eigenen Bild. Jeder Punkt ist erklärt.
+- „Über Ascheplatz“ auf dem Startbildschirm erklärt Spielarten, Steuerung, Einstellungen, Kiez, Karriere und Vollversion auf Deutsch und Englisch (`www/js/about.js`).
 
 ## Version 0.96.0 · Flüssiger, fairer, bereit für TestFlight
 - Die fünf Gegnerstufen steigen gleichmäßig an. Der Sprung zwischen Amateur und Halbprofi ist weg, Profi und Weltklasse lassen mehr Gegenwehr zu.

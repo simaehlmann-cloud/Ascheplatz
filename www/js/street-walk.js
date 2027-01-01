@@ -103,7 +103,9 @@ function bolzplatz(world,x,w,color,works){
  if(has(4))for(let row=0;row<3;row++){box(w*.8,.5,.9,mat([0xe2674a,0xd2553d,0xb8452f][row]),0,.25+row*.5,-17-row*.9,o)}
  const flag=signboard('ASCHEPLATZ',color,5.4);mesh(new T.PlaneGeometry(4.4,.92),flag,0,4.35,.06,o);for(const e of [-1.95,1.95])box(.12,4.7,.12,post,e,2.35,0,o);
 }
-function clear(){if(!s)return;const h=s;s=null;cancelAnimationFrame(h.raf);K.disposeObject(h.world);h.sun.shadow.map?.dispose();K.stage.gpu.shadowMap.enabled=false;h.el.onpointerdown=h.el.onpointermove=h.el.onpointerup=h.el.onpointercancel=h.el.onkeydown=h.el.onkeyup=null;
+// Where the player stood last, kept after the street closes for a match.
+let spot=null;
+function clear(){if(!s)return;const h=s;spot=h.hero.group.position.x;s=null;cancelAnimationFrame(h.raf);K.disposeObject(h.world);h.sun.shadow.map?.dispose();K.stage.gpu.shadowMap.enabled=false;h.el.onpointerdown=h.el.onpointermove=h.el.onpointerup=h.el.onpointercancel=h.el.onkeydown=h.el.onkeyup=null;
  K.stage.el.appendChild(K.stage.gpu.domElement);K.stage.w=0}
 const quiet=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 // Jump close to a far stop, then walk the last steps.
@@ -286,5 +288,7 @@ function tick(now){
  if(h.quest){h.quest.position.y=3.35+.12*Math.sin(t*3.4);h.quest.rotation.y=.6*Math.sin(t*2)}
  gpu.render(h.world,h.cam);
 }
-window.StreetWalk={open,close:clear,walk,go,focus,scene,speak,enter,get x(){return s?.hero.group.position.x},get active(){return !!s},get state(){return s}};
+// Shows the focused shop at once, used after something in it changed.
+function settle(){if(s?.focus){s.zoom=1;s.camX=s.focus.x}}
+window.StreetWalk={settle,open,close:clear,walk,go,focus,scene,speak,enter,get x(){return s?s.hero.group.position.x:spot},get active(){return !!s},get state(){return s}};
 })();

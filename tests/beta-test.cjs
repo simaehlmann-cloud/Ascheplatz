@@ -90,7 +90,19 @@ const setup=()=>{
  await t.waitForFunction(x=>StreetWalk.x<x-1,spot);await t.mouse.up();
  await t.evaluate(()=>StreetWalk.go('boots'));await t.waitForFunction(()=>!StreetWalk.state.goal&&StreetWalk.state.near?.kind==='boots');
  await t.evaluate(()=>document.getElementById('enterStop').click());await t.waitForSelector('#townRows button');assert(await t.locator('#enterStop').isHidden());
- await t.evaluate(()=>document.getElementById('townClose').click());assert(await t.evaluate(()=>StreetWalk.active&&townPanel.hidden));
+ 
+ // Title and back button stay above the list, also after scrolling it.
+ const list=await t.evaluate(()=>{townRoom('bike');townRows.scrollTop=999;const y=id=>document.getElementById(id).getBoundingClientRect();const r={gap:y('townRows').top-Math.max(y('townTitle').bottom,y('townClose').bottom),moved:townPanel.scrollTop,text:townRows.textContent};return r});
+ assert(list.gap>=0&&list.moved===0,'list under its title '+JSON.stringify(list));assert(list.text.includes('0 / 30'),'locked district names its conditions');
+ await t.evaluate(()=>document.getElementById('townClose').click());
+ // Each badge visibly repaints the wall, with and without an own picture.
+ const wall=await t.evaluate(()=>{const u=[];for(const art of [[],[[1,1,20,20,200,90]]])for(let i=0;i<4;i++)u.push(paintWall(document.createElement('canvas'),art,i,'#36fbd7').toDataURL());return new Set(u).size});assert.equal(wall,8);
+ const tapped=await t.evaluate(()=>{const s=AscheplatzQA.state.street,had=s.build.slice();s.build.push(1);townRoom('wall');const x=StreetWalk.x;townRows.querySelectorAll('button')[2].click();const r={badge:s.badge,open:!townPanel.hidden,note:/Hängt|On your/.test(townRows.querySelectorAll('button')[2].textContent),d:Math.abs(StreetWalk.x-x)};s.build=had;s.badge=0;enterTown();return r});
+ assert(tapped.badge===2&&tapped.open&&tapped.note&&tapped.d<.01,'badge '+JSON.stringify(tapped));
+ // A rival met on the street: the match ends where it began.
+ const back=await t.evaluate(()=>{const x=StreetWalk.x;openFromPitch(0);document.querySelector('[data-city=challenge]').click();const c=AscheplatzQA.game.cfg;AscheplatzQA.endGame();return {street:c.street,step:play.dataset.step,active:StreetWalk.active,d:Math.abs(StreetWalk.x-x)}});
+ assert(back.street&&back.step==='town'&&back.active&&back.d<.01,'back at the same spot '+JSON.stringify(back));
+ assert(await t.evaluate(()=>StreetWalk.active&&townPanel.hidden));
  const missed=await t.evaluate(async()=>{
   // Only positions matter here, so the pictures are left out.
   const bad=[],s=AscheplatzQA.state.street,gpu=Arena3D.kit.stage.gpu;gpu.render=()=>{};
