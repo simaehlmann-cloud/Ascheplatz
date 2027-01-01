@@ -845,9 +845,9 @@ button.setToggle:after{content:none}
 }
 
 /* 0.94: goals, medals and the guided first match */
-#play #goalsOpen{margin:12px 3px 4px;display:flex;width:calc(100% - 6px);justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:9px 20px;transform:skew(-4deg);font:italic 1000 clamp(16px,2.1vw,22px) system-ui;text-transform:uppercase;background:#123a50;border:3px solid #071426;color:#fff3d4;box-shadow:4px 4px #071426}
-#play #goalsOpen[hidden],#play #firstGame[hidden]{display:none}
-#goalsToday{font:700 clamp(12px,1.5vw,15px)/1.25 system-ui;text-transform:none;text-align:right;color:#8af5e2}
+#play #goalsOpen,#play #aboutOpen{margin:12px 3px 4px;display:flex;width:calc(100% - 6px);justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:9px 20px;transform:skew(-4deg);font:italic 1000 clamp(16px,2.1vw,22px) system-ui;text-transform:uppercase;background:#123a50;border:3px solid #071426;color:#fff3d4;box-shadow:4px 4px #071426}
+#play #goalsOpen[hidden],#play #aboutOpen[hidden],#play #firstGame[hidden]{display:none}
+#goalsToday,#aboutOpen small{font:700 clamp(12px,1.5vw,15px)/1.25 system-ui;text-transform:none;text-align:right;color:#8af5e2}
 #goals{max-width:860px;margin-inline:auto}
 #goals .panel{margin-bottom:16px}
 #goals h2{display:flex;justify-content:space-between;gap:12px;margin:0 0 10px}
@@ -940,3 +940,11 @@ button.setToggle:after{content:none}
 #townPurse span+span{border-left-color:#ffbc46}
 #townPurse b{font-size:16px;font-weight:950}
 @media(min-width:700px){#townPurse{display:flex;gap:10px}#townPurse span{font-size:15px;padding:6px 11px}#townPurse b{font-size:19px}#district .flowHead h2{white-space:nowrap}}
+/* Über Ascheplatz: one fold-out per topic. */
+#about{max-width:860px;margin-inline:auto}
+#aboutText details{margin-bottom:10px;padding:0 18px}
+#aboutText summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:#fff3d4;font:italic 1000 clamp(17px,4.6vw,23px)/1.2 system-ui}
+#aboutText summary::-webkit-details-marker{display:none}
+#aboutText summary:after{content:'+';color:#ffbc46;font-style:normal;font-size:1.3em}#aboutText [open]>summary:after{content:'–'}
+#aboutText p,#aboutText dd{margin:0 0 14px;font-size:16px;line-height:1.5}
+#aboutText dl{margin:0}#aboutText dt{color:#8af5e2;font-weight:900;font-size:16px}

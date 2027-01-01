@@ -442,6 +442,8 @@ Drall nach rechts|Right curl
 Ohne Drall|No spin
 Beim Laden den Schussknopf nach oben für einen Lupfer, nach unten für einen flachen Schuss oder seitlich für Drall ziehen. Bei voller Leiste Sprint + POWER für den zweiten Spezialschuss. Direkt an der Bande startet Sprint + Pass den Wandlauf.|Drag shoot up for a lob, down for a low shot or sideways to curl. With a full meter, sprint + POWER triggers your alternate shot. Sprint + pass next to the boards starts a wall run.
 Mein Kiez|My block
+Über Ascheplatz|About Ascheplatz
+So geht das Spiel|How the game works
 Anpfiff|Kick-off
 Umkleide|Locker room
 Platzkarte|Court map

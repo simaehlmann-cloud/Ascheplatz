@@ -836,7 +836,7 @@ document.querySelectorAll('[data-stop]').forEach((el,i)=>{
 function quickStep(step){
  if(step!=='town')closeScene();
  if($('play').dataset.step==='town')window.Arena3D?.stopStage?.();
- $('districtOpen').hidden=$('goalsOpen').hidden=step!=='home';if(step==='home')goalsTeaser();if(step==='pick')$('firstGame').hidden=state.guided;$('setupStep').classList.toggle('duo',step==='setup'&&twoPlayers);$('district').hidden=step!=='town';
+ $('districtOpen').hidden=$('goalsOpen').hidden=$('aboutOpen').hidden=step!=='home';if(step==='home')goalsTeaser();if(step==='pick')$('firstGame').hidden=state.guided;$('setupStep').classList.toggle('duo',step==='setup'&&twoPlayers);$('district').hidden=step!=='town';
  const home=step==='home';$('tourStep').hidden=step!=='tour';
  $('play').dataset.step=step;
  $('homeStep').hidden=!home;$('pickStep').hidden=step!=='pick';$('setupStep').hidden=step!=='setup';
@@ -846,7 +846,7 @@ function quickStep(step){
 }
 $('quickPlay').onclick=()=>quickStep('pick');
 goalsTeaser();
-$('goalsOpen').onclick=()=>page('goals');$('goalsBack').onclick=()=>page('play');
+$('goalsOpen').onclick=()=>page('goals');$('goalsBack').onclick=()=>page('play');$('aboutOpen').onclick=()=>page('about');$('aboutBack').onclick=()=>page('play');
 $('firstGame').onclick=$('guideAgain').onclick=()=>startGame({...settings,format:'team',field:'grass',weather:'clear',difficulty:-1,seconds:60,control:'simple',tempo:'relaxed',guide:true});
 $('modeBack').onclick=()=>quickStep('home');
 $('setupBack').onclick=()=>quickStep('pick');
