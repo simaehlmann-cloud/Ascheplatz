@@ -321,6 +321,9 @@ a.end();
   assert(result[i][0]>result[i-1][0]+.15&&result[i][1]>result[i-1][1]+.1,'different age and build');
   assert.equal(result[i][2],result[0][2],'fixed portrait lens');
  }
+ // Ten faces that differ in shape and at rest, also for a wrong value in an old save.
+ const seen=new Set();for(const face of ['0','1','2','3','4','5','6','7','8','9','x']){assert(a.preview({...look,face}));const o=scene.getObjectByName('street-kit'),v=o.geometry.attributes.position.array;let sum=0;for(let i=0;i<v.length;i+=7)sum+=Math.abs(v[i]);assert(Number.isFinite(sum));seen.add(sum.toFixed(3));a.closePreview()}
+ assert.equal(seen.size,10,'ten different faces');
  assert(a.preview({...look,hat:'cap',neck:'silver',ears:'studs'}));a.closePreview();
 }
 {

@@ -31,8 +31,9 @@ const url=await p.evaluate(async({s,W,H,tone})=>{const q=AscheplatzQA;Arena3D.se
   const u=o.material.userData.paint,g=o.geometry,K=g.attributes.kind,uv=g.attributes.uv,worn=k=>k===6||k>9;
   const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:u,vertexShader:`attribute float kind;uniform vec3 uBase[16],uOne[16],uTwo[16];varying vec2 vAt;varying vec3 vBase,vOne,vTwo,vBind,vSelf;varying vec2 vKind;
 void main(){int id=int(kind+.5);vAt=uv;vBind=position;vSelf=normal;vBase=uBase[id];vOne=uOne[id];vTwo=uTwo[id];vKind=vec2(kind,1.);gl_Position=id==6||id>9?vec4(9.,9.,9.,1.):vec4(uv*2.-1.,0.,1.);}`,
-   fragmentShader:`uniform sampler2D uNormal,uMask,uNum;varying vec2 vAt;varying vec3 vBase,vOne,vTwo,vBind,vSelf;varying vec2 vKind;
-void main(){int id=int(vKind.x+.5);bool isHair=false;${tone}
+   fragmentShader:`uniform sampler2D uNormal,uMask,uNum;uniform vec3 uHair;uniform vec4 uFace;varying vec2 vAt;varying vec3 vBase,vOne,vTwo,vBind,vSelf;varying vec2 vKind;
+void main(){int id=int(vKind.x+.5);bool isHair=false;
+${tone}
 gl_FragColor=vec4(tone*mix(.55,1.,shade),1.);}`});
   const q=new T.Mesh(g,m);q.frustumCulled=false;const sc=new T.Scene();sc.add(q);pr.render(sc,new T.Camera());
   const c=document.createElement('canvas');c.width=c.height=2048;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(pr.domElement,0,0);

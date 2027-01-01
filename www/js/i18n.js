@@ -495,6 +495,17 @@ Fischerhut|Bucket hat
 Kette|Necklace
 Silber|Silver
 Ohrringe|Earrings
+Gesicht|Face
+Klassisch|Classic
+Frech|Cheeky
+Rund|Round
+Kantig|Square
+Zart|Delicate
+Markant|Striking
+Verschmitzt|Mischievous
+Ernst|Serious
+Strahlend|Beaming
+Verträumt|Dreamy
 Stecker|Studs
 Creolen|Hoops
 Tricktraining|Skill training
