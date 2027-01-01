@@ -305,10 +305,18 @@ function fanWinzig(sitzt) {
 /* iM: x Zufall, y Art (0 ruhig, 1 klatscht, 2 jubelt ab und zu, 3 hält eine Fahne), z Sprunghöhe, w Schal. iS.w: 1 Heimfan, 0 Gast.
    Bei guter Stimmung (uH) reißen die Heimfans nach und nach die Arme hoch. uR sind die Reaktionen aus FanMood:
    x Tor für Heim, y Tor für die Gäste, z knapp vorbei. Wer sich freut, springt auf, die andere Seite lässt den Kopf hängen. */
-const FAN_KOPF = `attribute vec2 aP; attribute vec4 iS, iM; attribute vec3 iT, iH, iP; uniform float uT, uH, uB, uSitz; uniform vec3 uC, uR; varying vec3 vF;
+const FAN_KOPF = `attribute vec2 aP; attribute vec4 iS, iM; attribute vec3 iT, iH, iP; uniform float uT, uH, uB, uSitz; uniform vec3 uC, uR, uL, uW, uK; varying vec3 vF;
 float fanZeit(float v) { return smoothstep(iM.x * 0.35, iM.x * 0.35 + 0.6, v); }
 float fanFreude() { return fanZeit(mix(uR.y, uR.x, iS.w)); }
 float fanLeid() { return fanZeit(mix(uR.x, uR.y, iS.w)); }
+/* uW: La Ola (x Ort auf der Tribüne, y Stärke), uK: Gesang (x Takt, y Stärke, z 1 mit Klatschen), uL: Ball (x, z, Stärke) */
+float fanOla() { float d = (instanceMatrix[3].x - uW.x) / 3.3; return uW.y * exp(-d * d); }
+float fanChor() { return uK.y * iS.w * step(iM.x, 0.86); }
+float fanBlick() {
+  vec2 v = normalize(instanceMatrix[2].xz), b = uL.xy - instanceMatrix[3].xz;
+  return clamp(atan(v.y * b.x - v.x * b.y, dot(v, b)), -1.05, 1.05) * uL.z * (0.75 + 0.25 * iM.x);
+}
+vec3 fanDreh(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x); }
 vec3 fanNeig(vec3 p, float h, float a) { float c = cos(a), s = sin(a), y = p.y - h; return vec3(p.x, h + c * y - s * p.z, s * y + c * p.z); }
 vec3 fanArm(vec3 p, float k, bool ort) {
   if (abs(k) < 0.5 || abs(k) > 1.5) return p;
@@ -316,8 +324,12 @@ vec3 fanArm(vec3 p, float k, bool ort) {
   bool halt = iM.y > 2.5 && k < 0.0;
   float w = uT * (6.0 + iM.x * 3.0) + iM.x * 6.28, los = smoothstep(0.35 + iM.x * 0.35, 0.75 + iM.x * 0.3, uH) * iS.w, leid = fanLeid(), kopf = fanZeit(uR.z);
   float jub = max(max(los, iM.y > 1.5 && iM.y < 2.5 ? smoothstep(-0.2, 0.5, sin(uT * 0.7 + iM.x * 40.0)) : 0.0) * (1.0 - leid) * (1.0 - kopf), fanFreude()), kl = iM.y > 0.5 && iM.y < 1.5 ? (1.0 - jub) * (1.0 - leid) : 0.0;
-  if (halt) { jub = 1.0; kl = 0.0; kopf = 0.0; leid = 0.0; }
+  float ola = fanOla(), chor = fanChor() * (1.0 - leid) * (1.0 - jub), schlag = 0.5 + 0.5 * cos(uK.x * 6.2832);
+  jub = max(jub, ola); kopf *= 1.0 - ola; leid *= 1.0 - ola; kl *= 1.0 - max(ola, chor);
+  if (halt) { jub = 1.0; kl = 0.0; kopf = 0.0; leid = 0.0; chor = 0.0; }
   float ax = mix(mix(-0.75, -1.35, kl), -0.15, max(jub, leid)), az = mix(mix(0.16, -0.24 + 0.24 * sin(w * 1.6), kl), 2.55 + (halt ? 0.0 : 0.28 * sin(w)), jub);
+  /* im Takt: mit den Händen über dem Kopf klatschen oder die Faust hochreißen */
+  ax = mix(ax, mix(k > 0.0 ? -2.75 + 0.55 * (1.0 - schlag) : -0.75, -2.55, uK.z), chor); az = mix(az, mix(0.15, -0.28 + 0.55 * (1.0 - schlag), uK.z), chor);
   ax = mix(ax, -0.22, kopf); az = mix(az, 2.8, kopf) * k;
   float c = cos(ax), s = sin(ax); p = vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z);
   c = cos(az); s = sin(az); p = vec3(c * p.x - s * p.y, s * p.x + c * p.y, p.z);
@@ -333,18 +345,21 @@ const FAN_ORT = `#include <begin_vertex>
       if (abs(aP.y) < 0.5 || abs(aP.y - 4.0) < 0.5) transformed = fanNeig(transformed, uB + 0.42, step(uB + 0.42, transformed.y) * (0.42 * leid - 0.12 * kopf));
       transformed = fanNeig(transformed, uB, 0.2 * leid);
     }
+    float dreh = fanBlick() * (1.0 - 0.8 * freude);
+    if (oben > 0.0) transformed = fanDreh(transformed, dreh * ((iM.y > 2.5 ? 0.0 : 0.42) + (iM.y > 2.5 ? 1.0 : 0.58) * step(uB + 0.42, transformed.y) * step(abs(aP.y) * abs(aP.y - 4.0), 0.5)));
     transformed.x += oben * sin(uT * 1.3 + iM.x * 30.0) * 0.05;
     /* Aufstehen: die Füße bleiben stehen, der Oberschenkel dreht sich um die Hüfte, der Rest wandert mit */
     float auf = iM.y > 2.5 ? 0.0 : uSitz * 1.35 * freude, c = cos(auf), s = sin(auf);
     if (aP.y > 1.5 && aP.y < 2.5) { float y = transformed.y - uB - 0.055, z = transformed.z; transformed.y = uB + 0.055 + c * y - s * z; transformed.z = s * y + c * z; }
     if (aP.y < 2.5 || aP.y > 3.5) { transformed.y += 0.31 * s; transformed.z += 0.31 * (1.0 - c); }
-    transformed.y += abs(sin(uT * (5.0 + iM.x * 2.5) + iM.x * 6.28)) * iM.z * (uH * mix(0.4, 1.0, iS.w) * (1.0 - leid) * (1.0 - kopf) + freude * 0.4) * (1.0 - 0.6 * auf); }
+    transformed.y += abs(sin(uT * (5.0 + iM.x * 2.5) + iM.x * 6.28)) * iM.z * (uH * mix(0.4, 1.0, iS.w) * (1.0 - leid) * (1.0 - kopf) + freude * 0.4) * (1.0 - 0.6 * auf);
+    transformed.y += 0.30 * fanOla() + 0.17 * fanChor() * (1.0 - leid) * abs(cos(uK.x * 3.1416)); }
   vF = aP.x < 0.5 ? iS.rgb : aP.x < 1.5 ? iT : aP.x < 2.5 ? iH : aP.x < 3.5 ? iP : aP.x < 4.5 ? vec3(0.012, 0.009, 0.02) : aP.x < 5.5 ? uC : vec3(0.85);`;
 /* o: siehe fanCrowd */
 function fanMat(o, sitzt, rand) {
   const m = rand ? new THREE.MeshBasicMaterial({ color: '#1a1424', side: THREE.BackSide }) : new THREE.MeshStandardMaterial({ roughness: 0.8 });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uT: o.time, uH: o.hype, uR: o.mood.uR, uB: { value: fanHip(sitzt) }, uSitz: { value: sitzt ? 1 : 0 }, uC: { value: new THREE.Color(o.col) }, uG: { value: o.glimm || 0 } });
+    Object.assign(sh.uniforms, { uT: o.time, uH: o.hype, uR: o.mood.uR, uL: o.look, uW: o.ola, uK: o.song, uB: { value: fanHip(sitzt) }, uSitz: { value: sitzt ? 1 : 0 }, uC: { value: new THREE.Color(o.col) }, uG: { value: o.glimm || 0 } });
     sh.vertexShader = FAN_KOPF + sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal = fanArm(objectNormal, aP.y, false);').replace('#include <begin_vertex>', FAN_ORT.replace('RAND', rand ? '+ normal * 0.013' : ''));
     if (!rand) sh.fragmentShader = 'uniform float uG; varying vec3 vF;\n' + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = vF;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vF * uG;');
   };
@@ -650,6 +665,11 @@ class StreetRig {
     }
     face.smile = add(head, new T.TorusGeometry(0.042, 0.01, 6, 16, Math.PI), inkM, [0, -0.08, r * 0.95], [0.2, 0, Math.PI]);
     face.open = add(head, new T.SphereGeometry(0.05, 14, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('#7a1f2b'), [0, -0.07, r * 0.93], [0.25, 0, 0], [1.1, 0.9, 0.5]);
+    // Clenched teeth for duels and hard shots.
+    face.teeth = this.grp(head, [0, -0.085, r * 0.945]);
+    add(face.teeth, new T.BoxGeometry(0.098, 0.040, 0.012), inkM, [0, 0, 0], [0.2, 0, 0]).userData.noHull = true;
+    for (let i = 0; i < 4; i++) add(face.teeth, new T.BoxGeometry(0.0185, 0.025, 0.012), mat('#fff8ea'), [(i - 1.5) * 0.021, 0, 0.006], [0.2, 0, 0]).userData.noHull = true;
+    face.teeth.visible = false;
     face.o = add(head, new T.TorusGeometry(0.02, 0.01, 8, 14), inkM, [0, -0.095, r * 0.95], [0.2, 0, 0]);
 
     hairM.dispose();
@@ -743,12 +763,12 @@ class StreetRig {
     }
     this.ch={root,J,Lg,Rg,La,Ra,head,face,hair};
   }
-  setFace(m) { const f = this.ch.face; f.smile.visible = m === 'focus'; f.open.visible = m === 'cheer'; f.o.visible = m === 'shock'; for (const e of f.eyes) e.scale.set(1, m === 'cheer' ? 0.32 : m === 'shock' ? 1.25 : 1, 1); f.brows.forEach((b) => { b.position.y = m === 'shock' ? 0.14 : 0.115; }); this.mood = m; }
+  setFace(m) { const f = this.ch.face; f.smile.visible = m === 'focus'; f.open.visible = m === 'cheer'; f.o.visible = m === 'shock'; f.teeth.visible = m === 'strain'; for (const e of f.eyes) e.scale.set(1, m === 'cheer' ? 0.32 : m === 'shock' ? 1.25 : 1, 1); f.brows.forEach((b) => { b.position.y = m === 'shock' ? 0.14 : 0.115; }); this.mood = m; }
   bake(compact) {
     const T = THREE, ch = this.ch, root = this.root;
     root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.updateMatrixWorld(true);
     const bones = [root, ch.J.hips, ch.Lg.hip, ch.Lg.knee, ch.Lg.ank, ch.Rg.hip, ch.Rg.knee, ch.Rg.ank, ch.J.spine, ch.La.sh, ch.La.el, ch.Ra.sh, ch.Ra.el, ch.J.head, ...ch.hair.sway, ...ch.face.eyes, ...ch.face.brows];
-    const keep = new Set([ch.face.smile, ch.face.open, ch.face.o]);
+    const keep = new Set([ch.face.smile, ch.face.open, ch.face.o, ch.face.teeth]);
     const boneOf = (o) => { for (let p = o; p; p = p.parent) { const i = bones.indexOf(p); if (i >= 0) return i; } return 0; };
     const parts = { body: [], hull: [] }, drop = [], skin = new T.Color(this.fig.skin);
     let num = null;
@@ -827,10 +847,11 @@ function crowd(parent,field,shirt,provided,deep=1){
    seats.push([new T.Vector3(x,hall?.655+row*.6:0,z),-x*.022,rnd()<(x<0?.85:.30),false]);
   }
  }
- const mood=new FanMood(),time={value:0},hype={value:0};
+ const mood=new FanMood(),time={value:0},hype={value:0},look={value:new T.Vector3()},ola={value:new T.Vector3()},song={value:new T.Vector3()},spot=new T.Vector3();
  const stand=new T.Group();stand.name='supporters';parent.add(stand);
- fanCrowd({parent:stand,time,hype,mood,col:shirt||'#d4fc61',gast:'#e83346',rim:'#ffe7bd',nah:softLook()?40:24,mitte:softLook()?90:64,fern:100,rang:p=>Math.abs(p.x)-p.z*2},seats,rnd);
- let last=null,lastAccent=null,shout=-8;
+ fanCrowd({parent:stand,time,hype,mood,look,ola,song,col:shirt||'#d4fc61',gast:'#e83346',rim:'#ffe7bd',nah:softLook()?40:24,mitte:softLook()?90:64,fern:100,rang:p=>Math.abs(p.x)-p.z*2},seats,rnd);
+ let last=null,lastAccent=null,shout=-8,wave=-1,quiet=16;
+ const edge=Math.max(...seats.map(([p])=>Math.abs(p.x)))+3;
  return (g,dt)=>{
   time.value=g.elapsed;
   const goal=g.cinematic?.type==='goal'?g.cinematic:null;
@@ -845,6 +866,15 @@ function crowd(parent,field,shirt,provided,deep=1){
    mood.react(g.score?.[0]>=g.score?.[1]?'heim':'gast',.72);shout=g.elapsed;
   }
   last=goal;mood.step(dt);
+  // All heads follow the ball. The stands may be turned, so ask the group.
+  if(g.ball){stand.worldToLocal(spot.set((g.ball.x-500)*.045,0,(g.ball.y-309)*.045));look.value.set(spot.x,spot.z,Math.min(1,look.value.z+dt))}
+  // One chant moves the whole block in time with the drum that is heard.
+  const chant=window.SFX?.chant,live=chant&&chant.left()>0&&!g.cinematic&&!g.paused;
+  song.value.set(live?chant.at()/chant.beat:song.value.x,Math.max(0,Math.min(1,song.value.y+(live?dt*5:-dt*4))),live?+chant.hands:song.value.z);
+  // A wave runs around while the ball is safe, and after every goal at home.
+  if(wave<0&&!goal&&g.restart<=0&&g.elapsed>quiet&&!live&&!mood.k&&g.time>12){wave=0;quiet=g.elapsed+26}
+  if(goal&&!goal.team&&goal.t>1.25&&wave<0&&g.elapsed>quiet-22){wave=0;quiet=g.elapsed+26}
+  if(wave>=0){wave+=dt*.42;ola.value.set((wave*2-1)*edge,Math.min(1,wave*9)*Math.min(1,(1-wave)*9),0);if(wave>=1){wave=-1;ola.value.y=0}}
   hype.value=goal?.98:g.accent&&g.elapsed-g.accent.at<1.1?.86:g.applause>g.elapsed?.68:g.powerFlash>0?.6:g.lastPlay?.81:g.ball?.delivery?.kind==='shot'?.56:g.time<10?.43:.10+.06*Math.sin(g.elapsed*2);
  };
 }

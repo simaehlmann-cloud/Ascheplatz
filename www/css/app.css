@@ -333,7 +333,7 @@ body:has(#play:not([hidden])){
 @media(max-height:500px){#pauseHelp{font-size:12px}#pauseHelp p{margin:5px 0}}
 .overlay .panel{overflow-y:auto;overscroll-behavior:contain}
 
-#trick.counter,#skills.counter{border-color:#ffef83;background-color:#ffac34;box-shadow:0 0 0 3px #fff3af,0 0 18px #ffa542}
+#trick.counter,#skills.counter,#sprint.counter{border-color:#ffef83;background-color:#ffac34;box-shadow:0 0 0 3px #fff3af,0 0 18px #ffa542}
 #skills.counter #skillKnob{background:#ffdf41}
 #roleNote{display:block;color:#78f3db;font-weight:800;margin-bottom:.5em}
 #controlTip{color:#ffdc81}
@@ -360,8 +360,9 @@ body:has(#play:not([hidden])){
  @keyframes chain-pop{from{scale:1.15}to{scale:1}}
 }
 
-#switchRow:not([hidden]),#paceRow:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-weight:900;color:var(--lime)}
-#pauseSwitch,#pauseTempo{width:auto;max-width:100%;font-size:14px;min-height:38px;padding:5px 8px}
+#controlRow:not([hidden]),#switchRow:not([hidden]),#paceRow:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-weight:900;color:var(--lime)}
+#pauseControl,#pauseSwitch,#pauseTempo{width:auto;max-width:100%;font-size:14px;min-height:38px;padding:5px 8px}
+#pauseControl{padding-right:32px}
 #tempo,#formation{max-width:100%}
 .matchstart .formgrid>div{min-width:0}
 @media(max-width:480px){.matchstart .section.formgrid{grid-template-columns:1fr}}
@@ -775,3 +776,30 @@ body{padding:var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset
 #district:has(.in-scene) #storyOpen{display:none}
 #shops45 [data-stop]{background:#1d6a72}
 @media(prefers-reduced-motion:reduce){#neighbourhood.street #townPanel{animation:none}}
+
+/* Settings: one page, four groups, big rows for thumbs and controllers. */
+#settingsOpen{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;color:#071426;background:#ffbc46;border:2px solid #071426;border-radius:2px;box-shadow:3px 3px #071426}
+.setGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
+.setGroup h2{margin:0 0 6px}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:54px;padding:7px 0;border:0;border-bottom:1px solid #58737b55;border-radius:0;background:none;box-shadow:none;text-align:left;font-weight:800;color:#fff3d4}
+.setRow:last-child{border-bottom:0}
+.setRow[hidden]{display:none}
+.setRow small{display:block;margin-top:2px;font-weight:500;font-size:12px;line-height:1.3;color:#b9d1d1}
+.setRow select{flex:0 0 min(48%,190px);min-width:0;min-height:42px;font-weight:800;color:#edff98}
+button.setRow:after{content:'›';font-size:24px;line-height:1;color:#ffbc46}
+button.setToggle:after{content:none}
+.setToggle b{flex:0 0 min(48%,190px);min-height:42px;display:grid;align-items:center;padding:0 12px;border:2px solid #506d78;border-radius:2px;background:#102631;color:#edff98}
+.setToggle[aria-pressed=false] b{color:#ffb39a}
+
+/* Left-handed: both clusters change sides. Large: buttons and sticks grow. */
+.match.lefty .controls{flex-direction:row-reverse}
+.match.bigger .controls .actions,.match.bigger .controls .joystick{transform:scale(1.14);transform-origin:bottom left}
+.match.bigger:not(.lefty) .controls .actions,.match.bigger.lefty .controls #stick{transform-origin:bottom right}
+.match.bigger .controls #skills{transform-origin:bottom center}
+/* Two sticks leave no spare width in portrait, so only the buttons get taller. */
+.match.lefty.dual .controls .actions{margin-left:5px;margin-right:auto}
+@media(orientation:portrait){
+ .match.bigger.dual .controls .actions,.match.bigger.dual .controls .joystick{transform:none}
+ .match.bigger.dual .controls .actions button{height:clamp(56px,9dvh,78px)}
+}
+@media(orientation:landscape) and (max-height:500px){.match.lefty:has(#webgl.ready)>.gameinfo{left:auto;right:calc(106px + var(--pad-right))}}

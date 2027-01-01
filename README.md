@@ -1,7 +1,35 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.85.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.91.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.91.0 · Einstellungen, Torwart, Publikum
+
+- **Einstellungen**: eigene Seite über das Zahnrad. Schwierigkeit, Tempo, Spielerwechsel, Kamera beim Anstoß, Steuerung, Stick links oder rechts, Knopfgröße, Vibration, Lautstärken, Musikstück, Grafik und Testbericht.
+- **Fünf Stufen**: Anfänger, Amateur, Halbprofi, Profi, Weltklasse. Verschiebt auch die Gegner in Kiez, Pokal und Liga.
+- **Torwart im Passspiel**: Zum eigenen Tor lenken und PASS spielt zurück, auch im 1+1. Danach wählt PASS den Abwurf und SCHUSS den Abschlag. Ohne Eingabe spielt er selbst weiter.
+- **Musik**: vier neue Stücke im Menü, selbst komponiert und mit `ton/musik.py` erzeugt. Sie wechseln sich ab oder werden fest gewählt.
+- **Publikum**: Olé, Trommeln mit Hey, Pfiffe, Lachen, Tröte. Dazu La Ola, Klatschen im Takt des Gesangs und Köpfe, die dem Ball folgen.
+- **Kleinigkeiten**: Abklatschen nach jedem zweiten Teamtor, Zuschauer werfen den Ball zurück.
+
+## Version 0.90.1 · Bewegung und Ton
+
+- **Gewicht**: Antritt aus tiefer Vorlage, Abstoppen über das vordere Bein mit Nachschwingen, Neigung in der Kurve. Nur im Bild, die Steuerung bleibt so direkt wie vorher.
+- **Steuerung**: Einfach oder 2 Sticks lässt sich auch im Pausenmenü und unter „Einstellungen“ umstellen, gilt für alle Spielarten samt Kiez.
+- **Übergänge**: Jede Aktion geht aus genau der sichtbaren Haltung zurück in den Lauf.
+- **Varianten**: drei Passarten je nach Richtung und Tempo, drei Ballannahmen, drei Ausschwünge nach dem Schuss.
+- **Gegner**: zusammengebissene Zähne im Zweikampf, Grinsen nach Ballgewinn, acht eigene Jubelgesten.
+- **Ton**: 50 echte Aufnahmen für Schuss, Ballführung, Netz, Zaun, Pfosten, Schritte, Pfeife, Spieler und Publikum. Je nach Boden anders, links und rechts passend zum Bild.
+- **Publikum**: raunt bei Chancen, jubelt beim eigenen Tor, stöhnt beim Gegentor und klatscht in engen Schlussphasen.
+- Alle Aufnahmen sind CC0 (`ton/quellen.txt`), zugeschnitten mit `ton/pack.py`. Ein Kommentator fehlt, weil bisher keine passende freie deutsche Stimme gefunden ist.
+
+## Version 0.86.0 · Körperduell im 1 gegen 1
+
+- **Schulter an Schulter**: Berühren sich beide, lehnen sie sich gegeneinander. Kraft und Stickrichtung entscheiden, wer Boden verliert. Kein Zufall.
+- **Schieben und Kontern**: Sprint antippen schiebt. Holt der Gegner aus, leuchtet der Knopf als „Kontern“. Wer verliert, stolpert oder fällt. Der Ballführer verliert dabei den Ball.
+- **Antritt**: erst ruhig führen, dann Sprint. Der Verteidiger reagiert einen Moment später.
+- **Haltung**: tiefe Knie, Arme am Gegner, langer Ausfallschritt beim Stochern. Die Kamera rückt im Duell näher.
+- Gilt für 1 gegen 1 und 1+1. Im 3+1 bleiben die Kontaktregeln unverändert.
 
 ## Version 0.85.0 · Grafik aus Blender
 
@@ -25,7 +53,7 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 
 ## Version 0.80.0 · Technik für die öffentliche Beta
 
-- **Akku sparen** unter „Ton & Grafik“: halbe Bildrate und kleinere Auflösung bei gleichem Spieltempo.
+- **Akku sparen** unter „Einstellungen“: halbe Bildrate und kleinere Auflösung bei gleichem Spieltempo.
 - **Controller in allen Menüs**: Stick oder Steuerkreuz wählt, A bestätigt, B geht zurück, Start pausiert und setzt fort.
 - **Testbericht**: Bildraten der letzten acht Partien, Fehlermeldungen, unerwartete Abbrüche und Gerätedaten zum Kopieren oder Teilen. Die App sendet nichts von selbst.
 - Der Browsertest prüft die Menüs in sechs iPhone- und iPad-Größen.
@@ -97,7 +125,7 @@ Der neue Look wird zuerst am 1 gegen 1 abgestimmt. Schusskraft, Flugbahnen und K
 - **Automatische Grafik.** Sie misst auf jedem Gerät und regelt unter etwa 49 Bildern pro Sekunde in zwei Stufen herunter. Begrenzt das Gerät selbst die Bildrate, bleibt die gute Darstellung erhalten.
 - **3D nach App-Wechsel.** Entzieht das System den Grafikspeicher, baut die App die 3D-Ansicht in der laufenden Partie neu auf.
 - **Ränder.** Menüs, Anzeige und Sticks halten Abstand zu Dynamic Island, Notch und runden Ecken.
-- **Vibration.** Eigene Ballkontakte, Zweikämpfe, Pfosten und Tore sind spürbar. Abschaltbar unter „Ton & Grafik“. Das kleine Plugin liegt unter `native/haptics` und braucht keine Berechtigung.
+- **Vibration.** Eigene Ballkontakte, Zweikämpfe, Pfosten und Tore sind spürbar. Abschaltbar unter „Einstellungen“. Das kleine Plugin liegt unter `native/haptics` und braucht keine Berechtigung.
 - **Builds.** `package-lock.json` legt alle Abhängigkeiten fest.
 
 ## Version 0.47.0 · Gameplay & Impact

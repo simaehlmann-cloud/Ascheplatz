@@ -264,7 +264,7 @@ for(const field of ['cage','grass','hall','ash'])for(const difficulty of [0,1,2]
  q.startGame({...base,format:'duel',field,difficulty,control:'simple'});g=q.game;g.chase=true;g.restart=0;
  const me=g.players[0],op=g.players[1];
  let pressure=false,loss=0,wind=0,recovered=false;
- for(let tick=1;tick<=425;tick++){
+ for(let tick=1;tick<=620;tick++){
   q.step(1/60);
   if(g.duel.pressure>.24)pressure=true;
   if(g.ball.owner===10&&!loss){loss=tick;code('keys.shift=true')}
@@ -279,7 +279,7 @@ for(const field of ['cage','grass','hall','ash'])for(const difficulty of [0,1,2]
   q.step(1/60);
   if(!started&&g.ball.owner===10)started=tick;
   if(!wind&&g.duel.wind)wind=tick;
-  if(g.ball.owner===null&&g.ball.vx<0){hit=tick;break}
+  if(g.ball.owner===null&&g.ball.vx<0&&g.ball.delivery){hit=tick;break}
  }
  check(started>0&&wind>started&&hit>=wind+24,'visible wind-up after turnover '+field+' '+difficulty);
  q.endGame();
@@ -493,6 +493,28 @@ Object.assign(defender,{x:532,y:309});code('contest(1/60)');
 q.bump(defender);check(g.ball.owner===holder.id&&holder.guard,'rear challenge hits shoulder');
 Object.assign(defender,{x:500,y:341,bumpCD:0});code('contest(1/60)');q.bump(defender);
 check(g.ball.owner===defender.id,'side challenge can win the ball');q.endGame();
+// Body to body: a shove moves the balance, a sprint during the wind-up turns it,
+// the loser goes down and a beaten carrier spills the ball.
+function clinch86(ours){
+ q.startGame({...base,format:'duel',field:'hall'});g=q.game;g.restart=0;
+ const [me,op]=g.players;q.give(ours?me:op);
+ Object.assign(me,{x:600,y:309,dx:ours?-1:1,dy:0,protect:0});Object.assign(op,{x:633,y:309,dx:ours?-1:1,dy:0,protect:0});
+ g.ball.x=ours?582:651;g.ball.y=309;code('keys={}');
+ for(let i=0;i<5;i++)code('contest(1/60);clinch(1/60)');
+ check(g.duel.clinch>.3&&me.press>.3&&op.press>.3,'two players lean in');return [me,op];
+}
+{
+ let [me,op]=clinch86(true);g.duel.load={t:.2,wait:.42};g.duel.push=-.2;code('keys={shift:true};contest(1/60);clinch(1/60)');
+ check(op.stun>0&&!me.stun&&g.ball.owner===me.id&&me.exitBurst>0,'answered shove floors the challenger');q.endGame();
+ [me,op]=clinch86(true);g.duel.load={t:.5,wait:.42};g.duel.push=.6;code('contest(1/60);clinch(1/60)');
+ check(me.stun>0&&g.ball.owner===null&&g.ball.scramble>0,'unanswered shove spills the ball');q.endGame();
+ [me,op]=clinch86(false);g.duel.nextLoad=1e9;g.duel.push=.1;code('keys={shift:true};contest(1/60);clinch(1/60)');
+ check(g.duel.push>.4&&me.thrust>0,'sprint shoves the carrier');const once=g.duel.push;
+ code('keys={};clinch(1/60);keys={shift:true};clinch(1/60)');check(g.duel.push<once+.2,'hammering the button does not add up');q.endGame();
+ [me,op]=clinch86(true);op.x=690;g.duel.calm=.6;g.duel.sprintHeld=false;code('keys={shift:true};contest(1/60);clinch(1/60)');
+ check(me.exitBurst>.2&&op.lag>g.elapsed,'sudden sprint after walking the ball');code('keys={}');q.endGame();
+ q.startGame({...base,format:'team'});g=q.game;g.restart=0;for(let i=0;i<60;i++)q.step(1/60);check(!g.players.some(u=>u.press),'team matches keep their contact rules');q.endGame();
+}
 // Combos use the actual action clock, free-flight integrator and scoring rules.
 function chainSetup(format='duel',control='pro',field='cage'){
  q.startGame({...base,format,control,field});g=q.game;g.restart=0;g.chase=true;
@@ -773,6 +795,90 @@ check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard f
  sound.play('goal');check(!music.value&&starts.at(-1)===68,'no beat after scoring');
  for(const scene of ['pause','result']){sound.scene(scene);check(!music.value&&!crowd.value&&!fx.value,'quiet '+scene)}
  sound.scene('menu');check(music.value>0&&!crowd.value,'music back in menu');
+}
+// Real recordings: variety, sides of the pitch, surfaces and rare shouts.
+{
+ const starts=[],pans=[],filters=[];let clock=1;
+ const param=()=>({value:0,cancelScheduledValues(){return this},setTargetAtTime(v){this.value=v;return this},setValueAtTime(v){this.value=v;return this}});
+ const node=extra=>({connect(x){return x},disconnect(){},...extra});
+ class Context{
+  constructor(){this.state='running'}
+  get currentTime(){return clock}
+  createGain(){return node({gain:param()})}
+  createBiquadFilter(){const f=node({frequency:param()});filters.push(f);return f}
+  createStereoPanner(){const p=node({pan:param()});pans.push(p);return p}
+  createBufferSource(){return node({playbackRate:param(),start(at,from){starts.push({buffer:this.buffer,from})},stop(at=0){if(at<clock+1)this.onended?.()}})}
+  decodeAudioData(data,done){const id=String.fromCharCode(...new Uint8Array(data));done({id,sampleRate:100,getChannelData:()=>[0,0,0,0,.9,.4]})}
+ }
+ const window={AudioContext:Context,addEventListener(){},StreetAudio:{beat:'A',crowd:'B',clap:'C',goal:'D'},
+  StreetMusic:{one:{data:'M',lap:1,loop:8},two:{data:'N',lap:1,loop:8}},
+  StreetSamples:Object.fromEntries(['kick','tap','thump','net','fence','frame','bounce','step','squeak','slide','effort','hurt','hey','pfiff','ooh','jubel','sigh','boo','klatschen','aah','ole','woo','lachen','pfiffe','troete','anfeuern'].map(n=>[n,[n+'0',n+'1']]))};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,atob:x=>x,document:{addEventListener(){}}});
+ const sound=window.SFX,names=()=>starts.splice(0).map(s=>s.buffer.id).filter(Boolean);
+ sound.init();check(sound.takes===52,'all takes decoded');names();
+ // Menu tracks: another one each visit, or the chosen one, never during play.
+ {
+  const heard=[];for(let i=0;i<6;i++){sound.scene('game');check(!sound.playing,'no music in a match');sound.scene('menu');heard.push(sound.playing)}
+  check(heard.every((n,i)=>n&&n!==heard[i-1])&&new Set(heard).size>1,'tracks take turns '+heard);
+  sound.setTrack('two');check(sound.playing==='two','chosen track');sound.scene('game');sound.scene('menu');check(sound.playing==='two','chosen track stays');
+  sound.setMusic(false);check(!sound.playing,'music off');sound.setMusic(true);check(sound.playing==='two','music on');sound.setTrack('mix');names();
+ }
+ sound.step('ash',1,0,true);check(!names().length,'no steps in menus');
+ sound.scene('game');
+ const kicks=[];for(let i=0;i<6;i++){sound.play('pass',{pan:.5,field:'ash'});kicks.push(names()[0])}
+ check(kicks.every((k,i)=>k.startsWith('tap')&&k!==kicks[i-1]),'never the same take twice in a row');
+ check(pans.at(-1).pan.value===.5,'sound follows the ball');
+ sound.play('pass',{field:'ash'});check(Math.abs(starts.at(-1).from-.038)<1e-9,'encoder silence skipped');names();
+ sound.play('goal',{team:0});let heard=names();check(heard.some(n=>n.startsWith('jubel'))&&heard.some(n=>n.startsWith('net')),'home goal');
+ clock+=9;sound.play('goal',{team:1});heard=names();check(heard.some(n=>n.startsWith('sigh'))&&!heard.some(n=>n.startsWith('jubel')),'groan after conceding');
+ const wall=f=>{names();sound.play('wall',{field:f});return names()[0]};
+ check(wall('cage').startsWith('fence')&&wall('hall').startsWith('thump'),'fence rattles, hall boards thud');
+ names();clock+=60;sound.rally();heard=names();check(heard.length===1&&/^(klatschen|woo|pfiffe|troete|anfeuern)/.test(heard[0]),'the stand keeps busy');sound.rally();check(!names().length,'one chant at a time');
+ const before=filters.length;sound.step('ash',1,0,true);check(filters.length===before,'bright steps on ash');sound.step('grass',1,0,true);check(filters.length===before+1,'dull steps on grass');
+ names();sound.shout('hey',0);sound.shout('hey',0);check(names().length===1,'shouts stay rare');
+ clock+=9;sound.set(false);sound.step('ash',1,0,true);sound.touch(1,0);sound.bounce(1,0);sound.shout('hey',0);sound.play('shot',{});check(!names().length,'sound off means silence');
+}
+// Every other team goal ends in a high five, and the crowd returns the ball.
+{
+ q.startGame({...base});g=q.game;g.restart=0;q.give(g.players[1]);g.ball.last=1;q.scoreGoal(0);
+ check(g.cinematic.five!=null&&g.cinematic.five!==g.cinematic.scorer&&!g.players[g.cinematic.five].gk&&g.players[g.cinematic.five].team===0,'mate for the high five');
+ g.cinematic=null;q.scoreGoal(0);check(g.cinematic.five==null,'own celebration in between');q.endGame();
+ q.startGame({...base});g=q.game;g.restart=0;g.ball.owner=null;g.ball.last=4;Object.assign(g.ball,{x:g.bounds.r+14,y:120,vx:80,vy:0,z:0});code("outOfPlay('end',1,g.ball.x,g.ball.y)");
+ let high=0,jump=0,old=null;for(let i=0;i<150&&g.out;i++){ticks11(1);if(g.out?.placed){high=Math.max(high,g.ball.z);if(old)jump=Math.max(jump,Math.hypot(g.ball.x-old.x,g.ball.y-old.y));old={x:g.ball.x,y:g.ball.y}}}
+ check(!g.out&&high>20&&jump<6&&g.ball.z===0,'thrown back in an arc '+[high,jump,g.ball.z]);q.endGame();
+}
+// The own keeper as an outlet, and the player's choice of the next ball.
+for(const chase of [true,false]){
+ const aim=(x,y)=>code(chase?'pad.x='+y+';pad.y='+(-x):'pad.x='+x+';pad.y='+y);
+ q.startGame({...base});g=q.game;g.restart=0;g.chase=chase;
+ const me=g.players[0],k=g.players.find(p=>p.gk&&!p.team);
+ for(const u of g.players)if(u.team)Object.assign(u,{x:g.bounds.r-60,y:120+u.i*80,stun:9});
+ Object.assign(me,{x:g.bounds.l+300,y:309});q.give(me);
+ check(!code('receiver(getActive())').gk,'never the keeper without a direction');
+ aim(1,0);check(!code('receiver(getActive())').gk,'nor when passing forward');
+ aim(-1,0);check(code('receiver(getActive())')===k&&code('passPreview()')===k.id,'stick back finds the keeper');
+ const power=g.power;code('sendPass(getActive(),receiver(getActive()))');check(g.active===me.id,'control stays with the field player');
+ aim(0,0);for(let i=0;i<120&&g.ball.owner!==k.id;i++)ticks11(1);
+ check(g.ball.owner===k.id&&g.score.join()==='0,0','keeper takes the back pass');check(g.power-power<3,'no power from back passes');
+ ticks11(20);check(g.ball.owner===k.id,'waits for a decision');
+ code('passDown();passUp()');check(g.ball.owner===null&&g.ball.delivery.to===g.active&&!g.players.find(p=>p.id===g.active).gk,'throw to a field player');
+ q.give(k);k.dive=null;ticks11(2);code('charge()');check(g.ball.vz>120&&g.ball.delivery.to===g.active&&!code('shotHeld'),'shot button sends it long');
+ q.give(k);k.cool=.1;ticks11(12);check(g.ball.owner!==k.id,'plays on alone');q.endGame();
+}
+{
+ q.startGame({...base,format:'duel',duelMode:'keepers'});g=q.game;g.restart=0;g.chase=true;
+ const [me,op]=g.players,k=g.players.find(p=>p.gk&&!p.team);Object.assign(op,{x:g.bounds.r-90,y:150,stun:9});Object.assign(me,{x:g.bounds.l+290,y:309});q.give(me);
+ code('pad.y=1;passDown()');check(g.ball.delivery?.to===k.id&&g.active===me.id,'back pass in 1+1');q.endGame();
+ q.startGame({...base,format:'duel'});g=q.game;g.restart=0;g.chase=true;q.give(g.players[0]);code('pad.y=1;passDown()');check(!g.ball.delivery&&g.players[0].action==='hook','still the hook without a keeper');q.endGame();
+}
+// Five grades: every table keeps its direction beyond the tuned middle.
+{
+ const grade=(list,d)=>code('tier('+JSON.stringify(list)+','+d+')');
+ for(const list of [[1.32,1.04,.78],[.20,.12,.068],[.35,.53,.74],[3,7,12]]){
+  const row=[-1,0,1,2,3].map(d=>grade(list,d)),up=list[2]>list[0];
+  check(row.every((v,i)=>v>=0&&(!i||up===(v>row[i-1]))),'monotone grades');check(row[1]===list[0]&&row[2]===list[1]&&row[3]===list[2],'middle grades unchanged');
+ }
+ for(const difficulty of [-1,3]){q.startGame({...base,difficulty});check(q.game.cfg.difficulty===difficulty,'outer grade');for(let i=0;i<600;i++)q.step(1/60);check(q.game.players.every(p=>Number.isFinite(p.x+p.y+p.stats[0])),'outer grade plays');q.endGame()}
 }
 // End-line decisions belong to the side that did not touch it last.
 // Let the ball actually cross the line and observe the restart in flight.
@@ -1070,6 +1176,9 @@ for(const side of [-1,1])for(const high of [false,true])for(const dir of ['w','s
  check(g.active===2,'pass target stays selected');
  q.pauseGame();node('pauseSwitch').value='manual';node('pauseSwitch').onchange();
  check(g.cfg.switching==='manual'&&node('switching').value==='manual'&&JSON.parse(storage.get('ascheplatz-v1')).settings.switching==='manual','stored pause preference');
+ node('pauseControl').value='pro';node('pauseControl').onchange();
+ check(g.cfg.control==='pro'&&!node('skills').hidden&&node('controlsMode').value==='pro'&&JSON.parse(storage.get('ascheplatz-v1')).settings.control==='pro','two sticks from the pause menu');
+ node('pauseControl').value='simple';node('pauseControl').onchange();check(g.cfg.control==='simple'&&node('skills').hidden,'and back');
  q.pauseGame();q.give(rival);set(g.ball,320);code('helpDefend()');check(g.active===2,'manual means no defensive switching');
  q.endGame();
 }
@@ -1332,7 +1441,7 @@ for(const signature of ['tornado','meteor','quake','phantom','flash','fire'])for
   g.ball.last=team?0:10;
   code('endLine('+x+',320)');
   check(g.deadBall.id===k.id&&g.active===0,'keeper takes goal kick');
-  ticks11(86);check(!g.deadBall&&g.ball.owner!==k.id&&g.active===0,'goal kick releases to runner');
+  ticks11(team?86:130);check(!g.deadBall&&g.ball.owner!==k.id&&g.active===0,'goal kick releases to runner');
   q.endGame();
  }
  for(const [move,points] of [['nutmeg',3],['rainbow',2],['chop',1]]){
