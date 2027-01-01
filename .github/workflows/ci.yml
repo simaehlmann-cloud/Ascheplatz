@@ -75,6 +75,11 @@ jobs:
           packages: platform-tools
       - run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
       - run: npm ci
+      # Test package only: everything is open, so a drill can be tried more than once.
+      - name: Unlock the test package
+        run: |
+          sed -i 's|<meta charset="utf-8">|<meta charset="utf-8"><meta name="test-package" content="full">|' www/index.html
+          grep -q 'name="test-package"' www/index.html
       - run: npx cordova platform add android@15.0.0
       - run: npx cordova build android --debug
       - uses: actions/upload-artifact@v4

@@ -161,6 +161,7 @@ def check_bundle(read):
         require(plugin in plugins, 'Plugin fehlt: ' + plugin.decode())
     for name in ['www/js/app.js', 'www/js/platform.js', 'www/js/arena3d.js', 'www/js/online.js']:
         require(read(name) == Path(name).read_bytes(), 'Spieldatei weicht ab: ' + name)
+    require(b'test-package' not in read('www/index.html'), 'Freigeschaltetes Testpaket gehört nicht in den Store')
     print('iOS-Paket geprüft:', APP, info['CFBundleShortVersionString'], info['CFBundleVersion'])
 
 
