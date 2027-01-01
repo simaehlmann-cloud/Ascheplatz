@@ -12,6 +12,13 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 - **Zu zweit an einem Gerät:** Spieler 1 hatte durch seinen Spielertyp einen kleinen Vorteil. Jetzt sind beide gleich.
 - Dateien: `www/js/online.js`, `native/gamecenter/`, Tests `tests/online-test.cjs` (zwei Spiele mit künstlicher Verzögerung) und `tests/online-browser-test.cjs`. Einrichtung bei Apple: `TESTFLIGHT.md`.
 
+### Elfmeter und Aktionen in der Luft
+
+- Elfmeterschießen: Den Punkt im Tor wählst du mit dem Stick oder einem Tipp, auch die Höhe. SCHUSS länger halten schießt nur fester. Der Pfeil ist von Anfang an zu sehen. Nach einem Tor ruht die Uhr, bis der nächste Ball liegt.
+- Einstellungen → Zielpfeil: Immer, Nur im Training oder Aus.
+- Kopfball, Flugkopfball, Seitfallzieher und Fallrückzieher haben Anlauf, Absprung, eine echte Wurfbahn und eine Landung. Der Flugkopfball nimmt den Ball tief, der Fallrückzieher hoch.
+- Beim Rempeln geht die Schulter sichtbar in den Gegner.
+
 ## Version 0.98.0 · Neue Figuren aus einem Guss
 
 - **Alle Figuren** sind neu geformt: ein durchgehender Körper mit weichen Gelenken, echten Händen, Stofffalten, Schuhen mit Stollen und einem Gesicht, das Lider, Brauen und Mund bewegt. Sie gelten überall: Spiel, Torwart, Editor, Kiez, Startbildschirm und Menübilder.

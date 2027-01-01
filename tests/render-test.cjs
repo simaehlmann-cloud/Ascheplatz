@@ -57,8 +57,8 @@ for(const f of pictures)assert(f?.startsWith('data:image/webp;base64,'),'picture
    p.actionT=.30;match.elapsed+=1/60;assert(a.draw(match));const mid=[body().getObjectByName('spine').rotation.x,body().getObjectByName('spine').rotation.y,right().rotation.x];assert(first.some((n,i)=>Math.abs(n-mid[i])>.015),act+' distinct keyframes');
    if(previousPose)assert(mid.some((n,i)=>Math.abs(n-previousPose[i])>.015),act+' distinct from prior action');previousPose=mid;
  }
- for(const [act,duration,lead] of [['volley',.84,21],['bicycle',1.04,26]]){
-  Object.assign(p,{action:act,actionDuration:duration,actionT:duration-lead/60,actionDx:1,actionDy:0,contactAim:{x:p.x+9,y:p.y,z:65,time:lead/60}});
+ for(const [act,duration,lead] of [['volley',1.16,26],['bicycle',1.30,30]]){
+  Object.assign(p,{action:act,actionSerial:(p.actionSerial||0)+1,actionDuration:duration,actionT:duration-lead/60,actionDx:act==='bicycle'?-1:1,actionDy:0,contactAim:{x:p.x+9,y:p.y,z:65,time:lead/60}});
   match.elapsed+=.1;assert(a.draw(match));
   const ankle=body().getObjectByName('knee-1').children.find(o=>Math.abs(o.position.y+.36)<.005);
   const point=ankle.localToWorld(new T.Vector3(0,-.015,.104));
@@ -66,11 +66,11 @@ for(const f of pictures)assert(f?.startsWith('data:image/webp;base64,'),'picture
   assert(gap>.24&&gap<.44,act+' instep at ball surface '+gap);
   p.contactAim=null;
  }
- for(const [act,duration,lead] of [['header',.62,16],['plunge',.94,22]]){
-  Object.assign(p,{action:act,actionDuration:duration,actionT:duration-lead/60,actionDx:1,actionDy:0,contactAim:{x:p.x,y:p.y,z:65,time:lead/60}});
+ for(const [act,duration,lead,z] of [['header',.90,23,61],['plunge',1.28,24,26]]){
+  Object.assign(p,{action:act,actionSerial:(p.actionSerial||0)+1,actionDuration:duration,actionT:duration-lead/60,actionDx:1,actionDy:0,contactAim:{x:p.x+11,y:p.y,z,time:lead/60}});
   match.elapsed+=.1;assert(a.draw(match));
   const head=body().getObjectByName('spine').children.find(o=>Math.abs(o.position.y-.54)<.002);
-  const gap=head.localToWorld(new T.Vector3(0,.32,.218)).distanceTo(new T.Vector3((p.x-500)*.045,.36+65*.045,0));
+  const gap=head.localToWorld(new T.Vector3(0,.32,.218)).distanceTo(new T.Vector3((p.x+11-500)*.045,.36+z*.045,0));
   assert(Math.abs(gap-.353)<.02,act+' forehead meets the ball '+gap);
   p.contactAim=null;
  }

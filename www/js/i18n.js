@@ -117,6 +117,10 @@ Du hast es drauf! Jetzt zählt die Zeit.|You have got it! The clock is running n
 Torschusslinie|Shooting line
 Halbe Strecke zum Tor|Halfway to the goal
 Nah am Tor|Close to the goal
+Zielpfeil|Aiming line
+Zeigt deine Schussbahn. Der gegnerische Torwart sieht sie nie.|Shows where your shot goes. The other keeper never sees it.
+Immer|Always
+Nur im Training|Training only
 1 gegen 1 und 1+1: Tore zählen erst ab der Linie, für beide Seiten|1 on 1 and 1+1: goals only count beyond the line, for both sides
 SCHUSS FREI!|FREE TO SHOOT!
 ERST ÜBER DIE LINIE|CROSS THE LINE FIRST
@@ -549,7 +553,7 @@ R im Halbkreis drehen|Roll R in a semicircle
 Noch mal|Try again
 Zu lange gehalten|Held too long
 Treffer!|Nice move!
-Ziel im Tor antippen|Tap a spot in the goal
+Ziel wählen|Pick your spot
 Rechter Stick|Right stick
 Tastatur|Keyboard
 Spielerwechsel|Player switching
@@ -817,8 +821,12 @@ Falsche Seite|Wrong side
 Hütchen umgestoßen|Cone knocked over
 +1 Sekunde|+1 second
 Triff dreimal vom Punkt. Der Torwart springt in eine Ecke.|Score three times from the spot. The keeper dives to one corner.
-Ins Tor tippen|Tap the goal
-Stelle aussuchen|pick your spot
+Linker Stick oder Tipp ins Tor|Left stick or tap the goal
+Ziel wählen: links, rechts, hoch, flach|pick your spot: left, right, high, low
+SCHUSS halten|Hold SHOOT
+länger halten schießt fester, nicht höher|longer means harder, not higher
+SCHUSS loslassen|Release SHOOT
+schießen|take the shot
 halten für Kraft, loslassen zum Schießen|hold for power, release to shoot
 Lauf auf das Tor zu und triff dreimal.|Run at the goal and score three times.
 laufen und zielen|run and aim
