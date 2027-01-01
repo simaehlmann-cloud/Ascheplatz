@@ -69,7 +69,7 @@ const setup=()=>{
   const g=AscheplatzQA.game,from=g.elapsed;await new Promise(r=>setTimeout(r,2500));Arena3D.draw=real;return {pictures,time:g.elapsed-from};
  });
  assert(drawn.pictures>0&&drawn.pictures<=2500/30+2&&drawn.time>.05,JSON.stringify(drawn));
- for(let i=0;i<140;i++)await p.evaluate(()=>Diag.frame(33));
+ for(let i=0;i<160;i++)await p.evaluate(()=>Diag.frame(33));
  await p.evaluate(()=>{AscheplatzQA.endGame();setTimeout(()=>{throw new Error('Probe https://x.example/geheim/app.js')},0)});
  for(let i=0;i<100&&!errors.length;i++)await p.waitForTimeout(100);
  assert.deepEqual(errors.splice(0).map(e=>e.includes('Probe')),[true]);

@@ -25,7 +25,7 @@ body{font-size:16px;background:radial-gradient(ellipse at 60% -30%,#2b3c2a,trans
 .top{margin-bottom:13px;padding-bottom:13px}.mark{font-style:italic;box-shadow:3px 3px #0005}
 .nav{margin-bottom:6px;scrollbar-width:thin}
 .nav button{font-size:14px;min-height:44px}
-.hero{background:#102418 url(../volley.webp) right top/82% 100% no-repeat;min-height:0;aspect-ratio:3.56;border-radius:16px;border-color:#516347;padding:clamp(16px,3vw,38px)}
+.hero{background:#102418 url(../modus-1gegen1.webp) right top/82% 100% no-repeat;min-height:0;aspect-ratio:3.56;border-radius:16px;border-color:#516347;padding:clamp(16px,3vw,38px)}
 .hero:after{background:linear-gradient(90deg,#0d2417 2%,#102418 17.9%,#102418b3 24%,transparent 42%)}
 .hero h1{font-size:clamp(38px,5.25vw,64px);line-height:.96;margin:.22em 0 .36em;letter-spacing:-.055em;white-space:nowrap;transform:skewX(-4deg);text-shadow:3px 3px #0008}
 .hero h1 em{color:var(--lime)}.hero .eyebrow{font-size:12px;color:#f7ecd9;letter-spacing:.13em}
@@ -63,7 +63,7 @@ body{background:radial-gradient(ellipse at 86% 0,#294c5b 0,transparent 55%),repe
 .nav button:hover{background:#34616d;transform:translateY(-2px)}
 .nav button.selected{background:var(--orange);color:var(--comic-ink);border-color:var(--comic-ink);box-shadow:3px 4px var(--comic-ink)}
 .nav button.selected::after{content:"";position:absolute;bottom:-6px;left:15%;right:15%;height:4px;background:var(--orange);transform:skewX(-35deg)}
-.hero{background:#132632 url(../volley.webp) right center/auto 100% no-repeat;border:3px solid var(--comic-ink);box-shadow:7px 8px 0 var(--comic-ink);border-radius:3px;aspect-ratio:3.1;min-height:290px;padding:clamp(20px,3.8vw,52px);align-items:center;margin-bottom:22px}
+.hero{background:#132632 url(../modus-1gegen1.webp) right center/auto 100% no-repeat;border:3px solid var(--comic-ink);box-shadow:7px 8px 0 var(--comic-ink);border-radius:3px;aspect-ratio:3.1;min-height:290px;padding:clamp(20px,3.8vw,52px);align-items:center;margin-bottom:22px}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff6dd20 1px,transparent 1.7px) 0 0/7px 7px;mask-image:linear-gradient(100deg,#000 0,transparent 40%);pointer-events:none;z-index:-1}
 .hero::after{background:linear-gradient(90deg,#0b1725 0,#10232fe6 21%,#10232f73 42%,transparent 62%);z-index:-1}
 .hero .copy{max-width:58%}
@@ -258,11 +258,11 @@ body:has(#play:not([hidden])){
 .nav button.selected{background:#ffbc31;box-shadow:3px 4px #071328,5px 6px #f96441}
 .nav button.selected:after{display:none}
 #play .hero{
- background:#081c36 url(../kick.webp) right center / auto 100% no-repeat;
+ background:#081c36 url(../modus-3plus1.webp) right center / auto 100% no-repeat;
  aspect-ratio:2.84;border:4px solid #060f1c;box-shadow:0 0 0 2px #f9eacc,7px 9px #060e20;
  margin:22px 2px;transform:rotate(-.65deg);padding:3% 3.5%;
 }
-#play.one .hero{background-image:url(../volley.webp)}
+#play.one .hero{background-image:url(../modus-1gegen1.webp)}
 #play .hero:after{background:linear-gradient(100deg,#081c36 9%,#081c36dc 26%,transparent 55%)}
 #play .hero:before{z-index:0;background:radial-gradient(#54ccdd66 1.5px,transparent 1.9px) 0 0/7px 7px}
 #play .hero .copy{transform:rotate(-3.3deg)}

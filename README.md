@@ -9,6 +9,9 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 - **Figuren**: weiche Oberfläche statt Schraffur und schwarzer Kontur, feineres Netz.
 - **Licht**: echte weiche Schatten von Spielern und Ball, nachts aus dem Flutlicht.
 - **Böden, Bäume und Häuserzeilen** kommen aus Blender (`grafik/grit.py`, `grafik/tree.py`, `grafik/houses.py`).
+- **Kiez-Straße und Vereinsheim**: Ladenfronten mit Innenräumen für drei Tageszeiten und das Vereinsheim in fünf Ausbaustufen (`grafik/street.py`).
+- **Halle**: blauer Sportboden mit Kratzern, gelben Linien und Flutlichtkegeln, dunkle Wände. Die Längstribüne ist auch im 3+1 besetzt.
+- **Zuschauer** runder und ohne schwarzen Rand, **Startbild und Menü-Hintergrund** als Bolzplatz vor der Häuserzeile (`grafik/stage.py`).
 - „Direkt“ und „Akku sparen“ behalten Silhouetten, Konturen und die einfache Kulisse. Auf Automatik schaltet das Spiel selbst zurück, wenn ein Gerät nicht nachkommt.
 
 ## Version 0.81.0 · Der Kiez als begehbare Straße
