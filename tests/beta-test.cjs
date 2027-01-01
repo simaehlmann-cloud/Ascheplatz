@@ -22,8 +22,10 @@ const setup=()=>{
   }
   return bad;
  });
- await Promise.all(Object.entries(sizes).map(async([name,size])=>{
-  const p=await open(size),bad=[];
+ // Two at a time: six matches at once are too much for a machine without a graphics chip.
+ const devices=Object.entries(sizes);
+ await Promise.all([0,1].map(async k=>{for(const [name,size] of devices.filter((_,i)=>i%2===k)){
+  const p=await open(size),bad=[];p.setDefaultTimeout(120000);
   const look=async where=>{for(const b of await layout(p))bad.push(where+': '+b)};
   await look('home');
   for(const id of ['training','career','team','full']){await p.evaluate(id=>document.querySelector('[data-page='+id+']').click(),id);await look(id)}
@@ -38,7 +40,7 @@ const setup=()=>{
   if(low.length)bad.push('match controls: '+low);
   await p.screenshot({path:path.join(__dirname,'beta-'+name+'.png')});
   assert.deepEqual(bad,[],name);await p.context().close();
- }));
+ }}));
  // Controller only: from the title into a match, pause and back.
  const p=await open([852,393]);
  await p.evaluate(()=>{window.padOn=true;window.dispatchEvent(new Event('gamepadconnected'))});
