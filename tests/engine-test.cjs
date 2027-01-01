@@ -796,6 +796,39 @@ check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard f
  for(const scene of ['pause','result']){sound.scene(scene);check(!music.value&&!crowd.value&&!fx.value,'quiet '+scene)}
  sound.scene('menu');check(music.value>0&&!crowd.value,'music back in menu');
 }
+// Real recordings: variety, sides of the pitch, surfaces and rare shouts.
+{
+ const starts=[],pans=[],filters=[];let clock=1;
+ const param=()=>({value:0,cancelScheduledValues(){return this},setTargetAtTime(v){this.value=v;return this},setValueAtTime(v){this.value=v;return this}});
+ const node=extra=>({connect(x){return x},disconnect(){},...extra});
+ class Context{
+  constructor(){this.state='running'}
+  get currentTime(){return clock}
+  createGain(){return node({gain:param()})}
+  createBiquadFilter(){const f=node({frequency:param()});filters.push(f);return f}
+  createStereoPanner(){const p=node({pan:param()});pans.push(p);return p}
+  createBufferSource(){return node({playbackRate:param(),start(at,from){starts.push({buffer:this.buffer,from})},stop(){this.onended?.()}})}
+  decodeAudioData(data,done){const id=String.fromCharCode(...new Uint8Array(data));done({id,sampleRate:100,getChannelData:()=>[0,0,0,0,.9,.4]})}
+ }
+ const window={AudioContext:Context,addEventListener(){},StreetAudio:{beat:'A',crowd:'B',clap:'C',goal:'D'},
+  StreetSamples:Object.fromEntries(['kick','tap','thump','net','fence','frame','bounce','step','squeak','slide','effort','hurt','hey','pfiff','ooh','jubel','sigh','boo','klatschen'].map(n=>[n,[n+'0',n+'1']]))};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,atob:x=>x,document:{addEventListener(){}}});
+ const sound=window.SFX,names=()=>starts.splice(0).map(s=>s.buffer.id).filter(Boolean);
+ sound.init();check(sound.takes===38,'all takes decoded');names();
+ sound.scene('menu');sound.step('ash',1,0,true);check(!names().length,'no steps in menus');
+ sound.scene('game');
+ const kicks=[];for(let i=0;i<6;i++){sound.play('pass',{pan:.5,field:'ash'});kicks.push(names()[0])}
+ check(kicks.every((k,i)=>k.startsWith('tap')&&k!==kicks[i-1]),'never the same take twice in a row');
+ check(pans.at(-1).pan.value===.5,'sound follows the ball');
+ sound.play('pass',{field:'ash'});check(Math.abs(starts.at(-1).from-.038)<1e-9,'encoder silence skipped');names();
+ sound.play('goal',{team:0});let heard=names();check(heard.some(n=>n.startsWith('jubel'))&&heard.some(n=>n.startsWith('net')),'home goal');
+ clock+=9;sound.play('goal',{team:1});heard=names();check(heard.some(n=>n.startsWith('sigh'))&&!heard.some(n=>n.startsWith('jubel')),'groan after conceding');
+ const wall=f=>{names();sound.play('wall',{field:f});return names()[0]};
+ check(wall('cage').startsWith('fence')&&wall('hall').startsWith('thump'),'fence rattles, hall boards thud');
+ const before=filters.length;sound.step('ash',1,0,true);check(filters.length===before,'bright steps on ash');sound.step('grass',1,0,true);check(filters.length===before+1,'dull steps on grass');
+ names();sound.shout('hey',0);sound.shout('hey',0);check(names().length===1,'shouts stay rare');
+ clock+=9;sound.set(false);sound.step('ash',1,0,true);sound.touch(1,0);sound.bounce(1,0);sound.shout('hey',0);sound.play('shot',{});check(!names().length,'sound off means silence');
+}
 // End-line decisions belong to the side that did not touch it last.
 // Let the ball actually cross the line and observe the restart in flight.
 for(const field of ['grass','ash'])for(const end of [0,1])for(const side of [-1,1])for(const corner of [false,true]){

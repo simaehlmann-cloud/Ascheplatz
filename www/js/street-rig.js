@@ -650,6 +650,11 @@ class StreetRig {
     }
     face.smile = add(head, new T.TorusGeometry(0.042, 0.01, 6, 16, Math.PI), inkM, [0, -0.08, r * 0.95], [0.2, 0, Math.PI]);
     face.open = add(head, new T.SphereGeometry(0.05, 14, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('#7a1f2b'), [0, -0.07, r * 0.93], [0.25, 0, 0], [1.1, 0.9, 0.5]);
+    // Clenched teeth for duels and hard shots.
+    face.teeth = this.grp(head, [0, -0.085, r * 0.945]);
+    add(face.teeth, new T.BoxGeometry(0.098, 0.040, 0.012), inkM, [0, 0, 0], [0.2, 0, 0]).userData.noHull = true;
+    for (let i = 0; i < 4; i++) add(face.teeth, new T.BoxGeometry(0.0185, 0.025, 0.012), mat('#fff8ea'), [(i - 1.5) * 0.021, 0, 0.006], [0.2, 0, 0]).userData.noHull = true;
+    face.teeth.visible = false;
     face.o = add(head, new T.TorusGeometry(0.02, 0.01, 8, 14), inkM, [0, -0.095, r * 0.95], [0.2, 0, 0]);
 
     hairM.dispose();
@@ -743,12 +748,12 @@ class StreetRig {
     }
     this.ch={root,J,Lg,Rg,La,Ra,head,face,hair};
   }
-  setFace(m) { const f = this.ch.face; f.smile.visible = m === 'focus'; f.open.visible = m === 'cheer'; f.o.visible = m === 'shock'; for (const e of f.eyes) e.scale.set(1, m === 'cheer' ? 0.32 : m === 'shock' ? 1.25 : 1, 1); f.brows.forEach((b) => { b.position.y = m === 'shock' ? 0.14 : 0.115; }); this.mood = m; }
+  setFace(m) { const f = this.ch.face; f.smile.visible = m === 'focus'; f.open.visible = m === 'cheer'; f.o.visible = m === 'shock'; f.teeth.visible = m === 'strain'; for (const e of f.eyes) e.scale.set(1, m === 'cheer' ? 0.32 : m === 'shock' ? 1.25 : 1, 1); f.brows.forEach((b) => { b.position.y = m === 'shock' ? 0.14 : 0.115; }); this.mood = m; }
   bake(compact) {
     const T = THREE, ch = this.ch, root = this.root;
     root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.updateMatrixWorld(true);
     const bones = [root, ch.J.hips, ch.Lg.hip, ch.Lg.knee, ch.Lg.ank, ch.Rg.hip, ch.Rg.knee, ch.Rg.ank, ch.J.spine, ch.La.sh, ch.La.el, ch.Ra.sh, ch.Ra.el, ch.J.head, ...ch.hair.sway, ...ch.face.eyes, ...ch.face.brows];
-    const keep = new Set([ch.face.smile, ch.face.open, ch.face.o]);
+    const keep = new Set([ch.face.smile, ch.face.open, ch.face.o, ch.face.teeth]);
     const boneOf = (o) => { for (let p = o; p; p = p.parent) { const i = bones.indexOf(p); if (i >= 0) return i; } return 0; };
     const parts = { body: [], hull: [] }, drop = [], skin = new T.Color(this.fig.skin);
     let num = null;

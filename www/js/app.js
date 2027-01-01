@@ -3,8 +3,10 @@
 const tr=window.tr||((s)=>s);const sfx=k=>{
  if(g&&['post','glove','miss'].includes(k))g.nearMiss=g.elapsed+.75;
  if(g&&['glove','catch','link','triple','bank','post','power','trick'].includes(k))g.applause=g.elapsed+1.6;
- window.SFX?.play(k);if(g)feel(k);
+ window.SFX?.play(k,g?{pan:heard(g.ball),field:g.cfg.field,team:k==='goal'?g.cinematic?.team:undefined}:{});if(g)feel(k);
 };
+// Left or right on the screen, for the ear.
+function heard(p){return p?((g.chase?p.y-309:p.x-500)/(g.chase?330:620))*.6:0}
 // Vibration only for what the thumb should feel: own contacts and big moments.
 const thumbs={shot:'light',trick:'light',tackle:'medium',slide:'light',crash:'heavy',power:'heavy',boom:'heavy'};
 function feel(k){
@@ -4073,6 +4075,7 @@ function step(dt){
   const shot=g.ball.delivery?.kind==='shot';
   const threat=shot||g.duel?.wind||g.strike||g.accent&&g.elapsed-g.accent.at<.82;
   const mood=threat?2:g.time<10&&Math.abs(g.score[0]-g.score[1])<2?1:0;
+  if(Math.ceil(g.time)%4===0&&g.time<(g.clap??1e9)-3){g.clap=g.time;window.SFX?.rally?.()}
   if(mood!==g.noise){g.noise=mood;window.SFX?.tension?.(mood)}
  }
  if(g.time<=0&&!awaitFinish(dt))return;if(g.oneTwo){

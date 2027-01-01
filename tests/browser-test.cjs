@@ -33,7 +33,7 @@ const career=await page.evaluate(()=>{const q=AscheplatzQA;for(let i=0;i<6;i++)q
 await page.screenshot({path:path.join(__dirname,'season.png'),fullPage:true});
 await page.click('#newSeason');assert.equal(await page.evaluate(()=>AscheplatzQA.state.career.league),2);
 await page.click('[data-page=full]');await page.click('#unlock');assert.equal(await page.evaluate(()=>AscheplatzQA.state.unlock),true);await page.click('#resetDemo');assert.equal(await page.evaluate(()=>AscheplatzQA.state.unlock),false);
-await page.waitForFunction(()=>window.SFX.loaded===4);
+await page.waitForFunction(()=>window.SFX.loaded===4&&window.SFX.takes===Object.values(StreetSamples).flat().length);
 await page.click('#preferences > summary');await page.click('#musicToggle');assert(await page.evaluate(()=>!SFX.music&&SFX.enabled));
 await page.click('#musicToggle');
 // A lost graphics context must lead back to 3D within the running match.
