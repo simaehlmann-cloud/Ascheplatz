@@ -73,7 +73,7 @@ const setup=()=>{
  await p.evaluate(()=>{AscheplatzQA.endGame();setTimeout(()=>{throw new Error('Probe https://x.example/geheim/app.js')},0)});
  for(let i=0;i<100&&!errors.length;i++)await p.waitForTimeout(100);
  assert.deepEqual(errors.splice(0).map(e=>e.includes('Probe')),[true]);
- await p.evaluate(()=>{document.getElementById('preferences').open=true;document.getElementById('diagOpen').click()});
+ await p.evaluate(()=>{document.getElementById('settingsOpen').click();document.getElementById('diagOpen').click()});
  const text=await p.inputValue('#diagText');
  assert(/duel ash · \d+ · \d+% .*eco\/0/.test(text),text);assert(text.includes('1x Uncaught Error: Probe app.js'),text);assert(!text.includes('Alex'),'no player name');
  // A match that was open when the app died shows up after the restart.

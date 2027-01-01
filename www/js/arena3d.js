@@ -2068,7 +2068,22 @@ function basePose(run,phase,time,p,a,charging){
  if(charging>0){const t=smooth(charging);v={...v,bx:lerp(v.bx,.29,t),tw:-.23*t,ly:-.25*t,lk:.48*t,ry:.61*t,rk:.92*t,lax:-.38*t,rax:.52*t,laz:.35,raz:-.48}}
  return v;
 }
+// Scorer and mate meet for a high five: run in, clap, then both jump off.
+const FIVE=.62;
+function fivePose(v,t,left){
+ const up=smooth(clamp((t-FIVE+.34)/.26,0,1))*(1-smooth(clamp((t-FIVE-.16)/.3,0,1))),hit=Math.max(0,1-Math.abs(t-FIVE)/.13);
+ const after=smooth(clamp((t-FIVE-.2)/.25,0,1)),hop=Math.max(0,Math.sin((t-FIVE-.2)*7.5))*after;
+ const o={...v,bx:.10*up,by:.10*hit+.30*hop,lk:.22+.4*hop,rk:.22+.5*hop,lax:lerp(-.5,-.3,after),rax:lerp(-.5,-.3,after),laz:lerp(.35,2.5,after),raz:lerp(-.35,-2.5,after),ley:-.8,rey:-.8};
+ const side=left?'l':'r';
+ o[side+'ax']=lerp(o[side+'ax'],-.25,up);o[side+'az']=lerp(o[side+'az'],(left?1:-1)*(2.18+.14*hit),up);o[side+'ey']=lerp(o[side+'ey'],-.12,up);o.roll=(left?-.07:.07)*up;
+ return o;
+}
 function celebrationPose(v,p,cine,scorer,t){
+ if(cine.five!=null&&scorer&&(p.id===cine.five||p.id===scorer.id)){
+  if(p.id===scorer.id)return fivePose(v,t,false);
+  if(t>FIVE-.34)return fivePose(v,t,true);
+  const w=Math.sin(t*17);return {...v,bx:.16,ly:-.7*w,ry:.7*w,lk:.5+.4*w,rk:.5-.4*w,lax:.5*w,rax:-.5*w,ley:-1.3,rey:-1.3};
+ }
  if(cine.type==='final'&&cine.cup&&p.id===scorer?.id){
   const up=smooth(clamp((t-.45)/.5,0,1)),hop=up*Math.max(0,Math.sin(t*6.5));
   return {...v,bx:-.10*up,by:.12*hop,lk:.12+.2*hop,rk:.12+.2*hop,lax:lerp(-1.1,-2.75,up),rax:lerp(-1.1,-2.75,up),laz:.16,raz:-.16,ley:lerp(-.9,-.22,up),rey:lerp(-.9,-.22,up)};
@@ -2193,7 +2208,7 @@ function pick(g,x,y){
  const pixel=v=>{v.project(camera);return {x:(1+v.x)*r.width/2,y:(1-v.y)*r.height/2,z:v.z}};
  let mate=null,best=Infinity;
  for(const p of g.players){
-  if(p.team||p.id===g.active||p.gk)continue;
+  if(p.team||p.id===g.active||p.gk&&g.ball.owner!==g.active)continue;
   const foot=pixel(new T.Vector3(X(p.x),0,Z(p.y))),head=pixel(new T.Vector3(X(p.x),3,Z(p.y)));
   const d=Math.hypot(sx-foot.x,sy-clamp(sy,head.y,foot.y));
   if(foot.z<1&&foot.z>0&&d<Math.max(20,(foot.y-head.y)*.32)&&d<best){mate=p;best=d}
@@ -2253,7 +2268,7 @@ function draw(g){
    // On the pitch the figures are drawn oversized to stay readable. Next to
    // the crowd, the goal and the trees a close-up needs their true size.
    a.size=a.size||a.group.scale.x;a.group.scale.setScalar(a.size*(closeUp?CLOSE:1));
-   if(celebrating&&scorer&&scorer.id!==p.id){
+   if(celebrating&&scorer&&scorer.id!==p.id&&p.id!==cine.five){
     const dx=X(p.x)-X(scorer.x),dz=Z(p.y)-Z(scorer.y);
     const depth=dx*.207+dz*.978,side=dx*.978-dz*.207;
     if(depth>-.3&&depth<9.5&&Math.abs(side)<1.9+.38*depth)a.group.visible=false;
@@ -2266,12 +2281,16 @@ function draw(g){
     const t=clamp((g.elapsed-p.blown)/.28,0,1),edge=p.team?g.bounds.r:g.bounds.l;
     a.group.position.x=lerp(X(p.x),X(edge)+(p.team?.51:-.51),smooth(t));
    }
+   if(celebrating&&cine.five===p.id&&scorer){
+    const t=cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0),gap=CLOSE*lerp(4.4,1.5,smooth(clamp(t/(FIVE-.1),0,1)));
+    a.group.position.set(X(scorer.x)+gap,0,Z(scorer.y)+.12*CLOSE);a.group.visible=true;
+   }
    const actionT=p.actionT||0,act=p.action,phase=actionT>0?clamp(1-actionT/(p.actionDuration||durations[act]||.4),0,1):1;
    let heading=Math.atan2(actionT>0?(p.actionDx??p.dx):p.dx,actionT>0?(p.actionDy??p.dy):p.dy);
    if(!Number.isFinite(heading))heading=a.heading;
    if(actionT>0&&act==='pass'&&a.passId!==p.actionSerial){a.passId=p.actionSerial;a.passWay=passKind(a,p,b)}
    if(celebrating&&p.team===cine.team)heading=p.id===scorer?.id?0:Math.atan2(X(scorer?.x??p.x)-X(p.x),Z(scorer?.y??p.y)-Z(p.y));
-   a.heading=(celebrating&&p.id===scorer?.id) ? .21 : teleported||replay||['throwIn','shot','power'].includes(act)&&actionT>0?heading:swingAngle(a.heading,heading,1-Math.exp(-23*dt));a.group.rotation.y=a.heading;
+   a.heading=(celebrating&&cine.five!=null&&(p.id===scorer?.id||p.id===cine.five))?(p.id===cine.five?-1:1)*lerp(1.35,.36,smooth(clamp((cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0)-FIVE+.42)/.32,0,1))):(celebrating&&p.id===scorer?.id) ? .21 : teleported||replay||['throwIn','shot','power'].includes(act)&&actionT>0?heading:swingAngle(a.heading,heading,1-Math.exp(-23*dt));a.group.rotation.y=a.heading;
    let arrival=0;
    if(cine?.type==='intro'&&!cine.walk&&!reduced&&g.cfg.rival==null){
     const t=clamp(cine.t/cine.duration,0,1);
@@ -2431,7 +2450,7 @@ function draw(g){
      else a.kick=null;
     }
    }
-   if(celebrating&&!jeer&&p.id===scorer?.id&&p.i===0&&(!p.look?.role||p.look.role==='Allrounder')){
+   if(celebrating&&!jeer&&cine.five==null&&p.id===scorer?.id&&p.i===0&&(!p.look?.role||p.look.role==='Allrounder')){
     const t=cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0);
     const k=smooth(clamp((t-.42)/.26,0,1));
     a.rig.ch.J.hips.position.y=lerp(a.rig.ch.J.hips.position.y,.445,k);
@@ -2772,10 +2791,10 @@ function draw(g){
   }
   else if(celebrating&&scorer){
    const age=cine.t-(cine.replay?.length>5?(cine.replayTime||.95):0);
-   const k=reduced?0:smooth(clamp(age/1.26,0,1)),slide=scorer.i===0&&(!scorer.look?.role||scorer.look.role==='Allrounder')?k:0;
+   const k=reduced?0:smooth(clamp(age/1.26,0,1)),slide=cine.five==null&&scorer.i===0&&(!scorer.look?.role||scorer.look.role==='Allrounder')?k:0;
    // A longer lens from eye level keeps the crowd behind in proportion.
    const away=CLOSE*1.38*fit;
-   at.set(X(scorer.x),(1.62-.52*slide)*CLOSE,Z(scorer.y)+slide*.93*CLOSE);
+   at.set(X(scorer.x)+(cine.five!=null?.5*CLOSE:0),(1.62-.52*slide)*CLOSE,Z(scorer.y)+slide*.93*CLOSE);
    pos.set(at.x+(1.6-2.46*k)*away,at.y+(1.10-.45*k)*away,at.z+(7.55-1.42*k)*away);
    wantFov=portrait?34:29;
    if(final){

@@ -1,6 +1,39 @@
 (function(){
 'use strict';
-const entries=`Mit KI-Torhütern|With AI keepers
+const entries=`Einstellungen|Settings
+Schwierigkeit|Difficulty
+Anfänger|Beginner
+Amateur|Amateur
+Halbprofi|Semi-pro
+Profi|Pro
+Weltklasse|World class
+Gilt auch für Kiez, Pokal und Liga|Also applies to the district, cup and league
+Gilt für alle Spielarten und den Kiez|Applies to every mode and the district
+Nur bei 3+1|3+1 only
+Kamera beim Anstoß|Camera at kick-off
+Im Spiel jederzeit umschaltbar|Can be changed during a match
+Bewegungs-Stick|Movement stick
+Links|Left
+Rechts|Right
+Knopfgröße|Button size
+Normal|Normal
+Groß|Large
+Spielgeräusche|Match sounds
+Publikum|Crowd
+Leise|Quiet
+Laut|Loud
+Musikstück|Track
+Abwechselnd|Shuffle
+Käfig|Cage
+Sommerabend|Summer evening
+Musik-Lautstärke|Music volume
+Bild und Hilfe|Picture and help
+Türkis zeigt das Passziel. Zum eigenen Tor lenken und PASS spielt den Torwart an. Doppelt tippen für einen Steilpass. Bei Flanken wählt Schuss den Abschluss. Mit R selbst wählen.|Turquoise shows the pass target. Steer towards your own goal and PASS finds your keeper. Double tap for a through ball. On crosses, shot picks the finish. Choose yourself with R.
+RÜCKPASS|BACK PASS
+ABWURF|THROW
+ABSCHLAG|PUNT
+ABSCHLAG!|PUNT!
+Mit KI-Torhütern|With AI keepers
 Abpfiff!|Full time!
 Akku sparen|Save battery
 Testbericht|Test report

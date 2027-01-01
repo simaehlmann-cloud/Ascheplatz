@@ -34,8 +34,14 @@ await page.screenshot({path:path.join(__dirname,'season.png'),fullPage:true});
 await page.click('#newSeason');assert.equal(await page.evaluate(()=>AscheplatzQA.state.career.league),2);
 await page.click('[data-page=full]');await page.click('#unlock');assert.equal(await page.evaluate(()=>AscheplatzQA.state.unlock),true);await page.click('#resetDemo');assert.equal(await page.evaluate(()=>AscheplatzQA.state.unlock),false);
 await page.waitForFunction(()=>window.SFX.loaded===4&&window.SFX.takes===Object.values(StreetSamples).flat().length);
-await page.click('#preferences > summary');await page.click('#musicToggle');assert(await page.evaluate(()=>!SFX.music&&SFX.enabled));
+await page.click('#settingsOpen');await page.click('#musicToggle');assert(await page.evaluate(()=>!SFX.music&&SFX.enabled));
 await page.click('#musicToggle');
+// The settings page: tracks, levels, grade and hand reach the game and the save.
+await page.selectOption('#setTrack','sommer');await page.waitForFunction(()=>SFX.playing==='sommer');
+await page.selectOption('#volCrowd','0.5');await page.selectOption('#setDifficulty','3');await page.selectOption('#setHand','right');
+assert(await page.evaluate(()=>SFX.level('crowd')===.5&&AscheplatzQA.state.settings.difficulty===3&&document.querySelector('#difficulty').value==='3'&&document.querySelector('#match').classList.contains('lefty')));
+await page.selectOption('#setTrack','mix');await page.selectOption('#volCrowd','1');await page.selectOption('#setDifficulty','1');await page.selectOption('#setHand','left');
+assert(await page.evaluate(()=>AppPlatform.back()&&document.querySelector('#settings').hidden&&document.querySelectorAll('.screen:not([hidden])').length===1));
 // A lost graphics context must lead back to 3D within the running match.
 await page.evaluate(()=>{
  AscheplatzQA.startGame({format:'duel',field:'ash',difficulty:1,seconds:90,control:'pro'});AscheplatzQA.placeTeams();
@@ -44,7 +50,7 @@ await page.evaluate(()=>{
 await page.waitForFunction(()=>!Arena3D.ready);
 await page.waitForFunction(()=>Arena3D.ready&&AscheplatzQA.game&&document.querySelectorAll('#webgl canvas').length===1,null,{timeout:30000,polling:100});
 await page.evaluate(()=>AscheplatzQA.endGame());
-await page.click('#preferences > summary');
+await page.click('#settingsOpen');
 await page.selectOption('#quality','film');
 assert(await page.evaluate(()=>{
  const q=AscheplatzQA;
@@ -71,7 +77,7 @@ assert(await page.evaluate(()=>{
 }),'board strike and camera history');
 await page.screenshot({path:path.join(__dirname,'wall-run.png')});
 await page.evaluate(()=>AscheplatzQA.endGame());
-if(!await page.locator('#quality').isVisible())await page.click('#preferences > summary');
+if(!await page.locator('#quality').isVisible())await page.click('#settingsOpen');
 await page.selectOption('#quality','fast');
 // Real WebGL rendering and visual evidence in the CI artifacts.
 for(const [field,format] of [['grass','team'],['ash','team'],['hall','team'],['cage','team'],['cage','duel']]){

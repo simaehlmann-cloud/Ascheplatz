@@ -807,15 +807,23 @@ check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard f
   createGain(){return node({gain:param()})}
   createBiquadFilter(){const f=node({frequency:param()});filters.push(f);return f}
   createStereoPanner(){const p=node({pan:param()});pans.push(p);return p}
-  createBufferSource(){return node({playbackRate:param(),start(at,from){starts.push({buffer:this.buffer,from})},stop(){this.onended?.()}})}
+  createBufferSource(){return node({playbackRate:param(),start(at,from){starts.push({buffer:this.buffer,from})},stop(at=0){if(at<clock+1)this.onended?.()}})}
   decodeAudioData(data,done){const id=String.fromCharCode(...new Uint8Array(data));done({id,sampleRate:100,getChannelData:()=>[0,0,0,0,.9,.4]})}
  }
  const window={AudioContext:Context,addEventListener(){},StreetAudio:{beat:'A',crowd:'B',clap:'C',goal:'D'},
-  StreetSamples:Object.fromEntries(['kick','tap','thump','net','fence','frame','bounce','step','squeak','slide','effort','hurt','hey','pfiff','ooh','jubel','sigh','boo','klatschen'].map(n=>[n,[n+'0',n+'1']]))};
+  StreetMusic:{one:{data:'M',lap:1,loop:8},two:{data:'N',lap:1,loop:8}},
+  StreetSamples:Object.fromEntries(['kick','tap','thump','net','fence','frame','bounce','step','squeak','slide','effort','hurt','hey','pfiff','ooh','jubel','sigh','boo','klatschen','aah','ole','woo','lachen','pfiffe','troete','anfeuern'].map(n=>[n,[n+'0',n+'1']]))};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,atob:x=>x,document:{addEventListener(){}}});
  const sound=window.SFX,names=()=>starts.splice(0).map(s=>s.buffer.id).filter(Boolean);
- sound.init();check(sound.takes===38,'all takes decoded');names();
- sound.scene('menu');sound.step('ash',1,0,true);check(!names().length,'no steps in menus');
+ sound.init();check(sound.takes===52,'all takes decoded');names();
+ // Menu tracks: another one each visit, or the chosen one, never during play.
+ {
+  const heard=[];for(let i=0;i<6;i++){sound.scene('game');check(!sound.playing,'no music in a match');sound.scene('menu');heard.push(sound.playing)}
+  check(heard.every((n,i)=>n&&n!==heard[i-1])&&new Set(heard).size>1,'tracks take turns '+heard);
+  sound.setTrack('two');check(sound.playing==='two','chosen track');sound.scene('game');sound.scene('menu');check(sound.playing==='two','chosen track stays');
+  sound.setMusic(false);check(!sound.playing,'music off');sound.setMusic(true);check(sound.playing==='two','music on');sound.setTrack('mix');names();
+ }
+ sound.step('ash',1,0,true);check(!names().length,'no steps in menus');
  sound.scene('game');
  const kicks=[];for(let i=0;i<6;i++){sound.play('pass',{pan:.5,field:'ash'});kicks.push(names()[0])}
  check(kicks.every((k,i)=>k.startsWith('tap')&&k!==kicks[i-1]),'never the same take twice in a row');
@@ -825,9 +833,52 @@ check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard f
  clock+=9;sound.play('goal',{team:1});heard=names();check(heard.some(n=>n.startsWith('sigh'))&&!heard.some(n=>n.startsWith('jubel')),'groan after conceding');
  const wall=f=>{names();sound.play('wall',{field:f});return names()[0]};
  check(wall('cage').startsWith('fence')&&wall('hall').startsWith('thump'),'fence rattles, hall boards thud');
+ names();clock+=60;sound.rally();heard=names();check(heard.length===1&&/^(klatschen|woo|pfiffe|troete|anfeuern)/.test(heard[0]),'the stand keeps busy');sound.rally();check(!names().length,'one chant at a time');
  const before=filters.length;sound.step('ash',1,0,true);check(filters.length===before,'bright steps on ash');sound.step('grass',1,0,true);check(filters.length===before+1,'dull steps on grass');
  names();sound.shout('hey',0);sound.shout('hey',0);check(names().length===1,'shouts stay rare');
  clock+=9;sound.set(false);sound.step('ash',1,0,true);sound.touch(1,0);sound.bounce(1,0);sound.shout('hey',0);sound.play('shot',{});check(!names().length,'sound off means silence');
+}
+// Every other team goal ends in a high five, and the crowd returns the ball.
+{
+ q.startGame({...base});g=q.game;g.restart=0;q.give(g.players[1]);g.ball.last=1;q.scoreGoal(0);
+ check(g.cinematic.five!=null&&g.cinematic.five!==g.cinematic.scorer&&!g.players[g.cinematic.five].gk&&g.players[g.cinematic.five].team===0,'mate for the high five');
+ g.cinematic=null;q.scoreGoal(0);check(g.cinematic.five==null,'own celebration in between');q.endGame();
+ q.startGame({...base});g=q.game;g.restart=0;g.ball.owner=null;g.ball.last=4;Object.assign(g.ball,{x:g.bounds.r+14,y:120,vx:80,vy:0,z:0});code("outOfPlay('end',1,g.ball.x,g.ball.y)");
+ let high=0,jump=0,old=null;for(let i=0;i<150&&g.out;i++){ticks11(1);if(g.out?.placed){high=Math.max(high,g.ball.z);if(old)jump=Math.max(jump,Math.hypot(g.ball.x-old.x,g.ball.y-old.y));old={x:g.ball.x,y:g.ball.y}}}
+ check(!g.out&&high>20&&jump<6&&g.ball.z===0,'thrown back in an arc '+[high,jump,g.ball.z]);q.endGame();
+}
+// The own keeper as an outlet, and the player's choice of the next ball.
+for(const chase of [true,false]){
+ const aim=(x,y)=>code(chase?'pad.x='+y+';pad.y='+(-x):'pad.x='+x+';pad.y='+y);
+ q.startGame({...base});g=q.game;g.restart=0;g.chase=chase;
+ const me=g.players[0],k=g.players.find(p=>p.gk&&!p.team);
+ for(const u of g.players)if(u.team)Object.assign(u,{x:g.bounds.r-60,y:120+u.i*80,stun:9});
+ Object.assign(me,{x:g.bounds.l+300,y:309});q.give(me);
+ check(!code('receiver(getActive())').gk,'never the keeper without a direction');
+ aim(1,0);check(!code('receiver(getActive())').gk,'nor when passing forward');
+ aim(-1,0);check(code('receiver(getActive())')===k&&code('passPreview()')===k.id,'stick back finds the keeper');
+ const power=g.power;code('sendPass(getActive(),receiver(getActive()))');check(g.active===me.id,'control stays with the field player');
+ aim(0,0);for(let i=0;i<120&&g.ball.owner!==k.id;i++)ticks11(1);
+ check(g.ball.owner===k.id&&g.score.join()==='0,0','keeper takes the back pass');check(g.power-power<3,'no power from back passes');
+ ticks11(20);check(g.ball.owner===k.id,'waits for a decision');
+ code('passDown();passUp()');check(g.ball.owner===null&&g.ball.delivery.to===g.active&&!g.players.find(p=>p.id===g.active).gk,'throw to a field player');
+ q.give(k);k.dive=null;ticks11(2);code('charge()');check(g.ball.vz>120&&g.ball.delivery.to===g.active&&!code('shotHeld'),'shot button sends it long');
+ q.give(k);k.cool=.1;ticks11(12);check(g.ball.owner!==k.id,'plays on alone');q.endGame();
+}
+{
+ q.startGame({...base,format:'duel',duelMode:'keepers'});g=q.game;g.restart=0;g.chase=true;
+ const [me,op]=g.players,k=g.players.find(p=>p.gk&&!p.team);Object.assign(op,{x:g.bounds.r-90,y:150,stun:9});Object.assign(me,{x:g.bounds.l+290,y:309});q.give(me);
+ code('pad.y=1;passDown()');check(g.ball.delivery?.to===k.id&&g.active===me.id,'back pass in 1+1');q.endGame();
+ q.startGame({...base,format:'duel'});g=q.game;g.restart=0;g.chase=true;q.give(g.players[0]);code('pad.y=1;passDown()');check(!g.ball.delivery&&g.players[0].action==='hook','still the hook without a keeper');q.endGame();
+}
+// Five grades: every table keeps its direction beyond the tuned middle.
+{
+ const grade=(list,d)=>code('tier('+JSON.stringify(list)+','+d+')');
+ for(const list of [[1.32,1.04,.78],[.20,.12,.068],[.35,.53,.74],[3,7,12]]){
+  const row=[-1,0,1,2,3].map(d=>grade(list,d)),up=list[2]>list[0];
+  check(row.every((v,i)=>v>=0&&(!i||up===(v>row[i-1]))),'monotone grades');check(row[1]===list[0]&&row[2]===list[1]&&row[3]===list[2],'middle grades unchanged');
+ }
+ for(const difficulty of [-1,3]){q.startGame({...base,difficulty});check(q.game.cfg.difficulty===difficulty,'outer grade');for(let i=0;i<600;i++)q.step(1/60);check(q.game.players.every(p=>Number.isFinite(p.x+p.y+p.stats[0])),'outer grade plays');q.endGame()}
 }
 // End-line decisions belong to the side that did not touch it last.
 // Let the ball actually cross the line and observe the restart in flight.
@@ -1390,7 +1441,7 @@ for(const signature of ['tornado','meteor','quake','phantom','flash','fire'])for
   g.ball.last=team?0:10;
   code('endLine('+x+',320)');
   check(g.deadBall.id===k.id&&g.active===0,'keeper takes goal kick');
-  ticks11(86);check(!g.deadBall&&g.ball.owner!==k.id&&g.active===0,'goal kick releases to runner');
+  ticks11(team?86:130);check(!g.deadBall&&g.ball.owner!==k.id&&g.active===0,'goal kick releases to runner');
   q.endGame();
  }
  for(const [move,points] of [['nutmeg',3],['rainbow',2],['chop',1]]){
