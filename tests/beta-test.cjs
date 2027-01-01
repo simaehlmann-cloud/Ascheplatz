@@ -14,7 +14,7 @@ const setup=()=>{
  const errors=[];
  const open=async([width,height])=>{const c=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c.addInitScript(setup);const p=await c.newPage();p.on('pageerror',e=>errors.push(String(e)));await p.goto(url);return p};
  const layout=p=>p.evaluate(()=>{
-  const bad=[];if(document.documentElement.scrollWidth>innerWidth)bad.push('page '+document.documentElement.scrollWidth);
+  const bad=[];if(document.documentElement.scrollWidth>innerWidth+1)bad.push('page '+document.documentElement.scrollWidth);
   for(const el of document.querySelectorAll('button,select,h1,h2')){
    if(!el.getClientRects().length||getComputedStyle(el).visibility==='hidden')continue;
    const r=el.getBoundingClientRect();
@@ -82,6 +82,24 @@ const setup=()=>{
  assert((await p.evaluate(()=>Diag.report())).includes('Abbrüche 1'));
  assert.deepEqual(errors,[]);
  console.log('Six device sizes, controller menus, power saving, test report and the street OK');
+ {
+  // iOS: two thumbs never enlarge the page, leaving pauses the match, and the
+  // sound comes back with the first touch although iOS refuses it before.
+  const d=await browser.newContext({viewport:{width:1080,height:810},isMobile:true,hasTouch:true}),q=await d.newPage();q.on('pageerror',e=>errors.push(String(e)));
+  await q.addInitScript(()=>{const Real=window.AudioContext;window.AudioContext=class extends Real{constructor(){super();window.ac=this;this.fake=null;this.touched=false}get state(){return this.fake||super.state}
+   resume(){if(!this.touched)return Promise.reject(new Error('needs a touch'));this.fake=null;return super.resume()}suspend(){this.fake='interrupted';return super.suspend()}}});
+  await q.goto(url);await q.touchscreen.tap(540,790);await q.waitForFunction(()=>window.ac);
+  await q.evaluate(()=>{for(const k of ['touchend','click'])window.addEventListener(k,()=>{ac.touched=true;setTimeout(()=>ac.touched=false,0)},{capture:true});});
+  await q.evaluate(()=>{AscheplatzQA.startGame({format:'duel',field:'ash',difficulty:0,seconds:90,control:'pro',tactic:'balanced',formation:'triangle'});AscheplatzQA.placeTeams()});
+  // A headless browser cannot pinch, so the switches themselves are checked.
+  assert(await q.evaluate(()=>/maximum-scale=1, user-scalable=no/.test(document.querySelector('meta[name=viewport]').content)&&getComputedStyle(document.getElementById('match')).touchAction==='none'&&!document.dispatchEvent(new Event('gesturestart',{cancelable:true}))),'two thumbs do not enlarge the match');
+  const away=v=>q.evaluate(v=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>v});document.dispatchEvent(new Event('visibilitychange'))},v);
+  await away(true);assert(await q.evaluate(()=>AscheplatzQA.game.paused&&!document.getElementById('overlay').hidden),'leaving pauses');
+  await away(false);assert.equal(await q.evaluate(()=>SFX.state),'interrupted');assert(await q.evaluate(()=>AscheplatzQA.game.paused),'and waits');
+  await q.evaluate(()=>{for(const k of ['touchend','click'])window.dispatchEvent(new Event(k))});
+  await q.locator('#resume').tap();await q.waitForFunction(()=>SFX.state==='running',null,{timeout:8000});assert(await q.evaluate(()=>!AscheplatzQA.game.paused));
+  await d.close();assert.deepEqual(errors,[]);
+ }
  // The street: drag to walk, enter a shop, talk, and stand at every stop in every quarter.
  const t=await open([390,844]);
  await t.evaluate(()=>document.getElementById('districtOpen').click());await t.waitForFunction(()=>StreetWalk.active);

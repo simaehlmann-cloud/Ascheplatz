@@ -13,7 +13,7 @@ const luminance=c=>{const v=new T.Color(c);return .213*v.r+.715*v.g+.072*v.b};
 const models=new Map();
 function source(key){
  if(models.has(key))return models.get(key);
- const bytes=Uint8Array.from(atob(assets[key]),ch=>ch.charCodeAt(0));
+ const text=atob(assets[key]),bytes=new Uint8Array(text.length);for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);
  const view=new DataView(bytes.buffer),length=view.getUint32(12,true);
  const j=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+length)));
  function attr(i){
@@ -907,7 +907,7 @@ function crowd(parent,field,shirt,provided,deep=1){
 // Trees from Blender: short integers in, one geometry each. Rebuilt after disposal.
 let leafMat=null;
 function leafy(id){
- const m=window.KiezModels[id],raw=(b,A)=>new A(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer),g=new T.BufferGeometry();
+ const m=window.KiezModels[id],raw=(b,A)=>{const t=atob(b),x=new Uint8Array(t.length);for(let i=0;i<t.length;i++)x[i]=t.charCodeAt(i);return new A(x.buffer)},g=new T.BufferGeometry();
  const f=(b,k)=>new T.BufferAttribute(Float32Array.from(raw(b,Int16Array),v=>v/k),3);
  g.setAttribute('position',f(m.p,8192));g.setAttribute('normal',f(m.n,32000));g.setAttribute('color',f(m.c,32000));g.setIndex(new T.BufferAttribute(raw(m.i,Uint16Array),1));return g;
 }

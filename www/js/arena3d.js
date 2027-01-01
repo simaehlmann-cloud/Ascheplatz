@@ -119,7 +119,7 @@ function pitchMaterial(id,format){
  // Grain, blades and grit are rendered in Blender, once per ground, as a seamless tile.
  // Until the picture is decoded the ground keeps its plain colour instead of turning dark.
  const ready={value:0};
- const grit=painted(id)?new T.TextureLoader().load(window.KiezPictures['boden-'+id],()=>{ready.value=1}):null;
+ const grit=painted(id)?picture('boden-'+id,()=>{ready.value=1}):null;
  if(grit){grit.wrapS=grit.wrapT=T.RepeatWrapping;grit.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());m.userData.grit=grit}
  m.onBeforeCompile=sh=>{
   tiled(sh,'roughnessmap_fragment');tiled(sh,'normal_fragment_maps');
@@ -608,7 +608,7 @@ function disposeObject(root){
  for(const m of materials){for(const t of [m.map,m.normalMap,m.roughnessMap,m.userData?.number])if(t)textures.add(t);if(m.gradientMap)textures.add(m.gradientMap);m.dispose()}
  for(const t of textures)t.dispose();for(const g of geometries)g.dispose();
 }
-function disposeWorld(){updateAir=null;cinema?.dispose();cinema=null;scene?.environment?.dispose();nets.length=0;fence=null;if(!scene)return;
+function disposeWorld(){updateAir=null;warm=false;cinema?.dispose();cinema=null;scene?.environment?.dispose();nets.length=0;fence=null;if(!scene)return;
  // Shadow maps and the tiled grain hang on lights and userData, where disposeObject does not look.
  scene.traverse(o=>{if(o.isLight)o.dispose?.();for(const m of [].concat(o.material||[]))m.userData?.grit?.dispose()});
  disposeObject(scene);scene=null;players.clear();cones=[];tackleRing=null;fx=null;lastDraw=null;crowdStep=null}
@@ -647,9 +647,25 @@ function turnPreview(delta){if(!previewModel||!previewRenderer)return;previewAng
 function closePreview(){if(previewScene){previewScene.environment?.dispose();disposeObject(previewScene)}if(previewRenderer){previewRenderer.dispose();previewRenderer.domElement.remove()}document.getElementById('avatar3d')?.classList.remove('ready');previewRenderer=previewScene=previewCamera=previewModel=null}
 // A small, linear half-float panorama per venue. Three prefilters the
 // equirectangular radiance for diffuse and rough specular image lighting.
+// One decoded picture per name for the whole session. Every surface gets a copy
+// that shares it, so it travels to the graphics chip once and not per wall.
+const pictures={};
+function picture(name,then){
+ const q=pictures[name]||(pictures[name]={list:[],base:new T.TextureLoader().load(window.KiezPictures[name],()=>{q.done=true;for(const f of q.list.splice(0))f()})});
+ const map=q.base.clone(),show=()=>{map.needsUpdate=true;then?.()};
+ if(q.done)show();else q.list.push(show);
+ return map;
+}
+// Decode them one by one while the menu is idle.
+function readAhead(){
+ if(!T||lean()||!window.KiezPictures)return;
+ const names=Object.keys(window.KiezPictures).filter(n=>/^(haeuser|boden)-/.test(n));
+ const next=()=>{const n=names.shift();if(!n)return;if(!ready&&!pictures[n])picture(n).dispose();setTimeout(next,450)};
+ setTimeout(next,3500);
+}
 // The row of houses is modelled, lit and rendered in Blender. 60 × 13 m a picture.
 function houseRow(parent,mood,x,y,z,yaw,width,tint=1){
- const map=new T.TextureLoader().load(window.KiezPictures['haeuser-'+mood]);map.encoding=T.sRGBEncoding;map.wrapS=T.RepeatWrapping;map.anisotropy=Math.min(8,renderer?.capabilities.getMaxAnisotropy()||1);map.repeat.x=width/60;
+ const map=picture('haeuser-'+mood);map.encoding=T.sRGBEncoding;map.wrapS=T.RepeatWrapping;map.anisotropy=Math.min(8,renderer?.capabilities.getMaxAnisotropy()||1);map.repeat.x=width/60;
  const row=mesh(new T.PlaneGeometry(width,13),new T.MeshBasicMaterial({map,alphaTest:.5,toneMapped:false,color:new T.Color().setScalar(tint)}),x,y+6.5,z,parent);
  row.rotation.y=yaw;row.name='house-row';return row;
 }
@@ -681,7 +697,7 @@ let cinema=null,quality='auto',level=0,meter=null;
 const lean=()=>quality==='fast'||quality==='eco';
 // Each step down costs a visible hitch, so a phone that needed one starts
 // there for the next three days instead of stumbling in every match.
-const STEP='ascheplatz-stufe';
+const STEP='ascheplatz-stufe-2';
 function keepLevel(){try{if(quality==='auto'&&level)localStorage.setItem(STEP,JSON.stringify({level,at:Date.now()}));else localStorage.removeItem(STEP)}catch{}}
 try{
  quality=localStorage.getItem('ascheplatz-quality')||'auto';
@@ -697,13 +713,13 @@ function useCinema(){
   // Safari hides the real core count, so iPhones start high and get measured.
   ((window.navigator?.hardwareConcurrency||2)>=6||window.cordova?.platformId==='ios'));
 }
-// Measure every renderer, not only the cinema path. Two slow windows of 1.5 s
-// lower one level. If even the lowest level gains nothing, the display itself
+// Measure every renderer, not only the cinema path. The first step only draws
+// fewer pixels, so it comes at once. Below that two slow windows of 1.5 s count. If even the lowest level gains nothing, the display itself
 // is capped (iOS low power mode) and the better picture comes back.
 // Changing the level rebuilds shaders, so it waits for a break in play.
 function watchRate(now){
  if(quality!=='auto')return;
- const m=meter||(meter={last:now,sum:0,n:0,bad:0,skip:45,first:0,done:false,due:null});
+ const m=meter||(meter={last:now,sum:0,n:0,bad:0,skip:60,first:0,done:false,due:null});
  const delta=now-m.last;m.last=now;
  if(m.due){
   const g=current;
@@ -716,6 +732,7 @@ function watchRate(now){
  if(m.sum<1500)return;
  const mean=m.sum/m.n;m.sum=m.n=0;
  if(mean<=20.5){m.bad=0;return}
+ if(!level){m.first=mean;m.skip=20;level=1;keepLevel();return}
  if(++m.bad<2)return;
  m.bad=0;m.first=m.first||mean;
  if(level<2)m.due={level:level+1,at:now};
@@ -796,7 +813,7 @@ function makeCinema(){
     vp.multiplyMatrices(proj,camera.matrixWorldInverse);inv.copy(vp).invert();
     if(cut)prev.copy(vp);
     uniforms.usePast.value=cut||reduced?0:1;uniforms.blur.value=reduced?0:1;
-    renderer.toneMapping=T.NoToneMapping;renderer.setRenderTarget(hdr);renderer.render(scene,camera);
+    renderer.toneMapping=T.NoToneMapping;renderer.setRenderTarget(hdr);if(!warm)prepare();renderer.render(scene,camera);
     quad.material=resolve;uniforms.oldFrame.value=past.texture;renderer.setRenderTarget(next);renderer.render(quad,cam);
     quad.material=finish;uniforms.oldFrame.value=next.texture;renderer.setRenderTarget(null);
     renderer.toneMapping=tone;renderer.render(quad,cam);
@@ -807,14 +824,23 @@ function makeCinema(){
   }
  };
 }
+// Shaders for everything that only shows up later, such as markers and rings,
+// are built with the first picture and not in the middle of an attack.
+let warm=false;
+function prepare(){warm=true;renderer.compile?.(scene,camera)}
+// Leaving a match frees its materials. The finished shaders stay, so the next
+// kick-off does not build the same ones again.
+const kept=new WeakSet();
+function keepPrograms(){for(const p of renderer.info?.programs||[])if(!kept.has(p)){kept.add(p);p.usedTimes++}}
 function present(cut,resized){
  watchRate(performance.now());
  if(cinema&&(resized||!useCinema())){cinema.dispose();cinema=null}
  if(useCinema()){
-  try{cinema=cinema||makeCinema();cinema.draw(cut);return}
+  try{cinema=cinema||makeCinema();cinema.draw(cut);keepPrograms();return}
   catch(e){cinema?.dispose();cinema=null;level=Math.max(level,1);console.warn('Direct rendering',e.message)}
  }
- renderer.render(scene,camera);
+ if(!warm)prepare();
+ renderer.render(scene,camera);keepPrograms();
 }
 // The slalom: cones, a chalk line through every gate and a ring at the next one.
 let track=null;
@@ -1357,6 +1383,8 @@ function sunShade(light,g){
 const softShade=()=>!!shade&&!lean()&&level<2;
 function shadeLevel(){
  if(!shade)return;
+ const fine=level?1024:2048,q=shade.shadow;
+ if(q.mapSize.x!==fine){q.mapSize.set(fine,fine);q.radius=level?2:3.5;q.map?.dispose();q.map=null}
  // The first step only draws fewer pixels. Light, shadow and colours stay as
  // they are, so nobody sees the picture change in the middle of a match.
  const on=!lean()&&level<2;
@@ -1407,7 +1435,7 @@ function revive(){
  if(renderer)dropRenderer();
  if(begin(g))draw(g);
 }
-function begin(g){if(!T)return false;current=g;container=document.getElementById('webgl');if(!container)return false;try{if(renderer?.getContext().isContextLost())dropRenderer();if(!renderer){renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.88;container.appendChild(renderer.domElement);guardContext(renderer)}setup(g);ready=true;container.classList.add('ready');return true}catch(e){console.warn('3D fallback:',e.message);ready=false;container.classList.remove('ready');return false}}
+function begin(g){if(!T)return false;current=g;container=document.getElementById('webgl');if(!container)return false;try{if(renderer?.getContext().isContextLost())dropRenderer();if(!renderer){renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.88;container.appendChild(renderer.domElement);renderer.debug&&(renderer.debug.checkShaderErrors=false);guardContext(renderer)}setup(g);ready=true;container.classList.add('ready');return true}catch(e){console.warn('3D fallback:',e.message);ready=false;container.classList.remove('ready');return false}}
 // Choreography is time-based. Keyframes are expressed in local joint angles, so
 // every body type follows the same action without changing its gameplay hitbox.
 const lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
@@ -2534,7 +2562,9 @@ function draw(g){
   const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return false;const size=renderer.getSize(viewport45);const resized=size.x!==w||size.y!==h;
   // Each match gets a new camera, even if the canvas keeps its old size.
   if(resized||lastDraw===null||camera.userData.level!==level){camera.userData.level=level;shadeLevel();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,level>1||quality==='eco'?.9:lean()||level?1.12:1.75,Math.sqrt((level>1?560000:lean()||level?920000:g.cfg.versus?1350000:useCinema()?1850000:2500000)/(w*h))));
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  // The picture is drawn into buffers of its own. They have to shrink as well.
+  cinema?.dispose();cinema=null}
   const firstDraw=lastDraw===null;const dt=firstDraw?1/60:clamp(g.elapsed-lastDraw,0,.1);lastDraw=g.elapsed;
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const cine=g.cinematic,{replay,b,players:visualPlayers,trail:trailData,scorer}=replayState(g),final=cine?.type==='final',celebrating=final||cine?.type==='goal'&&!cine.live&&!replay;
@@ -3889,7 +3919,7 @@ function menuStage(look,duel){
   const key=JSON.stringify(look);
   if(!stage){
    const gpu=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
-   gpu.outputEncoding=T.sRGBEncoding;gpu.setPixelRatio(Math.min(window.devicePixelRatio||1,1.45));
+   gpu.outputEncoding=T.sRGBEncoding;gpu.setPixelRatio(Math.min(window.devicePixelRatio||1,1.45));gpu.debug&&(gpu.debug.checkShaderErrors=false);
    el.appendChild(gpu.domElement);
    const world=new T.Scene(),eye=new T.OrthographicCamera(-4,4,2.31,-2.31,.1,45);
    eye.position.set(0,4.14,12);eye.lookAt(0,1.74,0);
@@ -3931,6 +3961,7 @@ function targetPoint(p){
  const v=new T.Vector3(X(p.x),3.7,Z(p.y)).project(camera);
  return v.z>=-1&&v.z<=1?{x:(1+v.x)*50,y:(1-v.y)*50}:null;
 }
+if(typeof setTimeout==='function')window.addEventListener?.('load',readAhead);
 window.Arena3D={refreshPreview:()=>turnPreview(0),kit:{T,PI,mat,mesh,box,cyl,line,character,applyPose,basePose,keyPose,swingAngle,smooth,clamp,clubHouse,matchBall,disposeObject,softDisc,stopStage,get stage(){return stage}},districtScene,districtSpeak,visitDistrict,districtTargets,districtCourse,districtWalk,menuStage,stopStage,begin,draw,pick,targetPoint,end,preview,turnPreview,closePreview,setQuality,get quality(){return quality},get cinema(){return !!cinema},get level(){return level},get ready(){return ready}};
 })();
 

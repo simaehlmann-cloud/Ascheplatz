@@ -425,11 +425,11 @@ for(const [weather,prop] of [['night','lamp-strip'],['rain','rain']]){
  const g={cfg:{field:'grass',format:'duel'},players:[{id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,gk:false}],ball:{x:390,y:309,vx:0,vy:0,power:0},active:0,trail:[],particles:[],elapsed:1};
  const play=(ms,seconds)=>{for(let t=0;t<seconds*1000;t+=ms){clock+=ms;assert(a.draw(g))}};
  const fresh=()=>{a.setQuality('auto');assert(a.begin(g));clock+=9999};
- // The step itself waits for a break in play, but not forever.
- fresh();play(33.3,6);assert.equal(a.level,0,'no change while the ball is in play');g.restart=1;play(33.3,.1);assert.equal(a.level,1,'the next break takes it');
- g.restart=0;fresh();play(33.3,13);assert.equal(a.level,1,'eight seconds at most');g.restart=1;
+ // Fewer pixels come at once. Giving up shadows waits for a break in play, but not forever.
+ fresh();play(33.3,4);assert.equal(a.level,1,'fewer pixels at once');play(33.3,5);assert.equal(a.level,1,'no new shaders while the ball is in play');g.restart=1;play(33.3,.1);assert.equal(a.level,2,'the next break takes it');
+ g.restart=0;fresh();play(33.3,16);assert.equal(a.level,2,'eight seconds at most');g.restart=1;
  fresh();play(16.7,12);assert.equal(a.level,0,'60 fps keeps the best picture');
- fresh();play(33.3,6);assert.equal(a.level,1,'30 fps lowers one level');
+ fresh();play(33.3,4);assert.equal(a.level,1,'30 fps lowers one level');
  play(16.7,9);assert.equal(a.level,1,'recovered rate stays');
  fresh();for(let i=0;i<6;i++){play(16.7,1.9);play(120,.12)}assert.equal(a.level,0,'single hitches are ignored');
  fresh();play(45,9.3);play(30,8);assert.equal(a.level,2,'slow devices reach the lowest level');

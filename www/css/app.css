@@ -986,3 +986,5 @@ button.setToggle:after{content:none}
 .match.online #duoTurn span{display:none}
 #onlineWait{position:absolute;z-index:5;top:38%;left:50%;transform:translateX(-50%);padding:12px 20px;border:2px solid #071426;border-radius:14px;background:#fff3d4;color:#071426;font:italic 900 16px system-ui}
 #onlineWait[hidden]{display:none}
+/* Two thumbs on stick and buttons must never count as a pinch. */
+.match{touch-action:none}
