@@ -1,6 +1,14 @@
 (function(){
 'use strict';
-const entries=`Einstellungen|Settings
+const entries=`Torschusslinie|Shooting line
+Halbe Strecke zum Tor|Halfway to the goal
+Nah am Tor|Close to the goal
+1 gegen 1 und 1+1: Tore zählen erst ab der Linie, für beide Seiten|1 on 1 and 1+1: goals only count beyond the line, for both sides
+SCHUSS FREI!|FREE TO SHOOT!
+ERST ÜBER DIE LINIE|CROSS THE LINE FIRST
+ZUR LINIE|TO THE LINE
+ZÄHLT NICHT · ZU WEIT WEG|NO GOAL · TOO FAR OUT
+Einstellungen|Settings
 Schwierigkeit|Difficulty
 Anfänger|Beginner
 Amateur|Amateur

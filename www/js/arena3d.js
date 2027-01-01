@@ -2150,6 +2150,25 @@ function makeEffects(){
 function instance(o,index,x,y,z,sx,sy,sz,rx,ry,rz,color){
  const d=fx.dummy;d.position.set(x,y,z);d.scale.set(sx,sy,sz);d.rotation.set(rx,ry,rz);d.updateMatrix();o.setMatrixAt(index,d.matrix);o.setColorAt(index,fx.color.setHex(color));
 }
+// Dashed shooting lines: yours ahead, the rival's on your own side.
+function shotLines(g){
+ if(!g.lines){if(fx.lines)fx.lines.visible=false;return}
+ if(!fx.lines){
+  const dash=new T.PlaneGeometry(.2,.78).rotateX(-PI/2),n=26;
+  fx.lines=new T.Group();fx.lines.name='shot-lines';scene.add(fx.lines);
+  for(const team of [0,1]){
+   const o=new T.InstancedMesh(dash,new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),n),m=new T.Matrix4();
+   for(let i=0;i<n;i++)o.setMatrixAt(i,m.makeTranslation(0,0,lerp(Z(g.bounds.t),Z(g.bounds.b),(i+.5)/n)));
+   o.frustumCulled=false;o.renderOrder=1;fx.lines.add(o);
+  }
+ }
+ fx.lines.visible=!g.cinematic;
+ const free=g.lineFree,since=g.elapsed-(g.lineAt??-9),flash=Math.max(0,1-since/.6);
+ fx.lines.children.forEach((o,team)=>{
+  o.position.set(X(g.lines[team]),.045,0);o.scale.x=1+(team?0:1.6*flash);
+  o.material.color.setHex(team?0xff9a5c:free?0xd4fc61:0x55f0e0);o.material.opacity=team?.38:free?.55+.45*flash:.78+.18*Math.sin(g.elapsed*4);
+ });
+}
 function groundFx(x,z,size,color,phase,burst=true){
  if(fx.ringN<12)instance(fx.rings,fx.ringN++,x,.06,z,size,size,1,-PI/2,0,0,color);
  if(burst&&fx.rayN<12)instance(fx.rays,fx.rayN++,x,.085,z,size*1.04,size*1.04,1,-PI/2,0,phase*.85,color);
@@ -2197,6 +2216,7 @@ function drawRadar(map,g,ps,b,bounds){
   c.stroke();
   if(g.guide.end)dot(g.guide.end,4,c.strokeStyle,'#0e2031');
  }
+ if(g.lines)for(const [i,l] of g.lines.entries()){c.globalAlpha=i?.5:1;c.strokeStyle=i?'#ff9a5c':g.lineFree?'#d4fc61':'#55f0e0';c.beginPath();c.moveTo(x(l),8);c.lineTo(x(l),136);c.stroke();c.globalAlpha=1}
  for(const [i,p] of (g.cones||[]).entries())dot(p,4,i===g.drillCount?'#f9d363':'#bd9283','#101d28');
  for(const p of ps)dot(p,p.id===g.active?9:6,p.team?'#ff8157':'#d5fa63',p.id===g.active?'white':'#101d28');
  dot(b,5.5,'white','#101d28');c.restore();
@@ -2739,7 +2759,7 @@ function draw(g){
     for(const angle of [0,PI/2])mote(far,h,z,.064*Math.sin(PI*life/.18),0xfff6d2,angle,0,6);
    }
   }
-  endEffects();
+  shotLines(g);endEffects();
   // The radar always shows both goals; its orientation follows the selected camera.
   const bounds=g.bounds||{l:65,r:935,t:65,b:553};
   const map=document.getElementById('radar');
