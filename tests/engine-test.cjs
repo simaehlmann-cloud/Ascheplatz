@@ -1125,6 +1125,9 @@ for(const side of [-1,1])for(const high of [false,true])for(const dir of ['w','s
  check(g.active===2,'pass target stays selected');
  q.pauseGame();node('pauseSwitch').value='manual';node('pauseSwitch').onchange();
  check(g.cfg.switching==='manual'&&node('switching').value==='manual'&&JSON.parse(storage.get('ascheplatz-v1')).settings.switching==='manual','stored pause preference');
+ node('pauseControl').value='pro';node('pauseControl').onchange();
+ check(g.cfg.control==='pro'&&!node('skills').hidden&&node('controlsMode').value==='pro'&&JSON.parse(storage.get('ascheplatz-v1')).settings.control==='pro','two sticks from the pause menu');
+ node('pauseControl').value='simple';node('pauseControl').onchange();check(g.cfg.control==='simple'&&node('skills').hidden,'and back');
  q.pauseGame();q.give(rival);set(g.ball,320);code('helpDefend()');check(g.active===2,'manual means no defensive switching');
  q.endGame();
 }

@@ -862,17 +862,26 @@ function configureStreetResult(){
 configureTown();
 let settings=state.settings;const allowed={club:['random',...clubs.map((_,i)=>String(i))],duelMode:['classic','battle','keepers','freestyle'],prizeMove:['off','flickfire','switchback','orbit'],weather:['clear','rain','night'],signature:['role','banana','thunder','fire','flash','tornado','meteor','quake','phantom'],switching:['assisted','auto','manual'],tempo:['relaxed','street','classic'],field:Object.keys(FIELDS),format:['team','duel'],difficulty:[0,1,2],seconds:[60,90,180],control:['simple','pro'],tactic:['balanced','attack','defense'],formation:['triangle','wide']};for(const [k,v] of Object.entries(allowed))if(!v.includes(settings[k]))settings[k]=defaults().settings[k];
 $('togglePro').onclick=()=>{
- settings.control=settings.control==='pro'?'simple':'pro';$('controlsMode').value=settings.control;save();renderSetup();
+ setControl(settings.control==='pro'?'simple':'pro');
 };
+// One setting for every mode, reachable from the menu, the setup and a pause.
+function setControl(value){
+ if(!allowed.control.includes(value))return;
+ settings.control=value;save();showControl();
+}
+function showControl(){
+ const pro=settings.control==='pro',b=$('togglePro');
+ $('controlsMode').value=$('controlQuick').value=settings.control;
+ b.classList.toggle('selected',pro);b.textContent=tr(pro?'Pro · 2 Sticks ✓':'Pro · 2 Sticks');b.setAttribute?.('aria-pressed',String(pro));
+}
+$('controlQuick').onchange=()=>setControl($('controlQuick').value);
 function renderSetup(){
  $('passHelp45').hidden=settings.format!=='team';
  renderRules();
  $('clubBox').hidden=settings.format!=='team';
  $('clubNote').textContent=clubs[settings.club]?tr(clubs[settings.club].note)+' · '+tr(superNames[clubs[settings.club].super]):tr('Jedes Team spielt anders.');
  titleCourt();
- $('togglePro').classList.toggle('selected',settings.control==='pro');
- $('togglePro').textContent=tr(settings.control==='pro'?'Pro · 2 Sticks ✓':'Pro · 2 Sticks');
- $('togglePro').setAttribute?.('aria-pressed',String(settings.control==='pro'));
+ showControl();
  $('play').classList.toggle('one',settings.format==='duel');
  document.querySelectorAll('[data-format]').forEach(b=>b.classList.toggle('selected',b.dataset.format===(settings.format==='duel'&&settings.duelMode==='keepers'?'keepers':settings.format)));$('fields').innerHTML=Object.entries(FIELDS).map(([id,f])=>'<button class="fieldbtn '+(id===settings.field?'selected':'')+'" data-field="'+id+'" style="--tone:'+f.color+'"><b>'+tr(f.name)+'</b><small>'+tr(f.desc)+'</small></button>').join('');document.querySelectorAll('[data-field]').forEach(b=>b.onclick=()=>{settings.field=b.dataset.field;save();renderSetup()});$('quickInfo').textContent=(settings.format==='team'?'3+1':settings.duelMode==='keepers'?'1+1':'1v1')+' · '+tr(FIELDS[settings.field].name);const free=settings.format==='team'&&settings.field==='grass';$('freeNote').textContent=tr(free?'Dauerhaft kostenlos – ohne Kauf.':isFull()?(nativeMode()?'Vollversion freigeschaltet.':'Demo-Vollversion freigeschaltet.'):'Kostenlose Proberunde · gehört zur Vollversion.');$('status').textContent=tr(isFull()?(nativeMode()?'VOLLVERSION':'VOLLVERSION · DEMO'):(nativeMode()?'GRATIS':'GRATIS · PROTOTYP'));$('formation').disabled=settings.format==='duel';$('tactic').disabled=settings.format==='duel'}
 document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{
@@ -4125,6 +4134,11 @@ function matchRate(){
  if(g.cfg.drill||g.cinematic||g.out)return 1;
  return {relaxed:.72,street:.85,classic:1}[g.cfg.tempo]||1;
 }
+$('pauseControl').onchange=()=>{
+ const value=$('pauseControl').value;
+ if(!g?.paused||g.done||g.cfg.drill||!allowed.control.includes(value))return;
+ g.cfg.control=value;setControl(value);resetInput();cameraLabel();
+};
 $('pauseSwitch').onchange=()=>{
  const value=$('pauseSwitch').value;
  if(!g?.paused||g.done||g.cfg.drill||isDuel()||!allowed.switching.includes(value))return;
@@ -4535,7 +4549,7 @@ function endGame(){if(!g)return;if(g.whistle)clearTimeout(g.whistle);$('finalWhi
  if(streetRival(cfg.rival)){
   tourHome();if(won&&(!cfg.tour||pod?.win))rivalCard(cfg.rival);
  }else page(cfg.career?'career':cfg.drill?'training':'play')}
-function pauseGame(){if(whistleDone()||closeCeremony())return;if(g?.gallery){closeGallery();return}if(!g||g.done)return;window.SFX?.scene?.(g.paused?'game':'pause');if(g.paused){g.paused=false;$('overlay').hidden=true;last=performance.now();acc=0;if(!raf)raf=requestAnimationFrame(loop);return}g.paused=true;$('paceRow').hidden=!!g.cfg.drill;$('pauseTempo').value=g.cfg.tempo;$('switchRow').hidden=!!g.cfg.drill||isDuel();$('pauseSwitch').value=g.cfg.switching;$('pauseHelp').hidden=false;resetInput();$('overlayKicker').textContent=tr('SPIELPAUSE');$('overlayTitle').textContent=tr('Durchatmen.');$('overlayText').textContent=tr('Das Spiel und der Timer sind pausiert.');$('resume').textContent=tr('Weiterspielen');$('exit').hidden=false;$('overlay').hidden=false}
+function pauseGame(){if(whistleDone()||closeCeremony())return;if(g?.gallery){closeGallery();return}if(!g||g.done)return;window.SFX?.scene?.(g.paused?'game':'pause');if(g.paused){g.paused=false;$('overlay').hidden=true;last=performance.now();acc=0;if(!raf)raf=requestAnimationFrame(loop);return}g.paused=true;$('controlRow').hidden=$('paceRow').hidden=!!g.cfg.drill;$('pauseControl').value=g.cfg.control;$('pauseTempo').value=g.cfg.tempo;$('switchRow').hidden=!!g.cfg.drill||isDuel();$('pauseSwitch').value=g.cfg.switching;$('pauseHelp').hidden=false;resetInput();$('overlayKicker').textContent=tr('SPIELPAUSE');$('overlayTitle').textContent=tr('Durchatmen.');$('overlayText').textContent=tr('Das Spiel und der Timer sind pausiert.');$('resume').textContent=tr('Weiterspielen');$('exit').hidden=false;$('overlay').hidden=false}
 $('pause').onclick=pauseGame;$('resume').onclick=()=>{if(g?.done)endGame();else pauseGame()};$('exit').onclick=endGame;
 // The same match once more, against the same opponent.
 $('again').onclick=()=>{

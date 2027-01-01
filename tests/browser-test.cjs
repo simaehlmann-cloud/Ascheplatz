@@ -329,6 +329,7 @@ assert.equal(await mp.inputValue('#pauseSwitch'),'auto');
 await mp.selectOption('#pauseSwitch','manual');
 assert(await mp.evaluate(()=>AscheplatzQA.game.cfg.switching==='manual'&&JSON.parse(localStorage.getItem('ascheplatz-v1')).settings.switching==='manual'));
 await mp.selectOption('#pauseSwitch','auto');
+const chosen=await mp.inputValue('#pauseControl');await mp.selectOption('#pauseControl','simple');assert(await mp.locator('#skills').isHidden());await mp.selectOption('#pauseControl','pro');assert(await mp.evaluate(()=>AscheplatzQA.game.cfg.control==='pro'&&!document.getElementById('skills').hidden));await mp.selectOption('#pauseControl',chosen);
 await mp.selectOption('#pauseTempo','relaxed');
 assert(await mp.evaluate(()=>AscheplatzQA.game.cfg.tempo==='relaxed'&&document.getElementById('tempo').value==='relaxed'));
 await mp.screenshot({path:path.join(__dirname,'mobile-pause.png')});await mp.tap('#resume');await ready(mp);
