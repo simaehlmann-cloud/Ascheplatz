@@ -70,8 +70,9 @@ const setup=()=>{
  });
  assert(drawn.pictures>0&&drawn.pictures<=2500/30+2&&drawn.time>.05,JSON.stringify(drawn));
  for(let i=0;i<140;i++)await p.evaluate(()=>Diag.frame(33));
- await p.evaluate(()=>{AscheplatzQA.endGame();setTimeout(()=>{throw new Error('Probe https://x.example/geheim/app.js')},0)});await p.waitForTimeout(80);
- assert.equal(errors.pop()?.includes('Probe'),true);
+ await p.evaluate(()=>{AscheplatzQA.endGame();setTimeout(()=>{throw new Error('Probe https://x.example/geheim/app.js')},0)});
+ for(let i=0;i<100&&!errors.length;i++)await p.waitForTimeout(100);
+ assert.deepEqual(errors.splice(0).map(e=>e.includes('Probe')),[true]);
  await p.evaluate(()=>{document.getElementById('preferences').open=true;document.getElementById('diagOpen').click()});
  const text=await p.inputValue('#diagText');
  assert(/duel ash · \d+ · \d+% .*eco\/0/.test(text),text);assert(text.includes('1x Uncaught Error: Probe app.js'),text);assert(!text.includes('Alex'),'no player name');
@@ -80,6 +81,28 @@ const setup=()=>{
  const dead=await p.evaluate(()=>dead);await p.addInitScript(d=>{if(!sessionStorage.t){sessionStorage.t=1;localStorage.setItem('ascheplatz-bericht',d)}},dead);await p.reload();
  assert((await p.evaluate(()=>Diag.report())).includes('Abbrüche 1'));
  assert.deepEqual(errors,[]);
- console.log('Six device sizes, controller menus, power saving and test report OK');
+ console.log('Six device sizes, controller menus, power saving, test report and the street OK');
+ // The street: drag to walk, enter a shop, talk, and stand at every stop in every quarter.
+ const t=await open([390,844]);
+ await t.evaluate(()=>document.getElementById('districtOpen').click());await t.waitForFunction(()=>StreetWalk.active);
+ const box=await t.locator('#townView').boundingBox(),spot=await t.evaluate(()=>StreetWalk.x);
+ await t.mouse.move(box.x+150,box.y+300);await t.mouse.down();await t.mouse.move(box.x+90,box.y+300);
+ await t.waitForFunction(x=>StreetWalk.x<x-1,spot);await t.mouse.up();
+ await t.evaluate(()=>StreetWalk.go('boots'));await t.waitForFunction(()=>!StreetWalk.state.goal&&StreetWalk.state.near?.kind==='boots');
+ await t.evaluate(()=>document.getElementById('enterStop').click());await t.waitForSelector('#townRows button');assert(await t.locator('#enterStop').isHidden());
+ await t.evaluate(()=>document.getElementById('townClose').click());assert(await t.evaluate(()=>StreetWalk.active&&townPanel.hidden));
+ const missed=await t.evaluate(async()=>{
+  // Only positions matter here, so the pictures are left out.
+  const bad=[],s=AscheplatzQA.state.street,gpu=Arena3D.kit.stage.gpu;gpu.render=()=>{};
+  for(const zone of [1,2,0]){s.zone=zone;leaveTown.click();districtOpen.click();
+   for(const id of ['bike','kiosk','barber','base','court','club','boots','yard','wall','p0','p1','p2','p3','p6']){
+    const a=StreetWalk.state.folk.find(a=>a.info.key===id),p=StreetWalk.state.hero.group.position;
+    p.x=a?a.group.position.x-1.2:StreetWalk.state.doors[id];StreetWalk.walk(p.x,p.z);StreetWalk.state.last=0;
+    for(let i=0;i<60;i++){await new Promise(r=>requestAnimationFrame(r));const n=StreetWalk.state.near;if(n&&(a?n.info===a.info:n.kind===id))break;if(i===59)bad.push(zone+' '+id)}
+   }}
+  return bad;
+ });
+ assert.deepEqual(missed,[],'every door and neighbour can be reached');await t.context().close();
+ assert.deepEqual(errors,[]);
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

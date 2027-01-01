@@ -354,7 +354,7 @@ function kioskReward(){
 }
 function townRoom(room){
  const st=state.street,panel=$('townPanel'),rows=$('townRows'),zone=st.zone;
- panel.hidden=false;panel.scrollTop=0;rows.innerHTML='';townStats();
+ panel.hidden=false;panel.scrollTop=0;window.StreetWalk?.focus({garage:'court',story:'club',spray:'wall'}[room]||room);rows.innerHTML='';townStats();
  $('townTitle').textContent=tr(stops45[room]);
  const info=text=>{const p=document.createElement('p');p.textContent=text;rows.appendChild(p)};
  const row=(label,action,color,disabled=false)=>{
@@ -460,7 +460,7 @@ function townRoom(room){
 }
 
 function streetPanel(kind){
- const map=kind==='map';
+ const map=kind==='map';window.StreetWalk?.focus(map?'court':'boots');
  $('townPanel').hidden=false;
  $('townTitle').textContent=tr(map?'Platzkarte':'Streetwear');
  const rows=$('townRows');rows.innerHTML='';
@@ -490,15 +490,15 @@ function streetPanel(kind){
   const el=document.createElement('button');el.textContent=tr('Sneakerladen')+' →';el.onclick=()=>townRoom('boots');rows.appendChild(el);
  }
 }
+const jumpTo=(place,then)=>{if(window.StreetWalk?.active&&!scene){$('townPanel').hidden=true;window.StreetWalk.go(place,then)}else then()};
 document.querySelectorAll('[data-shop]').forEach(el=>el.onclick=()=>{
  const id=el.dataset.shop;
  if(id==='training'){page(id);return}
- const [x,z]=({garage:[-4.9,5],boots:[4.8,5],wall:[-4.7,-5.7],club:[0,-5.3],barber:[4.1,-5.6],bike:[0,6.1]})[id];
- const open=()=>townRoom(id);
- if(window.Arena3D?.districtWalk)window.Arena3D.districtWalk(x,z,open);else open();
+ jumpTo({garage:'court'}[id]||id,()=>townRoom(id));
 });
 // Lines appear letter by letter. The first tap completes one, the next moves on.
 let scene=null;
+const stageCast=()=>window.StreetWalk?.active?window.StreetWalk:{scene:window.Arena3D?.districtScene,speak:window.Arena3D?.districtSpeak};
 function closeScene(){
  if(!scene)return;
  clearInterval(scene.type);scene=null;$('storyBox').hidden=true;$('neighbourhood').classList.remove('in-scene');
@@ -507,25 +507,25 @@ function playScene(ch,lines,then){
  closeScene();
  const ids=[-1,...(ch.cast||[ch.who])];
  $('townPanel').hidden=true;$('neighbourhood').classList.add('in-scene');$('storyBox').hidden=false;
- window.Arena3D?.districtScene?.(ids.map(castLook));
+ stageCast().scene?.(ids.map(castLook));
  scene={ids,lines,then,at:-1,shown:0,type:0};nextLine();
 }
-function sceneDone(){const then=scene?.then;closeScene();window.Arena3D?.districtScene?.(null);then?.()}
+function sceneDone(){const then=scene?.then;closeScene();stageCast().scene?.(null);then?.()}
 function nextLine(){
  const s=scene;if(!s)return;
  const text=s.at>=0?tr(s.lines[s.at][1]):'';
- if(s.shown<text.length){s.shown=text.length;$('storyText').textContent=text;clearInterval(s.type);window.Arena3D?.districtSpeak?.(null);return}
+ if(s.shown<text.length){s.shown=text.length;$('storyText').textContent=text;clearInterval(s.type);stageCast().speak?.(null);return}
  clearInterval(s.type);
  if(++s.at>=s.lines.length){sceneDone();return}
  const [who,line]=s.lines[s.at],full=tr(line);
  s.shown=0;$('storyName').textContent=castName(who);$('storyName').classList.toggle('me',who===-1);
  $('storyText').textContent='';$('storyText').ariaLabel=full;
  $('storyNext').textContent=tr(s.at===s.lines.length-1?'Los':'Weiter')+' →';
- window.Arena3D?.districtSpeak?.(s.ids.indexOf(who));
+ stageCast().speak?.(s.ids.indexOf(who));
  s.type=setInterval(()=>{
   if(scene!==s)return;
   s.shown=Math.min(full.length,s.shown+1);$('storyText').textContent=full.slice(0,s.shown);
-  if(s.shown===full.length){clearInterval(s.type);window.Arena3D?.districtSpeak?.(null)}
+  if(s.shown===full.length){clearInterval(s.type);stageCast().speak?.(null)}
  },24);
 }
 $('storyNext').onclick=nextLine;$('storySkip').onclick=sceneDone;
@@ -534,7 +534,7 @@ function openStory(){
  if(!ch||st.tour||ch.zone!==st.zone||!zoneOpen(st,ch.zone)){townRoom('story');return}
  playScene(ch,ch.before,()=>townRoom('story'));
 }
-$('storyOpen').onclick=()=>{if(!scene&&!$('neighbourhood').classList.contains('in-course'))openStory()};
+$('storyOpen').onclick=()=>{if(!scene&&!$('neighbourhood').classList.contains('in-course'))jumpTo('p6',openStory)};
 function startChapter(n){
  const ch=chapters[n],st=state.street;
  if(!ch||n!==st.story||st.tour||!zoneOpen(st,ch.zone))return false;
@@ -595,16 +595,38 @@ function sprayRoom(rows,row,info){
  row(tr('Wand leeren'),()=>{art.length=0;show()},'#ff5a3c');
  show();
 }
+let townKey='',townZone=-1,townSpot=null;
+// The two ball games still use the view from above.
+function courtFromAbove(){
+ townSpot=window.StreetWalk?.x??null;
+ const ok=window.Arena3D?.visitDistrict?.($('townView'),targetLook('own'),state.street.zone,()=>{},[],homeLook(),false,null,null);
+ $('townPanel').hidden=true;$('neighbourhood').classList.toggle('street',!ok);return ok;
+}
+function backToStreet(){const p=$('neighbourhood');if(!g&&$('play').dataset.step==='town'&&!p.classList.contains('in-course')&&!window.StreetWalk?.active){const text=$('courseText').textContent;enterTown();$('courseText').textContent=text}}
+$('enterStop').onclick=()=>window.StreetWalk?.enter();
 function enterTown(){
  closeScene();
  titleCourt();quickStep('town');townStats();
  $('townPanel').hidden=true;
- $('talk35').textContent=tr(['Hier, spiel ab!','Über die Bande!','Mit links!'][state.street.zone]);
- const ready=window.Arena3D?.visitDistrict?.($('townView'),targetLook('own'),state.street.zone,openFromPitch,[0,1,6].map(i=>streetRival(7*state.street.zone+i).look),homeLook(),state.street.story<chapters.length&&!state.street.tour&&chapters[state.street.story].zone===state.street.zone,()=>{if(!scene)townRoom('club')},()=>nextLine());
+ // The same street stays open. It is built again when something in it changed.
+ const st0=state.street,near=st0.zone*7,look=targetLook('own'),home=homeLook(),ch0=chapters[st0.story];
+ const wants=!!ch0&&!st0.tour&&ch0.zone===st0.zone,key=JSON.stringify([look,home,st0.zone,wants,st0.art]);
+ let ready=!!window.StreetWalk?.active&&key===townKey;
+ if(ready){window.StreetWalk.scene(null);window.StreetWalk.focus(null)}
+ else{
+  const start=window.StreetWalk?.active&&townZone===st0.zone?window.StreetWalk.x:townSpot;
+  ready=!!window.StreetWalk?.open($('townView'),{look,home,zone:st0.zone,start,words:tr,
+   locals:[[0,-16.6],[1,22.6],[2,31.2],[3,-24.6],[6,1.4]].map(([i,x])=>({key:'p'+i,i,x,name:streetRival(near+i).name,look:streetRival(near+i).look,quest:wants&&i===6})),
+   onNear:n=>{const b=$('enterStop');b.hidden=!n;if(n)b.textContent=(n.info?tr('Reden mit')+' '+n.info.name:tr(n.label))+' →'},
+   onEnter:(id,who)=>{if(scene||g)return;if(who)openFromPitch(who.i);else townRoom(id)},
+   onTap:()=>nextLine(),onLeave:()=>{$('townPanel').hidden=true}});
+ }
+ townKey=key;townZone=st0.zone;
+ $('neighbourhood').classList.toggle('street',ready);
  const next=chapters[state.street.story];
  $('storyOpen').textContent=next?tr('Kapitel')+' '+(state.street.story+1)+' · '+tr(next.title)+' →':'★ '+tr('Das Vereinsheim lebt!');
  $('neighbourhood').classList.remove('in-course');
- $('range45').hidden=!ready;$('talk35').hidden=!ready;$('courseStart').hidden=!ready;
+ $('range45').hidden=!ready;$('courseStart').hidden=!ready;
  $('courseStart').textContent=tr('Kiez-Parcours');
  $('job45').textContent=state.street.task<tasks45.length?tr('Auftrag')+' · '+tr(tasks45[state.street.task][0])+'  '+state.street.progress+'/'+tasks45[state.street.task][1]:'★ '+tr('Alle Aufträge geschafft!');
  $('job45').onclick=()=>{if(!scene)townRoom('kiosk')};
@@ -618,7 +640,7 @@ function enterTown(){
 }
 $('range45').onclick=()=>{
  const panel=$('neighbourhood');
- if(panel.classList.contains('in-course')||!window.Arena3D?.districtTargets)return;
+ if(panel.classList.contains('in-course')||!window.Arena3D?.districtTargets||!courtFromAbove())return;
  $('townPanel').hidden=true;panel.classList.add('in-course');
  $('courseStart').textContent=tr('Abbrechen');
  window.Arena3D.districtTargets((hits,n,done)=>{
@@ -627,7 +649,7 @@ $('range45').onclick=()=>{
    $('courseText').textContent=tr('Tippe vor den Ring')+' · '+hits+'/'+n;
    return;
   }
-  panel.classList.remove('in-course');$('courseStart').textContent=tr('Kiez-Parcours');
+  panel.classList.remove('in-course');$('courseStart').textContent=tr('Kiez-Parcours');setTimeout(backToStreet,1800);
   const gain=5*Math.max(0,hits-st.targets);
   st.targets=Math.max(hits,st.targets);st.coins+=gain;save();townStats();
   $('courseText').textContent=hits+'/5 · '+tr('Rekord')+' '+st.targets+(gain?' · +'+gain+' '+tr('Münzen'):'');
@@ -636,7 +658,8 @@ $('range45').onclick=()=>{
 $('courseStart').onclick=()=>{
  const panel=$('neighbourhood');
  if(panel.classList.contains('in-course')){enterTown();return}
- $('townPanel').hidden=true;panel.classList.add('in-course');
+ if(!courtFromAbove())return;
+ panel.classList.add('in-course');
  $('courseStart').textContent=tr('Abbrechen');
  $('townView').focus();
  window.Arena3D.districtCourse((count,time,done)=>{
@@ -644,7 +667,7 @@ $('courseStart').onclick=()=>{
    $('courseText').textContent=tr('Laufe in die Ringe')+' · '+count+'/6';
    return;
   }
-  panel.classList.remove('in-course');
+  panel.classList.remove('in-course');setTimeout(backToStreet,1800);
   $('courseStart').textContent=tr('Noch mal');
   const first=!state.courseBest;
   if(first||time<state.courseBest){state.courseBest=time;save()}
@@ -662,8 +685,7 @@ document.querySelectorAll('[data-stop]').forEach((el,i)=>{
    else if(id==='gear'||id==='map')streetPanel(id);
    else page(id);
   };
-  if(window.Arena3D?.districtWalk)window.Arena3D.districtWalk(i===6?0:i%2?4.7:-4.7,i===6?6.25:(Math.floor(i/2)-1)*5.29,enter);
-  else enter();
+  jumpTo({gear:'boots',map:'court'}[id]||id,enter);
  };
 });
 function quickStep(step){

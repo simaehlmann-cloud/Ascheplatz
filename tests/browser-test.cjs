@@ -684,9 +684,8 @@ assert(await mp.evaluate(()=>{
 await mp.screenshot({path:path.join(__dirname,'mobile-countdown.png')});
 await mp.evaluate(()=>AscheplatzQA.endGame());
 await mp.tap('#districtOpen');await mp.waitForSelector('#townView canvas');
-const map35=await mp.locator('#townView').boundingBox();
 // The story: a scene, its goal, the match and the scene afterwards.
-await mp.tap('#townView',{position:{x:map35.width*.5,y:map35.height*.32}});
+await mp.tap('#storyOpen');
 await mp.waitForSelector('#storyBox:not([hidden])');
 await mp.screenshot({path:path.join(__dirname,'story.png')});
 await mp.tap('#storySkip');await mp.waitForSelector('#townPanel:not([hidden])');
@@ -699,7 +698,7 @@ await mp.tap('#storyNext');
 await mp.evaluate(()=>{const box=document.getElementById('storyBox');for(let i=0;i<4&&!box.hidden;i++)document.getElementById('storyNext').click()});
 await mp.waitForSelector('#storyBox',{state:'hidden'});
 assert(await mp.evaluate(()=>AscheplatzQA.state.street.told===1));
-await mp.tap('#townView',{position:{x:map35.width*.3,y:map35.height*.59}});
+await mp.evaluate(()=>StreetWalk.go('p0'));await mp.waitForSelector('#enterStop:not([hidden])');await mp.waitForFunction(()=>/Kaya/.test(document.getElementById('enterStop').textContent)&&!StreetWalk.state.goal);await mp.tap('#enterStop');
 await mp.waitForSelector('[data-city=challenge]');
 await mp.screenshot({path:path.join(__dirname,'rival-card.png')});
 await mp.tap('[data-city=list]');

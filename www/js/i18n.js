@@ -190,7 +190,10 @@ Türkis zeigt das Passziel. Doppelt tippen für einen Steilpass. Bei Flanken wä
 Zielschießen|Target practice
 Tippe vor den Ring|Lead the moving ring
 Rekord|Record
-Tippe zum Laufen auf den Boden. Fordere die Spieler mit dem Ring heraus.|Tap the ground to walk. Challenge the players with rings.
+Ziehe mit dem Finger zum Laufen. Tippe auf Leute und Häuser.|Drag to walk. Tap people and houses.
+Reden mit|Talk to
+Direkt hin|Go straight to
+Durch den Kiez laufen|Walk through the neighbourhood
 Spielart|Match type
 Bolzplatz-Duell|Street duel
 1+1 · Mit Torwart|1+1 · With keepers
