@@ -3,6 +3,31 @@
 const entries=`Zu zweit|Two players
 1 gegen 1 an einem Gerät|1 on 1 on one device
 Spieler 2|Player 2
+1 gegen 1 über Game Center|1 on 1 via Game Center
+Online|Online
+Gegner suchen|Find opponent
+Anmeldung bei Game Center …|Signing in to Game Center …
+Melde dich in den iOS-Einstellungen unter „Game Center“ an.|Sign in under “Game Center” in the iOS settings.
+Game Center ist gerade nicht erreichbar.|Game Center is not available right now.
+Es wurde kein Gegner gefunden. Prüfe die Verbindung und versuch es noch einmal.|No opponent found. Check your connection and try again.
+Gegner gefunden. Gleich geht es los …|Opponent found. Starting in a moment …
+Die Verbindung kam nicht zustande.|The connection could not be made.
+Ihr habt verschiedene Versionen. Bitte beide Ascheplatz aktualisieren.|You have different versions. Please both update Ascheplatz.
+Mit der Vollversion suchst du selbst Gegner. Einladungen von Leuten mit Vollversion kannst du weiter annehmen.|The full game lets you look for opponents yourself. You can still accept invitations from people who own it.
+Spiele gegen Freunde oder gegen jemanden, den Game Center findet. Gespielt wird auf dem Platz, den einer von euch beiden eingestellt hat; das Los entscheidet.|Play against friends or someone Game Center finds. You play on the pitch one of you two has chosen; a draw decides whose.
+Deine Bilanz|Your record
+Niederlagen|defeats
+Du greifst nach links an|You attack to the left
+Du greifst nach rechts an|You attack to the right
+Angriff nach links ←|Attack to the left ←
+Warte auf|Waiting for
+ist nicht mehr da.|has left.
+hat das Spiel verlassen.|has left the match.
+Verbindung verloren|Connection lost
+Das Spiel zählt für keinen von euch.|The match counts for neither of you.
+Das Spiel läuft weiter.|The match goes on.
+Online gibt es keine Pause. Wer das Spiel verlässt, verliert es.|There is no pause online. Leaving the match means losing it.
+will eine Revanche.|wants a rematch.
 gewinnt!|wins!
 AUSGESPIELT!|BEATEN!
 Handy quer halten|Turn the phone sideways

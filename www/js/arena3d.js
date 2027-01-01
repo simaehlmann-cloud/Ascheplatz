@@ -2811,7 +2811,7 @@ function draw(g){
     const pulse=reduced?0:Math.sin(g.elapsed*6)*.055;
     groundFx(X(p.x),Z(p.y),1.44+pulse,0x45ffeb,0,false);
    }
-   a.ring.visible=!cine&&!(g.out?.look?.left>0&&g.out.t>=.55);const mine=p.id===g.active||!!g.cfg.versus&&!p.gk;a.ring.material.opacity=mine||selected?.97:.35;a.ring.scale.setScalar(selected?1.12:mine?1.18:.81);a.marker.visible=a.ring.visible&&g.cfg.drill!=='penalty'&&p.id===g.active&&!aerial&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
+   a.ring.visible=!cine&&!(g.out?.look?.left>0&&g.out.t>=.55);const mine=p.id===g.active||!!g.cfg.versus&&!p.gk;a.ring.material.opacity=mine||selected?.97:.35;a.ring.scale.setScalar(selected?1.12:mine?1.18:.81);a.marker.visible=a.ring.visible&&g.cfg.drill!=='penalty'&&(g.cfg.online?p.team===g.cfg.online.me&&!p.gk:p.id===g.active)&&!aerial&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
   }
   if(cones.length)drawTrack(g);if(tackleRing){const opponent=g.players.find(p=>p.team===1),me=g.players.find(p=>p.team===0);tackleRing.visible=!!opponent&&!g.done&&!g.tackleReset;if(opponent&&me){tackleRing.position.set(X(opponent.x),.06,Z(opponent.y));const d=(g.drillCount%2===0?54+(me.stats[2]-40)*.47:33+(me.stats[2]-40)*.24)*scale;tackleRing.scale.setScalar(d)}}
   ball.visible=!celebrating;shadow.visible=!celebrating;

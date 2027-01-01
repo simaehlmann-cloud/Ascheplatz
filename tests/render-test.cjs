@@ -190,7 +190,7 @@ assert(a.preview(look));let first=scene;let avatar;scene.traverse(o=>{if(o.isGro
 // The hand path in the simulation must match both animated palms at release.
 {
  const gameCode=fs.readFileSync(path.join(__dirname,'../www/js/app.js'),'utf8');
- const pathAt=vm.runInNewContext('('+gameCode.slice(gameCode.indexOf('function throwPath('),gameCode.indexOf('function placeInHands('))+')');
+ const pathAt=vm.runInNewContext('('+gameCode.slice(gameCode.indexOf('function throwPath('),gameCode.indexOf('function placeInHands('))+')',{sin:Math.sin,cos:Math.cos,exp:Math.exp,atan2:Math.atan2,pow:Math.pow});
  for(const type of ['Kind','Jugendlich','Erwachsen']){
   const p={id:0,team:0,i:0,x:500,y:309,dx:0,dy:1,look:{type},stats:[50,50,54,50,50],slide:0,skill:0,run:0,action:'throwIn',actionDuration:.78};
   const m={chase:true,cfg:{field:'grass',format:'team'},players:[p],active:0,ball:{x:500,y:309,z:0,power:0,owner:0},elapsed:1,trail:[],particles:[]};

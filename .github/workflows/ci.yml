@@ -29,6 +29,7 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/engine-test.cjs
+      - run: node tests/online-test.cjs
       - run: node tests/render-test.cjs
       - run: node tests/i18n-test.cjs
       - run: node tests/validate.cjs
@@ -37,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [beta, browser]
+        suite: [beta, browser, online-browser]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

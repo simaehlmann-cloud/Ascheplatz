@@ -68,6 +68,8 @@ def profile_info(profile):
             'Nur ein App-Store-Verteilungsprofil ist zulässig')
     require(profile['ExpirationDate'].replace(tzinfo=dt.timezone.utc) > dt.datetime.now(dt.timezone.utc),
             'Das App-Store-Profil ist abgelaufen')
+    require(ent.get('com.apple.developer.game-center') is True,
+            'Dem Profil fehlt Game Center. Siehe TESTFLIGHT.md, Abschnitt Game Center: Profil neu erzeugen und das Secret IOS_PROVISIONING_PROFILE ersetzen')
     return team, uid
 
 
@@ -130,6 +132,11 @@ def sign():
         check_bundle(lambda path: archive.read(root + path))
         embedded = archive.read(root + 'embedded.mobileprovision')
         require(embedded == mobile, 'Unerwartetes Signierungsprofil in der IPA')
+    with tempfile.TemporaryDirectory(dir=os.environ['RUNNER_TEMP']) as tmp:
+        with zipfile.ZipFile(ipa) as archive:
+            archive.extractall(tmp)
+        signed = subprocess.check_output(['codesign', '-d', '--entitlements', '-', '--xml', str(Path(tmp) / root)])
+        require(plistlib.loads(signed).get('com.apple.developer.game-center') is True, 'Die App ist nicht für Game Center signiert')
     Path('Ascheplatz.ipa').write_bytes(ipa.read_bytes())
 
 
@@ -150,9 +157,9 @@ def check_bundle(read):
         and 'CA92.1' in item['NSPrivacyAccessedAPITypeReasons'] for item in manifest['NSPrivacyAccessedAPITypes']),
         'UserDefaults im Privacy-Manifest prüfen')
     plugins = read('www/cordova_plugins.js')
-    for plugin in [b'cordova-plugin-purchase', b'cordova-plugin-nativestorage']:
+    for plugin in [b'cordova-plugin-purchase', b'cordova-plugin-nativestorage', b'ascheplatz-gamecenter']:
         require(plugin in plugins, 'Plugin fehlt: ' + plugin.decode())
-    for name in ['www/js/app.js', 'www/js/platform.js', 'www/js/arena3d.js']:
+    for name in ['www/js/app.js', 'www/js/platform.js', 'www/js/arena3d.js', 'www/js/online.js']:
         require(read(name) == Path(name).read_bytes(), 'Spieldatei weicht ab: ' + name)
     print('iOS-Paket geprüft:', APP, info['CFBundleShortVersionString'], info['CFBundleVersion'])
 

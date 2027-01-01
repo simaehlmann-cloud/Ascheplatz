@@ -1,7 +1,16 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.98.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.99.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.99.0 · 1 gegen 1 online
+
+- **Online** (Schnelles Spiel → Online, nur iPhone und iPad): 1 gegen 1 über Game Center gegen Freunde oder jemanden, den Game Center findet. Kein eigener Server, keine laufenden Kosten.
+- **So funktioniert es:** Beide Geräte rechnen dieselbe Partie. Übertragen werden nur Stick und Tasten, rund 3 kB pro Sekunde. Eine Eingabe gilt auf beiden Geräten im selben Bild, deshalb hat keiner einen Vorteil. Alle halbe Sekunde vergleichen die Geräte den Stand; weicht er ab, schickt eines den ganzen Zustand.
+- **Verbindung weg:** Das Spiel wartet bis zu 15 Sekunden. Danach ist es abgebrochen und zählt nicht. Wer das Spiel verlässt, verliert. Eine Pause gibt es online nicht.
+- **Regeln:** beide Figuren gleich stark, Platz und Spielzeit entscheidet das Los zwischen den Einstellungen beider. Keine Münzen, nur eine Bilanz. Die erste Partie ist gratis, danach braucht einer von beiden die Vollversion.
+- **Zu zweit an einem Gerät:** Spieler 1 hatte durch seinen Spielertyp einen kleinen Vorteil. Jetzt sind beide gleich.
+- Dateien: `www/js/online.js`, `native/gamecenter/`, Tests `tests/online-test.cjs` (zwei Spiele mit künstlicher Verzögerung) und `tests/online-browser-test.cjs`. Einrichtung bei Apple: `TESTFLIGHT.md`.
 
 ## Version 0.98.0 · Neue Figuren aus einem Guss
 

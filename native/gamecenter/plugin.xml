@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<plugin id="ascheplatz-gamecenter" version="1.0.0" xmlns="http://apache.org/cordova/ns/plugins/1.0">
+    <name>Ascheplatz Game Center</name>
+    <description>Finds one opponent through Game Center and passes short messages between both devices.</description>
+    <platform name="ios">
+        <js-module src="www/gamecenter.js" name="gamecenter">
+            <clobbers target="window.AscheOnline"/>
+        </js-module>
+        <config-file target="config.xml" parent="/*">
+            <feature name="AscheOnline"><param name="ios-package" value="AscheOnline"/></feature>
+        </config-file>
+        <config-file target="*/Entitlements-Debug.plist" parent="com.apple.developer.game-center"><true/></config-file>
+        <config-file target="*/Entitlements-Release.plist" parent="com.apple.developer.game-center"><true/></config-file>
+        <source-file src="src/ios/AscheOnline.m"/>
+        <framework src="GameKit.framework"/>
+    </platform>
+</plugin>

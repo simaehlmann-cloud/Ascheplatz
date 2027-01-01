@@ -32,6 +32,14 @@ Base64 lässt sich unter Windows über PowerShell direkt in die Zwischenablage s
 Set-Clipboard -Value ([Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path .\Ascheplatz.mobileprovision).Path)))
 ```
 
+## Game Center (ab 0.99)
+
+1. Im [Apple-Entwicklerkonto](https://developer.apple.com/account/resources/identifiers/list) die App-ID `de.ascheplatz.app` öffnen und prüfen, ob **Game Center** angehakt ist. Wenn nicht, anhaken und speichern.
+2. Unter [Profiles](https://developer.apple.com/account/resources/profiles/list) das App-Store-Profil für Ascheplatz öffnen, **Edit**, **Save** (oder **Generate**) und neu herunterladen. Ein älteres Profil enthält die Freigabe für Game Center eventuell nicht.
+3. Die neue Datei wie oben in Base64 umwandeln und damit das Secret `IOS_PROVISIONING_PROFILE` ersetzen. Alle anderen Secrets bleiben. Fehlt Game Center im Profil, bricht der Lauf beim Signieren mit genau diesem Hinweis ab.
+4. In [App Store Connect](https://appstoreconnect.apple.com/apps) bei Ascheplatz links die App-Version öffnen, zum Abschnitt **Game Center** scrollen und das Kästchen anhaken, dann sichern.
+5. Zum Testen braucht es zwei Geräte mit zwei verschiedenen Apple Accounts, beide in der TestFlight-Gruppe und auf derselben Version. Auf beiden unter **Einstellungen → Game Center** anmelden.
+
 ## Erster Test
 
 - Zuerst `ipa` wählen. Der Job **ios-release** meldet fehlende Secret-Namen. Er prüft Kennung, Profiltyp, Ablaufdatum und das resultierende Paket. Die signierte IPA dient zur Store-Verteilung.

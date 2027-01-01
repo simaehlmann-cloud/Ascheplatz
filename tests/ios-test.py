@@ -23,7 +23,8 @@ class IOSChecks(unittest.TestCase):
             'ExpirationDate': dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1),
             'Entitlements': {'application-identifier': 'A123456789.' + ios.APP,
                              'com.apple.developer.team-identifier': 'A123456789',
-                             'get-task-allow': False, 'beta-reports-active': True}
+                             'get-task-allow': False, 'beta-reports-active': True,
+                             'com.apple.developer.game-center': True}
         }
 
     def test_profile(self):
@@ -36,7 +37,7 @@ class IOSChecks(unittest.TestCase):
         for key, value in [('application-identifier', 'A123456789.de.kickmind.app'),
                            ('application-identifier', 'A123456789.*'),
                            ('com.apple.developer.team-identifier', 'X123456789'),
-                           ('beta-reports-active', False), ('get-task-allow', True)]:
+                           ('beta-reports-active', False), ('com.apple.developer.game-center', None), ('get-task-allow', True)]:
             invalid = copy.deepcopy(self.profile)
             invalid['Entitlements'][key] = value
             with self.assertRaises(ValueError):
@@ -58,7 +59,7 @@ class IOSChecks(unittest.TestCase):
                 'UISupportedInterfaceOrientations~ipad': ['portrait', 'inverted', 'left', 'right']}
         entries = {'PrivacyInfo.xcprivacy': b'<plist>' + ET.tostring(manifest) + b'</plist>',
                    'Info.plist': plistlib.dumps(info),
-                   'www/cordova_plugins.js': b'cordova-plugin-purchase cordova-plugin-nativestorage'}
+                   'www/cordova_plugins.js': b'cordova-plugin-purchase cordova-plugin-nativestorage ascheplatz-gamecenter'}
         def read(name):
             return entries[name] if name in entries else Path(name).read_bytes()
         ios.check_bundle(read)

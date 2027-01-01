@@ -971,3 +971,18 @@ button.setToggle:after{content:none}
 
 /* On a wide tablet the status line sits between the thumbs, not across the pitch. */
 @media(min-width:1000px) and (min-height:740px) and (orientation:landscape){.match:has(#webgl.ready)>.gameinfo{position:absolute;bottom:max(20px,var(--inset-bottom));left:calc(50% - 50px);transform:translateX(-50%);width:min(44%,560px);margin:0}}
+
+/* 0.99: one against one online. Only the own stick and buttons, across the whole width. */
+#play #formats.modeCards #onlineOpen{transform:rotate(.5deg);grid-column:1/-1;aspect-ratio:auto;min-height:96px;background:linear-gradient(90deg,#45ffeb 0 66%,#071426 66% 68%,#d4fc61 68%)}
+#play #formats.modeCards #onlineOpen[hidden]{display:none}
+#play #formats.modeCards #onlineOpen b{color:#071426;text-shadow:none;font-size:clamp(30px,5vw,46px)}
+#play #formats.modeCards #onlineOpen small{color:#071426}#play #formats.modeCards #onlineOpen:after{display:none}
+@media(min-width:601px){#play #formats.modeCards #onlineOpen{aspect-ratio:auto;height:150px;min-height:0;justify-content:center}}
+@media(min-width:601px){#play #formats.modeCards :is(#duoOpen:has(+#onlineOpen:not([hidden])),#onlineOpen){height:112px}}
+#onlineNote{display:none}#setupStep.online #onlineNote{display:block}
+#setupStep.duo.online :is(#duoNote,.duoHands,#duelRules){display:none}
+.match.online:not(.guest) #duoPad1,.match.online.guest #duoPad0{display:none}
+.match.online .duoPad{flex:1;justify-content:space-between}
+.match.online #duoTurn span{display:none}
+#onlineWait{position:absolute;z-index:5;top:38%;left:50%;transform:translateX(-50%);padding:12px 20px;border:2px solid #071426;border-radius:14px;background:#fff3d4;color:#071426;font:italic 900 16px system-ui}
+#onlineWait[hidden]{display:none}
