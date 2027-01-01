@@ -988,3 +988,6 @@ button.setToggle:after{content:none}
 #onlineWait[hidden]{display:none}
 /* Two thumbs on stick and buttons must never count as a pinch. */
 .match{touch-action:none}
+/* Titles fly in from the right. They must not widen the page meanwhile. */
+main,.screen{overflow-x:clip}
+#play #formats.modeCards button:not(#duoOpen) small{max-width:calc(100% - 46px)}

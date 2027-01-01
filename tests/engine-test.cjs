@@ -817,7 +817,7 @@ check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard f
   decodeAudioData(data,done){done(new Uint8Array(data)[0])}
  }
  const window={AudioContext:Context,addEventListener(){},StreetAudio:{beat:'A',crowd:'B',clap:'C',goal:'D'}};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,atob:x=>x,document:{addEventListener(){}}});
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,setTimeout:f=>f(),atob:x=>x,document:{addEventListener(){}}});
  const sound=window.SFX;sound.init();const [music,crowd,fx]=gains;
  check(music.value>0&&!crowd.value,'menu only music');
  sound.scene('game');check(!music.value&&crowd.value&&fx.value,'stadium only during play');
@@ -843,7 +843,7 @@ check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard f
  const window={AudioContext:Context,addEventListener(){},StreetAudio:{beat:'A',crowd:'B',clap:'C',goal:'D'},
   StreetMusic:{one:{data:'M',lap:1,loop:8},two:{data:'N',lap:1,loop:8}},
   StreetSamples:Object.fromEntries(['kick','tap','thump','net','fence','frame','bounce','step','squeak','slide','effort','hurt','hey','pfiff','ooh','jubel','sigh','boo','klatschen','aah','ole','woo','lachen','pfiffe','troete','anfeuern'].map(n=>[n,[n+'0',n+'1']]))};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,atob:x=>x,document:{addEventListener(){}}});
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,setTimeout:f=>f(),atob:x=>x,document:{addEventListener(){}}});
  const sound=window.SFX,names=()=>starts.splice(0).map(s=>s.buffer.id).filter(Boolean);
  sound.init();check(sound.takes===52,'all takes decoded');names();
  // Menu tracks: another one each visit, or the chosen one, never during play.
@@ -922,6 +922,13 @@ for(const chase of [true,false]){
  code('passDown();passUp()');check(g.ball.owner===null&&g.ball.delivery.to===g.active&&!g.players.find(p=>p.id===g.active).gk,'throw to a field player');
  q.give(k);k.dive=null;ticks11(2);code('charge()');check(g.ball.vz>120&&g.ball.delivery.to===g.active&&!code('shotHeld'),'shot button sends it long');
  q.give(k);k.cool=.1;ticks11(12);check(g.ball.owner!==k.id,'plays on alone');q.endGame();
+}
+{
+ // A wall pass that was deflected never arrives: the rival goes and gets the ball.
+ q.startGame({...base,format:'duel',duelMode:'classic',field:'cage'});g=q.game;g.restart=0;const [me,op]=g.players;
+ Object.assign(me,{x:g.bounds.l+60,y:500,stun:20});Object.assign(op,{x:610,y:129,vx:0,vy:0});
+ Object.assign(g.ball,{owner:null,last:op.id,x:451,y:271,z:0,vx:0,vy:0,vz:0,lock:0,delivery:{team:1,from:op.id,to:op.id,kind:'bank',sent:g.elapsed-.5,banks:1,target:{x:610,y:129}}});
+ for(let i=0;i<240&&g.ball.owner===null;i++)q.step(1/60);check(g.ball.owner===op.id,'rival fetches a wall pass that never arrives');q.endGame();
 }
 {
  q.startGame({...base,format:'duel',duelMode:'keepers'});g=q.game;g.restart=0;g.chase=true;

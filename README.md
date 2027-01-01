@@ -21,6 +21,13 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 - Torwart: Rückpässe nimmt er mit dem Fuß an statt sie in die Hände zu ziehen. Bleibt ein Ball vor dem Tor liegen oder verhungert ein Rückpass, kommt er heraus, nimmt ihn im Strafraum mit den Händen auf und spielt ihn weiter draußen mit dem Fuß. Ist ein Gegner früher dran, bleibt er im Tor.
 - Nach einem Treffer im Training verblasst die Ballspur, und die Latte bleibt im Bild, wenn der Ball oben im Netz liegt.
 
+### iPad und Abläufe
+
+- Zwei Daumen vergrößern die Seite nicht mehr. Wer die App verlässt, findet das Spiel angehalten wieder, und der Ton kommt mit dem ersten Tipp zurück.
+- Kürzeres Laden und weniger Aussetzer: Fertige Shader und Häuserbilder bleiben zwischen den Spielen erhalten, selten gebrauchte Teile werden mit dem ersten Bild vorbereitet. Ist das Gerät zu langsam, sinkt zuerst sofort die Bildgröße, und zwar auch in den Zwischenbildern.
+- Der Testbericht nennt Hänger über 120 ms, den längsten Hänger, die Ladezeit, den Zoom und den Zustand des Tons.
+- Im 1 gegen 1 holt sich der Gegner ein Bandenspiel, das nicht ankommt. Vorher blieb er stehen.
+
 ## Version 0.98.0 · Neue Figuren aus einem Guss
 
 - **Alle Figuren** sind neu geformt: ein durchgehender Körper mit weichen Gelenken, echten Händen, Stofffalten, Schuhen mit Stollen und einem Gesicht, das Lider, Brauen und Mund bewegt. Sie gelten überall: Spiel, Torwart, Editor, Kiez, Startbildschirm und Menübilder.

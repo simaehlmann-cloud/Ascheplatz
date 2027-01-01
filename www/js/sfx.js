@@ -72,7 +72,7 @@ function startClip(name,loop=false,volume=1){
 // iOS stops the sound when the app leaves the screen, and calls that
 // 'interrupted'. It often refuses to go on until the next touch.
 function wake(){
- if(ac&&on&&!document.hidden&&ac.state!=='running'&&ac.state!=='closed')Promise.resolve(ac.resume()).then(balance).catch(()=>{});
+ if(ac&&on&&!document.hidden&&ac.state!=='running'&&ac.state!=='closed')Promise.resolve(ac.resume?.()).then(balance).catch(()=>{});
 }
 function init(){
  if(!on)return;

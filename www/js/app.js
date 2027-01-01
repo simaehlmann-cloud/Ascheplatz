@@ -3370,7 +3370,7 @@ function advance(p,dt){
   else{[dx,dy]=vec(u.x-p.x,u.y-p.y);const slow=Math.min(1,d/48);dx*=slow;dy*=slow}
  }else if(!dx&&!dy&&b.owner===null&&b.delivery?.to===p.id){
   // Let a pass run into space, with manual direction always taking priority.
-  const goal=b.delivery.target,d=dist(p,goal);
+  const goal=passSpent(b)?b:b.delivery.target,d=dist(p,goal);
   if(d>8){[dx,dy]=vec(goal.x-p.x,goal.y-p.y);dx*=Math.min(1,d/40);dy*=Math.min(1,d/40)}
  }
  if(b.owner===p.id&&['penalty','free'].includes(g.cfg.drill)){p.vx=p.vy=0;if(g.cfg.drill==='penalty')moveSpot(dt);return}
@@ -3704,6 +3704,12 @@ function cutOff(p,me,pace,late){
  return {x:R-46,y:reachY};
 }
 function lerpTo(a,b,u){return a+(b-a)*u}
+// A pass that was touched on its way or ran out of steam never arrives.
+// Whoever waits for it has to go and get the ball.
+function passSpent(b){
+ const d=b.delivery;
+ return d?.sent!=null&&(g.elapsed-d.sent>2.6||g.elapsed-d.sent>.3&&(b.z||0)<6&&hypot(b.vx,b.vy)<55);
+}
 function duelOpponent(p,dt){
  if(g.cfg.versus){asPlayer(1,q=>advance(q,dt));return}
  const b=g.ball,me=getActive(),d=g.duel,level=g.cfg.difficulty;
@@ -3717,7 +3723,7 @@ function duelOpponent(p,dt){
  if(p.stun>0){d.rush=null;move(p,p.x,p.y,dt,0);return}
  if(b.owner===null){
   d.rush=null;
-  if(b.delivery?.kind==='bank'&&b.delivery.from===p.id){
+  if(b.delivery?.kind==='bank'&&b.delivery.from===p.id&&!passSpent(b)){
    move(p,b.delivery.target.x,b.delivery.target.y,dt,run*1.25);return;
   }
   if(level>0&&b.delivery?.kind==='shot'&&b.delivery.team===0&&b.vx>180&&p.x>b.x+28){
@@ -4362,7 +4368,7 @@ else if(!owner&&b.delivery?.kind==='pass'&&b.delivery.team===p.team&&b.delivery.
  // Passer follows through into space instead of chasing their own pass.
  tx=clamp(p.x+dir*68,L+22,R-22);ty=p.y+(p.y<CY?-40:40);v*=.55;
 }
-else if(!owner&&b.delivery?.to===p.id){
+else if(!owner&&b.delivery?.to===p.id&&!passSpent(b)){
  tx=b.delivery.target.x;ty=b.delivery.target.y;
 }
 else if(!owner||owner.team!==p.team){const chaser=mates.filter(m=>m.id!==g.active||m.team!==0).sort((a,b)=>dist(a,bOwner())-dist(b,bOwner()))[0];if(p===chaser||g.cfg.format==='duel'){const lead=owner?clamp(dist(p,owner)/650,0,.24):Math.min(.32,dist(p,b)/Math.max(1,v+hypot(b.vx,b.vy)))*(.52+p.stats[3]*.005);
