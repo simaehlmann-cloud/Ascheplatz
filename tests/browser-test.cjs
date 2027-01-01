@@ -309,6 +309,8 @@ assert(await mp.locator('#difficulty').isHidden());
 await mp.tap('#moreOptions > summary');
 assert(await mp.locator('#difficulty').isVisible()&&await mp.locator('#tactic').isHidden());
 assert(await mp.locator('#switching').isHidden());
+assert(await mp.evaluate(()=>{const r=document.querySelector('#start').getBoundingClientRect();return r.top>0&&r.bottom<=innerHeight}),'kick-off in reach');
+await mp.selectOption('#lineRule','half');assert.equal(await mp.evaluate(()=>AscheplatzQA.state.settings.line),'half');await mp.selectOption('#lineRule','off');
 await mp.tap('#setupBack');await mp.tap('#modeBack');
 await mp.tap('#quickPlay');await mp.tap('[data-format=team]');
 assert(await mp.locator('#quickInfo').isVisible()&&(await mp.textContent('#quickInfo')).includes('3+1'));

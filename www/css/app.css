@@ -803,3 +803,18 @@ button.setToggle:after{content:none}
  .match.bigger.dual .controls .actions button{height:clamp(56px,9dvh,78px)}
 }
 @media(orientation:landscape) and (max-height:500px){.match.lefty:has(#webgl.ready)>.gameinfo{left:auto;right:calc(106px + var(--pad-right))}}
+
+/* Shooting line: the button waits with the player. */
+#shoot.line-wait{background:#31505f;color:#d4e3df;border-color:#6a9299;box-shadow:none}
+
+.drill strong{overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:480px){.drill strong{font-size:16px}}
+#careerStreet small{color:#0b1c2b}
+.panel p+.label,select+div>.label,#trainingTarget+div{margin-top:12px;display:block}
+#duelRules select+p+.label{margin-top:10px;display:block}
+#shoot.line-wait{letter-spacing:0}
+/* Kick-off stays in reach of the thumb, however long the options get. */
+@media(max-width:700px) and (orientation:portrait){
+ #setupStep:not([hidden]) #start{position:fixed;z-index:20;left:16px;right:20px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;margin:0;box-shadow:5px 6px #071426,0 0 0 100vmax #0000,0 -18px 30px 12px #0a1930d9}
+ .app:has(#setupStep:not([hidden])) .footer{padding-bottom:84px}
+}

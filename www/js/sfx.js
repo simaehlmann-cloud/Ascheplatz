@@ -245,6 +245,7 @@ function play(k,place={}){
  if(!on)return;init();audience(k,place.team);
  if(mode==='game'&&real[k]?.({pan:place.pan||0,field:place.field}))return;
  switch(k){
+ case'line':tone(660,665,.09,.07,'triangle');tone(990,995,.14,.07,'triangle',.08);break;
  case'pass':tone(116,51,.079,.13,'triangle');noise(.055,.058);break;
  case'crash':noise(.31,.15);tone(126,36,.26,.16,'triangle');break;
  case'boom':tone(89,31,.46,.17,'triangle');noise(.34,.11);break;

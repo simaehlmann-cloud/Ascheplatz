@@ -847,6 +847,27 @@ check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard f
  let high=0,jump=0,old=null;for(let i=0;i<150&&g.out;i++){ticks11(1);if(g.out?.placed){high=Math.max(high,g.ball.z);if(old)jump=Math.max(jump,Math.hypot(g.ball.x-old.x,g.ball.y-old.y));old={x:g.ball.x,y:g.ball.y}}}
  check(!g.out&&high>20&&jump<6&&g.ball.z===0,'thrown back in an arc '+[high,jump,g.ball.z]);q.endGame();
 }
+// Optional shooting line: off by default, same rule for both sides.
+{
+ q.startGame({...base,format:'duel'});g=q.game;g.restart=0;ticks11(2);check(g.lines===null&&code('pastLine(0,L)'),'no line by default');q.endGame();
+ for(const line of ['half','near'])for(const duelMode of ['classic','keepers']){
+  q.startGame({...base,format:'duel',duelMode,line});g=q.game;g.restart=0;const me=g.players[0],op=g.players.find(p=>p.team&&!p.gk),l=code('shotLine(0)'),mid=(g.bounds.l+g.bounds.r)/2;
+  check(l>mid&&l<g.bounds.r-90&&Math.abs(l-mid-(mid-code('shotLine(1)')))<1e-9,'mirrored lines '+line);
+  Object.assign(op,{x:g.bounds.l+80,y:140,stun:99});Object.assign(me,{x:l-60,y:309,dx:1,dy:0});q.give(me);ticks11(2);check(!g.lineFree,'locked before the line');
+  q.shotAction();check(g.ball.owner===me.id&&!g.strike,'no shot before the line');
+  code('pad.x=1');for(let i=0;i<90&&!g.lineFree;i++)ticks11(1);code('pad.x=0');check(g.lineFree&&me.x>=l,'free beyond it');
+  q.shotAction();for(let i=0;i<30&&g.ball.owner===me.id;i++)ticks11(1);check(g.ball.owner===null,'shot allowed');
+  const roll=from=>{g.cinematic=g.strike=null;g.restart=0;for(const p of g.players)if(p!==me)Object.assign(p,{y:140,stun:9});Object.assign(g.ball,{owner:null,from,last:me.id,x:g.bounds.r-4,y:309,z:0,vx:500,vy:0,vz:0,delivery:null,lock:.3,scramble:0});ticks11(2);return g.score[0]};
+  const s0=g.score[0];check(roll(l-30)===s0&&!g.cinematic,'too far out does not count');check(roll(l+5)===s0+1,'beyond the line counts');q.endGame();
+ }
+ // The rival respects the line and still finds the goal.
+ let goals=0;for(const line of ['half','near'])for(let n=0;n<6;n++){
+  q.startGame({...base,format:'duel',difficulty:3,line});g=q.game;g.restart=0;const me=g.players[0],op=g.players[1];Object.assign(me,{y:140+n*9});q.give(op);
+  for(let i=0;i<900&&!g.score[1];i++){Object.assign(me,{x:g.bounds.r-60,y:150,vx:0,vy:0});ticks11(1);if(g.ball.delivery?.kind==='shot'&&g.ball.delivery.team)check(code('pastLine(1,g.ball.from-6)'),'rival shoots beyond the line')}
+  goals+=g.score[1];q.endGame();
+ }
+ check(goals>=10,'rival still scores '+goals);
+}
 // The own keeper as an outlet, and the player's choice of the next ball.
 for(const chase of [true,false]){
  const aim=(x,y)=>code(chase?'pad.x='+y+';pad.y='+(-x):'pad.x='+x+';pad.y='+y);
