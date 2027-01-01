@@ -412,7 +412,7 @@ npx cordova build android --debug
 npx cordova platform add ios@8.1.1
 npx cordova build ios --debug --emulator
 ```
-App-ID: `de.ascheplatz.app` (vor Store-Anlage bestätigen). Produkt: `de.ascheplatz.app.vollversion`, nicht verbrauchbar, empfohlener Preis 3,99 €. Native Freischaltung bleibt von Browser-Demo getrennt. Gratis: dauerhaft 3+1 auf Rasen in allen Stufen, Kapitel 1 bis 3, Slalom; je andere Spielart, Platz, Übung und Karriere eine Proberunde. Store-Preisabfrage, Wiederherstellung und Pending-Handling sind im Adapter vorbereitet; kein tatsächlicher Kauf oder Store-Test in diesem Entwicklungsstand.
+App-ID: `de.ascheplatz.app` (vor Store-Anlage bestätigen). Produkt: `de.ascheplatz.app.vollversion`, nicht verbrauchbar, Preis 2,99 €. Native Freischaltung bleibt von Browser-Demo getrennt. Gratis: dauerhaft 3+1 auf Rasen in allen Stufen, Kapitel 1 bis 3, Slalom; je andere Spielart, Platz, Übung und Karriere eine Proberunde. Store-Preisabfrage, Wiederherstellung und Pending-Handling sind im Adapter vorbereitet; kein tatsächlicher Kauf oder Store-Test in diesem Entwicklungsstand.
 
 Die GitHub-Prüfkette testet Engine, Szenegraph, Struktur und Browser und versucht danach einen Android-Debug-Build. APK nur verfügbar, wenn der Workflow erfolgreich ist. Der iOS-Build läuft auf macOS. Signieren und Hochladen erfordern einen manuellen Start. Die Einreichung zur Prüfung erfolgt separat in App Store Connect.
 
