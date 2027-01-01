@@ -102,7 +102,18 @@ const setup=()=>{
    }}
   return bad;
  });
- assert.deepEqual(missed,[],'every door and neighbour can be reached');await t.context().close();
+ assert.deepEqual(missed,[],'every door and neighbour can be reached');const home=t.url();await t.context().close();
+ {
+  // Nothing from a finished match may stay in graphics memory. Phones restart the page when it fills up.
+  const c=await browser.newContext({viewport:{width:390,height:844}}),p=await c.newPage();
+  await p.addInitScript(()=>{const d=WebGL2RenderingContext.prototype,make=d.createTexture,drop=d.deleteTexture;window.liveTextures=new Set();
+   d.createTexture=function(){const t=make.call(this);liveTextures.add(t);return t};d.deleteTexture=function(t){liveTextures.delete(t);return drop.call(this,t)}});
+  await p.goto(home);
+  const [early,late]=await p.evaluate(async()=>{const A=AscheplatzQA,seen=[];
+   for(let i=0;i<8;i++){A.startGame({format:i%2?'duel':'team',field:['grass','hall','cage','ash'][i%4],difficulty:0,seconds:90,control:'simple',tactic:'balanced',formation:'triangle'});A.placeTeams();await new Promise(r=>setTimeout(r,350));A.endGame();await new Promise(r=>setTimeout(r,60));seen.push(liveTextures.size)}
+   return [seen[3],seen[7]]});
+  assert.ok(late<=early,'textures pile up over matches: '+early+' to '+late);await c.close();
+ }
  assert.deepEqual(errors,[]);
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

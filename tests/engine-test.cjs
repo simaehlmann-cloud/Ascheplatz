@@ -1904,5 +1904,9 @@ for(const move of ['header','volley','plunge','bicycle']){
  m=duel();m.score=[1,2];q.finish();check(/Spieler 2 gewinnt/.test(node('overlayTitle').textContent),'the winner is named');q.endGame();
  q.startGame({...base,format:'duel',control:'simple'});check(!q.game.cfg.versus&&code('controls().length')===2,'the normal duel is untouched');q.endGame();
 }
+for(const shirt of [7,null,{},'red','<b>']){
+ const p=code(`readSave(${JSON.stringify(JSON.stringify({player:{shirt,name:5}}))}).player`);
+ check(/^#[0-9a-f]{6}$/i.test(p.shirt)&&typeof p.name==='string','a damaged player can still start a match');
+}
 function clampTo(v){return Math.max(-1,Math.min(1,v))}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')
