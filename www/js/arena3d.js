@@ -801,6 +801,38 @@ function present(cut,resized){
  }
  renderer.render(scene,camera);
 }
+// Floodlights, trees and goal frames around the pitch. Any of them between the
+// lens and the play is left out of the picture until the view is free again.
+let blockers=[];
+function findBlockers(g){
+ blockers=[];scene.updateMatrixWorld(true);
+ const edgeX=(g.bounds?X(g.bounds.r):19.6)-.6,edgeZ=(g.bounds?Z(g.bounds.b):11)-.6,all=[],size=new T.Vector3(),mid=new T.Vector3();
+ scene.traverse(o=>{
+  if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!o.geometry)return;
+  const b=new T.Box3().setFromObject(o);if(b.isEmpty())return;
+  b.getSize(size);b.getCenter(mid);
+  if(b.max.y<2||size.x>11||size.z>11||Math.abs(mid.x)<edgeX&&Math.abs(mid.z)<edgeZ)return;
+  all.push({box:b,items:[o]});
+ });
+ // A lamp head, its bulbs and its pole belong together.
+ for(const a of all){
+  const near=blockers.find(q=>Math.abs((q.box.min.x+q.box.max.x-a.box.min.x-a.box.max.x)/2)<1.6&&Math.abs((q.box.min.z+q.box.max.z-a.box.min.z-a.box.max.z)/2)<1.6);
+  if(near){near.box.union(a.box);near.items.push(...a.items)}else blockers.push(a);
+ }
+}
+const sight=new T.Ray(),hitPoint=new T.Vector3(),eye=new T.Vector3(),grown=new T.Box3();
+function clearView(points){
+ eye.copy(camera.position);
+ for(const q of blockers){
+  const pad=q.off?.9:.35;grown.copy(q.box).expandByScalar(pad);
+  let off=grown.containsPoint(eye);
+  if(!off)for(const p of points){
+   sight.origin.copy(eye);sight.direction.copy(p).sub(eye);const far=sight.direction.length();sight.direction.normalize();
+   if(sight.intersectBox(grown,hitPoint)&&hitPoint.distanceTo(eye)<far-.5){off=true;break}
+  }
+  if(off!==!!q.off){q.off=off;for(const o of q.items)o.visible=!off}
+ }
+}
 // One update per arena. The drops, blades and splash rings share fixed
 // buffers and a deterministic seed. No new materials while playing.
 let updateAir=null;
@@ -1155,7 +1187,7 @@ scene.add(arena);
 terrace(g.cfg.field,g.bounds,g.players[0]?.look?.shirt);
 perimeter(g.cfg.field,g.bounds);
 if(g.cfg.field==='ash'&&!g.cfg.drill&&g.home)homeCourt(scene,g.home,X(g.bounds.r),Z(g.bounds.b));
-}if(g.cones){for(const c of g.cones){const item=new T.Group();item.position.set(X(c.x),0,Z(c.y));scene.add(item);window.Street3D.prop('requisiten/Huetchen',item,0,0,0,2.4);const halo=mesh(new T.RingGeometry(1.05,1.12,28),new T.MeshBasicMaterial({color:0xe9ff75,side:T.DoubleSide,transparent:true,opacity:.8}),0,.05,0,item);halo.rotation.x=-PI/2;cones.push({item,halo})}}if(g.cfg.drill==='tackle'){tackleRing=mesh(new T.RingGeometry(.95,1.0,40),new T.MeshBasicMaterial({color:0xd9fc72,side:T.DoubleSide,transparent:true,opacity:.55}),0,.05,0);tackleRing.rotation.x=-PI/2;}ball=matchBall();ball.name='match-ball';shadow=mesh(new T.PlaneGeometry(1.22,1.22),new T.MeshBasicMaterial({map:softDisc(),color:0x101715,transparent:true,opacity:.38,depthWrite:false}),0,.04,0);shadow.rotation.x=-PI/2;halo=mesh(new T.SphereGeometry(.48,16,12),new T.MeshBasicMaterial({color:0xf8ff75,transparent:true,opacity:.18,depthWrite:false,blending:T.AdditiveBlending}),0,.35,0);makeEffects();updateAir=atmosphere(g);worldKey=g.cfg.field+'|'+g.cfg.format+'|'+(g.cfg.drill||'')}
+}if(g.cones){for(const c of g.cones){const item=new T.Group();item.position.set(X(c.x),0,Z(c.y));scene.add(item);window.Street3D.prop('requisiten/Huetchen',item,0,0,0,2.4);const halo=mesh(new T.RingGeometry(1.05,1.12,28),new T.MeshBasicMaterial({color:0xe9ff75,side:T.DoubleSide,transparent:true,opacity:.8}),0,.05,0,item);halo.rotation.x=-PI/2;cones.push({item,halo})}}if(g.cfg.drill==='tackle'){tackleRing=mesh(new T.RingGeometry(.95,1.0,40),new T.MeshBasicMaterial({color:0xd9fc72,side:T.DoubleSide,transparent:true,opacity:.55}),0,.05,0);tackleRing.rotation.x=-PI/2;}ball=matchBall();ball.name='match-ball';shadow=mesh(new T.PlaneGeometry(1.22,1.22),new T.MeshBasicMaterial({map:softDisc(),color:0x101715,transparent:true,opacity:.38,depthWrite:false}),0,.04,0);shadow.rotation.x=-PI/2;halo=mesh(new T.SphereGeometry(.48,16,12),new T.MeshBasicMaterial({color:0xf8ff75,transparent:true,opacity:.18,depthWrite:false,blending:T.AdditiveBlending}),0,.35,0);makeEffects();findBlockers(g);updateAir=atmosphere(g);worldKey=g.cfg.field+'|'+g.cfg.format+'|'+(g.cfg.drill||'')}
 // The system may take the GPU away, typically while the app is in the
 // background. Build a new renderer and return to the running match.
 let current=null,revival=0,revivals=0;
@@ -3035,7 +3067,10 @@ function draw(g){
   const tall=clamp(.81/camera.aspect,1,1.9);
   camera.fov=tall>1.08?2*Math.atan(Math.tan(wantFov*PI/360)*(1+(tall-1)*(mode==='play'||mode==='intro'?.72:.95)))*180/PI:wantFov;
   if(tall>1.08)camera.setViewOffset(w,h,0,Math.round(h*.075),w,h);else if(camera.view?.enabled)camera.clearViewOffset();
-  camera.updateProjectionMatrix();present(cut,resized);return true;
+  camera.updateProjectionMatrix();
+  // Every player in view counts, plus the ball and the middle of the picture.
+  clearView([at,ball.position,...visualPlayers.map(p=>new T.Vector3(X(p.x),1,Z(p.y)))]);
+  present(cut,resized);return true;
  }catch(e){console.warn('Render fallback:',e.message);ready=false;container.classList.remove('ready');return false}
 }
 function end(){current=null;revivals=0;clearTimeout(revival);if(container)container.classList.remove('ready');ready=false;disposeWorld()}

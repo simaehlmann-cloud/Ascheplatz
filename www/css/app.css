@@ -839,7 +839,8 @@ button.setToggle:after{content:none}
  .match:has(#webgl.ready) .arena>#coach{top:calc(var(--hud) + 8px)}
  .match:has(#webgl.ready) .arena>#streetHUD{bottom:auto;top:calc(var(--hud) + 8px)}
  .match:has(#webgl.ready) .arena #skipGoal{top:calc(var(--hud) + 10px)}
- .match:has(#webgl.ready) #cinematic:not(.replay-only){padding-bottom:max(190px,24dvh)}
+ .match:has(#webgl.ready) #cinematic:not(.replay-only,.power-only){padding-bottom:max(190px,24dvh)}
+ .match:has(#webgl.ready) #cinematic.power-only{top:calc(var(--hud) + 10px)}
  .match:has(#webgl.ready) #cinematic.replay-only{top:calc(var(--hud) + 10px);left:12px}
  .match:has(#webgl.ready):is(.staged,.scored) #radar{opacity:0}
 }

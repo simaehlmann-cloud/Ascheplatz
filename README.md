@@ -11,6 +11,8 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 - Nach einem Gegner, den man auf der Straße anspricht, und nach Kapiteln geht es an derselben Stelle im Kiez weiter.
 - Graffitiwand: Wappen und Farbe erscheinen beim Antippen sofort an der Wand im Kiez, auch neben einem eigenen Bild. Jeder Punkt ist erklärt.
 - „Über Ascheplatz“ auf dem Startbildschirm erklärt Spielarten, Steuerung, Einstellungen, Kiez, Karriere und Vollversion auf Deutsch und Englisch (`www/js/about.js`).
+- Das Schild mit dem Namen eines Spezialschusses verdeckt im Hochformat nicht mehr das Spielfeld.
+- Flutlichtmasten, Bäume und Tore zwischen Kamera und Spiel werden kurz ausgeblendet, zum Beispiel beim Einkick.
 
 ## Version 0.96.0 · Flüssiger, fairer, bereit für TestFlight
 - Die fünf Gegnerstufen steigen gleichmäßig an. Der Sprung zwischen Amateur und Halbprofi ist weg, Profi und Weltklasse lassen mehr Gegenwehr zu.
