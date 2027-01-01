@@ -252,11 +252,12 @@ function fanRohr(a, b, r0, r1, seg) {
 const fanHip = (sitzt) => sitzt ? 0.05 : 0.46;
 
 /* Nahe und mittlere Stufe. Liefert Figur und (nur nah) die Umrisslinie */
+const softLook = () => !['fast', 'eco'].includes(window.Arena3D?.quality);
 function fanFigur(sitzt, frisur, fein) {
-  const h = fanHip(sitzt), s = fein ? 8 : 5, K = h + 0.62, R = 0.205, L = [], add = (g, slot, arm, glatt) => L.push([g, slot, arm, glatt]);
+  const rund = softLook(), h = fanHip(sitzt), s = rund ? (fein ? 12 : 8) : fein ? 8 : 5, K = h + 0.62, R = 0.205, L = [], add = (g, slot, arm, glatt) => L.push([g, slot, arm, glatt]);
   add(new THREE.CylinderGeometry(0.105, 0.165, 0.4, s, 1, true).scale(1.12, 1, 0.82).translate(0, h + 0.22, 0), FAN_FARBE.shirt);
   if (fein) add(fanBall(0.107, 8, 3, 0, h + 0.41, 0, 1.12, 0.45, 0.82), FAN_FARBE.shirt);
-  add(fanBall(R, fein ? 10 : 6, fein ? 7 : 4, 0, K, 0, 1, 1.02, 0.96), FAN_FARBE.haut);
+  add(fanBall(R, rund ? (fein ? 18 : 11) : fein ? 10 : 6, rund ? (fein ? 13 : 8) : fein ? 7 : 4, 0, K, 0, 1, 1.02, 0.96), FAN_FARBE.haut);
   for (const k of [-1, 1]) {
     if (sitzt) {
       add(fanRohr([k * 0.075, h + 0.05, 0], [k * 0.1, h + 0.06, 0.3], 0.085, 0.075, s - 2), FAN_FARBE.hose, FAN_OBEN); if (fein) add(fanBall(0.075, 6, 4, k * 0.1, h + 0.06, 0.3), FAN_FARBE.hose, FAN_OBEN);
@@ -272,7 +273,7 @@ function fanFigur(sitzt, frisur, fein) {
     if (fein) { add(fanBall(0.056, 6, 4, X, Y, 0), FAN_FARBE.shirt, k); add(fanBall(0.052, 6, 5, X, Y - 0.32, 0), FAN_FARBE.haut, k); add(fanBall(0.045, 5, 4, k * R * 0.98, K - 0.01, 0, 0.6, 1, 1), FAN_FARBE.haut, 0, true); }
   }
   /* Haare: Kappe über dem Hinterkopf, vorn bleibt das Gesicht frei */
-  const a = fein ? 10 : 7, b = fein ? 4 : 3, kappe = (r, th, tilt) => new THREE.SphereGeometry(r, a, b, 0, Math.PI * 2, 0, th).rotateX(tilt).translate(0, K, 0);
+  const a = rund ? (fein ? 18 : 11) : fein ? 10 : 7, b = rund ? (fein ? 8 : 5) : fein ? 4 : 3, kappe = (r, th, tilt) => new THREE.SphereGeometry(r, a, b, 0, Math.PI * 2, 0, th).rotateX(tilt).translate(0, K, 0);
   if (frisur === 'muetze') { add(kappe(R * 1.1, 1.5, -0.12), FAN_FARBE.shirt); add(new THREE.CylinderGeometry(0.15, 0.15, 0.02, a, 1).scale(1, 1, 0.85).rotateX(0.16).translate(0, K + 0.065, 0.2), FAN_FARBE.shirt); add(kappe(R * 1.05, 1.9, -0.62), FAN_FARBE.haar, 0, true); }
   else if (frisur === 'locken') { add(kappe(R * 1.12, 1.75, -0.55), FAN_FARBE.haar); for (let i = 0; i < 9; i++) { const w = i / 9 * 6.283; add(fanBall(0.085, 6, 4, Math.sin(w) * 0.15, K + (i % 2 ? 0.1 : 0.15), Math.cos(w) * 0.13 - 0.045), FAN_FARBE.haar); } add(fanBall(0.12, 7, 5, 0, K + 0.18, -0.03), FAN_FARBE.haar); }
   else if (frisur === 'zopf') { add(kappe(R * 1.1, 1.85, -0.6), FAN_FARBE.haar); add(fanBall(0.06, 6, 4, 0, K + 0.07, -0.25), FAN_FARBE.schal, 0, true); add(fanRohr([0, K + 0.07, -0.27], [0, K - 0.24, -0.31], 0.075, 0.03, 6), FAN_FARBE.haar); add(fanBall(0.078, 6, 4, 0, K + 0.04, -0.28), FAN_FARBE.haar); }
@@ -391,7 +392,7 @@ function fanCrowd(o, seats, rnd) {
     const bs = new T.Sphere().setFromPoints(L.map((x) => x[0])); bs.radius += 2.5;
     for (const g of [geo, hull]) if (g) { for (const a in A) g.setAttribute(a, new T.InstancedBufferAttribute(A[a], a === 'iM' || a === 'iS' ? 4 : 3)); g.boundingSphere = bs; }
     S.add(im);
-    if (hull) { const u = new T.InstancedMesh(hull, fanMat(o, sitzt, true), n); u.instanceMatrix = im.instanceMatrix; S.add(u); umriss.push(u); }
+    if (hull && !softLook()) { const u = new T.InstancedMesh(hull, fanMat(o, sitzt, true), n); u.instanceMatrix = im.instanceMatrix; S.add(u); umriss.push(u); }
   }
   if (flags.length) fanFlags(o, flags, homeC); return umriss;
 }
@@ -429,7 +430,7 @@ function thin(g, z, colors) {
 // and metalness through its two UV components, including the low LOD.
 // Keep the shirt numbers on their own textured geometry.
 function comicKit(cloth,wear){
-  const m=rimLight(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.71}), '#afcef7');
+  const m=rimLight(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62}), '#6f7f9a');
   const rim=m.onBeforeCompile;
   m.onBeforeCompile=(sh,r)=>{
     rim(sh,r);
@@ -446,7 +447,7 @@ function comicKit(cloth,wear){
       .replace('#include <roughnessmap_fragment>','float roughnessFactor = max(.22,vKitFinish.x-.17*uWear.y);')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor = vKitFinish.y;')
       .replace('#include <output_fragment>',`
-        // A two-tone cool shadow, a narrow warm key and a small metal glint.
+        // Soft modelling clay: a wide terminator, warm light through the edge, a broad sheen.
         float grime=(1.-smoothstep(.20,1.04,vBind.y))*uWear.x;
         vec2 speck=floor(vBind.xy*48.+vBind.z*29.);
         float stain=fract(52.982*fract(dot(speck,vec2(.06711,.005837))));
@@ -455,16 +456,16 @@ function comicKit(cloth,wear){
           grime*(.22+.58*smoothstep(.71,.86,stain)));
         outgoingLight+=vec3(.13,.21,.29)*uWear.y*wetEdge;
         float keyBand = dot(normal,vec3(-.44,.78,.44));
-        float shadeBand = smoothstep(-.05,.075,keyBand);
-        float glintBand = smoothstep(.67,.75,keyBand);
-        outgoingLight *= mix(vec3(.77,.81,.94),vec3(1.055,1.04,1.02),shadeBand);
-        float hatch=abs(fract((gl_FragCoord.x-gl_FragCoord.y)*.18)-.5);
-        outgoingLight *= 1.-.085*(1.-smoothstep(.0,.13,hatch))*(1.-shadeBand);
-        outgoingLight += diffuseColor.rgb * glintBand * vec3(.105,.076,.032);
+        float wrap = smoothstep(-.75,.85,keyBand);
+        float edge = pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.4);
+        outgoingLight *= mix(vec3(.80,.80,.93),vec3(1.10,1.07,1.02),wrap);
+        outgoingLight += diffuseColor.rgb * vec3(.20,.07,.035) * (1.-abs(wrap*2.-1.));
+        outgoingLight += (diffuseColor.rgb*.5+vec3(.10,.085,.07)) * edge * (.25+.75*clamp(normal.y*.6+.4,0.,1.));
+        outgoingLight += vec3(.085,.075,.06) * smoothstep(.72,1.,keyBand) * (1.-.6*vKitFinish.x);
         outgoingLight += vKitFinish.y * (.33*diffuseColor.rgb + vec3(.56,.48,.31)*smoothstep(.88,.94,keyBand));
         #include <output_fragment>`);
   };
-  m.customProgramCacheKey=()=>'asche-comic-kit-v1';
+  m.customProgramCacheKey=()=>'asche-clay-kit-v2';
   return m;
 }
 
@@ -795,7 +796,7 @@ class StreetRig {
     };
     const solid=merge(parts.body),edges=merge(parts.hull);
     this.cloth={value:new T.Vector2()};this.wear={value:new T.Vector3()};
-    put(compact?thin(solid,.018,true):solid,comicKit(this.cloth,this.wear),'street-kit');
+    put(compact?thin(solid,window.Arena3D?.quality==='fast'||window.Arena3D?.quality==='eco'?.018:.010,true):solid,comicKit(this.cloth,this.wear),'street-kit');
     put(thin(edges,compact?.026:.016,false),new T.MeshBasicMaterial({color:'#161425',side:T.BackSide}),'ink-outline');
     edges.dispose();
     // A reduced, skinned silhouette on the pitch follows each foot and arm.
@@ -816,19 +817,19 @@ class StreetRig {
     const back=num.clone();back.rotation.y=Math.PI;back.position.set(0,.26,-.125);back.scale.setScalar(1.19);num.parent.add(back);
   }
 }
-function crowd(parent,field,shirt,provided){
+function crowd(parent,field,shirt,provided,deep=1){
  const seats=[],rnd=seeded(717),hall=field==='hall',rows=hall?3:2;
  if(provided)seats.push(...provided);else for(let row=0;row<rows;row++){
   for(let i=0;i<42;i++){
    const x=(i-20.5)*.92+(rnd()-.5)*.18;
    if(!hall&&(row===1&&Math.abs(x)<8||rnd()<.17))continue;
-   const z=hall?-12.1-row*.95:-12.55-row*.94;
+   const z=hall?-12.1-row*.95*deep:-12.55-row*.94;
    seats.push([new T.Vector3(x,hall?.655+row*.6:0,z),-x*.022,rnd()<(x<0?.85:.30),false]);
   }
  }
  const mood=new FanMood(),time={value:0},hype={value:0};
  const stand=new T.Group();stand.name='supporters';parent.add(stand);
- fanCrowd({parent:stand,time,hype,mood,col:shirt||'#d4fc61',gast:'#e83346',rim:'#ffe7bd',nah:24,mitte:64,fern:100,rang:p=>Math.abs(p.x)-p.z*2},seats,rnd);
+ fanCrowd({parent:stand,time,hype,mood,col:shirt||'#d4fc61',gast:'#e83346',rim:'#ffe7bd',nah:softLook()?40:24,mitte:softLook()?90:64,fern:100,rang:p=>Math.abs(p.x)-p.z*2},seats,rnd);
  let last=null,lastAccent=null,shout=-8;
  return (g,dt)=>{
   time.value=g.elapsed;
@@ -847,8 +848,21 @@ function crowd(parent,field,shirt,provided){
   hype.value=goal?.98:g.accent&&g.elapsed-g.accent.at<1.1?.86:g.applause>g.elapsed?.68:g.powerFlash>0?.6:g.lastPlay?.81:g.ball?.delivery?.kind==='shot'?.56:g.time<10?.43:.10+.06*Math.sin(g.elapsed*2);
  };
 }
+// Trees from Blender: short integers in, one geometry each. Rebuilt after disposal.
+let leafMat=null;
+function leafy(id){
+ const m=window.KiezModels[id],raw=(b,A)=>new A(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer),g=new T.BufferGeometry();
+ const f=(b,k)=>new T.BufferAttribute(Float32Array.from(raw(b,Int16Array),v=>v/k),3);
+ g.setAttribute('position',f(m.p,8192));g.setAttribute('normal',f(m.n,32000));g.setAttribute('color',f(m.c,32000));g.setIndex(new T.BufferAttribute(raw(m.i,Uint16Array),1));return g;
+}
 function prop(key,parent,x,y,z,scale=1,yaw=0){
- const [id,part]=key.split('/'),root=source(id);
+ const [id,part]=key.split('/');
+ if(window.KiezModels?.[id]){
+  const tree=new T.Mesh(leafy(id),leafMat=leafMat||new T.MeshStandardMaterial({vertexColors:true,color:0x8c9a78,roughness:.9}));
+  const copy=new T.Group();copy.name=id;copy.add(tree);copy.userData.windTree=true;
+  copy.position.set(x,y,z);copy.rotation.y=yaw;copy.scale.setScalar(scale);parent.add(copy);return copy;
+ }
+ const root=source(id);
  const copy=(part?root.getObjectByName(part):root).clone(true);
  if(id.startsWith('baum_'))copy.userData.windTree=true;
  copy.position.set(x,y,z);copy.rotation.y=yaw;copy.scale.setScalar(scale);parent.add(copy);

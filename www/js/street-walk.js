@@ -68,13 +68,13 @@ function ground(world,t){
  // From the houses to the camera: pavement, kerb, road.
  c.fillStyle=t.walk;c.fillRect(0,0,1024,250);
  for(let y=0;y<250;y+=42)for(let x=(y/42%2)*-32;x<1024;x+=64){c.fillStyle=r()<.5?'#ffffff12':'#0000000f';c.fillRect(x+1,y+1,62,40)}
- c.fillStyle='#fff0d4';c.fillRect(0,250,1024,16);c.fillStyle='#00000045';c.fillRect(0,266,1024,9);
+ c.fillStyle=shade(t.walk,1.18);c.fillRect(0,250,1024,16);c.fillStyle='#00000045';c.fillRect(0,266,1024,9);
  c.fillStyle=t.road;c.fillRect(0,275,1024,237);
  for(let i=0;i<2600;i++){c.fillStyle=r()<.5?'#ffffff0d':'#00000014';c.fillRect(r()*1024,275+r()*237,2+r()*5,2)}
  c.fillStyle='#ffe9b8';for(let i=0;i<8;i++)c.fillRect(i*128+20,400,72,8);
  c.fillStyle='#00000030';c.beginPath();c.ellipse(700,336,30,18,0,0,7);c.fill();
  const map=texture(k);map.wrapS=T.RepeatWrapping;map.repeat.x=9;
- const g=mesh(new T.PlaneGeometry(126,14),new T.MeshStandardMaterial({map,roughness:.95}),6,0,FRONT+6.4,world);g.rotation.x=-PI/2;
+ const g=mesh(new T.PlaneGeometry(126,14),new T.MeshStandardMaterial({map,roughness:.95}),6,0,FRONT+6.4,world);g.rotation.x=-PI/2;g.receiveShadow=true;
 }
 function sky(world,t,zone){
  const [k,c]=canvas(1024,512),g=c.createLinearGradient(0,0,0,400),r=random(zone*51+9);
@@ -103,7 +103,7 @@ function bolzplatz(world,x,w,color,works){
  if(has(4))for(let row=0;row<3;row++){box(w*.8,.5,.9,mat([0xe2674a,0xd2553d,0xb8452f][row]),0,.25+row*.5,-17-row*.9,o)}
  const flag=signboard('ASCHEPLATZ',color,5.4);mesh(new T.PlaneGeometry(4.4,.92),flag,0,4.35,.06,o);for(const e of [-1.95,1.95])box(.12,4.7,.12,post,e,2.35,0,o);
 }
-function clear(){if(!s)return;const h=s;s=null;cancelAnimationFrame(h.raf);K.disposeObject(h.world);h.el.onpointerdown=h.el.onpointermove=h.el.onpointerup=h.el.onpointercancel=h.el.onkeydown=h.el.onkeyup=null;
+function clear(){if(!s)return;const h=s;s=null;cancelAnimationFrame(h.raf);K.disposeObject(h.world);h.sun.shadow.map?.dispose();K.stage.gpu.shadowMap.enabled=false;h.el.onpointerdown=h.el.onpointermove=h.el.onpointerup=h.el.onpointercancel=h.el.onkeydown=h.el.onkeyup=null;
  K.stage.el.appendChild(K.stage.gpu.domElement);K.stage.w=0}
 const quiet=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 // Jump close to a far stop, then walk the last steps.
@@ -128,7 +128,7 @@ function scene(looks){
  const n=looks.length-1,x=clamp(h.hero.group.position.x,-14,30);
  const cast=looks.map((look,i)=>{
   const a=character({id:60+i,team:i?1:0,i,look:{...look}},h.world),spot=!i?[-1.5,.4]:n===1?[1.5,0]:[[.2,-1],[1.8,-.85],[3.2,0],[5.2,1.6]][i-1];
-  a.ring.visible=a.marker.visible=false;a.cast.visible=true;a.group.position.set(x+spot[0],0,FRONT+3.4+spot[1]);return a;
+  a.ring.visible=a.marker.visible=false;a.cast.visible=!h.sun.castShadow;a.group.position.set(x+spot[0],0,FRONT+3.4+spot[1]);return a;
  });
  h.talk={cast,who:0,other:1,speaking:false,at:null};
 }
@@ -149,7 +149,10 @@ function playTalk(h,dt,t){
 function open(el,opts){
  const st=K.stage;if(!st)return false;K.stopStage();clear();
  const zone=opts.zone||0,t=themes[zone],world=new T.Scene();world.background=new T.Color(t.sky[1]);world.fog=new T.Fog(new T.Color(t.sky[2]),24,60);
- world.add(new T.HemisphereLight(t.hemi[0],t.hemi[1],1.05));const sun=new T.DirectionalLight(t.sun,1.35);sun.position.set(-8,12,10);world.add(sun);
+ world.add(new T.HemisphereLight(t.hemi[0],t.hemi[1],.85));const sun=new T.DirectionalLight(t.sun,1.9);sun.position.set(-8,12,10);world.add(sun,sun.target);
+ const soft=!['fast','eco'].includes(window.Arena3D.quality);
+ if(soft){const q=sun.shadow;sun.castShadow=true;q.mapSize.set(1024,1024);q.radius=3;q.bias=-.0005;q.normalBias=.03;Object.assign(q.camera,{left:-9,right:9,top:8,bottom:-8,near:2,far:40});q.camera.updateProjectionMatrix()}
+ st.gpu.shadowMap.enabled=soft;st.gpu.shadowMap.type=T.PCFSoftShadowMap;
  sky(world,t,zone);ground(world,t);
  const words=opts.words||(x=>x),color=opts.home?.color||'#d4fc61',doors={};
  const [rk,rc]=canvas(1024,192),rr=random(zone*13+3);
@@ -162,6 +165,20 @@ function open(el,opts){
   if(v.id==='court'){bolzplatz(world,v.x,v.w,color,opts.home?.works||[]);return}
   if(v.id==='club'){
    K.clubHouse(world,opts.home?.house||0,color,v.x,FRONT-1.9,2.05);
+   return;
+  }
+  const front=window.KiezPictures?.['s'+zone+'-'+v.id];
+  if(front){
+   const map=new T.TextureLoader().load(front);map.encoding=T.sRGBEncoding;map.anisotropy=8;
+   const tall=!['wall','bike'].includes(v.id);
+   if(tall){box(v.w+.5,.34,.8,mat(0xffeccb),v.x,8.05,FRONT-.2,world);box(v.w+.3,1.7,3,mat([0x9c4a35,0x6b5563,0x7c3c34][(n+zone)%3]),v.x,8.9,FRONT-1.9,world).rotation.x=-.5}
+   mesh(new T.PlaneGeometry(v.w,8),new T.MeshBasicMaterial({map,alphaTest:.5,toneMapped:false}),v.x,4,FRONT,world).name='front-'+v.id;
+   box(v.w-.1,v.id==='wall'?4.6:v.id==='bike'?5.1:7.95,4.4,mat(shade(t.walls[n%5],.6)),v.x,v.id==='wall'?2.3:v.id==='bike'?2.55:3.97,FRONT-2.3,world);
+   const own=v.id==='wall'&&opts.home?.paint?.();
+   if(own)mesh(new T.PlaneGeometry(8.2,3.28),flat(own),v.x,2.5,FRONT+.03,world);
+   else mesh(new T.PlaneGeometry(4.3,.98),signboard(words(v.label),v.awn?.[0]||color),v.x+(v.awn?-v.w*.155:v.id==='base'?-v.w*.16:0),v.id==='wall'?2.6:v.id==='bike'?4.5:v.id==='yard'?4.45:4.5,FRONT+.1,world).name='sign-'+v.id;
+   if(v.id==='wall')for(let i=0;i<5;i++)cyl(.13,.13,.42,mat([0xff5a3c,0x38e0b8,0xffc42e,0x3fa9ff,0xc77bff][i]),v.x-2+i*.42,.21,FRONT+.5+(i%2)*.24,world);
+   doors[v.id]=v.id==='wall'||v.id==='bike'||v.id==='yard'?v.x:v.x+v.w*.3;
    return;
   }
   if(v.id==='wall'){
@@ -201,11 +218,12 @@ function open(el,opts){
  hero.group.rotation.y=.35;
  const folk=(opts.locals||[]).map((p,i)=>{const a=character({id:40+i,team:1,i:i+1,look:p.look},world);a.group.position.set(p.x,0,FRONT+3+(i%2)*.6);a.ring.visible=a.marker.visible=false;a.cast.visible=true;a.info=p;return a});
  const passer=character({id:70,team:1,i:3,look:{shirt:'#4aa3df',hat:'reverse'}},world);passer.ring.visible=passer.marker.visible=false;passer.group.position.z=FRONT+5.4;
+ for(const a of [hero,passer,...folk])a.cast.visible=!soft;
  const cam=new T.PerspectiveCamera(46,.8,.1,120);
  el.appendChild(st.gpu.domElement);
  let quest=null;const asked=folk.find(a=>a.info.quest);
  if(asked){quest=new T.Group();quest.position.set(asked.group.position.x,3.35,asked.group.position.z);const m=new T.MeshBasicMaterial({color:0xffd23f});cyl(.17,.08,.5,m,0,.2,0,quest);mesh(new T.SphereGeometry(.1,10,8),m,0,-.2,0,quest);world.add(quest)}
- s={el,world,quest,front:trees,hero,folk,passer,cam,doors,trees,opts,yaw:.35,stride:0,zoom:0,goal:null,stick:null,near:null,last:0,camX:hero.group.position.x,raf:0};
+ s={el,world,quest,sun,front:trees,hero,folk,passer,cam,doors,trees,opts,yaw:.35,stride:0,zoom:0,goal:null,stick:null,near:null,last:0,camX:hero.group.position.x,raf:0};
  controls(el);tick(performance.now());return true;
 }
 function controls(el){
@@ -236,6 +254,7 @@ function tick(now){
  const h=s;if(!h)return;h.raf=requestAnimationFrame(tick);
  if(document.hidden||now-h.last<(window.Arena3D.quality==='eco'?32:15))return;
  const dt=clamp((now-h.last)/1000,0,.05),t=now/1000;h.last=now;
+ const sx=h.talk?h.talk.cast[0].group.position.x:h.camX;h.sun.position.set(sx-8,12,FRONT+13);h.sun.target.position.set(sx,0,FRONT+3);
  const gpu=K.stage.gpu,w=h.el.clientWidth,b=h.el.clientHeight;if(!w||!b)return;
  if(h.w!==w||h.b!==b){gpu.setSize(w,b,false);h.w=w;h.b=b;h.cam.aspect=w/b;h.cam.fov=w<b?48:36;h.cam.updateProjectionMatrix()}
  if(h.talk){h.cam.clearViewOffset();playTalk(h,dt,t);gpu.render(h.world,h.cam);return}
