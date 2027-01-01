@@ -254,10 +254,10 @@ const fanHip = (sitzt) => sitzt ? 0.05 : 0.46;
 /* Nahe und mittlere Stufe. Liefert Figur und (nur nah) die Umrisslinie */
 const softLook = () => !['fast', 'eco'].includes(window.Arena3D?.quality);
 function fanFigur(sitzt, frisur, fein) {
-  const rund = softLook(), h = fanHip(sitzt), s = rund ? (fein ? 12 : 8) : fein ? 8 : 5, K = h + 0.62, R = 0.205, L = [], add = (g, slot, arm, glatt) => L.push([g, slot, arm, glatt]);
+  const rund = softLook(), h = fanHip(sitzt), s = rund ? (fein ? 10 : 7) : fein ? 8 : 5, K = h + 0.62, R = 0.205, L = [], add = (g, slot, arm, glatt) => L.push([g, slot, arm, glatt]);
   add(new THREE.CylinderGeometry(0.105, 0.165, 0.4, s, 1, true).scale(1.12, 1, 0.82).translate(0, h + 0.22, 0), FAN_FARBE.shirt);
   if (fein) add(fanBall(0.107, 8, 3, 0, h + 0.41, 0, 1.12, 0.45, 0.82), FAN_FARBE.shirt);
-  add(fanBall(R, rund ? (fein ? 18 : 11) : fein ? 10 : 6, rund ? (fein ? 13 : 8) : fein ? 7 : 4, 0, K, 0, 1, 1.02, 0.96), FAN_FARBE.haut);
+  add(fanBall(R, rund ? (fein ? 14 : 9) : fein ? 10 : 6, rund ? (fein ? 10 : 6) : fein ? 7 : 4, 0, K, 0, 1, 1.02, 0.96), FAN_FARBE.haut);
   for (const k of [-1, 1]) {
     if (sitzt) {
       add(fanRohr([k * 0.075, h + 0.05, 0], [k * 0.1, h + 0.06, 0.3], 0.085, 0.075, s - 2), FAN_FARBE.hose, FAN_OBEN); if (fein) add(fanBall(0.075, 6, 4, k * 0.1, h + 0.06, 0.3), FAN_FARBE.hose, FAN_OBEN);
@@ -273,7 +273,7 @@ function fanFigur(sitzt, frisur, fein) {
     if (fein) { add(fanBall(0.056, 6, 4, X, Y, 0), FAN_FARBE.shirt, k); add(fanBall(0.052, 6, 5, X, Y - 0.32, 0), FAN_FARBE.haut, k); add(fanBall(0.045, 5, 4, k * R * 0.98, K - 0.01, 0, 0.6, 1, 1), FAN_FARBE.haut, 0, true); }
   }
   /* Haare: Kappe über dem Hinterkopf, vorn bleibt das Gesicht frei */
-  const a = rund ? (fein ? 18 : 11) : fein ? 10 : 7, b = rund ? (fein ? 8 : 5) : fein ? 4 : 3, kappe = (r, th, tilt) => new THREE.SphereGeometry(r, a, b, 0, Math.PI * 2, 0, th).rotateX(tilt).translate(0, K, 0);
+  const a = rund ? (fein ? 14 : 9) : fein ? 10 : 7, b = rund ? (fein ? 6 : 4) : fein ? 4 : 3, kappe = (r, th, tilt) => new THREE.SphereGeometry(r, a, b, 0, Math.PI * 2, 0, th).rotateX(tilt).translate(0, K, 0);
   if (frisur === 'muetze') { add(kappe(R * 1.1, 1.5, -0.12), FAN_FARBE.shirt); add(new THREE.CylinderGeometry(0.15, 0.15, 0.02, a, 1).scale(1, 1, 0.85).rotateX(0.16).translate(0, K + 0.065, 0.2), FAN_FARBE.shirt); add(kappe(R * 1.05, 1.9, -0.62), FAN_FARBE.haar, 0, true); }
   else if (frisur === 'locken') { add(kappe(R * 1.12, 1.75, -0.55), FAN_FARBE.haar); for (let i = 0; i < 9; i++) { const w = i / 9 * 6.283; add(fanBall(0.085, 6, 4, Math.sin(w) * 0.15, K + (i % 2 ? 0.1 : 0.15), Math.cos(w) * 0.13 - 0.045), FAN_FARBE.haar); } add(fanBall(0.12, 7, 5, 0, K + 0.18, -0.03), FAN_FARBE.haar); }
   else if (frisur === 'zopf') { add(kappe(R * 1.1, 1.85, -0.6), FAN_FARBE.haar); add(fanBall(0.06, 6, 4, 0, K + 0.07, -0.25), FAN_FARBE.schal, 0, true); add(fanRohr([0, K + 0.07, -0.27], [0, K - 0.24, -0.31], 0.075, 0.03, 6), FAN_FARBE.haar); add(fanBall(0.078, 6, 4, 0, K + 0.04, -0.28), FAN_FARBE.haar); }
@@ -837,6 +837,9 @@ class StreetRig {
     const back=num.clone();back.rotation.y=Math.PI;back.position.set(0,.26,-.125);back.scale.setScalar(1.19);num.parent.add(back);
   }
 }
+// Only the seats in the middle of the picture get full figures; a phone on a
+// low setting draws fewer of them, without the separate outline.
+function crowdBudget(){return softLook()?{nah:14,mitte:46,fern:110}:{nah:0,mitte:26,fern:80}}
 function crowd(parent,field,shirt,provided,deep=1){
  const seats=[],rnd=seeded(717),hall=field==='hall',rows=hall?3:2;
  if(provided)seats.push(...provided);else for(let row=0;row<rows;row++){
@@ -849,7 +852,7 @@ function crowd(parent,field,shirt,provided,deep=1){
  }
  const mood=new FanMood(),time={value:0},hype={value:0},look={value:new T.Vector3()},ola={value:new T.Vector3()},song={value:new T.Vector3()},spot=new T.Vector3();
  const stand=new T.Group();stand.name='supporters';parent.add(stand);
- fanCrowd({parent:stand,time,hype,mood,look,ola,song,col:shirt||'#d4fc61',gast:'#e83346',rim:'#ffe7bd',nah:softLook()?40:24,mitte:softLook()?90:64,fern:100,rang:p=>Math.abs(p.x)-p.z*2},seats,rnd);
+ fanCrowd({parent:stand,time,hype,mood,look,ola,song,col:shirt||'#d4fc61',gast:'#e83346',rim:'#ffe7bd',...crowdBudget(),rang:p=>Math.abs(p.x)-p.z*2},seats,rnd);
  let last=null,lastAccent=null,shout=-8,wave=-1,quiet=16;
  const edge=Math.max(...seats.map(([p])=>Math.abs(p.x)))+3;
  return (g,dt)=>{

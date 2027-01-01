@@ -54,6 +54,7 @@ class IOSChecks(unittest.TestCase):
         manifest.tag = 'dict'
         info = {'CFBundleIdentifier': ios.APP, 'CFBundleVersion': self.cfg.get('ios-CFBundleVersion'),
                 'CFBundleShortVersionString': self.cfg.get('version'), 'UIDeviceFamily': [1, 2],
+                'ITSAppUsesNonExemptEncryption': False, 'CFBundleLocalizations': ['de', 'en'],
                 'UISupportedInterfaceOrientations~ipad': ['portrait', 'inverted', 'left', 'right']}
         entries = {'PrivacyInfo.xcprivacy': b'<plist>' + ET.tostring(manifest) + b'</plist>',
                    'Info.plist': plistlib.dumps(info),
