@@ -2,16 +2,18 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const T=require('../www/vendor/three.min.js');let rendered=0,scene,lastCamera;
 class FakeRenderer {
- constructor(){this.domElement={addEventListener(){},remove(){}};this.capabilities={getMaxAnisotropy:()=>8};this.size=new T.Vector2()}
+ constructor(){this.shadowMap={};this.domElement={addEventListener(){},remove(){}};this.capabilities={getMaxAnisotropy:()=>8};this.size=new T.Vector2()}
  setPixelRatio(){} getSize(v){return v.copy(this.size)} setSize(x,y){this.size.set(x,y)}
  render(s,c){scene=s;lastCamera=c;assert(s instanceof T.Scene);assert(c instanceof T.PerspectiveCamera||c instanceof T.OrthographicCamera);s.traverse(o=>assert(Number.isFinite(o.position.x)&&Number.isFinite(o.position.y)&&Number.isFinite(o.position.z)));rendered++}
  dispose(){} getContext(){return {isContextLost:()=>false}}
 }
 T.WebGLRenderer=FakeRenderer;
+// Pictures rendered in Blender are requested but never arrive here.
+const pictures=new Set();global.document={createElementNS:()=>({addEventListener(){},removeEventListener(){},set src(v){pictures.add(v)}})};
 const paint=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 const container={clientWidth:960,clientHeight:590,appendChild(){},classList:{add(){},remove(){}}};
 const sandbox={atob,TextDecoder,window:{THREE:T,devicePixelRatio:1},document:{getElementById:()=>container,createElement:()=>({getContext:()=>paint})},console,performance:{now:()=>0},setTimeout:()=>0,clearTimeout(){}};
-vm.createContext(sandbox);for(const file of ['street-models','street-rig','arena3d'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../www/js/'+file+'.js'),'utf8'),sandbox,{filename:file+'.js'});
+vm.createContext(sandbox);for(const file of ['street-models','kiez-models','kiez-pictures','street-rig','arena3d'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../www/js/'+file+'.js'),'utf8'),sandbox,{filename:file+'.js'});
 const a=sandbox.window.Arena3D;
 for(const field of ['grass','ash','hall','cage'])for(const format of ['team','duel']){
  const p={id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{skin:'#c78962',shirt:'#d4fc61'},stats:[50,50,54,50,50],slide:0,skill:0,gk:false};
@@ -26,13 +28,23 @@ for(const field of ['grass','ash','hall','cage'])for(const format of ['team','du
  const pitch=scene.getObjectByName('pitch').material;assert(pitch.isMeshStandardMaterial&&pitch.normalMap.isDataTexture&&pitch.roughnessMap.isDataTexture);
  assert(kit?.isSkinnedMesh&&kit.skeleton.bones.length>=14,'articulated Blender player');
  assert(kit.geometry.index.count>24000&&kit.geometry.attributes.color,'full model with hair colours');
- assert(hero.getObjectByName('ink-outline').skeleton===kit.skeleton,'moving comic outline');
+ assert(hero.getObjectByName('ink-outline').skeleton===kit.skeleton,'outline for weak phones');
+ let sun=null;scene.traverse(o=>{if(o.isDirectionalLight&&o.castShadow)sun=o});assert(sun&&kit.castShadow&&scene.getObjectByName('pitch').receiveShadow&&!hero.getObjectByName('cast-shadow').visible,'soft shadows');
+ if(field!=='hall')assert(pictures.has(sandbox.window.KiezPictures['boden-'+field])&&(field==='grass'||scene.getObjectByName('house-row')),'ground and houses from Blender '+field);
  assert(hero.getObjectByName('cast-shadow').skeleton===kit.skeleton,'projected athlete shadow');
  assert(scene.getObjectByName('goal-frame').getObjectByName('Latte'),'exported goal');
  assert(scene.getObjectByName('supporters').children.some(m=>m.isInstancedMesh&&m.geometry.attributes.iM),'animated stands');
  assert(lastCamera.fov>=42&&lastCamera.fov<=85);g.cinematic={type:'goal',team:0,t:.5,x:935};assert(a.draw(g));p.x+=8;g.cinematic=null;for(const act of ['passSet','heelPass','hurdle','smother','flickfire','switchback','orbit','juggle','scissors','pop','stumble','fake','tumble','throwIn','shot','power','slide','hook','trick','save','bump','pass','bicycle','plunge','elastic','roulette','rainbow','tumble']){p.action=act;p.actionT=.23;assert(a.draw(g))}g.cinematic={type:'goal',team:0,t:.45,x:935,replay:Array.from({length:20},(_,i)=>({x:700+i*12,y:300,p:true}))};assert(a.draw(g));a.end();assert(!a.ready)
 }
 let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,x:145,y:309,dx:1,dy:0,look:{},stats:[50,50,50,50,50],slide:0,skill:0}],active:0,cones:[{x:250,y:205},{x:365,y:409}],drillCount:0,ball:{x:165,y:309,vx:0,vy:0,power:0},elapsed:1,trail:[],particles:[]};assert(a.begin(g));assert(a.draw(g));a.end();
+for(const f of pictures)assert(f?.startsWith('data:image/webp;base64,'),'pictures travel inside the app');
+// The saving mode keeps silhouettes, outlines and the light ground.
+{
+ const p={id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0};
+ a.setQuality('eco');const m={cfg:{field:'ash',format:'duel'},players:[p],ball:{x:390,y:309,power:0},active:0,trail:[],particles:[],elapsed:1};
+ assert(a.begin(m)&&a.draw(m));const h=scene.getObjectByName('player-0');
+ assert(h.getObjectByName('cast-shadow').visible&&h.getObjectByName('ink-outline').visible&&!scene.getObjectByName('house-row'),'saving mode');a.setQuality('auto');
+}
 // Choreography, true player replay and fixed-size GPU effects.
 {
  const p={id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,run:0},q={...p,id:10,team:1,x:620,dx:-1};

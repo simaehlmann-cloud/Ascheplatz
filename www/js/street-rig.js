@@ -429,7 +429,7 @@ function thin(g, z, colors) {
 // and metalness through its two UV components, including the low LOD.
 // Keep the shirt numbers on their own textured geometry.
 function comicKit(cloth,wear){
-  const m=rimLight(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.71}), '#afcef7');
+  const m=rimLight(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62}), '#6f7f9a');
   const rim=m.onBeforeCompile;
   m.onBeforeCompile=(sh,r)=>{
     rim(sh,r);
@@ -446,7 +446,7 @@ function comicKit(cloth,wear){
       .replace('#include <roughnessmap_fragment>','float roughnessFactor = max(.22,vKitFinish.x-.17*uWear.y);')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor = vKitFinish.y;')
       .replace('#include <output_fragment>',`
-        // A two-tone cool shadow, a narrow warm key and a small metal glint.
+        // Soft modelling clay: a wide terminator, warm light through the edge, a broad sheen.
         float grime=(1.-smoothstep(.20,1.04,vBind.y))*uWear.x;
         vec2 speck=floor(vBind.xy*48.+vBind.z*29.);
         float stain=fract(52.982*fract(dot(speck,vec2(.06711,.005837))));
@@ -455,16 +455,16 @@ function comicKit(cloth,wear){
           grime*(.22+.58*smoothstep(.71,.86,stain)));
         outgoingLight+=vec3(.13,.21,.29)*uWear.y*wetEdge;
         float keyBand = dot(normal,vec3(-.44,.78,.44));
-        float shadeBand = smoothstep(-.05,.075,keyBand);
-        float glintBand = smoothstep(.67,.75,keyBand);
-        outgoingLight *= mix(vec3(.77,.81,.94),vec3(1.055,1.04,1.02),shadeBand);
-        float hatch=abs(fract((gl_FragCoord.x-gl_FragCoord.y)*.18)-.5);
-        outgoingLight *= 1.-.085*(1.-smoothstep(.0,.13,hatch))*(1.-shadeBand);
-        outgoingLight += diffuseColor.rgb * glintBand * vec3(.105,.076,.032);
+        float wrap = smoothstep(-.75,.85,keyBand);
+        float edge = pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.4);
+        outgoingLight *= mix(vec3(.80,.80,.93),vec3(1.10,1.07,1.02),wrap);
+        outgoingLight += diffuseColor.rgb * vec3(.20,.07,.035) * (1.-abs(wrap*2.-1.));
+        outgoingLight += (diffuseColor.rgb*.5+vec3(.10,.085,.07)) * edge * (.25+.75*clamp(normal.y*.6+.4,0.,1.));
+        outgoingLight += vec3(.085,.075,.06) * smoothstep(.72,1.,keyBand) * (1.-.6*vKitFinish.x);
         outgoingLight += vKitFinish.y * (.33*diffuseColor.rgb + vec3(.56,.48,.31)*smoothstep(.88,.94,keyBand));
         #include <output_fragment>`);
   };
-  m.customProgramCacheKey=()=>'asche-comic-kit-v1';
+  m.customProgramCacheKey=()=>'asche-clay-kit-v2';
   return m;
 }
 
@@ -795,7 +795,7 @@ class StreetRig {
     };
     const solid=merge(parts.body),edges=merge(parts.hull);
     this.cloth={value:new T.Vector2()};this.wear={value:new T.Vector3()};
-    put(compact?thin(solid,.018,true):solid,comicKit(this.cloth,this.wear),'street-kit');
+    put(compact?thin(solid,window.Arena3D?.quality==='fast'||window.Arena3D?.quality==='eco'?.018:.010,true):solid,comicKit(this.cloth,this.wear),'street-kit');
     put(thin(edges,compact?.026:.016,false),new T.MeshBasicMaterial({color:'#161425',side:T.BackSide}),'ink-outline');
     edges.dispose();
     // A reduced, skinned silhouette on the pitch follows each foot and arm.
@@ -847,8 +847,21 @@ function crowd(parent,field,shirt,provided){
   hype.value=goal?.98:g.accent&&g.elapsed-g.accent.at<1.1?.86:g.applause>g.elapsed?.68:g.powerFlash>0?.6:g.lastPlay?.81:g.ball?.delivery?.kind==='shot'?.56:g.time<10?.43:.10+.06*Math.sin(g.elapsed*2);
  };
 }
+// Trees from Blender: short integers in, one geometry each. Rebuilt after disposal.
+let leafMat=null;
+function leafy(id){
+ const m=window.KiezModels[id],raw=(b,A)=>new A(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer),g=new T.BufferGeometry();
+ const f=(b,k)=>new T.BufferAttribute(Float32Array.from(raw(b,Int16Array),v=>v/k),3);
+ g.setAttribute('position',f(m.p,8192));g.setAttribute('normal',f(m.n,32000));g.setAttribute('color',f(m.c,32000));g.setIndex(new T.BufferAttribute(raw(m.i,Uint16Array),1));return g;
+}
 function prop(key,parent,x,y,z,scale=1,yaw=0){
- const [id,part]=key.split('/'),root=source(id);
+ const [id,part]=key.split('/');
+ if(window.KiezModels?.[id]){
+  const tree=new T.Mesh(leafy(id),leafMat=leafMat||new T.MeshStandardMaterial({vertexColors:true,color:0x8c9a78,roughness:.9}));
+  const copy=new T.Group();copy.name=id;copy.add(tree);copy.userData.windTree=true;
+  copy.position.set(x,y,z);copy.rotation.y=yaw;copy.scale.setScalar(scale);parent.add(copy);return copy;
+ }
+ const root=source(id);
  const copy=(part?root.getObjectByName(part):root).clone(true);
  if(id.startsWith('baum_'))copy.userData.windTree=true;
  copy.position.set(x,y,z);copy.rotation.y=yaw;copy.scale.setScalar(scale);parent.add(copy);
