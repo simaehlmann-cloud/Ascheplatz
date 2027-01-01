@@ -771,7 +771,52 @@ Torschuss|Shooting
 Tricks üben|Skill practice
 Balleroberung|Win the ball
 Freistoß|Free kicks
-5 Hütchen in Reihenfolge|5 cones in order
+2 Läufe durch 8 Hütchen|2 runs through 8 cones
+Dribble in Schlangenlinien durch die Hütchen. Die Kreidelinie zeigt den Weg, der leuchtende Ring die nächste Stelle.|Weave the ball through the cones. The chalk line shows the way, the glowing ring the next gap.
+Linker Stick|Left stick
+laufen|run
+schneller, aber schwerer zu lenken|faster, but harder to steer
+Falsche Seite|Wrong side
++2 Sekunden|+2 seconds
+Hütchen umgestoßen|Cone knocked over
++1 Sekunde|+1 second
+Triff dreimal vom Punkt. Der Torwart springt in eine Ecke.|Score three times from the spot. The keeper dives to one corner.
+Ins Tor tippen|Tap the goal
+Stelle aussuchen|pick your spot
+halten für Kraft, loslassen zum Schießen|hold for power, release to shoot
+Lauf auf das Tor zu und triff dreimal.|Run at the goal and score three times.
+laufen und zielen|run and aim
+Grüne Linie|Green line
+Der Schuss geht aufs Tor|The shot is on target
+Oben siehst du die Bewegung. Mach sie mit dem rechten Stick nach.|The move is shown at the top. Copy it with the right stick.
+kurz bewegen und loslassen|flick and release
+Zwei Pfeile|Two arrows
+erst die eine, dann die andere Richtung|one direction first, then the other
+Nimm dem Gegner viermal den Ball ab, abwechselnd mit Grätsche und Rempler. Lauf heran, bis er im Kreis steht.|Win the ball four times, switching between slide and shoulder. Close in until the opponent is inside the circle.
+wenn „Jetzt: GRÄTSCHE“ dasteht|when it says “Now: TACKLE”
+ganz nah, wenn „Jetzt: REMPELN“ dasteht|very close, when it says “Now: BUMP”
+Triff zweimal an der Mauer vorbei. Daneben oder in die Mauer heißt: neuer Versuch.|Score twice past the wall. Wide or into the wall means: try again.
+beim Halten von SCHUSS zielen|aim while holding SHOOT
+loslassen zum Schießen|release to shoot
+Vier Flanken, vier Abschlüsse. Unten steht, welcher dran ist.|Four crosses, four finishes. The line at the bottom says which one is next.
+Während der Ball fliegt|While the ball is in the air
+die leuchtende Taste drücken|press the glowing button
+Reihenfolge|Order
+Kopfball, Flugkopfball, Seitfallzieher, Fallrückzieher|header, diving header, scissor volley, overhead kick
+← links vorbei|← pass left
+rechts vorbei →|pass right →
+Ab ins Ziel!|To the finish!
+Lauf und schieß|Run and shoot
+An der Mauer vorbei|Past the wall
+Triff vom Punkt|Score from the spot
+Lauf in den Kreis|Close in
+Jetzt zugreifen!|Go in now!
+HÜTCHEN UMGESTOSSEN · +1 s|CONE DOWN · +1 s
+FALSCHE SEITE · +2 s|WRONG SIDE · +2 s
+ZWEITER LAUF · jetzt andersherum|SECOND RUN · now the other way
+Los geht’s|Let’s go
+Flanke|Cross
+Runde|Run
 3 Treffer gegen den Torwart|3 goals against the keeper
 3 Treffer aus dem Lauf|3 goals on the run
 3 erfolgreiche Täuschungen|3 successful skills

@@ -26,11 +26,35 @@ q.startGame({...base,field:'grass'});q.game.restart=0;q.slide(q.game.players[0])
 q.startGame({...base,format:'duel',field:'cage'});let g=q.game;g.restart=0;Object.assign(g.ball,{x:500,y:g.bounds.t+3,vx:0,vy:-600,owner:null,last:null,lock:0});q.step(1/60);check(g.ball.vy>0,'cage bounce');q.endGame();
 for(const format of ['team','duel'])for(const dir of [1,-1]){q.startGame({...base,format});g=q.game;g.restart=0;Object.assign(g.ball,{x:dir===1?g.bounds.r-6:g.bounds.l+6,y:309,vx:dir*600,vy:0,owner:null,last:0,lock:0});q.step(1/60);check(g.score[dir===1?0:1]===1,'goal both ends');q.endGame()}
 q.startGame({...base,format:'duel'});g=q.game;g.restart=0;Object.assign(g.ball,{x:g.bounds.r-6,y:400,vx:600,vy:0,owner:null,last:0,lock:0});q.step(1/60);waitRestart();check(g.score[0]===0&&g.deadBall?.team===1&&g.ball.owner===null,'mini goal outside restart');q.endGame();
-for(const [id,count,i] of [['slalom',5,0],['penalty',3,1],['shot',3,1],['tricks',3,4],['free',2,3]]){q.startGame({...base,format:'duel',drill:id});g=q.game;const old=q.state.player.trained[i];if(id==='slalom'){for(const c of g.cones){g.restart=0;g.players[0].x=c.x;g.players[0].y=c.y;q.step(1/60)}}else if(id==='tricks'){g.drillCount=count;q.checkDrill()}else for(let j=0;j<count;j++)q.scoreGoal(0);check(g.done&&g.drillCount===count,'completed '+id);check(q.state.player.trained[i]===old+1,'reward '+id);q.finish(true);check(q.state.player.trained[i]===old+1,'no reward duplication');q.endGame()}
+// One slalom run: each cone passed on the asked side, then over the finish line.
+function weave(g,side=1){
+ const go=(x,y)=>{const p=g.players[0];g.restart=0;p.x=x;p.y=y;p.vx=p.vy=0;q.give(p);g.ball.x=x+4;g.ball.y=y;q.step(1/60)};
+ for(const c of [...g.cones])go(c.x+2,c.y+c.side*37*side);
+ go(850,309);
+}
+for(const [id,count,i] of [['slalom',16,0],['penalty',3,1],['shot',3,1],['tricks',3,4],['free',2,3]]){q.startGame({...base,format:'duel',drill:id});g=q.game;const old=q.state.player.trained[i];if(id==='slalom')for(let run=0;run<2;run++)weave(g);else if(id==='tricks'){g.drillCount=count;q.checkDrill()}else for(let j=0;j<count;j++)q.scoreGoal(0);check(g.done&&g.drillCount===count,'completed '+id);check(q.state.player.trained[i]===old+1,'reward '+id);q.finish(true);check(q.state.player.trained[i]===old+1,'no reward duplication');q.endGame()}
 for(let i=0;i<6;i++)q.leagueResult(8,0);check(q.state.career.done&&q.state.career.day===6,'season complete');check(q.rank(q.state.career)[0].i===0&&q.state.career.rows[0].pts===18,'table');node('newSeason').onclick();check(q.state.career.league===2&&q.state.career.day===0,'promotion');for(let i=0;i<6;i++)q.leagueResult(0,8);node('newSeason').onclick();check(q.state.career.league===3,'relegation');
 node('unlock').onclick();check(q.state.unlock,'demo unlock');node('resetDemo').onclick();check(!q.state.unlock,'demo reset');check(JSON.parse(storage.get('ascheplatz-v1')).player.trained[1]===2,'stored progress');q.startGame({...base,format:'duel',field:'cage',drill:'tricks'});q.game.restart=0;q.trickAction('rainbow');check(q.game.drillCount===1&&q.game.players[1].stun>0,'actual trick action');q.endGame();
 q.startGame({...base});q.game.restart=0;let active=q.game.active;q.passAction();check(q.game.ball.owner===null&&q.game.active!==active&&Math.hypot(q.game.ball.vx,q.game.ball.vy)>0,'actual passing');q.endGame();
 q.startGame({...base,format:'duel'});q.game.restart=0;q.shotAction();contact17();check(q.game.ball.owner===null&&q.game.ball.vx>0,'actual shot');q.pauseGame();let t=q.game.time;q.step(1/60);check(q.game.paused&&t===q.game.time,'pause freezes timer');q.pauseGame();q.step(1/60);check(q.game.time<t,'resume advances timer');q.endGame();
+// Slalom: wrong side and fallen cones cost time, the second run is mirrored, the briefing holds the clock.
+{
+ q.startGame({...base,format:'duel',drill:'slalom',brief:true});const g=q.game,left=g.time,first=g.cones.map(c=>c.side);
+ check(g.brief&&!node('drillBrief').hidden,'briefing first');node('briefGo').onclick();check(!g.brief&&node('drillBrief').hidden&&g.time===left,'briefing costs no time');
+ check(g.cones.length===8&&g.cones[1].x-g.cones[0].x<90,'cones close together');
+ weave(g,-1);check(g.drillCount===8&&left-g.time>16,'wrong side costs two seconds each');
+ check(g.cones.every((c,i)=>c.side===-first[i]&&!c.down),'second run mirrored');
+ const c=g.cones[0],p=g.players[0],before=g.time;g.restart=0;p.x=c.x-8;p.y=c.y;q.give(p);q.step(1/60);check(c.down&&before-g.time>1,'fallen cone costs a second');q.endGame();
+}
+// Boots in a puddle splash, also without the ball.
+{
+ q.startGame({...base,field:'grass',weather:'rain'});const g=q.game,o=g.spots[0],heard=[];g.restart=0;
+ const sound=sandbox.window.SFX;sandbox.window.SFX={...sound,play:k=>heard.push(k)};
+ for(const u of g.players){u.x=120;u.y=90+u.id*20;u.vx=u.vy=0}
+ const p=g.players[0];p.x=o.x;p.y=o.y;p.vx=150;vm.runInContext('splashSteps()',sandbox);
+ const n=heard.length;vm.runInContext('splashSteps()',sandbox);check(n===1&&heard[0]==='splash'&&heard.length===1,'one splash per step');
+ p.x=o.x+200;vm.runInContext('splashSteps()',sandbox);check(heard.length===1&&!p.wade,'dry again');sandbox.window.SFX=sound;q.endGame();
+}
 // New defending drill: wrong technique, too far, cooldown, four alternating correct captures.
 q.startGame({...base,format:'duel',field:'grass',drill:'tackle'});g=q.game;
 check(g.ball.owner===10&&g.players.length===2,'tackle opponent begins in possession');

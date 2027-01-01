@@ -36,7 +36,7 @@ for(const field of ['grass','ash','hall','cage'])for(const format of ['team','du
  assert(scene.getObjectByName('supporters').children.some(m=>m.isInstancedMesh&&m.geometry.attributes.iM),'animated stands');
  assert(lastCamera.fov>=42&&lastCamera.fov<=85);g.cinematic={type:'goal',team:0,t:.5,x:935};assert(a.draw(g));p.x+=8;g.cinematic=null;for(const act of ['passSet','heelPass','hurdle','smother','flickfire','switchback','orbit','juggle','scissors','pop','stumble','fake','tumble','throwIn','shot','power','slide','hook','trick','save','bump','pass','bicycle','plunge','elastic','roulette','rainbow','tumble']){p.action=act;p.actionT=.23;assert(a.draw(g))}g.cinematic={type:'goal',team:0,t:.45,x:935,replay:Array.from({length:20},(_,i)=>({x:700+i*12,y:300,p:true}))};assert(a.draw(g));a.end();assert(!a.ready)
 }
-let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,x:145,y:309,dx:1,dy:0,look:{},stats:[50,50,50,50,50],slide:0,skill:0}],active:0,cones:[{x:250,y:205},{x:365,y:409}],drillCount:0,ball:{x:165,y:309,vx:0,vy:0,power:0},elapsed:1,trail:[],particles:[]};assert(a.begin(g));assert(a.draw(g));a.end();
+let g={cfg:{field:'ash',format:'duel',drill:'slalom'},players:[{id:0,team:0,i:0,x:145,y:309,dx:1,dy:0,look:{},stats:[50,50,50,50,50],slide:0,skill:0}],active:0,run:0,cones:Array.from({length:8},(_,i)=>({x:236+i*78,y:309,side:i%2?1:-1,ok:null,down:i===3?{x:1,y:0,at:.5}:null})),drillCount:0,ball:{x:165,y:309,vx:0,vy:0,power:0},elapsed:1,trail:[],particles:[]};assert(a.begin(g));assert(a.draw(g));a.end();
 for(const f of pictures)assert(f?.startsWith('data:image/webp;base64,'),'pictures travel inside the app');
 // The saving mode keeps silhouettes, outlines and the light ground.
 {

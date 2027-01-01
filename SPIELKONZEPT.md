@@ -60,7 +60,7 @@ Für die endgültige Karriere: Ein eigener Kader von 6–10 individuell steigerb
 
 | Übung | Ziel im Prototyp | Verbesserung |
 |---|---|---|
-| Slalom | fünf Hütchen mit Ball in Reihenfolge, 40 s | Schnelligkeit |
+| Slalom | zwei Läufe im Zickzack durch acht Hütchen, der zweite andersherum, 34 s | Schnelligkeit |
 | Elfmeterschießen | drei Treffer gegen Torwart, 60 s | Schusskraft |
 | Torschuss | drei Treffer aus dem Lauf, 55 s | Schusskraft |
 | Tricks üben | drei Täuschungen im Nahbereich des Gegners, 45 s | Tricks |

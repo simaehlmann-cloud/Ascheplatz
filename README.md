@@ -1,7 +1,17 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.96.1 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.97.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.97.0 · Training und lebendiger Platz
+
+- **Slalom:** acht Hütchen eng hintereinander, Kreidelinie und leuchtender Ring zeigen den Weg. Zwei Läufe, der zweite andersherum. Falsche Seite kostet 2 Sekunden, ein umgestoßenes Hütchen 1 Sekunde.
+- **Alle Übungen:** kurze Anleitung vor dem Start, die Uhr wartet so lange. Die Kamera steht hinter der Figur mit Blick aufs Tor, unten steht immer der nächste Schritt.
+- **Pfützen:** Wer hindurchläuft, hört und sieht es: Spritzer, Ringe im Wasser, danach nasse Fußspuren. Auch der Ball spritzt.
+- **Platz:** Asche staubt, Grashalme fliegen bei Sprint und Grätsche, der Ball zieht bei Regen Wasser nach, auf trockenen Plätzen treibt Laub. Bei reduzierter Bewegung bleibt alles ruhig, auf niedriger Grafikstufe gibt es weniger davon.
+- Das Schild mit dem Namen eines Spezialschusses verdeckt im Hochformat nicht mehr das Spielfeld.
+- Der Platz ist beim Anpfiff nicht mehr kurz dunkel, während seine Oberfläche noch lädt.
+- Flutlichtmasten, Bäume und Tore zwischen Kamera und Spiel werden kurz ausgeblendet, zum Beispiel beim Einkick.
 
 ## Version 0.96.1 · U-Bahn-Liste
 
@@ -11,8 +21,6 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 - Nach einem Gegner, den man auf der Straße anspricht, und nach Kapiteln geht es an derselben Stelle im Kiez weiter.
 - Graffitiwand: Wappen und Farbe erscheinen beim Antippen sofort an der Wand im Kiez, auch neben einem eigenen Bild. Jeder Punkt ist erklärt.
 - „Über Ascheplatz“ auf dem Startbildschirm erklärt Spielarten, Steuerung, Einstellungen, Kiez, Karriere und Vollversion auf Deutsch und Englisch (`www/js/about.js`).
-- Das Schild mit dem Namen eines Spezialschusses verdeckt im Hochformat nicht mehr das Spielfeld.
-- Flutlichtmasten, Bäume und Tore zwischen Kamera und Spiel werden kurz ausgeblendet, zum Beispiel beim Einkick.
 
 ## Version 0.96.0 · Flüssiger, fairer, bereit für TestFlight
 - Die fünf Gegnerstufen steigen gleichmäßig an. Der Sprung zwischen Amateur und Halbprofi ist weg, Profi und Weltklasse lassen mehr Gegenwehr zu.
