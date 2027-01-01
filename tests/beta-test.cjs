@@ -104,6 +104,15 @@ const setup=()=>{
  // Every drill explains itself first. The card fits, the clock waits, the button starts it.
  const briefs=await t.evaluate(()=>{const bad=[];for(const b of document.querySelectorAll('[data-drill]')){const id=b.dataset.drill;b.onclick();const g=AscheplatzQA.game,d=document.getElementById('drillBrief'),r=d.getBoundingClientRect(),c=document.querySelector('.controls').getBoundingClientRect();if(!g.brief||d.hidden||r.left<0||r.right>innerWidth||r.bottom>c.top||d.scrollHeight>d.clientHeight+1)bad.push(id);const time=g.time;document.getElementById('briefGo').click();if(g.brief||!d.hidden||g.time!==time)bad.push(id+' start');AscheplatzQA.endGame()}page('play');enterTown();return bad});
  assert.deepEqual(briefs,[],'drill briefings');
+ // Two players: buttons follow the ball, hands can be swapped, a resting thumb survives a kick-off.
+ const two=await (async()=>{const d=await open([852,393]);const r=await d.evaluate(()=>{
+  duoOpen.click();const hands=document.querySelectorAll('#duoHandsSetup button');hands[1].click();const keep=AscheplatzQA.state.settings.duoHands;
+  AscheplatzQA.startGame({...AscheplatzQA.state.settings,format:'duel',duelMode:'classic',versus:true});AscheplatzQA.placeTeams();const g=AscheplatzQA.game,id=x=>document.getElementById(x),say=i=>id('duo-trick'+i).textContent+' '+id('duo-shot'+i).textContent;
+  AscheplatzQA.render();const own=g.players.find(p=>p.id===g.ball.owner)?.team??0,a=[say(own),say(1-own)],s=id('duoStick1'),q=s.getBoundingClientRect(),b=id('duo-shot1').getBoundingClientRect();
+  const f=(t,x)=>s.dispatchEvent(new PointerEvent(t,{pointerId:7,buttons:1,clientX:q.left+q.width/2+x,clientY:q.top+q.height/2,bubbles:true}));
+  f('pointerdown',30);const first=duo[1].x;resetInput();const gone=duo[1].x;f('pointermove',-30);const back=duo[1].x;AscheplatzQA.endGame();
+  return {a,keep,right:q.left>b.left,first,gone,back,over:b.right>innerWidth||q.right>innerWidth}});await d.context().close();return r})();
+ assert(two.keep==='01'&&two.right&&!two.over,'stick on the right '+JSON.stringify(two));assert(two.a[0]!==two.a[1],'buttons follow the ball '+two.a);assert(two.first>.3&&two.gone===0&&two.back<-.3,'stick survives a reset '+JSON.stringify(two));
  // A rival met on the street: the match ends where it began.
  const back=await t.evaluate(()=>{const x=StreetWalk.x;openFromPitch(0);document.querySelector('[data-city=challenge]').click();const c=AscheplatzQA.game.cfg;AscheplatzQA.endGame();return {street:c.street,step:play.dataset.step,active:StreetWalk.active,d:Math.abs(StreetWalk.x-x)}});
  assert(back.street&&back.step==='town'&&back.active&&back.d<.01,'back at the same spot '+JSON.stringify(back));

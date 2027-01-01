@@ -10,6 +10,7 @@ Q=Matrix(((1,0,0,0),(0,0,-1,0),(0,1,0,0),(0,0,0,1)));conv=lambda p:Vector((p[0],
 imgs={}
 for k,t in d['tex'].items():
     f='/tmp/bl/tx-%s-%s.png'%(name,k);open(f,'wb').write(base64.b64decode(t['png']));imgs[k]=bpy.data.images.load(f)
+    if t.get('raw'):imgs[k].colorspace_settings.name='Non-Color'
 mats={}
 def material(m,who,sky):
     key=(round(m['rough'],2),round(m['metal'],2),m['tex'],m['vc'],m['type'],m['trans'],round(m['op'],2),who is not None,sky,str(m['rep']))

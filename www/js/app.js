@@ -18,7 +18,7 @@ function feel(k){
 const $=id=>document.getElementById(id), clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), hypot=Math.hypot, rnd=Math.random;
 const FIELDS={grass:{name:'Rasen',desc:'Klassisch · Auslinie',color:'#518b47',roll:115,wall:0,slide:.65,bounce:.45,size:[1680,960]},hall:{name:'Halle',desc:'Schnell · Bande',color:'#2a63c8',roll:55,wall:.87,slide:.78,bounce:.68,size:[1316,752]},cage:{name:'Bolzplatz-Käfig',desc:'Zaun · Bande',color:'#566b70',roll:78,wall:.77,slide:.85,bounce:.56,size:[1120,640]},ash:{name:'Ascheplatz',desc:'Staub · Grätschfolgen',color:'#a66c49',roll:155,wall:0,slide:2.6,bounce:.30,size:[1540,880]}};
 const ATTR=['Schnelligkeit','Schusskraft','Zweikampf','Übersicht','Tricks'], POINTS=50, DRILLS=[{id:'slalom',name:'Slalom',note:'2 Läufe durch 8 Hütchen',attr:0,goal:16,sec:34},{id:'penalty',name:'Elfmeterschießen',note:'3 Treffer gegen den Torwart',attr:1,goal:3,sec:60},{id:'shot',name:'Torschuss',note:'3 Treffer aus dem Lauf',attr:1,goal:3,sec:55},{id:'tricks',name:'Tricks üben',note:'Drei Aufgaben am rechten Stick',attr:4,goal:3,sec:70},{id:'tackle',name:'Balleroberung',note:'2 Grätschen + 2 Rempler',attr:2,goal:4,sec:55},{id:'free',name:'Freistoß',note:'2 Tore durch die Lücke',attr:3,goal:2,sec:55},{id:'aerial',name:'Flankenschule',note:'Vier Abschlüsse im Flug',attr:1,goal:4,sec:75}];
-const ROSTER=[{name:'Mika',style:'Sprinter',s:[65,49,45,51,59],skin:'#ab765a'},{name:'Lina',style:'Technikerin',s:[56,48,53,70,72],skin:'#dfab86'},{name:'Sam',style:'Abwehr',s:[48,53,73,55,48],skin:'#8e5a3d'},{name:'Jo',style:'Torjäger',s:[55,73,49,49,55],skin:'#e3ae82'},{name:'Kim',style:'Allrounder',s:[58,58,58,58,58],skin:'#c58b67'}];
+const ROSTER=[{name:'Mika',style:'Sprinter',s:[65,49,45,51,59],skin:'#ab765a',look:{face:'3'}},{name:'Lina',style:'Technikerin',s:[56,48,53,70,72],skin:'#dfab86',look:{face:'4'}},{name:'Sam',style:'Abwehr',s:[48,53,73,55,48],skin:'#8e5a3d',look:{face:'5'}},{name:'Jo',style:'Torjäger',s:[55,73,49,49,55],skin:'#e3ae82',look:{face:'2'}},{name:'Kim',style:'Allrounder',s:[58,58,58,58,58],skin:'#c58b67',look:{face:'8'}}];
 // The street tour has its own save. Rival IDs are stable indices, never display names.
 const boroughs=[
  {name:'Aschehof',color:'#ff944a',field:'ash',weather:'clear',rule:'classic',special:'flickfire',kit:'copper',cost:50},
@@ -30,7 +30,7 @@ const rivalList=['Kaya','Bo','Juri','Pia','Enes','Mo','Roxy','Luc','Nia','Otis',
  const zone=Math.floor(id/7),seed=id%7,kind=(id+zone)%3,boss=seed===6;
  const skin=['#9d573c','#f0b37f','#5b382d','#bc7957','#e8a678'][id%5];
  const base=46+6*zone+Math.floor(seed*1.6);
- const look={skin,shirt:['#f55341','#9f47f3','#ffa53a','#ec446b','#1487a7'][id%5],
+ const look={skin,face:String((id*3+1)%10),shirt:['#f55341','#9f47f3','#ffa53a','#ec446b','#1487a7'][id%5],
   cut:['zopf','locken','iro','dutt','afro','buzz','zoepfe','sweep'][id%8],
   appearance:id%3===0?'Mädchen / Frau':'Neutral',hair:['#1b1423','#ffe095','#5b261c','#44234c'][id%4],
   body:kind===2?'Kräftig':kind===0?'Schlank':'Durchschnittlich',hat:id%5===1?'reverse':'none',neck:boss?'gold':'none'};
@@ -61,7 +61,7 @@ function clubLook(c,i,ownShirt){
  const apart=(a,b)=>hypot(...rgb(a).map((v,j)=>v-rgb(b)[j]));
  // Never two similar kits on one pitch.
  const kit=apart(c.shirt,ownShirt)>=120?c.shirt:['#f4f2ea','#1b2030'].sort((a,b)=>apart(b,ownShirt)-apart(a,ownShirt))[0];
- return {skin:['#9d573c','#f0b37f','#5b382d','#bc7957','#e8a678'][(k*2+i*3)%5],shirt:kit,
+ return {skin:['#9d573c','#f0b37f','#5b382d','#bc7957','#e8a678'][(k*2+i*3)%5],face:String((k+i*3+1)%10),shirt:kit,
   hair:['#1b1423','#e9c46a','#5b261c','#44234c','#2b1b14'][(k+i*2)%5],
   cut:i?['zopf','locken','iro','dutt','afro','buzz','zoepfe','sweep'][(k*3+i*5)%8]:c.cut,
   appearance:['Minna','Ilse','Zoe','Fee'].includes(c.star)===(i%2===0)?'Mädchen / Frau':'Neutral',
@@ -316,7 +316,7 @@ function restoreGoals(raw){
   run:num(raw?.run),best:{run:num(raw?.best?.run),goals:num(raw?.best?.goals),margin:num(raw?.best?.margin),tricks:num(raw?.best?.tricks),fast:fast>0&&fast<999?fast:0},
   day:num(raw?.day),task:Math.min(dailies.length-1,num(raw?.task)),progress:num(raw?.progress),done:raw?.done===true,last:num(raw?.last),chain:num(raw?.chain)};
 }
-const defaults=()=>({guided:false,goals:restoreGoals(),unlock:false,nativeFull:false,trials:{},player:{style:'original',hat:'none',neck:'none',ears:'none',name:'Alex',type:'Erwachsen',appearance:'Neutral',body:'Durchschnittlich',skin:'#bd875e',hair:'#39231b',cut:'sweep',shirt:'#d4fc61',role:'Allrounder',alloc:[10,10,10,10,10],trained:[0,0,0,0,0]},roster:[0,1,2],rosterTrained:ROSTER.map(()=>ATTR.map(()=>0)),trainingRecords:{},street:restoreStreet(),career:makeCareer(),stars:0,settings:{club:'random',duelMode:'classic',prizeMove:'off',weather:'clear',signature:'role',switching:'assisted',tempo:'street',format:'team',field:'grass',difficulty:1,seconds:90,control:'simple',hand:'left',size:'normal',view:'goal',line:'off',tactic:'balanced',formation:'triangle'}});
+const defaults=()=>({guided:false,goals:restoreGoals(),unlock:false,nativeFull:false,trials:{},player:{style:'original',hat:'none',neck:'none',ears:'none',face:'0',name:'Alex',type:'Erwachsen',appearance:'Neutral',body:'Durchschnittlich',skin:'#bd875e',hair:'#39231b',cut:'sweep',shirt:'#d4fc61',role:'Allrounder',alloc:[10,10,10,10,10],trained:[0,0,0,0,0]},roster:[0,1,2],rosterTrained:ROSTER.map(()=>ATTR.map(()=>0)),trainingRecords:{},street:restoreStreet(),career:makeCareer(),stars:0,settings:{club:'random',duelMode:'classic',prizeMove:'off',weather:'clear',signature:'role',switching:'assisted',tempo:'street',format:'team',field:'grass',difficulty:1,seconds:90,control:'simple',duoHands:'00',hand:'left',size:'normal',view:'goal',line:'off',tactic:'balanced',formation:'triangle'}});
 function cleanRecords(raw){const out={};for(const target of ['own',...ROSTER.map((_,i)=>String(i))])for(const d of DRILLS){const k=target+':'+d.id,m=raw?.[k];if(m&&Number.isFinite(m.best)&&m.best>=0&&m.best<=d.sec&&Number.isSafeInteger(m.passes)&&m.passes>0)out[k]={best:m.best,passes:m.passes}}return out}
 // Two generations: the live save and the state at the start of the last session.
 // An unreadable save is set aside, never silently replaced by defaults.
@@ -346,7 +346,7 @@ const trainedStrength=i=>ROSTER[i].s.map((v,j)=>clamp(v+state.rosterTrained[i][j
 const targetValid=id=>id==='own'||state.roster.includes(Number(id))&&String(Number(id))===id;
 const targetStats=id=>id==='own'?strength():trainedStrength(Number(id));
 const targetName=id=>id==='own'?state.player.name:ROSTER[Number(id)].name;
-const targetLook=id=>id==='own'?{kicks:state.street.shoe,style:state.player.style,role:state.player.role,hat:state.player.hat,neck:state.player.neck,ears:state.player.ears,skin:state.player.skin,hair:state.player.hair,cut:state.player.cut,shirt:state.player.shirt,body:state.player.body,type:state.player.type,appearance:state.player.appearance}:{skin:ROSTER[Number(id)].skin,hair:'#36251b',...ROSTER[Number(id)].look,shirt:state.player.shirt};
+const targetLook=id=>id==='own'?{kicks:state.street.shoe,style:state.player.style,role:state.player.role,hat:state.player.hat,neck:state.player.neck,ears:state.player.ears,face:state.player.face,skin:state.player.skin,hair:state.player.hair,cut:state.player.cut,shirt:state.player.shirt,body:state.player.body,type:state.player.type,appearance:state.player.appearance}:{skin:ROSTER[Number(id)].skin,hair:'#36251b',...ROSTER[Number(id)].look,shirt:state.player.shirt};
 const medal=(seconds,d)=>seconds<=d.sec*.45?'Gold':seconds<=d.sec*.75?'Silber':'Bronze';
 const htmlEscape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let trainingTarget='own';
@@ -1016,7 +1016,7 @@ function configureStreetResult(){
 }
 
 configureTown();
-let settings=state.settings;const allowed={club:['random',...clubs.map((_,i)=>String(i))],duelMode:['classic','battle','keepers','freestyle'],prizeMove:['off','flickfire','switchback','orbit'],weather:['clear','rain','night'],signature:['role','banana','thunder','fire','flash','tornado','meteor','quake','phantom'],switching:['assisted','auto','manual'],tempo:['relaxed','street','classic'],field:Object.keys(FIELDS),format:['team','duel'],difficulty:[-1,0,1,2,3],seconds:[60,90,180],control:['simple','pro'],hand:['left','right'],size:['normal','big'],view:['goal','side'],line:['off','half','near'],tactic:['balanced','attack','defense'],formation:['triangle','wide']};for(const [k,v] of Object.entries(allowed))if(!v.includes(settings[k]))settings[k]=defaults().settings[k];
+let settings=state.settings;const allowed={club:['random',...clubs.map((_,i)=>String(i))],duelMode:['classic','battle','keepers','freestyle'],prizeMove:['off','flickfire','switchback','orbit'],weather:['clear','rain','night'],signature:['role','banana','thunder','fire','flash','tornado','meteor','quake','phantom'],switching:['assisted','auto','manual'],tempo:['relaxed','street','classic'],field:Object.keys(FIELDS),format:['team','duel'],difficulty:[-1,0,1,2,3],seconds:[60,90,180],control:['simple','pro'],hand:['left','right'],duoHands:['00','01','10','11'],size:['normal','big'],view:['goal','side'],line:['off','half','near'],tactic:['balanced','attack','defense'],formation:['triangle','wide']};for(const [k,v] of Object.entries(allowed))if(!v.includes(settings[k]))settings[k]=defaults().settings[k];
 $('togglePro').onclick=()=>{
  setControl(settings.control==='pro'?'simple':'pro');
 };
@@ -1067,7 +1067,7 @@ function renderSetup(){
  $('play').classList.toggle('one',settings.format==='duel');
  document.querySelectorAll('[data-format]').forEach(b=>b.classList.toggle('selected',b.dataset.format===(settings.format==='duel'&&settings.duelMode==='keepers'?'keepers':settings.format)));$('fields').innerHTML=Object.entries(FIELDS).map(([id,f])=>'<button class="fieldbtn '+(id===settings.field?'selected':'')+'" data-field="'+id+'" style="--tone:'+f.color+'"><b>'+tr(f.name)+'</b><small>'+tr(f.desc)+'</small></button>').join('');document.querySelectorAll('[data-field]').forEach(b=>b.onclick=()=>{settings.field=b.dataset.field;save();renderSetup()});$('quickInfo').textContent=(twoPlayers?tr('Zu zweit'):settings.format==='team'?'3+1':settings.duelMode==='keepers'?'1+1':'1v1')+' · '+tr(FIELDS[settings.field].name);const offer=taste({...settings,versus:twoPlayers}),spent=nativeMode()&&state.trials[offer];$('freeNote').textContent=tr(offer==='free'?'Dauerhaft kostenlos – ohne Kauf.':isFull()?(nativeMode()?'Vollversion freigeschaltet.':'Demo-Vollversion freigeschaltet.'):spent?'Proberunde gespielt · gehört zur Vollversion.':'Kostenlose Proberunde · gehört zur Vollversion.');$('status').textContent=tr(isFull()?(nativeMode()?'VOLLVERSION':'VOLLVERSION · DEMO'):(nativeMode()?'GRATIS':'GRATIS · PROTOTYP'));$('formation').disabled=settings.format==='duel';$('tactic').disabled=settings.format==='duel'}
 let twoPlayers=false;
-$('duoOpen').onclick=()=>{twoPlayers=true;settings.format='duel';settings.duelMode='classic';save();renderSetup();$('quickInfo').textContent=tr('Zu zweit')+' · 1v1';quickStep('setup')};
+$('duoOpen').onclick=()=>{twoPlayers=true;settings.format='duel';settings.duelMode='classic';save();renderSetup();$('quickInfo').textContent=tr('Zu zweit')+' · 1v1';duoHands();quickStep('setup')};
 document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{
  twoPlayers=false;
  // 1+1 is a duel with a keeper on both sides, chosen on its own card.
@@ -1078,7 +1078,7 @@ $('unlock').onclick=()=>{if(nativeMode()){window.NativeStore?.buy();return}state
 function statsHTML(values=strength()){return ATTR.map((a,i)=>'<div style="display:grid;grid-template-columns:125px 1fr 28px;align-items:center;gap:8px;margin:9px 0"><small>'+tr(a)+'</small><div class="bar"><i style="width:'+values[i]+'%"></i></div><b>'+values[i]+'</b></div>').join('')}
 function renderTraining(){if(!targetValid(trainingTarget))trainingTarget='own';const sel=$('trainingTarget');sel.innerHTML=['own',...state.roster.map(String)].map(id=>'<option value="'+id+'">'+htmlEscape(targetName(id))+(id==='own'?' · '+tr('Eigener Spieler'):'')+'</option>').join('');sel.value=trainingTarget;$('trainingStats').innerHTML=statsHTML(targetStats(trainingTarget));$('drills').innerHTML=DRILLS.map((d,i)=>{const rec=state.trainingRecords[trainingTarget+':'+d.id];return '<button class="drill" data-drill="'+d.id+'"><span class="icon">'+['◆','◎','↗','✦','⚔','◉','✈'][i]+'</span><strong>'+tr(d.name)+'</strong><small>'+tr(d.note)+' · +1 '+tr(ATTR[d.attr])+'</small>'+(rec?'<small class="record">'+tr(medal(rec.best,d))+' · '+tr('Bestzeit')+' '+rec.best.toFixed(1)+'s · '+rec.passes+' '+tr(rec.passes===1?'Erfolg':'Erfolge')+'</small>':'')+'</button>'}).join('');document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>startGame({format:'duel',field:b.dataset.drill==='slalom'?'ash':'grass',difficulty:0,seconds:DRILLS.find(d=>d.id===b.dataset.drill).sec,control:'pro',tactic:'balanced',formation:'triangle',drill:b.dataset.drill,brief:true,lesson:$('lesson').value,trainingTarget}))}
 $('trainingTarget').onchange=()=>{const id=$('trainingTarget').value;if(targetValid(id)){trainingTarget=id;renderTraining()}};
-let draft=[];const inputs={headwear:'hat',necklace:'neck',earrings:'ears',playerName:'name',playerType:'type',appearance:'appearance',bodyType:'body',skin:'skin',hair:'hair',hairCut:'cut',shirt:'shirt',role:'role'};
+let draft=[];const inputs={headwear:'hat',necklace:'neck',earrings:'ears',faceType:'face',playerName:'name',playerType:'type',appearance:'appearance',bodyType:'body',skin:'skin',hair:'hair',hairCut:'cut',shirt:'shirt',role:'role'};
 function applyDye(colour){
  $('hair').value=colour;updateAvatar();
 }
@@ -1158,7 +1158,7 @@ const crossbar=()=>bigGoal()?49:25;
 const groundReach=b=>(b.z||0)<=18;
 const getActive=()=>g.players.find(p=>p.id===g.active);
 function makePlayer(team,i,x,y,stats,look={},gk=false){return {id:team*10+i,team:i===-1?2:team,i,x,y,homeX:x,homeY:y,vx:0,vy:0,dx:team===0?1:-1,dy:0,stats:[...stats.slice(0,4),stats[4]??50],look,gk,energy:1,stun:0,skill:0,slide:0,slideCD:0,bumpCD:0,trickCD:0,protect:0,cool:0,run:0,action:null,actionT:0}}
-function makeTeams(){const cfg=g.cfg,arr=[];const formation=cfg.formation==='wide'?[[315,190],[315,428],[420,CY]]:[[265,CY],[380,190],[420,428]];for(let t=0;t<2;t++){const mirror=x=>t?1000-x:x;const lv=eased(cfg.difficulty),other=[48+lv*10,50+lv*11,47+lv*10,50+lv*8,45+lv*12].map(Math.round);const add=(i,x,y,s,l,k=false)=>arr.push(makePlayer(t,i,mirror(x),y,s,l,k));const own=state.player;const target=cfg.drill?cfg.trainingTarget:'own';const ownLook=targetLook(target);if(cfg.format==='duel'){add(0,CX-(R-L)*.29,CY,t?other:targetStats(target),t?{}:ownLook);continue}const m=cfg.crew||state.roster;for(let i=0;i<3;i++){const pp=ROSTER[m[Math.max(0,i-1)]];add(i,CX+(formation[i][0]-CX)*(R-L)/870,CY+(formation[i][1]-CY)*(B-T)/488,t?other:i===0?strength():trainedStrength(m[Math.max(0,i-1)]),t?{}:i===0?ownLook:{skin:pp.skin,hair:'#36251b',...pp.look,shirt:own.shirt})}add(3,L+33,CY,t?other:trainedStrength(m[2]),t?{}:{skin:ROSTER[m[2]].skin},true)}return arr}
+function makeTeams(){const cfg=g.cfg,arr=[];const formation=cfg.formation==='wide'?[[315,190],[315,428],[420,CY]]:[[265,CY],[380,190],[420,428]];for(let t=0;t<2;t++){const mirror=x=>t?1000-x:x;const lv=eased(cfg.difficulty),other=[48+lv*10,50+lv*11,47+lv*10,50+lv*8,45+lv*12].map(Math.round);const add=(i,x,y,s,l,k=false)=>arr.push(makePlayer(t,i,mirror(x),y,s,l,k));const own=state.player;const target=cfg.drill?cfg.trainingTarget:'own';const ownLook=targetLook(target);if(cfg.format==='duel'){add(0,CX-(R-L)*.29,CY,t?other:targetStats(target),t?{}:ownLook);continue}const m=cfg.crew||state.roster;for(let i=0;i<3;i++){const pp=ROSTER[m[Math.max(0,i-1)]];add(i,CX+(formation[i][0]-CX)*(R-L)/870,CY+(formation[i][1]-CY)*(B-T)/488,t?other:i===0?strength():trainedStrength(m[Math.max(0,i-1)]),t?{}:i===0?ownLook:{skin:pp.skin,hair:'#36251b',...pp.look,shirt:own.shirt})}add(3,L+33,CY,t?other:trainedStrength(m[2]),t?{}:{skin:ROSTER[m[2]].skin,face:ROSTER[m[2]].look.face},true)}return arr}
 // What a player without the full game may start: 'free' always, a key for one
 // complete trial round, or null. Keys name the offer, not each of its variants.
 function taste(cfg){
@@ -1204,7 +1204,7 @@ function startGame(cfg){window.Arena3D?.closePreview?.();if(g)endGame();window.A
   op.persona=r?.kind??clamp(cfg.difficulty,0,2);
  }
  if(cfg.versus){cfg.control='simple';cfg.opponent=tr('Spieler 2');for(const u of g.players)u.stats=[62,60,60,60,62]}
- $('match').classList.toggle('versus',!!cfg.versus);
+ $('match').classList.toggle('versus',!!cfg.versus);if(cfg.versus)duoHands();
  if(cfg.drill)setupDrill();else kickoff(0);$('match').hidden=false;$('app').hidden=true;$('overlay').hidden=true;$('trick').hidden=!!cfg.drill&&cfg.drill!=='tricks';$('pass').hidden=!!cfg.drill&&cfg.drill!=='tackle'&&cfg.drill!=='aerial';$('meterLabel').textContent=tr(cfg.format==='duel'?'STYLE':'POWER');window.Diag?.begin((cfg.drill||cfg.format)+' '+cfg.field);$('matchKind').textContent=tr(cfg.drill?DRILLS.find(d=>d.id===cfg.drill).name:cfg.career?'Liga '+state.career.league:cfg.format==='team'?'3+1':cfg.duelMode==='classic'?'1 gegen 1':rules35[cfg.duelMode][0]);$('ownLabel').textContent=String(targetName(cfg.trainingTarget)||'DU').slice(0,12);$('opponentLabel').textContent=tr(cfg.drill?'ÜBUNG':(cfg.opponent||'KI'));$('goalInfo').textContent=tr(cfg.drill?'Trainingsziel →':'Angriff nach rechts →');resetInput();if(cfg.drill)notify(DRILLS.find(d=>d.id===cfg.drill).note,1.4);if(!cfg.drill){g.cinematic={type:'intro',t:0,duration:streetRival(cfg.rival)?2.38:1.05};sfx('whistle')}window.Arena3D?.begin(g);walkIn();g.chase=!cfg.versus&&(!!cfg.drill||settings.view!=='side')&&!!window.Arena3D?.ready;cameraLabel();if(cfg.drill)$('goalInfo').textContent=tr('Trainingsziel →');if(cfg.brief&&briefs[cfg.drill])showBrief();last=performance.now();acc=0;render();raf=requestAnimationFrame(loop)}
 const releasePointers=[];
 function resetInput(){clearSkills();dropDevice();if(g){g.tapPass=null;g.sprintTap=null;g.strikeStyle=g.aimAngle=null;g.destination=null;g.passHold=null;if(g.chain)g.chain.queued=null}for(const release of releasePointers)release();resetDuo();keys={};pad={x:0,y:0,id:null};sprint=false;shotHeld=false;hold=0;$('knob').style.transform='none';document.querySelectorAll('.actions button').forEach(b=>b.classList.remove('active'))}
@@ -1573,6 +1573,25 @@ function duoStep(dt){
  sprint=duo[0].sprint;
  duo.forEach((u,i)=>{if(u.hold>=0){if(g.ball.owner===duoPlayer(i).id)u.hold+=dt;else u.hold=-1}});
 }
+// The buttons say what they do right now: with the ball or against it.
+const duoSaid=['',''];
+function duoLabels(){
+ for(const i of [0,1]){
+  const own=g.ball.owner===duoPlayer(i)?.id,say=own?'TRICK|SCHUSS':'REMPELN|GRÄTSCHE',key=say+tr('TRICK');
+  if(duoSaid[i]===key)continue;
+  duoSaid[i]=key;const [a,b]=say.split('|');$('duo-trick'+i).textContent=tr(a);$('duo-shot'+i).textContent=tr(b);$('duoPad'+i).classList.toggle('chasing',!own);
+ }
+}
+// Each player chooses the hand for the stick, before the match or in the break.
+function duoHands(){
+ for(const i of [0,1]){
+  const right=settings.duoHands[i]==='1';$('duoPad'+i).classList.toggle('swapped',right);
+  for(const el of document.querySelectorAll('[data-duo-hand="'+i+'"]'))el.textContent=tr('Spieler '+(i+1))+' · '+tr(right?'Stick rechts':'Stick links')+' ⇄';
+ }
+}
+for(const el of document.querySelectorAll('[data-duo-hand]'))el.onclick=()=>{
+ const h=settings.duoHands.split(''),i=+el.dataset.duoHand;h[i]=h[i]==='1'?'0':'1';settings.duoHands=h.join('');save();duoHands();
+};
 function duoPads(){
  let pads=[];try{pads=Array.from(navigator.getGamepads()).filter(p=>p&&p.mapping==='standard'&&p.axes.length>=2)}catch{}
  pads.slice(0,2).forEach((pad,n)=>{
@@ -1598,15 +1617,17 @@ for(const i of [0,1]){
  const stick=$('duoStick'+i),knob=$('duoKnob'+i),u=duo[i];
  const turn=e=>{const q=stick.getBoundingClientRect(),x=e.clientX-q.left-q.width/2,y=e.clientY-q.top-q.height/2,m=hypot(x,y),range=q.width*.34;
   u.x=m<5?0:x/Math.max(range,m);u.y=m<5?0:y/Math.max(range,m);knob.style.transform='translate('+u.x*range+'px,'+u.y*range+'px)'};
- stick.addEventListener('pointerdown',e=>{if(!g||g.paused||u.pid!==null)return;capture(stick,e);u.pid=e.pointerId;turn(e)});
- stick.addEventListener('pointermove',e=>{if(e.pointerId===u.pid)turn(e)});
+ // The newest finger always steers. A goal or kick-off clears the input while a
+ // thumb still rests on the stick; its next move takes over again.
+ stick.addEventListener('pointerdown',e=>{if(!g||g.paused)return;capture(stick,e);u.pid=e.pointerId;turn(e)});
+ stick.addEventListener('pointermove',e=>{if(u.pid===null&&e.buttons&&g&&!g.paused)u.pid=e.pointerId;if(e.pointerId===u.pid)turn(e)});
  const drop=()=>{u.pid=null;u.x=u.y=0;knob.style.transform='none'};
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(e.pointerId===u.pid)drop()});
  releasePointers.push(drop);
  for(const what of ['sprint','trick','shot']){
   const el=$('duo-'+what+i);let held=null;
   releasePointers.push(()=>{held=null;el.classList.remove('active')});
-  el.addEventListener('pointerdown',e=>{if(held!==null)return;capture(el,e);held=e.pointerId;el.classList.add('active');duoDown(i,what)});
+  el.addEventListener('pointerdown',e=>{if(held!==null)duoUp(i,what);capture(el,e);held=e.pointerId;el.classList.add('active');duoDown(i,what)});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{if(e.pointerId!==held)return;held=null;el.classList.remove('active');duoUp(i,what)});
  }
 }
@@ -4690,7 +4711,8 @@ function loop(now){if(!g)return;if(g.paused||g.done){raf=0;return}controller();i
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const read=g.duel?.rush;
  const peak=g.accent?.kind==='skill'&&g.elapsed-g.accent.at<g.accent.life*.72;
- const rate=reduced||g.cinematic?1:g.impact>0?.38:read&&read.t<read.wait?.78:cross&&!cross.self&&cross.remaining<40?.49:cross&&cross.remaining<36?.57:peak?.81:1;
+ // Slow motion belongs to one hero. Two people at one phone keep an even pace.
+ const rate=reduced||g.cinematic||g.cfg.versus?1:g.impact>0?.38:read&&read.t<read.wait?.78:cross&&!cross.self&&cross.remaining<40?.49:cross&&cross.remaining<36?.57:peak?.81:1;
  acc+=delta*rate*matchRate();while(acc>=1/60&&!g.done){remember();playing=true;try{step(1/60)}finally{playing=false}acc-=1/60}}window.Diag?.frame(delta*1000);
  // Saving power: the match runs at full speed, only every second picture is drawn.
  if(window.Arena3D?.quality!=='eco'||g.done||now-lastShown>=30){lastShown=now;renderBetween(acc*60)}if(g)raf=g.done?0:requestAnimationFrame(loop)}
@@ -4862,6 +4884,7 @@ $('skipGoal').onclick=()=>{
 };
 function render(){
  if(!g)return;g.passTarget=passPreview();renderStreetGame();g.renderCharge=shotHeld?clamp(hold/chargeTime(getActive()),0,1):0;g.guide=shotHeld&&g.charger===g.active&&hold>(g.chain?.moves.length>=2?.32:.1)?shotGuide(getActive()):null;const rendered=window.Arena3D?.draw(g);targetLabels(rendered);
+ if(g.cfg.versus)duoLabels();
  const cine=g.cinematic,card=$('cinematic'),goal=cine?.type==='goal';
  $('skipGoal').hidden=!(goal||cine?.type==='final')||!!cine?.live;
  $('match').classList.toggle('scored',goal&&!cine.live||g.out?.look?.left>0&&g.out.t>=.55);
@@ -5058,7 +5081,7 @@ function endGame(){if(!g)return;$('drillBrief').hidden=true;if(g.whistle)clearTi
  if(streetRival(cfg.rival)){
   tourHome();if(won&&(!cfg.tour||pod?.win))rivalCard(cfg.rival);
  }else page(cfg.career?'career':cfg.drill?'training':'play')}
-function pauseGame(){if(whistleDone()||closeCeremony())return;if(g?.gallery){closeGallery();return}if(!g||g.done)return;window.SFX?.scene?.(g.paused?'game':'pause');if(g.paused){g.paused=false;$('overlay').hidden=true;last=performance.now();acc=0;if(!raf)raf=requestAnimationFrame(loop);return}g.paused=true;$('controlRow').hidden=$('paceRow').hidden=!!g.cfg.drill;$('pauseControl').value=g.cfg.control;$('pauseTempo').value=g.cfg.tempo;$('switchRow').hidden=!!g.cfg.drill||isDuel();$('pauseSwitch').value=g.cfg.switching;$('pauseHelp').hidden=false;resetInput();$('overlayKicker').textContent=tr('SPIELPAUSE');$('overlayTitle').textContent=tr('Durchatmen.');$('overlayText').textContent=tr('Das Spiel und der Timer sind pausiert.');$('resume').textContent=tr('Weiterspielen');$('exit').hidden=false;$('overlay').hidden=false}
+function pauseGame(){if(whistleDone()||closeCeremony())return;if(g?.gallery){closeGallery();return}if(!g||g.done)return;window.SFX?.scene?.(g.paused?'game':'pause');if(g.paused){g.paused=false;$('overlay').hidden=true;last=performance.now();acc=0;if(!raf)raf=requestAnimationFrame(loop);return}g.paused=true;$('controlRow').hidden=$('paceRow').hidden=!!g.cfg.drill;$('pauseControl').value=g.cfg.control;$('pauseTempo').value=g.cfg.tempo;$('switchRow').hidden=!!g.cfg.drill||isDuel();$('duoRow').hidden=!g.cfg.versus;if(g.cfg.versus)$('controlRow').hidden=true;$('pauseSwitch').value=g.cfg.switching;$('pauseHelp').hidden=false;resetInput();$('overlayKicker').textContent=tr('SPIELPAUSE');$('overlayTitle').textContent=tr('Durchatmen.');$('overlayText').textContent=tr('Das Spiel und der Timer sind pausiert.');$('resume').textContent=tr('Weiterspielen');$('exit').hidden=false;$('overlay').hidden=false}
 $('briefGo').onclick=closeBrief;$('match').addEventListener('pointerdown',e=>{if(g?.brief&&e.target.closest?.('.controls'))closeBrief()},true);
 $('pause').onclick=pauseGame;$('resume').onclick=()=>{if(g?.done)endGame();else pauseGame()};$('exit').onclick=endGame;
 // The same match once more, against the same opponent.
@@ -5068,7 +5091,7 @@ $('again').onclick=()=>{
  endGame();startGame(cfg);
 };
 $('start').onclick=()=>startGame({...settings,versus:twoPlayers});
-$('stick').addEventListener('pointerdown',e=>{if(!g||g.paused||pad.id!==null)return;capture($('stick'),e);pad.id=e.pointerId;stick(e)});$('stick').addEventListener('pointermove',e=>{if(e.pointerId===pad.id)stick(e)});function stick(e){const r=$('stick').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=hypot(x,y),range=r.width*.34;pad.x=m<5?0:x/Math.max(range,m);pad.y=m<5?0:y/Math.max(range,m);$('knob').style.transform='translate('+pad.x*range+'px,'+pad.y*range+'px)'}for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(ev,e=>{if(e.pointerId===pad.id){pad={x:0,y:0,id:null};$('knob').style.transform='none'}});
+$('stick').addEventListener('pointerdown',e=>{if(!g||g.paused)return;capture($('stick'),e);pad.id=e.pointerId;stick(e)});$('stick').addEventListener('pointermove',e=>{if(pad.id===null&&e.buttons&&g&&!g.paused)pad.id=e.pointerId;if(e.pointerId===pad.id)stick(e)});function stick(e){const r=$('stick').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=hypot(x,y),range=r.width*.34;pad.x=m<5?0:x/Math.max(range,m);pad.y=m<5?0:y/Math.max(range,m);$('knob').style.transform='translate('+pad.x*range+'px,'+pad.y*range+'px)'}for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(ev,e=>{if(e.pointerId===pad.id){pad={x:0,y:0,id:null};$('knob').style.transform='none'}});
 // Independent pointer captures let both thumbs steer at once. Returning
 // through the dead zone arms the next gesture without lifting the thumb.
 const wheel=$('skills'),cap=$('skillKnob');

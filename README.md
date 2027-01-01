@@ -1,7 +1,27 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.97.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.98.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
-Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.98.0 · Neue Figuren aus einem Guss
+
+- **Alle Figuren** sind neu geformt: ein durchgehender Körper mit weichen Gelenken, echten Händen, Stofffalten, Schuhen mit Stollen und einem Gesicht, das Lider, Brauen und Mund bewegt. Sie gelten überall: Spiel, Torwart, Editor, Kiez, Startbildschirm und Menübilder.
+- **Zehn Gesichter:** eigene Nase, Mund, Augen, Brauen, Kinn und eigenes Lächeln, dazu Sommersprossen, Stoppeln oder Kinnbart. Im Editor unter „Gesicht“ wählbar, Mitspieler und Gegner haben feste eigene Gesichter.
+- **Lauf:** neu berechnet nach den Gelenkwinkeln echter Läufer. Die Füße rutschen nicht, die Schrittlänge passt zum Tempo.
+- **Aussehen:** acht Frisuren, vier Mützen, Kette, Ohrringe, Torwarthandschuhe und Kapitänsbinde sind passend neu gebaut. Unter einer Mütze bleibt die Frisur erkennbar. Alter, Statur und Frauenfigur formen denselben Körper um.
+- **Tempo:** Weit entfernte Figuren nutzen automatisch eine Stufe mit weniger als der Hälfte der Dreiecke, „Schnell“ und „Akku sparen“ immer.
+- Die Publikumsfiguren bleiben einfach. Herstellung: `grafik/README.md`.
+
+## Version 0.97.1 · Zu zweit ohne Haken, Gesichter
+
+- **Zu zweit, Tempo und Kamera:** keine Zeitlupe mehr mitten im Spiel, sie traf immer auch den anderen. Die Kamera gleitet mit, statt bei jedem Ballwechsel zu schwenken, und geht näher heran.
+- **Zu zweit, Steuerung:** Der Stick reagiert auch dann weiter, wenn der Daumen bei Tor oder Anstoß liegen bleibt (gilt auch allein). Ohne Ball heißen die Tasten REMPELN und GRÄTSCHE. Jeder Spieler wählt vor dem Anstoß oder in der Pause, auf welcher Seite sein Stick liegt.
+- **Automatische Grafikstufe:** Die erste Stufe senkt nur noch die Auflösung, Licht, Schatten und Farben bleiben gleich. Gewechselt wird in einer Spielpause, und das Gerät merkt sich die Stufe drei Tage.
+- **Platz:** Staub ist jetzt weich statt kantig, die hellen Flecken auf dem Hallenboden sind dezent, Regenringe in Pfützen feiner. Auf dem iPad quer liegt die Statuszeile unten zwischen den Daumen.
+- Holt sich das System den Grafikspeicher zurück, geht es nach einer halben Sekunde mit leichterer Grafik weiter. Das steht dann auch im Testbericht.
+
+- Wangenröte und Sommersprossen liegen jetzt in der Haut. Vorher standen sie als kleine Kugeln ab und sahen von der Seite wie zweite Ohren aus.
+- Die roten Schrammen an Wange, Ellbogen und Knien sind weg, sie wirkten wie aufgeklebte Kugeln.
 
 ## Version 0.97.0 · Training und lebendiger Platz
 

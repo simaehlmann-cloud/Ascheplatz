@@ -484,30 +484,74 @@ function comicKit(cloth,wear){
   return m;
 }
 
+// A soft round mark laid onto the head: every point is projected onto the
+// surface and takes its normal. The head is the same model for everyone, so
+// the projection is done once per place; only the colours differ.
+const facePlaces=new Map();
+const faceMat=()=>new T.MeshStandardMaterial({color:'#ffffff',roughness:.62,metalness:0,vertexColors:true});
+function facePatch(head,x,y,z,w,h,rim,core,lift=.0011){
+  const key=[x,y,z,w,h].join();let base=facePlaces.get(key);
+  const rings=w>.02?5:1,around=w>.02?20:8;
+  if(!base){
+    head.updateWorldMatrix(true,true);
+    const meshes=[];head.traverse(o=>{if(o.isMesh&&o.userData.km)meshes.push(o)});
+    const dir=new T.Vector3(x,y,z).normalize(),right=new T.Vector3(0,1,0).cross(dir).normalize(),up=dir.clone().cross(right);
+    const ray=new T.Raycaster(),inv=head.matrixWorld.clone().invert(),pos=[],nor=[],idx=[];
+    const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),bary=new T.Vector3();
+    const place=(u,v)=>{
+      const from=dir.clone().multiplyScalar(1).addScaledVector(right,u*w).addScaledVector(up,v*h).applyMatrix4(head.matrixWorld);
+      ray.set(from,dir.clone().negate().transformDirection(head.matrixWorld));
+      const hit=ray.intersectObjects(meshes,false)[0];if(!hit)return false;
+      const at=hit.object.geometry.attributes,q=hit.object.worldToLocal(hit.point.clone()),f=hit.face;
+      T.Triangle.getBarycoord(q,a.fromBufferAttribute(at.position,f.a),b.fromBufferAttribute(at.position,f.b),c.fromBufferAttribute(at.position,f.c),bary);
+      n.set(0,0,0).addScaledVector(a.fromBufferAttribute(at.normal,f.a),bary.x).addScaledVector(b.fromBufferAttribute(at.normal,f.b),bary.y).addScaledVector(c.fromBufferAttribute(at.normal,f.c),bary.z);
+      n.transformDirection(hit.object.matrixWorld).transformDirection(inv);
+      hit.point.applyMatrix4(inv).addScaledVector(n,lift);pos.push(hit.point.x,hit.point.y,hit.point.z);nor.push(n.x,n.y,n.z);return true;
+    };
+    let whole=place(0,0);
+    for(let i=1;i<=rings;i++)for(let j=0;j<around;j++){const t=j/around*Math.PI*2;whole=place(Math.cos(t)*i/rings,Math.sin(t)*i/rings)&&whole}
+    if(whole)for(let j=0;j<around;j++){
+      const k=(j+1)%around;idx.push(0,1+j,1+k);
+      for(let i=1;i<rings;i++){const p=1+(i-1)*around,q=p+around;idx.push(p+j,q+j,q+k,p+j,q+k,p+k)}
+    }
+    base={pos:whole?pos:[0,0,0],nor:whole?nor:[0,0,1],idx};facePlaces.set(key,base);
+  }
+  const geo=new T.BufferGeometry(),col=[],c=new T.Color();
+  for(let i=0;i<base.pos.length/3;i++){
+    const k=i?(Math.floor((i-1)/around)+1)/rings:0,f=(1-k*k)**1.5;c.copy(rim).lerp(core,rings>1?f:1);col.push(c.r,c.g,c.b);
+  }
+  geo.setAttribute('position',new T.Float32BufferAttribute(base.pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(base.nor,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(base.idx);return geo;
+}
+// Every choice of the player editor as plain values for a model.
+function figure(player){
+ const {look={},i=0,team=0,gk}=player;
+ const hairStyles=['sweep','buzz','locken','afro','zopf','dutt','zoepfe','iro'];
+ const index=Math.max(0,i)%4;
+ const skin=look.skin||['#b5744b','#704331','#e4a775','#955335'][index];
+ const jersey=gk?(team?'#ffb127':'#17b8dd'):team?look.shirt||'#e83346':look.shirt||'#d4fc61';
+ const hair=hairStyles.includes(look.cut)?look.cut:(team?['iro','buzz','zoepfe','sweep']:['sweep','locken','afro','dutt'])[index];
+ const fig={street:player.street===true,skin,jersey,hair,hairCol:look.hair||['#25202b','#291a14','#431b13','#c08a47'][index],
+   gender:look.appearance==='Mädchen / Frau'?'f':'m',shorts:team?'#291b45':'#102e46',
+   shoe:{c:gk?'#182b4b':team?'#2a1743':'#132336',a:team?'#ffcb36':'#18dbd6'},
+   hat:look.hat,neck:look.neck,ears:look.ears,age:look.type,face:look.face??[1,4,7,2,6,9,5,8][(Math.max(0,i)+(team?4:0))%8],
+   width:look.body==='Kräftig'?1.38:look.body==='Schlank'?.80:1,keeper:gk,number:gk?1:i===0?10:4+i};
+ const fit={copper:['#ff712e','#ffd794','#502834'],tide:['#12d5ce','#e6fff6','#101451'],nova:['#e860ff','#fbff68','#241143'],ember:['#ff495d','#ffe689','#351e43'],wave:['#008d9f','#59fbe6','#052b4e'],flare:['#ff5a26','#fff386','#462351'],midnight:['#5c39bb','#f19dff','#210f42']}[look.style];
+ if(Array.isArray(fit)&&!gk&&!team){
+   if(['copper','tide','nova'].includes(look.style))fig.jersey=fit[0];
+   fig.shoe={c:fit[0],a:fit[1],shine:true};fig.shorts=fit[2];fig.accent=fit[0];
+ }
+ const kicks=[null,['#ed4830','#ffe671'],['#d9ffff','#1b79f9'],['#bcff32','#41058e']][look.kicks];
+ if(kicks&&!team&&!gk)fig.shoe={c:kicks[0],a:kicks[1],shine:true};
+ return fig;
+}
 class StreetRig {
   constructor(scene,player,preview){
     this.T=T;this.scene=scene;
-    const {look={},i=0,team=0,gk}=player;
-    const hairStyles=['sweep','buzz','locken','afro','zopf','dutt','zoepfe','iro'];
-    const index=Math.max(0,i)%4;
-    const skin=look.skin||['#b5744b','#704331','#e4a775','#955335'][index];
-    const jersey=gk?(team?'#ffb127':'#17b8dd'):team?look.shirt||'#e83346':look.shirt||'#d4fc61';
-    const hair=hairStyles.includes(look.cut)?look.cut:(team?['iro','buzz','zoepfe','sweep']:['sweep','locken','afro','dutt'])[index];
-    const fig=this.fig={street:player.street===true,skin,jersey,hair,hairCol:look.hair||['#25202b','#291a14','#431b13','#c08a47'][index],
-      gender:look.appearance==='Mädchen / Frau'?'f':'m',shorts:team?'#291b45':'#102e46',
-      shoe:{c:gk?'#182b4b':team?'#2a1743':'#132336',a:team?'#ffcb36':'#18dbd6'},
-      hat:look.hat,neck:look.neck,ears:look.ears,age:look.type,
-      width:look.body==='Kräftig'?1.38:look.body==='Schlank'?.80:1,keeper:gk,number:gk?1:i===0?10:4+i};
-    const fit={copper:['#ff712e','#ffd794','#502834'],tide:['#12d5ce','#e6fff6','#101451'],nova:['#e860ff','#fbff68','#241143'],ember:['#ff495d','#ffe689','#351e43'],wave:['#008d9f','#59fbe6','#052b4e'],flare:['#ff5a26','#fff386','#462351'],midnight:['#5c39bb','#f19dff','#210f42']}[look.style];
-    if(Array.isArray(fit)&&!gk&&!team){
-      if(['copper','tide','nova'].includes(look.style))fig.jersey=fit[0];
-      fig.shoe={c:fit[0],a:fit[1],shine:true};fig.shorts=fit[2];fig.accent=fit[0];
-    }
-    const kicks=[null,['#ed4830','#ffe671'],['#d9ffff','#1b79f9'],['#bcff32','#41058e']][look.kicks];
-    if(kicks&&!team&&!gk)fig.shoe={c:kicks[0],a:kicks[1],shine:true};
+    const fig=this.fig=figure(player);
     HAARE.low=!preview;
     try{this.build(fig)}finally{HAARE.low=false}
-    this.root=this.ch.root;this.bake(!preview&&i!==0);this.setFace('focus');
+    this.root=this.ch.root;this.bake(!preview&&(player.i||0)!==0);this.setFace('focus');
   }
   mat(color, o) { return new this.T.MeshStandardMaterial(Object.assign({ color, roughness: 0.62, metalness: 0 }, o || {})); }
   add(parent, geo, material, pos, rot, scl) {
@@ -656,11 +700,12 @@ class StreetRig {
       add(brow,new T.CapsuleGeometry(.011,.055,4,6),mat(F.hairCol),null,[0,0,Math.PI/2+s*.15]);
       face.brows.push(brow);
       if (fem) for (let k = 0; k < 2; k++) add(head, new T.BoxGeometry(0.032, 0.008, 0.01), inkM, [s * (0.128 + k * 0.006), 0.072 - k * 0.02, r * 0.86], [0, -s * 0.5, s * (0.5 - k * 0.35)]);
-      add(head, new T.SphereGeometry(0.042, 12, 8), new T.MeshStandardMaterial({ color: '#ff7b8c', transparent: true, opacity: 0.4 }), [s * 0.152, -0.055, r * 0.83], null, [1, 0.6, 0.3]);
     }
     for(const s of [-1,1]){
-      const cheek=mat(new T.Color(F.skin).multiplyScalar(.52));
-      for(let i=0;i<3;i++)add(head,new T.SphereGeometry(.0065,6,4),cheek,[s*(.113+i*.016),-.025-(i%2)*.018,.226-i*.009]);
+      // Blush and freckles lie in the skin itself, so no profile shows a bump.
+      const tone=new T.Color(F.skin),blush=tone.clone().lerp(new T.Color('#ff6f7f'),.38),dot=tone.clone().multiplyScalar(.62);
+      add(head,facePatch(head,s*.145,-.058,.205,.056,.040,tone,blush),faceMat()).userData.noHull=true;
+      for(let i=0;i<3;i++)add(head,facePatch(head,s*(.120+i*.022),-.036-(i%2)*.018,.215,.0058,.0058,dot,dot,.0016),faceMat()).userData.noHull=true;
       add(head,new T.SphereGeometry(.042,10,7),skinM,[s*.237,-.011,.028],null,[.83,1.26,.68]);
     }
     face.smile = add(head, new T.TorusGeometry(0.042, 0.01, 6, 16, Math.PI), inkM, [0, -0.08, r * 0.95], [0.2, 0, Math.PI]);
@@ -739,28 +784,6 @@ class StreetRig {
       const hl = new T.Mesh(o.geometry, hull); hl.scale.set(kx, ky, kx); o.add(hl);
     }
 
-    // Small illustrated grazes, attached before skinning. They follow
-    // the joint transforms and cost no additional draw calls.
-    if(F.street){
-      const grit=mat('#833431'),rust=mat('#cf452b'),glint=mat('#ffd290');
-      const scrape=(joint,depth,y,width,yaw)=>{
-        const patch=this.grp(joint,[0,y,0]);patch.rotation.y=yaw;
-        const dab=(x,dy,d,w,h,color,angle)=>{
-          add(patch,new T.SphereGeometry(1,9,6),color,[x,dy,depth+d],[0,0,angle],[w,h,.009]).userData.noHull=true;
-        };
-        dab(0,0,0,width,.033,grit,.28);
-        dab(.004,.006,.003,width*.87,.023,rust,.28);
-        dab(-.006,.012,.006,width*.61,.006,glint,.33);
-        dab(.012,-.042,-.001,width*.46,.007,grit,.33);
-      };
-      scrape(Lg.knee,.062*(1+.40*shape),-.026,.055,.43);
-      scrape(Rg.knee,.062*(1+.40*shape),-.014,.043,.15);
-      scrape(La.el,.042,-.055,.038,.61);
-      for(const i of [0,1]){
-        const slash=add(head,new T.CapsuleGeometry(.008,.047-i*.013,3,5),grit,[.125+i*.019,-.046-i*.026,.221-i*.01],[0,.49,-1.19]);
-        slash.userData.noHull=true;
-      }
-    }
     this.ch={root,J,Lg,Rg,La,Ra,head,face,hair};
   }
   setFace(m) { const f = this.ch.face; f.smile.visible = m === 'focus'; f.open.visible = m === 'cheer'; f.o.visible = m === 'shock'; f.teeth.visible = m === 'strain'; for (const e of f.eyes) e.scale.set(1, m === 'cheer' ? 0.32 : m === 'shock' ? 1.25 : 1, 1); f.brows.forEach((b) => { b.position.y = m === 'shock' ? 0.14 : 0.115; }); this.mood = m; }
@@ -901,5 +924,5 @@ function prop(key,parent,x,y,z,scale=1,yaw=0){
  copy.position.set(x,y,z);copy.rotation.y=yaw;copy.scale.setScalar(scale);parent.add(copy);
  return copy;
 }
-window.Street3D={StreetRig,crowd,prop};
+window.Street3D={StreetRig,figure,crowd,prop};
 })(window.THREE,window.StreetGLB);

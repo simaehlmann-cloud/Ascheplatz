@@ -1,6 +1,7 @@
 name: Ascheplatz · Tests, Android und TestFlight
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -15,6 +16,10 @@ on:
           - testflight
 permissions:
   contents: read
+# A newer commit on a pull request replaces the run of the older one.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -28,17 +33,28 @@ jobs:
       - run: node tests/i18n-test.cjs
       - run: node tests/validate.cjs
       - run: python3 tests/ios-test.py
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [beta, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: |
           node tests/serve.cjs &
           sleep 2
-          node tests/beta-test.cjs
-          npm run test:browser
+          node tests/${{ matrix.suite }}-test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ascheplatz-browser-screenshots
+          name: ascheplatz-browser-screenshots-${{ matrix.suite }}
           path: tests/*.png
           if-no-files-found: ignore
   android-debug:
@@ -107,9 +123,18 @@ jobs:
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/Derived" CODE_SIGNING_ALLOWED=NO build
           python3 scripts/ios.py simulator "$RUNNER_TEMP/Derived/Build/Products/Debug-iphonesimulator"
+      - name: App im Simulator starten
+        run: bash scripts/ios-launch.sh "$RUNNER_TEMP/Derived/Build/Products/Debug-iphonesimulator"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-start-${{ github.run_attempt }}
+          path: simulator.png
+          retention-days: 7
+          if-no-files-found: ignore
 
   ios-release:
-    needs: [quality, flight-comparison, ios-simulator]
+    needs: [quality, browser, flight-comparison, ios-simulator]
     if: >-
       github.repository == 'simaehlmann-cloud/Ascheplatz' &&
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
