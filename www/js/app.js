@@ -1162,7 +1162,7 @@ function seasonBoard(c){
 }
 function renderCareer(){const c=initLeague();seasonBoard(c);const r=rank(c),pos=r.findIndex(p=>p.i===0);$('leagueTitle').textContent=tr('Liga '+c.league+' · '+names[3-c.league]);$('seasonInfo').textContent=tr('Saison '+c.season+' · Spieltag '+Math.min(c.day+1,6)+' / 6 · Meistertitel: '+c.champions);$('leagueTable').innerHTML=r.map((p,i)=>'<tr class="'+(p.i===0?'mine':'')+'"><td>'+(i+1)+'. '+tr(p.name)+'</td><td>'+p.p+'</td><td>'+((p.gf-p.ga)>0?'+':'')+(p.gf-p.ga)+'</td><td>'+p.pts+'</td></tr>').join('');$('careerNote').textContent=tr(c.done?(pos===0?(c.league===1?'Meister!':'Aufstieg in Liga '+(c.league-1)+'!'):pos===3&&c.league<3?'Abstieg in Liga '+(c.league+1):'Klassenerhalt.'):'Tabellenplatz '+(pos+1)+' · '+(isFull()?'Vollversion':'Karriere-Vorschau'));$('nextMatch').textContent=tr(c.done?'Saison abgeschlossen.':'Dein Team gegen '+c.rows[schedule[c.day][0]].name);$('careerStart').hidden=c.done;$('newSeason').hidden=!c.done}
 $('newSeason').onclick=()=>{const c=initLeague();if(!c.done)return;const pos=rank(c).findIndex(p=>p.i===0);if(pos===0)c.league=Math.max(1,c.league-1);if(pos===3)c.league=Math.min(3,c.league+1);c.season++;c.day=0;c.rows=[];c.done=false;initLeague();save();renderCareer()};
-$('careerStart').onclick=()=>{const c=initLeague();if(!c.done)startGame({...settings,format:'team',difficulty:graded(3-c.league),field:c.league===3?'ash':c.league===2?'hall':'cage',seconds:90,career:true,rivalStyle:c.day%3,opponent:c.rows[schedule[c.day][0]].name})};
+$('careerStart').onclick=()=>{const c=initLeague();if(!c.done)startGame({...settings,format:'team',difficulty:leagueGrade(c.league,schedule[c.day][0]),field:c.league===3?'ash':c.league===2?'hall':'cage',seconds:90,career:true,rivalStyle:c.day%3,opponent:c.rows[schedule[c.day][0]].name})};
 const canvas=$('canvas'),ctx=canvas.getContext('2d');const W=1000,H=618,CX=500,CY=309;let L=65,R=935,T=65,B=553;
 let g=null,frame=0,last=0,acc=0,keys={},pad={x:0,y:0,id:null},sprint=false,shotHeld=false,hold=0,raf=0;const vec=(x,y)=>{const m=hypot(x,y);return m>0?[x/m,y/m]:[0,0]},dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
 const bigGoal=()=>g.cfg.duelMode==='keepers'?true:g.cfg.drill?['penalty','shot','free','aerial'].includes(g.cfg.drill):g.cfg.format==='team';
@@ -1288,18 +1288,21 @@ function takeKickoff(){
 // Five grades from -1 to 3. Each table names three anchors; the grades sit on
 // the line through them, the outer ones a little beyond.
 function tier(list,level=g.cfg.difficulty){
- const [a,b,c]=list,n={'-1':-.5,0:.2,1:.87,2:1.27,3:1.9}[level]??level;
+ const [a,b,c]=list,v=[-.5,.2,.87,1.27,1.9,2.35],i=clamp(level+1,0,5),o=Math.min(4,Math.floor(i)),n=v[o]+(v[o+1]-v[o])*(i-o);
  return n<0?Math.max(0,a+(a-b)*-n):n>2?Math.max(c*.5,c+(c-b)*(n-2)):n<1?a+(b-a)*n:b+(c-b)*(n-1);
 }
 // Strength and pace of opponents: even steps, so that each grade is a little
 // harder than the one before instead of a wall after the second.
 function eased(level){
- const v=[-.9,.2,.5,1,1.65],i=clamp(level+1,0,4),n=Math.min(3,Math.floor(i));
+ // With three team mates around the ball strength counts for less than alone.
+ const v=g?.cfg.format!=='team'?[-.9,.2,.5,1,1.65,2]:[-.9,.2,.7,1.05,1.6,2.05],i=clamp(level+1,0,5),n=Math.min(4,Math.floor(i));
  return v[n]+(v[n+1]-v[n])*(i-n);
 }
 // Leagues and street rivals have a strength of their own. The chosen grade
 // moves it up or down, with the middle one as it always was.
 function graded(base){return clamp(base+settings.difficulty-1,-1,3)}
+// Within a league the clubs differ: the third one named is the team to beat.
+function leagueGrade(league,club){return graded(3-league)+[0,.25,.5][club-1]}
 // Optional rule in every duel: a goal counts only when the ball was last
 // played beyond a line between the centre and the goal. Null: no such line.
 function shotLine(team){
@@ -4394,6 +4397,13 @@ else if(!owner||owner.team!==p.team){const chaser=mates.filter(m=>m.id!==g.activ
  const mark=targets.length?targets[clamp(rank,0,targets.length-1)]:null;
  tx=homeGoal+dir*depth;
  ty=clamp(CY+(p.homeY-CY)*.45+(b.y-CY)*.21,T+30,B-30);
+ // Good teams defend in pairs: one presses, the next one shuts the way to goal.
+ const second=p.team===1&&g.cfg.difficulty>1&&owner&&!owner.gk&&dir*(owner.x-homeGoal)<(R-L)*.62&&
+  cover.every(u=>u===p||dist(u,owner)>=dist(p,owner));
+ if(second){
+  const back=clamp(dist(owner,{x:homeGoal,y:CY})*.5,42,clamp(275-g.cfg.difficulty*72,58,200)),way=Math.atan2(CY-owner.y,homeGoal-owner.x);
+  tx=owner.x+owner.vx*.22+cos(way)*back;ty=clamp(owner.y+owner.vy*.22+sin(way)*back,T+20,B-20);
+ }else
  if(mark&&owner&&dir*(mark.x-homeGoal)<(R-L)*.56){
   const read=p.team===1?tier([.35,.53,.74],g.cfg.difficulty):.55;
   const laneX=mark.x+mark.vx*.17-dir*35;

@@ -27,6 +27,7 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 - Kürzeres Laden und weniger Aussetzer: Fertige Shader und Häuserbilder bleiben zwischen den Spielen erhalten, selten gebrauchte Teile werden mit dem ersten Bild vorbereitet. Ist das Gerät zu langsam, sinkt zuerst sofort die Bildgröße, und zwar auch in den Zwischenbildern.
 - Der Testbericht nennt Hänger über 120 ms, den längsten Hänger, die Ladezeit, den Zoom und den Zustand des Tons.
 - Im 1 gegen 1 holt sich der Gegner ein Bandenspiel, das nicht ankommt. Vorher blieb er stehen.
+- Stärkere Gegner im 3+1 ab „Profi“: Sie verteidigen zu zweit, einer greift an, der nächste macht den Weg zum Tor zu. In jeder Liga sind die drei Vereine unterschiedlich stark, Park Rangers, Käfig Crew und Straßen-Elite sind die schwersten.
 
 ## Version 0.98.0 · Neue Figuren aus einem Guss
 

@@ -943,7 +943,20 @@ for(const chase of [true,false]){
   const row=[-1,0,1,2,3].map(d=>grade(list,d)),up=list[2]>list[0];
   check(row.every((v,i)=>v>=0&&(!i||up===(v>row[i-1]))),'monotone grades');const low=Math.min(...list),high=Math.max(...list);check(row.slice(1,4).every(v=>v>=low&&v<=high),'middle grades stay inside their table');
  }
- const rise=[-1,0,1,2,3].map(d=>code('eased('+d+')')),steps=rise.slice(1).map((v,i)=>v-rise[i]);check(steps.every(v=>v>0)&&Math.max(...steps.slice(1))<Math.min(...steps.slice(1))*2.5,'no wall between two grades');
+ for(const format of ['duel','team']){q.startGame({...base,format});const rise=[-1,0,1,2,3].map(d=>code('eased('+d+')')),steps=rise.slice(1).map((v,i)=>v-rise[i]);check(steps.every(v=>v>0)&&Math.max(...steps.slice(1))<Math.min(...steps.slice(1))*2.5,'no wall between two grades');q.endGame()}
+ {
+  // In a league the better clubs are stronger, and a fraction of a grade lies between its neighbours.
+  const grades=[3,2,1].map(l=>[1,2,3].map(c=>code(`leagueGrade(${l},${c})`)));
+  check(grades.every(r=>r[0]<r[1]&&r[1]<r[2])&&grades[0][2]<grades[1][2]&&grades[1][2]<grades[2][2],'better clubs and higher leagues are stronger');
+  const t=[0,.5,1,1.5,2,2.5,3,3.5].map(d=>code('tier([.35,.53,.74],'+d+')'));
+  check(t.every((v,i)=>!i||v>t[i-1]),'steps between two grades rise evenly');
+  // A strong side defends in pairs: the second player stands between ball and goal.
+  const cover=d=>{q.startGame({...base,format:'team',field:'grass',difficulty:d});const g=q.game,o=g.players[0],[a,b,c]=g.players.filter(u=>u.team&&!u.gk);g.restart=0;
+   Object.assign(o,{x:600,y:309,vx:0,vy:0});q.give(o);Object.assign(a,{x:650,y:200});Object.assign(b,{x:700,y:420});Object.assign(c,{x:760,y:120});
+   for(let i=0;i<50;i++){o.x=600;o.y=309;o.vx=o.vy=0;o.protect=1;a.stun=0;q.step(1/60);if(g.ball.owner!==o.id)q.give(o)}
+   return g.players.filter(u=>u.team&&!u.gk).map(u=>Math.hypot(u.x-o.x,u.y-o.y)).sort((a,b)=>a-b)[1]};
+  check(cover(3)<cover(0)-25,'second defender shuts the way to goal');
+ }
  for(const difficulty of [-1,3]){q.startGame({...base,difficulty});check(q.game.cfg.difficulty===difficulty,'outer grade');for(let i=0;i<600;i++)q.step(1/60);check(q.game.players.every(p=>Number.isFinite(p.x+p.y+p.stats[0])),'outer grade plays');q.endGame()}
 }
 // End-line decisions belong to the side that did not touch it last.
