@@ -3,7 +3,7 @@
 (function(){'use strict';
 const id='de.ascheplatz.app.vollversion',by=x=>document.getElementById(x),P=window.AppPlatform,t=window.tr;let ready=false,busy=false,pending=false,price='',message='',timer;
 const plugin=()=>window.CdvPurchase,plat=C=>window.cordova?.platformId==='android'?C.Platform.GOOGLE_PLAY:C.Platform.APPLE_APPSTORE;
-function refresh(){const n=P.isNative();by('demoWarning').hidden=n;by('resetDemo').hidden=n;by('restore').hidden=!n;by('restore').disabled=busy;by('unlock').disabled=n&&(busy||!ready||P.isFull());if(n)by('unlock').textContent=t(P.isFull()?'Vollversion freigeschaltet.':'Vollversion kaufen');else by('unlock').textContent=t(P.isFull()?'Demo freigeschaltet ✓':'Vollversion simulieren');by('purchasePrice').textContent=price||(n?'…':'3,99 €');by('iapStatus').textContent=t(message|| (n&&!ready?'Store wird geladen …':''));P.refresh()}
+function refresh(){const n=P.isNative();by('demoWarning').hidden=n;by('resetDemo').hidden=n;by('restore').hidden=!n;by('restore').disabled=busy;by('unlock').disabled=n&&(busy||!ready||P.isFull());if(n)by('unlock').textContent=t(P.isFull()?'Vollversion freigeschaltet.':'Vollversion kaufen');else by('unlock').textContent=t(P.isFull()?'Demo freigeschaltet ✓':'Vollversion simulieren');by('purchasePrice').textContent=price||(n?'…':'2,99 €');by('iapStatus').textContent=t(message|| (n&&!ready?'Store wird geladen …':''));P.refresh()}
 function done(){clearTimeout(timer);busy=false;pending=false;P.grant();message='Kauf abgeschlossen.';refresh()}
 function cancelled(e){return !!(e&&plugin()?.ErrorCode&&e.code===plugin().ErrorCode.PAYMENT_CANCELLED)}
 function fail(e){clearTimeout(timer);busy=false;pending=false;message=cancelled(e)?'':'Der Kauf hat nicht geklappt.';refresh()}

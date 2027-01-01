@@ -79,7 +79,7 @@ Zieldesign: 8–10 fiktive Teams je Liga, steigende Gegnerqualität, Teamtrainin
 
 ### 8 · Monetarisierung, Preis und Kaufgrenze
 
-Einmaliger Vollversionskauf (Empfehlung **3,99 €**, ursprünglich 1,99 € geplant; kein Abo). Vorschlag für die eigentliche App:
+Einmaliger Vollversionskauf (**2,99 €**, ursprünglich 1,99 € geplant; kein Abo). Vorschlag für die eigentliche App:
 - Immer gratis: 3+1 auf Rasen, alle drei KI-Schwierigkeiten, beide Steuerungen, Basis-Spielereditor, keine zeitliche oder zahlenmäßige Begrenzung.
 - Unbegrenztes erstes Training (z. B. Slalom) und je ein Probespiel auf den drei übrigen Platztypen bzw. im 1v1; ein beispielhafter Ligaspieltag zum Kennenlernen. Probespiel-Zähler lokal persistent.
 - Vollversion: beliebig alle Plätze und Modi, sämtliche Übungen und Karriere, erweiterte Figurenoptionen. Einmaliger Kauf, kein Verbrauchsgut.
