@@ -264,7 +264,7 @@ for(const field of ['cage','grass','hall','ash'])for(const difficulty of [0,1,2]
  q.startGame({...base,format:'duel',field,difficulty,control:'simple'});g=q.game;g.chase=true;g.restart=0;
  const me=g.players[0],op=g.players[1];
  let pressure=false,loss=0,wind=0,recovered=false;
- for(let tick=1;tick<=425;tick++){
+ for(let tick=1;tick<=620;tick++){
   q.step(1/60);
   if(g.duel.pressure>.24)pressure=true;
   if(g.ball.owner===10&&!loss){loss=tick;code('keys.shift=true')}
@@ -279,7 +279,7 @@ for(const field of ['cage','grass','hall','ash'])for(const difficulty of [0,1,2]
   q.step(1/60);
   if(!started&&g.ball.owner===10)started=tick;
   if(!wind&&g.duel.wind)wind=tick;
-  if(g.ball.owner===null&&g.ball.vx<0){hit=tick;break}
+  if(g.ball.owner===null&&g.ball.vx<0&&g.ball.delivery){hit=tick;break}
  }
  check(started>0&&wind>started&&hit>=wind+24,'visible wind-up after turnover '+field+' '+difficulty);
  q.endGame();
@@ -493,6 +493,28 @@ Object.assign(defender,{x:532,y:309});code('contest(1/60)');
 q.bump(defender);check(g.ball.owner===holder.id&&holder.guard,'rear challenge hits shoulder');
 Object.assign(defender,{x:500,y:341,bumpCD:0});code('contest(1/60)');q.bump(defender);
 check(g.ball.owner===defender.id,'side challenge can win the ball');q.endGame();
+// Body to body: a shove moves the balance, a sprint during the wind-up turns it,
+// the loser goes down and a beaten carrier spills the ball.
+function clinch86(ours){
+ q.startGame({...base,format:'duel',field:'hall'});g=q.game;g.restart=0;
+ const [me,op]=g.players;q.give(ours?me:op);
+ Object.assign(me,{x:600,y:309,dx:ours?-1:1,dy:0,protect:0});Object.assign(op,{x:633,y:309,dx:ours?-1:1,dy:0,protect:0});
+ g.ball.x=ours?582:651;g.ball.y=309;code('keys={}');
+ for(let i=0;i<5;i++)code('contest(1/60);clinch(1/60)');
+ check(g.duel.clinch>.3&&me.press>.3&&op.press>.3,'two players lean in');return [me,op];
+}
+{
+ let [me,op]=clinch86(true);g.duel.load={t:.2,wait:.42};g.duel.push=-.2;code('keys={shift:true};contest(1/60);clinch(1/60)');
+ check(op.stun>0&&!me.stun&&g.ball.owner===me.id&&me.exitBurst>0,'answered shove floors the challenger');q.endGame();
+ [me,op]=clinch86(true);g.duel.load={t:.5,wait:.42};g.duel.push=.6;code('contest(1/60);clinch(1/60)');
+ check(me.stun>0&&g.ball.owner===null&&g.ball.scramble>0,'unanswered shove spills the ball');q.endGame();
+ [me,op]=clinch86(false);g.duel.nextLoad=1e9;g.duel.push=.1;code('keys={shift:true};contest(1/60);clinch(1/60)');
+ check(g.duel.push>.4&&me.thrust>0,'sprint shoves the carrier');const once=g.duel.push;
+ code('keys={};clinch(1/60);keys={shift:true};clinch(1/60)');check(g.duel.push<once+.2,'hammering the button does not add up');q.endGame();
+ [me,op]=clinch86(true);op.x=690;g.duel.calm=.6;g.duel.sprintHeld=false;code('keys={shift:true};contest(1/60);clinch(1/60)');
+ check(me.exitBurst>.2&&op.lag>g.elapsed,'sudden sprint after walking the ball');code('keys={}');q.endGame();
+ q.startGame({...base,format:'team'});g=q.game;g.restart=0;for(let i=0;i<60;i++)q.step(1/60);check(!g.players.some(u=>u.press),'team matches keep their contact rules');q.endGame();
+}
 // Combos use the actual action clock, free-flight integrator and scoring rules.
 function chainSetup(format='duel',control='pro',field='cage'){
  q.startGame({...base,format,control,field});g=q.game;g.restart=0;g.chase=true;

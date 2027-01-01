@@ -421,6 +421,14 @@ Abgeschirmt|Shielding
 JETZT VORBEI!|BEAT THEM NOW!
 Haken oder Trick|Cut or use a skill
 AUSGETANZT!|WRONG-FOOTED!
+ANTRITT!|BURST!
+KONTERN|COUNTER
+SCHIEBEN|SHOVE
+Jetzt kontern!|Counter now!
+Schulter an Schulter|Shoulder to shoulder
+GEGENHALTEN!|HOLD YOUR GROUND!
+GEKONTERT!|COUNTERED!
+WEGGEDRÜCKT!|MUSCLED OFF!
 PERFEKT!|PERFECT!
 Bei Grün erneut schießen|Tap shoot again on green
 Jetzt Schuss antippen!|Tap shoot now!

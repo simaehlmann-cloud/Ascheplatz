@@ -1238,7 +1238,7 @@ const tracks={
  vcut:[[0,{bx:.28,tw:.21,ry:-.92,rk:.32,ly:.08,lk:.36}],[.24,{roll:-.25,bx:.44,tw:-.45,ry:.35,rk:1.17,lk:.73,laz:.93,raz:-1.18}],[.58,{tw:.94,roll:.37,spread:.48,ry:-.93,rk:.45,ly:.24,lk:.56,laz:1.36,raz:-1.08}],[1,{}]],
  double:[[0,{bx:.24,ly:-.27,lk:.61,ry:-.72,rk:.43}],[.17,{tw:.63,roll:.29,spread:.47,ry:-.93,rk:.41,laz:1.23}],[.48,{tw:-.85,roll:-.34,ly:-.69,lk:.46,ry:.38,rk:.88,laz:.7,raz:-1.47}],[.8,{tw:.67,roll:.28,ly:.29,lk:.45,ry:-1,rk:.64,laz:1.27,raz:-1.2}],[1,{}]],
  poke:[[0,{bx:.35,ly:-.4,lk:.9,ry:-.5,rk:.64,laz:.74,raz:-.66}],
-  [.36,{bx:.35,tw:.48,roll:-.22,ry:-1.17,rk:.14,ly:.26,lk:.48,laz:1.55,raz:-.98}],
+  [.36,{bx:.24,tw:.52,roll:-.24,ry:-1.42,rk:.05,ly:.52,lk:1.02,laz:1.62,raz:-1.10}],
   [.73,{bx:.56,tw:.35,ly:-.36,lk:1.02,ry:-.47,rk:.54,lax:-.62,rax:.25}],[1,{}]],
  rainbow:[[0,{bx:.26,ry:.3,rk:1.04}],[.22,{bx:.58,ry:.45,rk:1.77,ly:-.32,lk:.55,laz:1.1,raz:-1.38}],[.43,{bx:-.19,by:.18,ly:-1.23,lk:.85,ry:.51,rk:1.4,laz:1.49,raz:-1.08}],[.68,{bx:.25,ly:-.66,ry:.52,rk:.52}],[1,{}]],
  elastic:[[0,{bx:.24,ry:-.62,rk:.54}],[.24,{roll:-.28,spread:.59,ry:-.59,tw:-.45,laz:1.14,raz:-1.45}],[.49,{tw:.77,roll:.34,ry:-1.08,rk:.6,ly:.18,lk:.66,laz:1.19}],[1,{}]],
@@ -1859,6 +1859,22 @@ function finishPose(v,role,u){
   case 'Torjäger':v.tw-=.72*k;v.roll-=.51*k;v.by+=.24*k;v.ly-=.61*k;v.lk+=1.04*k;break;
  }
 }
+// Leaning into each other: low knees, weight on the opponent, the near arm
+// keeps them off. Whoever loses ground straightens up and gives way.
+function clinchPose(v,p,load){
+ const k=smooth(clamp(p.press,0,1)),n=Math.hypot(p.dx,p.dy)||1;
+ const f=(p.dx*p.pressX+p.dy*p.pressY)/n,c=(p.dx*p.pressY-p.dy*p.pressX)/n,lose=clamp(p.pushed||0,-1,1),thrust=Math.sin(PI*clamp((p.thrust||0)/.26,0,1));
+ const front=Math.max(0,f),back=Math.max(0,-f),flank=Math.abs(c)*Math.sign(c);
+ v.lk+=.55*k;v.rk+=.50*k;v.ly-=.34*k;v.ry-=.22*k;v.spread+=.17*k;
+ v.bx+=k*(.32*front-.20*back)-k*lose*.24*front+k*lose*.30*back+thrust*(.24*front-.26*back);
+ v.roll+=k*flank*(.20-.24*lose+.16*thrust);
+ // Challenger: both hands low on the back or hip, never a full shove by default.
+ v.lax-=k*front*(1.05+.35*load);v.rax-=k*front*(1.22+.35*load);v.ley-=k*front*(.62-.45*load);v.rey-=k*front*(.50-.45*load);
+ // Carrier: the near arm reaches back and feels for the opponent.
+ if(c<0){v.raz-=k*(.95*Math.abs(c)+.45*back);v.rax+=k*back*.80}else{v.laz+=k*(.95*Math.abs(c)+.45*back);v.lax+=k*back*.80}
+ v.lax-=thrust*.45*front;v.rax-=thrust*.45*front;v.ley+=thrust*.55*front;v.rey+=thrust*.55*front;
+ v.tw+=k*load*.42*(c<0?-1:1);v.bx-=k*load*.30*front;
+}
 function ballWork(v,p){
  const drive=p.drive||0;
  v.bx+=.33*drive;v.lk+=Math.abs(drive)*.28;v.rk+=Math.abs(drive)*.28;
@@ -1877,6 +1893,7 @@ function ballWork(v,p){
  v.ly-=.31*plant;v.ry-=.31*plant;
  v.lk+=.56*plant;v.rk+=.56*plant;
  v.laz+=.65*Math.abs(bend)+bump*.49;v.raz-=.65*Math.abs(bend)+bump*.49;
+ if(p.press>.02)clinchPose(v,p,p.team===1&&current?.duel?.load?clamp(current.duel.load.t/current.duel.load.wait,0,1):0);
  if(p.guard){
   v.tw+=.47*p.guard;v.roll+=p.guard*.14;v.spread+=.16;
   if(p.guard>0)v.raz-=1.09;else v.laz+=1.09;
@@ -2670,14 +2687,16 @@ function draw(g){
    const restart=adjust('restart',g.throwIn?1:0,7);
    const dash=adjust('dash',active.sprinting&&mode==='play'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?1:0,6);
    const framing=adjust('passing',!one&&b.delivery?.kind==='pass'&&!reduced?1:0,6);
-   const mult=(1+framing*.14+pull*.87+restart*(portrait?.48:.14)+.055*dash)*(1-focus*.15-air*.18-save*.21);
+   // Shoulder to shoulder the lens comes closer and lower, as from the boards.
+   const body=adjust('body',one&&!portrait&&!reduced&&(g.duel?.clinch||0)>.5?1:0,g.duel?.clinch>.5?2.6:4.5);
+   const mult=(1+framing*.14+pull*.87+restart*(portrait?.48:.14)+.055*dash)*(1-focus*.15-air*.18-save*.21-body*.24);
    const back=one?lerp(portrait?14.8:14.4,portrait?17:17.2,defense):portrait?16.9:18.8;
    const elevation=one?lerp(portrait?10.3:7.1,portrait?15.5:12.4,defense):portrait?12.7:10.7;
    const shoulder=one?(portrait?1.3:3.35)*(1-defense)+focus*.75:(portrait?0:1.9)*(1-adjust('flank',defending?1:0,4))+air*(portrait?3:6)+save*(portrait?2.1:5);
    at.set(anchor.x,1.2+.65*t+air*.45,anchor.y);
    pos.set(anchor.x-lerp(back*mult,9,t),lerp(elevation*mult,3.8,t),anchor.y+t*5+shoulder);
    if(!reduced){
-    pos.y+=framing*2.7-dash*1.05;
+    pos.y+=framing*2.7-dash*1.05-body*1.15;
     const turn=adjust('turn',clamp(active.lean||0,-1,1),6);
     pos.z-=turn*(one?1.22:.84);
    }
