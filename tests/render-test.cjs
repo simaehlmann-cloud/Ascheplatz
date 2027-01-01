@@ -108,6 +108,15 @@ for(const f of pictures)assert(f?.startsWith('data:image/webp;base64,'),'picture
  for(const x of [35,965])for(const y of [65,553])assert(visible(project(x,y,0)),'both goals in landscape');
  a.end();
 }
+// A penalty into the top corner: the ball in the net must not hide the frame.
+{
+ const k={id:0,team:0,i:0,x:712,y:309,dx:1,dy:0,look:{},stats:[50,50,50,50,50],slide:0,skill:0,run:0};
+ const m={chase:true,cfg:{field:'grass',format:'duel',drill:'penalty'},goalSize:86,players:[k,{...k,id:1,i:1,team:1,gk:true,x:906,dx:-1}],active:0,ball:{x:947,y:373,z:34,vx:0,vy:0,power:0,owner:null},elapsed:1,trail:[],particles:[]};
+ Object.assign(container,{clientWidth:360,clientHeight:780});assert(a.begin(m));
+ for(let n=0;n<60;n++){m.elapsed+=1/60;assert(a.draw(m))}
+ const bars=[];scene.traverse(o=>{if(o.name==='Latte')o.traverse(u=>u.isMesh&&bars.push(u.visible))});
+ assert(bars.length===2&&bars.every(Boolean),'a ball in the net leaves the crossbar in the picture');a.end();
+}
 // Confirm attack-axis orientation, pointer projection, and a visible ball during
 // fast changes of direction. These are geometric checks, independent of WebGL.
 {

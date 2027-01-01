@@ -865,11 +865,12 @@ function findBlockers(g){
   const b=new T.Box3().setFromObject(o);if(b.isEmpty())return;
   b.getSize(size);b.getCenter(mid);
   if(b.max.y<2||size.x>11||size.z>11||Math.abs(mid.x)<edgeX&&Math.abs(mid.z)<edgeZ)return;
-  all.push({box:b,items:[o]});
+  let goal=0;for(let u=o;u&&!goal;u=u.parent)if(u.name==='goal-frame')goal=Math.sign(mid.x);
+  all.push({box:b,items:[o],goal});
  });
  // A lamp head, its bulbs and its pole belong together.
  for(const a of all){
-  const near=blockers.find(q=>Math.abs((q.box.min.x+q.box.max.x-a.box.min.x-a.box.max.x)/2)<1.6&&Math.abs((q.box.min.z+q.box.max.z-a.box.min.z-a.box.max.z)/2)<1.6);
+  const near=blockers.find(q=>q.goal===a.goal&&Math.abs((q.box.min.x+q.box.max.x-a.box.min.x-a.box.max.x)/2)<1.6&&Math.abs((q.box.min.z+q.box.max.z-a.box.min.z-a.box.max.z)/2)<1.6);
   if(near){near.box.union(a.box);near.items.push(...a.items)}else blockers.push(a);
  }
 }
@@ -877,9 +878,12 @@ const sight=new T.Ray(),hitPoint=new T.Vector3(),eye=new T.Vector3(),grown=new T
 function clearView(points){
  eye.copy(camera.position);
  for(const q of blockers){
+  // A goal only blocks the view from behind it. Seen from the pitch the ball
+  // in its net must not take the crossbar away.
+  const front=q.goal&&eye.x*q.goal<Math.min(Math.abs(q.box.min.x),Math.abs(q.box.max.x));
   const pad=q.off?.9:.35;grown.copy(q.box).expandByScalar(pad);
-  let off=grown.containsPoint(eye);
-  if(!off)for(const p of points){
+  let off=!front&&grown.containsPoint(eye);
+  if(!off&&!front)for(const p of points){
    sight.origin.copy(eye);sight.direction.copy(p).sub(eye);const far=sight.direction.length();sight.direction.normalize();
    if(sight.intersectBox(grown,hitPoint)&&hitPoint.distanceTo(eye)<far-.5){off=true;break}
   }
@@ -2460,7 +2464,7 @@ function ribbon(o,pts,width,color,opacity){
 }
 function replayState(g){
  const c=g.cinematic,replay=c?.type==='goal'&&!c.live&&c.t<(c.replayTime||.95)&&c.replay?.length>5;
- if(!replay)return {replay:false,b:g.ball,players:g.players,trail:g.trail||[],scorer:c?.type==='goal'||c?.type==='final'?(g.players.find(p=>p.id===c.scorer&&p.team===c.team)||g.players.find(p=>p.team===c.team&&!p.gk)):null};
+ if(!replay)return {replay:false,b:g.ball,players:g.players,trail:(g.trail||[]).filter(u=>u.at==null||g.elapsed-u.at<.27),scorer:c?.type==='goal'||c?.type==='final'?(g.players.find(p=>p.id===c.scorer&&p.team===c.team)||g.players.find(p=>p.team===c.team&&!p.gk)):null};
  const cursor=clamp(c.t/(c.replayTime||.95),0,1)*(c.replay.length-1),index=Math.floor(cursor),t=cursor-index,l=c.replay[index],r=c.replay[Math.min(index+1,c.replay.length-1)];
  const b={...g.ball,x:lerp(l.x,r.x,t),y:lerp(l.y,r.y,t),z:lerp(l.z||0,r.z||0,t),timed:l.timed,signature:l.signature,power:l.p?1:0};
  const ps=g.players.map(p=>{
@@ -2726,7 +2730,7 @@ function draw(g){
      mote(X(b.x)+(.42+.33*k)*Math.sin(rad),.22+.56*k,Z(b.y)+(.42+.33*k)*Math.cos(rad),.066*(1-k),0xfff472,0,rad,3);
     }
    }
-   if(!cine&&actionT<=0&&p.trap>0&&b.owner===p.id&&!p.gk){
+   if(!cine&&actionT<=0&&p.trap>0&&b.owner===p.id&&(!p.gk||p.feet)){
     const side=p.trapSide||1,k=clamp(p.trap/.21,0,1),foot=a.limbs[side>0?1:0];
     foot.ankle.rotation.y=side*.98*k*(a.trapWay===1?.15:1);if(a.trapWay===1)foot.ankle.rotation.x-=.46*k;
     foot.leg.rotation.x-=.58*Math.sin(k*PI);foot.knee.rotation.x+=.31*k;
@@ -2759,7 +2763,8 @@ function draw(g){
    if(actionT>0&&!celebrating){if(aerials[act])fly(a,p,act);else airborne(a,act,phase,p)}
    if(p.gk&&!cine&&!g.out&&!['pass','shot','power','windUp','loadPower','throwIn','pickUp','tumble'].includes(act&&actionT>0?act:'')){
     let w=0;const front=p.team?-1:1;
-    if(b.owner===p.id){
+    if(b.owner===p.id&&p.feet);
+    else if(b.owner===p.id){
      const d=act==='dive'&&actionT>0?p.dive:null;
      w=d?smooth(clamp((p.actionDuration-actionT-(d.contact??d.flight))/.16,0,1)):1;
      holdAt.set(X(b.x),.36+(b.z||0)*scale,Z(b.y));

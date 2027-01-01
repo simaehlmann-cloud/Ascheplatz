@@ -18,6 +18,8 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 - Einstellungen → Zielpfeil: Immer, Nur im Training oder Aus.
 - Kopfball, Flugkopfball, Seitfallzieher und Fallrückzieher haben Anlauf, Absprung, eine echte Wurfbahn und eine Landung. Der Flugkopfball nimmt den Ball tief, der Fallrückzieher hoch.
 - Beim Rempeln geht die Schulter sichtbar in den Gegner.
+- Torwart: Rückpässe nimmt er mit dem Fuß an statt sie in die Hände zu ziehen. Bleibt ein Ball vor dem Tor liegen oder verhungert ein Rückpass, kommt er heraus, nimmt ihn im Strafraum mit den Händen auf und spielt ihn weiter draußen mit dem Fuß. Ist ein Gegner früher dran, bleibt er im Tor.
+- Nach einem Treffer im Training verblasst die Ballspur, und die Latte bleibt im Bild, wenn der Ball oben im Netz liegt.
 
 ## Version 0.98.0 · Neue Figuren aus einem Guss
 

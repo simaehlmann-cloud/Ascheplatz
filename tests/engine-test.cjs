@@ -911,7 +911,14 @@ for(const chase of [true,false]){
  const power=g.power;code('sendPass(getActive(),receiver(getActive()))');check(g.active===me.id,'control stays with the field player');
  aim(0,0);for(let i=0;i<120&&g.ball.owner!==k.id;i++)ticks11(1);
  check(g.ball.owner===k.id&&g.score.join()==='0,0','keeper takes the back pass');check(g.power-power<3,'no power from back passes');
+ check(k.feet&&g.ball.z<12&&!k.dive,'takes it with the foot, not in the gloves');
  ticks11(20);check(g.ball.owner===k.id,'waits for a decision');
+ const rest=extra=>{g.restart=0;for(const u of g.players)if(u!==k)Object.assign(u,{x:g.bounds.r-120,y:120+u.i*60,stun:0,action:null,actionT:0});Object.assign(k,{x:g.bounds.l+29,y:309,dive:null,action:null,actionT:0,feet:false,stun:0});Object.assign(g.ball,{owner:null,last:g.players.find(u=>u.team).id,x:g.bounds.l+120,y:340,z:0,vx:0,vy:0,vz:0,power:0,spin:0,lock:0,delivery:null});extra?.()};
+ rest();for(let i=0;i<90&&g.ball.owner===null;i++)ticks11(1);check(g.ball.owner===k.id&&!k.feet,'comes out for a ball nobody reaches');
+ ticks11(40);check(g.ball.z>20,'and lifts it to the chest');
+ const foe=g.players.find(u=>u.team&&!u.gk);
+ rest(()=>Object.assign(foe,{x:g.bounds.l+150,y:345}));ticks11(8);check(!k.rushing,'stays when a rival is there first');
+ rest(()=>{g.ball.x=g.bounds.l+480});ticks11(8);check(!k.rushing&&k.x<g.bounds.l+70,'stays for a ball far out');q.give(k);
  code('passDown();passUp()');check(g.ball.owner===null&&g.ball.delivery.to===g.active&&!g.players.find(p=>p.id===g.active).gk,'throw to a field player');
  q.give(k);k.dive=null;ticks11(2);code('charge()');check(g.ball.vz>120&&g.ball.delivery.to===g.active&&!code('shotHeld'),'shot button sends it long');
  q.give(k);k.cool=.1;ticks11(12);check(g.ball.owner!==k.id,'plays on alone');q.endGame();
