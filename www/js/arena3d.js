@@ -2868,6 +2868,7 @@ function streetPoster(duel,aspect){
 // The walkable court lies on y=0, so pointer and keyboard share a target.
 let district=null;
 function leaveDistrict(){
+ window.StreetWalk?.close();
  const h=district;if(!h)return;
  district=null;cancelAnimationFrame(h.frame);
  disposeObject(h.world);
@@ -3356,6 +3357,6 @@ function targetPoint(p){
  const v=new T.Vector3(X(p.x),3.7,Z(p.y)).project(camera);
  return v.z>=-1&&v.z<=1?{x:(1+v.x)*50,y:(1-v.y)*50}:null;
 }
-window.Arena3D={districtScene,districtSpeak,visitDistrict,districtTargets,districtCourse,districtWalk,menuStage,stopStage,begin,draw,pick,targetPoint,end,preview,turnPreview,closePreview,setQuality,get quality(){return quality},get cinema(){return !!cinema},get level(){return level},get ready(){return ready}};
+window.Arena3D={kit:{T,PI,mat,mesh,box,cyl,line,character,applyPose,basePose,keyPose,swingAngle,smooth,clamp,clubHouse,matchBall,disposeObject,softDisc,stopStage,get stage(){return stage}},districtScene,districtSpeak,visitDistrict,districtTargets,districtCourse,districtWalk,menuStage,stopStage,begin,draw,pick,targetPoint,end,preview,turnPreview,closePreview,setQuality,get quality(){return quality},get cinema(){return !!cinema},get level(){return level},get ready(){return ready}};
 })();
 
