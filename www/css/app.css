@@ -818,3 +818,85 @@ button.setToggle:after{content:none}
  #setupStep:not([hidden]) #start{position:fixed;z-index:20;left:16px;right:20px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;margin:0;box-shadow:5px 6px #071426,0 0 0 100vmax #0000,0 -18px 30px 12px #0a1930d9}
  .app:has(#setupStep:not([hidden])) .footer{padding-bottom:84px}
 }
+
+/* 0.93: portrait phones get the whole screen too. The picture sits a little
+   higher (see "tall" in arena3d.js), so the thumbs never cover the ball. */
+@media(orientation:portrait) and (max-width:600px){
+ .match:has(#webgl.ready){--hud:calc(max(8px,var(--inset-top)) + 54px);justify-content:flex-end;gap:8px;padding:max(8px,var(--inset-top)) 8px max(10px,var(--inset-bottom))}
+ .match:has(#webgl.ready)>.hud{position:absolute;z-index:3;top:max(8px,var(--inset-top));left:8px;right:8px;width:auto;margin:0;background:#10283ad9;border-color:#07162266;box-shadow:none}
+ .match:has(#webgl.ready)>.arena{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none}
+ .match:has(#webgl.ready)>.gameinfo{position:relative;z-index:2;display:flex;align-items:center;gap:9px;align-self:stretch;width:auto;min-height:0;margin:0 4px;padding:4px 10px;background:#10283ab8;border:0;border-radius:3px;box-shadow:none;pointer-events:none}
+ .match:has(#webgl.ready) .gameinfo #gameStatus{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1em}
+ .match:has(#webgl.ready) #goalInfo{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15}
+ .match:has(#webgl.ready) .gameinfo .bar{flex:0 1 26%}
+ .match:has(#webgl.ready) #radar,.match:has(#webgl.ready) #radar[height="264"]{position:fixed;top:calc(var(--hud) + 6px);left:10px;width:auto;height:96px;max-height:none;opacity:.84}
+ .match:has(#webgl.ready) #radar[height="144"]{height:58px}
+ .match:has(#webgl.ready)>.controls{z-index:2}
+ .match:has(#webgl.ready) :is(.joystick,.actions button){opacity:.9}
+ .match:has(#webgl.ready) .arena>#toast{top:calc(var(--hud) + 8px);left:74px;max-width:calc(100% - 90px)}
+ .match:has(#webgl.ready) .arena>#chain:not([hidden]){top:calc(var(--hud) + 8px);right:16px}
+ .match:has(#webgl.ready) .arena:has(#chain:not([hidden]))>#toast{max-width:calc(52% - 92px)}
+ .match:has(#webgl.ready) .arena>#coach{top:calc(var(--hud) + 8px)}
+ .match:has(#webgl.ready) .arena>#streetHUD{bottom:auto;top:calc(var(--hud) + 8px)}
+ .match:has(#webgl.ready) .arena #skipGoal{top:calc(var(--hud) + 10px)}
+ .match:has(#webgl.ready) #cinematic{padding-bottom:max(190px,24dvh)}
+ .match:has(#webgl.ready):is(.staged,.scored) #radar{opacity:0}
+}
+
+/* 0.94: goals, medals and the guided first match */
+#play #goalsOpen{margin:12px 3px 4px;display:flex;width:calc(100% - 6px);justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:9px 20px;transform:skew(-4deg);font:italic 1000 clamp(16px,2.1vw,22px) system-ui;text-transform:uppercase;background:#123a50;border:3px solid #071426;color:#fff3d4;box-shadow:4px 4px #071426}
+#play #goalsOpen[hidden],#play #firstGame[hidden]{display:none}
+#goalsToday{font:700 clamp(12px,1.5vw,15px)/1.25 system-ui;text-transform:none;text-align:right;color:#8af5e2}
+#goals{max-width:860px;margin-inline:auto}
+#goals .panel{margin-bottom:16px}
+#goals h2{display:flex;justify-content:space-between;gap:12px;margin:0 0 10px}
+#goalTotal{color:#ffbc46}
+#dailyBox{border-color:#ffbc46}
+#dailyBox small{font-weight:800;color:#8af5e2}#dailyBox h3{margin:4px 0 10px;font-size:clamp(20px,5vw,28px)}#dailyBox p{margin:8px 0 0;font-weight:700}
+.goalBar{display:block;height:8px;background:#071a2b;border:1px solid #58737b88;overflow:hidden}
+.goalBar b{display:block;height:100%;background:#d4fc61}
+#recordRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#recordRows div{padding:8px 10px;background:#071a2b88}
+#recordRows b{display:block;font:italic 1000 26px/1.1 system-ui;color:#ffbc46}#recordRows small{color:#b9d1d1}
+.ladder{display:grid;grid-template-columns:58px 1fr 74px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #58737b55}
+.ladder:last-child{border-bottom:0}
+.ladder b{font-weight:900}.ladder small{display:block;margin:1px 0 6px;color:#b9d1d1;font-size:12.5px}
+.ladder em{text-align:right;font:800 14px system-ui;color:#fff3d4}
+.medals{display:flex;gap:4px}.medals i{width:16px;height:16px;border-radius:50%;border:2px solid #58737b}
+.medals .got{border-color:#071426}.medals .m0{background:#d08a52}.medals .m1{background:#d6e2ea}.medals .m2{background:#ffcf3d}
+#earned{display:grid;gap:5px;margin:0 0 12px}#earned[hidden]{display:none}
+#earned span{padding:6px 10px;font-weight:800;font-size:14px;background:#d4fc61;color:#0b1f33}
+#play #firstGame{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;width:calc(100% - 6px);margin:0 3px 18px;padding:13px 18px;text-align:left;font-weight:800;color:#0b1f33;background:#d4fc61;border:3px solid #071426;box-shadow:4px 4px #071426}
+#firstGame b{font:italic 1000 20px system-ui;text-transform:uppercase}
+@keyframes teach{50%{box-shadow:0 0 0 3px #071426,0 0 0 14px #ffbc4640}}
+#match .controls .teach{box-shadow:0 0 0 3px #071426,0 0 0 8px #ffbc46;animation:teach 1s infinite}
+@media(prefers-reduced-motion:reduce){#match .controls .teach{animation:none}}
+@media(orientation:portrait) and (max-width:600px){
+ .match:has(#webgl.ready) .arena>#coach{left:70px;right:8px;width:auto;max-width:none;transform:none;gap:10px}
+}
+
+/* 0.95: two players, one phone */
+#play #formats.modeCards #duoOpen{transform:rotate(-.6deg);grid-column:1/-1;aspect-ratio:auto;min-height:96px;background:linear-gradient(90deg,#d4fc61 0 66%,#071426 66% 68%,#ff7a59 68%)}
+#play #formats.modeCards #duoOpen b{color:#071426;text-shadow:none;font-size:clamp(30px,5vw,46px)}
+#play #formats.modeCards #duoOpen small{color:#071426}#play #formats.modeCards #duoOpen:after{display:none}
+#duoNote,#duoControls,#duoTurn{display:none}
+#setupStep.duo #duoNote{display:block}
+#setupStep.duo :is(#duelModeLabel,#duelMode,#ruleText,#passHelp45,#togglePro,#learned,#matchStreet,#clubBox){display:none}
+#setupStep.duo .formgrid>div:has(#signature,#difficulty,#controlsMode,#switching,#tactic,#formation){display:none}
+.match.versus>.controls,.match.versus:has(#webgl)>.gameinfo{display:none}
+#match.versus #duoControls{display:flex;justify-content:space-between;align-items:flex-end;position:absolute;z-index:3;inset:auto 0 0;padding:0 calc(10px + var(--pad-right,0px)) max(10px,env(safe-area-inset-bottom)) calc(10px + var(--pad-left,0px));pointer-events:none}
+#match.versus.staged #duoControls{opacity:0}
+.duoPad{display:flex;align-items:flex-end;gap:12px;pointer-events:none}.duoPad>*{pointer-events:auto}
+.duoPad .joystick{width:clamp(84px,13vw,112px);height:clamp(84px,13vw,112px);opacity:.8;flex:none}
+.duoButtons{display:grid;grid-template-columns:repeat(2,clamp(52px,7.6vw,66px));gap:6px}
+.duoButtons button{min-width:0;min-height:48px;padding:0;font:italic 1000 11px system-ui;color:#071426;border:2px solid #071426;border-radius:14px;opacity:.9;touch-action:none}
+.duoButtons .strong{grid-column:1/-1}
+.duoButtons button.active{transform:translateY(2px);filter:brightness(1.2)}
+#duoPad0 .duoButtons button{background:#d4fc61}#duoPad1 .duoButtons button{background:#ff7a59}
+#duoPad0 .knob{background:#d4fc61}#duoPad1 .knob{background:#ff7a59}
+#duoPad0 .trick,#duoPad1 .trick{filter:saturate(.75) brightness(1.1)}
+@media(orientation:portrait) and (max-width:700px){
+ #match.versus #duoControls{display:none}
+ #match.versus #duoTurn{display:grid;place-content:center;text-align:center;gap:8px;position:absolute;inset:0;z-index:6;background:#071426e8;color:#fff3d4}
+ #duoTurn b{font:italic 1000 28px system-ui;text-transform:uppercase;color:#d4fc61}
+}

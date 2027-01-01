@@ -113,19 +113,22 @@ function pitchMaterial(id,format){
  const m=new T.MeshStandardMaterial({map:texture(id,format),normalMap:tile(n),roughnessMap:tile(r),roughness:1});
  m.normalScale.setScalar(id==='cage'?.32:.65);
  m.color.setScalar(id==='hall'?.36:.45);
+ // This three.js applies the colour map's repeat to every map, so a tiled grain has to be tiled here;
+ // otherwise its 128 texels stretch over the whole pitch and read as blurred stains.
+ const tiled=(sh,chunk)=>{sh.fragmentShader=sh.fragmentShader.replace(`#include <${chunk}>`,T.ShaderChunk[chunk].replace(/(texture2D\( *(?:roughnessMap|normalMap), *)vUv/g,'$1vUv*vec2(16.,9.)'))};
  // Grain, blades and grit are rendered in Blender, once per ground, as a seamless tile.
- if(painted(id)){
-  const grit=new T.TextureLoader().load(window.KiezPictures['boden-'+id]);grit.wrapS=grit.wrapT=T.RepeatWrapping;grit.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  m.userData.grit=grit;
-  m.onBeforeCompile=sh=>{
-   sh.uniforms.uGrit={value:grit};
-   sh.fragmentShader='uniform sampler2D uGrit;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ const grit=painted(id)?new T.TextureLoader().load(window.KiezPictures['boden-'+id]):null;
+ if(grit){grit.wrapS=grit.wrapT=T.RepeatWrapping;grit.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());m.userData.grit=grit}
+ m.onBeforeCompile=sh=>{
+  tiled(sh,'roughnessmap_fragment');tiled(sh,'normal_fragment_maps');
+  if(!grit)return;
+  sh.uniforms.uGrit={value:grit};
+  sh.fragmentShader='uniform sampler2D uGrit;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
     vec2 ground=vUv*vec2(16.,9.);
-    float fine=texture2D(uGrit,ground).r+.55*texture2D(uGrit,ground.yx*.283+.37).r-.775;
+    float fine=texture2D(uGrit,ground).r+.5*texture2D(uGrit,ground.yx*2.37+.19).r+.2*texture2D(uGrit,ground.yx*.283+.37).r-.85;
     diffuseColor.rgb*=1.+fine*${id==='ash'?'1.15':'.95'};`);
-  };
-  m.customProgramCacheKey=()=>'boden-'+id;
- }
+ };
+ m.customProgramCacheKey=()=>'boden-'+id;
  return m;
 }
 function softDisc(){
@@ -2594,7 +2597,7 @@ function draw(g){
     const pulse=reduced?0:Math.sin(g.elapsed*6)*.055;
     groundFx(X(p.x),Z(p.y),1.44+pulse,0x45ffeb,0,false);
    }
-   a.ring.visible=!cine&&!(g.out?.look?.left>0&&g.out.t>=.55);a.ring.material.opacity=p.id===g.active||selected?.97:.35;a.ring.scale.setScalar(selected?1.12:p.id===g.active?1.18:.81);a.marker.visible=a.ring.visible&&g.cfg.drill!=='penalty'&&p.id===g.active&&!aerial&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
+   a.ring.visible=!cine&&!(g.out?.look?.left>0&&g.out.t>=.55);const mine=p.id===g.active||!!g.cfg.versus&&!p.gk;a.ring.material.opacity=mine||selected?.97:.35;a.ring.scale.setScalar(selected?1.12:mine?1.18:.81);a.marker.visible=a.ring.visible&&g.cfg.drill!=='penalty'&&p.id===g.active&&!aerial&&!(act==='throwIn'&&actionT>0);a.marker.position.y=2.25+Math.sin(g.elapsed*6)*.08;
   }
   for(let i=0;i<cones.length;i++)cones[i].halo.visible=i===g.drillCount;if(tackleRing){const opponent=g.players.find(p=>p.team===1),me=g.players.find(p=>p.team===0);tackleRing.visible=!!opponent&&!g.done&&!g.tackleReset;if(opponent&&me){tackleRing.position.set(X(opponent.x),.06,Z(opponent.y));const d=(g.drillCount%2===0?54+(me.stats[2]-40)*.47:33+(me.stats[2]-40)*.24)*scale;tackleRing.scale.setScalar(d)}}
   ball.visible=!celebrating;shadow.visible=!celebrating;
@@ -3012,9 +3015,18 @@ function draw(g){
     wantFov=portrait?34:27;
    }
   }
+  // Two players share the picture: keep both and the ball in it, as close as that allows.
+  const pair=mode==='play'&&!!g.cfg.versus&&!portrait;
+  if(pair){
+   const near=[...visualPlayers.filter(p=>!p.gk),b],xs=near.map(p=>X(p.x)),zs=near.map(p=>Z(p.y));
+   const wide=Math.max(...xs)-Math.min(...xs),deep=Math.max(...zs)-Math.min(...zs),want=clamp(Math.max((wide/2+4.5)/(.70*camera.aspect/2),(deep*.34+3)/.2),21,58);
+   const d=camera.userData.pair=cut||!camera.userData.pair?want:lerp(camera.userData.pair,want,1-Math.exp(-3*dt));
+   at.set((Math.max(...xs)+Math.min(...xs))/2,0,(Math.max(...zs)+Math.min(...zs))/2+d*.05);
+   pos.set(at.x,d*.60,at.z+d*.80);wantFov=42;
+  }
   const blend=cut||g.gallery||throwBlend||portrait||g.chase?1:1-Math.exp(-(celebrating?13:replay?12:7)*dt);
   camera.position.lerp(pos,blend);camera.lookAt(at);camera.updateMatrixWorld();
-  if(mode==='play'&&!portrait&&!g.chase&&!g.deadBall&&!throwBlend){
+  if(mode==='play'&&!pair&&!portrait&&!g.chase&&!g.deadBall&&!throwBlend){
    let extent=1;camera.fov=42;camera.updateProjectionMatrix();
    for(const x of [bounds.l-30,bounds.r+30])for(const y of [bounds.t,bounds.b]){const v=new T.Vector3(X(x),0,Z(y)).project(camera);extent=Math.max(extent,Math.abs(v.x)*1.035,Math.abs(v.y)*1.035)}
    wantFov=clamp(2*Math.atan(Math.tan(42*PI/360)*extent)*180/PI,42,85);
@@ -3029,7 +3041,12 @@ function draw(g){
    wantFov+=2.6*kick;
    camera.rotateX(.009*kick*Math.cos(2*PI*t));
   }
-  camera.fov=wantFov;camera.updateProjectionMatrix();present(cut,resized);return true;
+  // A full portrait screen is much taller than the picture was framed for.
+  // Widen for the height, and lift the centre above the thumbs.
+  const tall=clamp(.81/camera.aspect,1,1.9);
+  camera.fov=tall>1.08?2*Math.atan(Math.tan(wantFov*PI/360)*(1+(tall-1)*(mode==='play'||mode==='intro'?.72:.95)))*180/PI:wantFov;
+  if(tall>1.08)camera.setViewOffset(w,h,0,Math.round(h*.075),w,h);else if(camera.view?.enabled)camera.clearViewOffset();
+  camera.updateProjectionMatrix();present(cut,resized);return true;
  }catch(e){console.warn('Render fallback:',e.message);ready=false;container.classList.remove('ready');return false}
 }
 function end(){current=null;revivals=0;clearTimeout(revival);if(container)container.classList.remove('ready');ready=false;disposeWorld()}

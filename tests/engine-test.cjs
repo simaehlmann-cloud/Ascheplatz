@@ -1839,5 +1839,70 @@ for(const move of ['header','volley','plunge','bicycle']){
  check(code('restoreArt([[1,1,5,5],[9,1,5,5],[1,1,5],[0,0,-1,4],"x",[2,2,640,256,3,3]]).length')===2,'only valid strokes');
  check(code('restoreArt(Array.from({length:200},()=>[1,1,...Array(400).fill(7)])).length')===12,'the wall has a limit');
 }
+{
+ // 0.94: long-term goals count only what happened, pay once and survive broken saves.
+ code('state=defaults();state.unlock=true;settings=state.settings');const day=code('today()'),G=()=>q.state.goals;
+ const play=(score,cfg={},setup)=>{q.startGame({...base,...cfg});q.game.score=score;if(cfg.format==='duel')q.game.street.goals=score.slice();setup?.(q.game);q.finish(true);const out=node('earned').innerHTML;q.endGame();return out};
+ const first=play([4,0],{weather:'rain',difficulty:2},x=>{x.tricks=3;x.trailed=true;x.firstGoal=7.24});
+ check(G().n.clean===1&&G().n.rain===1&&G().n.pro===1&&G().n.comeback===1&&G().best.margin===4&&G().best.fast===7.2&&G().run===1,'a win counts for its medals and records');
+ check(/Siegertyp/.test(first)||/weitere/.test(first),'the result shows what was earned');
+ const coins=q.state.street.coins;check(G().paid.wins===1&&coins>0,'first medal pays');
+ play([0,2],{difficulty:0});check(G().run===0&&G().best.run===1&&G().paid.wins===1,'a defeat ends the run, not the record');
+ check(!/Betonmischer/.test(play([3,0],{format:'duel',field:'cage'}))&&G().n.clean===1,'the clean sheet is a 3+1 medal');
+ code('state.goals=restoreGoals({day:today(),task:1,last:today()-1,chain:2})');const before=q.state.street.coins;
+ play([1,0]);check(G().progress===1&&!G().done,'daily task moves');play([1,0]);check(G().done&&G().chain===3&&q.state.street.coins>=before+35&&G().n.days===1,'daily task pays and extends the chain');
+ const paid=G().n.days;play([1,0]);check(G().n.days===paid,'once a day');
+ code('state.goals.day=today()-3;state.goals.last=today()-3');code('dailyTask()');check(G().day===day&&!G().done&&G().progress===0&&G().chain===0,'a new day, a new task');
+ check(code('(()=>{state.unlock=false;for(let i=0;i<30;i++){state.goals.day=0;const real=Date.now;Date.now=()=>real()+i*864e5;const t=dailyTask();Date.now=real;if(t[3])return false}state.unlock=true;return true})()'),'without the full version only playable tasks');
+ check(code('(()=>{const o=restoreGoals({n:{rain:-4,clean:"x"},paid:{wins:99},grounds:["ash","ash","moon",3],best:{fast:-1},task:400});return o.n.rain===0&&o.n.clean===0&&o.paid.wins===3&&o.grounds.join()==="ash"&&o.best.fast===0&&!!dailies[o.task]&&Object.keys(restoreGoals().paid).length===ladders.length})()'),'broken goals are repaired');
+ code('dailyTask();save();state=load();settings=state.settings');check(G().day===day,'goals are saved');
+ // The guided match waits, teaches in order and then plays on.
+ code('state.guided=false');q.startGame({...base,control:'simple',difficulty:-1,seconds:60,guide:true});let m=q.game;m.restart=0;
+ const me=()=>m.players.find(p=>p.id===m.active),hold=()=>{m.ball.delivery=null;q.give(me())},run=n=>{for(let i=0;i<n;i++)q.step(1/60)};
+ hold();code('keys.arrowright=true');run(90);check(m.teach.done.run&&m.time===60,'running is learned, the clock waits');
+ const want=w=>{for(let i=0;i<400&&(m.teach.now!==w||m.teach.ok>m.elapsed);i++){m.players.filter(p=>p.team).forEach(p=>{p.x=m.bounds.r-60;p.y=m.bounds.t+40+p.i*20});if(m.ball.owner!==m.active&&!m.cinematic)hold();run(1)}check(m.teach.now===w,'lesson '+w)};
+ want('pass');q.passAction();check(m.teach.done.pass,'pass learned');want('trick');me().trickCD=0;q.trickAction();check(m.teach.done.trick,'trick learned');
+ want('sprint');code('sprint=true');run(70);code('sprint=false');check(m.teach.done.sprint,'sprint learned');
+ want('shoot');code('keys={}');hold();code('shotHeld=true;hold=.3;g.charger=g.active');q.shotAction();code('shotHeld=false');run(20);check(m.teach.done.shoot,'shot learned');
+ m.score=[1,0];code("taught('goal')");m.cinematic=m.out=m.deadBall=m.throwIn=null;m.restart=0;for(let i=0;i<15&&!m.teach.over;i++){m.cinematic=m.out=m.deadBall=m.throwIn=null;m.restart=0;m.awaitKick=false;run(20)}run(30);check(m.teach.over&&q.state.guided&&m.time<60,'then the clock starts');q.endGame();
+ check(code('readSave(JSON.stringify({player:{},street:{games:4}})).guided')===true,'nobody who has played is called new');
+}
+{
+ // 0.95: two people on one phone.
+ const d=code('duo'),games=q.state.street.games,coins=q.state.street.coins,stars=q.state.stars;let wins=[0,0],goals=[0,0],steals=[0,0];
+ const duel=(field='grass')=>{q.startGame({...base,format:'duel',field,control:'simple',versus:true});const m=q.game;m.liveMatch=true;m.restart=0;return m};
+ let m=duel();code('kickoff(1)');check(m.awaitKick&&m.ball.owner===10,'player 2 kicks off');
+ d[0].x=1;for(let i=0;i<30;i++)q.step(1/60);check(m.awaitKick,'player 1 cannot start it');d[1].x=-1;q.step(1/60);check(!m.awaitKick,'player 2 can');
+ const from=m.players.map(p=>p.x);for(let i=0;i<20;i++)q.step(1/60);check(m.players[0].x>from[0]&&m.players[1].x<from[1]&&m.active===0,'two sticks, two players');
+ for(const i of [0,1]){
+  const dir=i?-1:1;m=duel();m.awaitKick=false;const [p,o]=[m.players[i],m.players[1-i]];
+  p.x=(i?m.bounds.l:m.bounds.r)-dir*150;p.y=309;o.x=500-dir*200;o.y=150;q.give(p);d[i].x=dir;code(`duoDown(${i},'shot')`);for(let k=0;k<12;k++)q.step(1/60);code(`duoUp(${i},'shot')`);
+  for(let k=0;k<90&&!m.cinematic;k++)q.step(1/60);check(m.score[i]===1&&m.score[1-i]===0,'player '+(i+1)+' scores');
+  m=duel();m.awaitKick=false;const a=m.players[i],b=m.players[1-i];a.x=500;a.y=309;b.x=500+dir*70;b.y=309;q.give(a);b.vx=-dir*120;b.vy=0;
+  code(`duoDown(${i},'trick')`);check(a.feint&&b.stun>.4,'a charging defender is beaten');
+  m=duel();m.awaitKick=false;{const a=m.players[i],b=m.players[1-i];a.x=500;a.y=309;b.x=500+dir*70;b.y=309;q.give(a);b.vx=b.vy=0;code(`duoDown(${i},'trick')`);check(a.feint&&!(b.stun>0),'a patient one is not');const x=a.x;d[i].x=dir;for(let k=0;k<30;k++)q.step(1/60);check((a.x-x)*dir>8,'the trick leads towards the right goal')}
+ }
+ // Two equal players steered by the same simple brain.
+ for(let n=0;n<40;n++){
+  m=duel(['grass','hall','cage','ash'][n%4]);
+  for(let k=0;k<60*420&&!m.done;k++){
+   if(k%6===0)for(const i of [0,1]){
+    const p=m.players[i],o=m.players[1-i],dir=i?-1:1,own=m.ball.owner===p.id,gx=i?m.bounds.l:m.bounds.r,t=own?{x:gx,y:309+80*Math.sin(k/40+i)}:m.ball.owner===o.id?{x:o.x+(i?1:-1)*-20,y:o.y}:m.ball;
+    const x=t.x-p.x,y=t.y-p.y,l=Math.hypot(x,y)||1;d[i].x=x/l;d[i].y=y/l;
+    if(own&&Math.abs(gx-p.x)<240&&d[i].hold<0)code(`duoDown(${i},'shot')`);else if(d[i].hold>.15)code(`duoUp(${i},'shot')`);
+    else if(Math.random()<.04)code(`duoDown(${i},'trick')`);
+   }
+   q.step(1/60);
+  }
+  check(m.done&&m.players.every(p=>Number.isFinite(p.x+p.y))&&Number.isFinite(m.ball.x),'a match for two ends cleanly');
+  for(const i of [0,1]){goals[i]+=m.score[i];steals[i]+=m.players[i].tally?.steals||0}
+  q.endGame();
+ }
+ console.log('two players, same brain — goals '+goals.join(' : ')+', steals '+steals.join(' : '));
+ check(goals[0]+goals[1]>20&&Math.min(...goals)/Math.max(...goals)>.6,'neither side is favoured');
+ check(q.state.street.games===games&&q.state.street.coins===coins&&q.state.stars===stars,'a match for two earns nothing');
+ m=duel();m.score=[1,2];q.finish();check(/Spieler 2 gewinnt/.test(node('overlayTitle').textContent),'the winner is named');q.endGame();
+ q.startGame({...base,format:'duel',control:'simple'});check(!q.game.cfg.versus&&code('controls().length')===2,'the normal duel is untouched');q.endGame();
+}
 function clampTo(v){return Math.max(-1,Math.min(1,v))}
 console.log(total+' assertions passed; 24 combinations simulated at 60 Hz for 30 seconds; real Canvas rendering if available.')

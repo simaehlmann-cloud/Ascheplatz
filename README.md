@@ -1,7 +1,22 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.92.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.95.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.95.0 · Zu zweit an einem Gerät
+
+- **Zu zweit:** 1 gegen 1 an einem Handy im Querformat, jede Seite mit eigenem Stick und drei Tasten. Eine eigene Kamera hält beide im Bild. Ein Controller steuert Spieler 2, zwei Controller beide, am PC teilen sich beide die Tastatur.
+- **Gleiche Regeln für beide:** gleiche Werte, gleiche Zweikämpfe. Wer heranstürmt, fällt auf Tricks herein, wer wartet, bleibt dran. Partien zu zweit bringen keine Münzen, Medaillen oder Rekorde.
+
+## Version 0.94.0 · Ziele und Anleitung
+
+- **Ziele:** 17 Medaillenreihen mit Bronze, Silber und Gold, fünf Rekorde und jeden Tag eine kleine Aufgabe. Alles liegt offline auf dem Gerät. Ein verpasster Tag kostet nur die Serie.
+- **Erstes Spiel mit Anleitung:** Laufen, Passen, Trick, Sprint, Schuss, Ballgewinn und Tor werden einzeln erklärt. Die Uhr läuft erst danach. In den Einstellungen jederzeit wiederholbar.
+
+## Version 0.93.0 · Großes Spielfeld im Hochformat
+
+- **Ganzer Bildschirm:** Im Hochformat füllt das Spielfeld das Handy, Anzeige und Tasten liegen darüber. Die Übersichtskarte sitzt klein oben links.
+- **Schärfere Böden:** Die Körnung von Rasen, Asche und Käfig lag über den ganzen Platz gestreckt und wirkte verschwommen. Sie ist jetzt fein gekachelt, auch bei Regen und Flutlicht.
 
 ## Version 0.92.0 · Torschusslinie
 
