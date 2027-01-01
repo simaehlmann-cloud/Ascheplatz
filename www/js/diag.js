@@ -41,7 +41,7 @@ function gpu(){
   const name=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER));gl.getExtension('WEBGL_lose_context')?.loseContext();return name}catch{return '?'}
 }
 function report(){
- const when=t=>new Date(t).toISOString().slice(0,16).replace('T',' '),s=window.screen||{};
+ const two=n=>String(n).padStart(2,'0'),when=t=>{const d=new Date(t);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes())},s=window.screen||{};
  return ['Ascheplatz '+(document.querySelector('.footer')?.textContent.match(/\d+\.\d+\.\d+/)?.[0]||'?')+' · '+(window.cordova?.platformId||'browser'),
   navigator.userAgent,'Display '+s.width+'x'+s.height+' @'+(window.devicePixelRatio||1)+' · Fenster '+innerWidth+'x'+innerHeight+' · Kerne '+(navigator.hardwareConcurrency||'?'),
   'GPU '+gpu(),'Start '+boot+' ms · Grafik '+(window.Arena3D?.quality||'2D')+' · Abbrüche '+data.lost,'',

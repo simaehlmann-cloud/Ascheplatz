@@ -7,7 +7,7 @@ gewinnt!|wins!
 AUSGESPIELT!|BEATEN!
 Handy quer halten|Turn the phone sideways
 Spieler 1 links, Spieler 2 rechts|Player 1 on the left, player 2 on the right
-Handy quer: Spieler 1 links in Gelb, Spieler 2 rechts in Rot. Ohne Ball heißt TRICK rempeln und SCHUSS grätschen. Ein Controller steuert Spieler 2. Am PC: WASD, F, G, Umschalt links gegen Pfeile, K, L, Umschalt rechts.|Phone sideways: player 1 on the left in yellow, player 2 on the right in red. Without the ball TRICK barges and SHOOT slides. A controller steers player 2. On a PC: WASD, F, G, left Shift against arrows, K, L, right Shift.
+Handy quer: Spieler 1 links in Gelb, Spieler 2 rechts in Rot. Ohne Ball werden die Tasten zu REMPELN und GRÄTSCHE. Ein Controller steuert Spieler 2. Am PC: WASD, F, G, Umschalt links gegen Pfeile, K, L, Umschalt rechts.|Phone sideways: player 1 on the left in yellow, player 2 on the right in red. Without the ball the buttons turn into BUMP and TACKLE. A controller steers player 2. On a PC: WASD, F, G, left Shift against arrows, K, L, right Shift.
 Ziele|Goals
 Rekorde|Records
 Medaillen|Medals
@@ -816,6 +816,8 @@ FALSCHE SEITE · +2 s|WRONG SIDE · +2 s
 ZWEITER LAUF · jetzt andersherum|SECOND RUN · now the other way
 Los geht’s|Let’s go
 Flanke|Cross
+Stick links|stick left
+Stick rechts|stick right
 Runde|Run
 3 Treffer gegen den Torwart|3 goals against the keeper
 3 Treffer aus dem Lauf|3 goals on the run

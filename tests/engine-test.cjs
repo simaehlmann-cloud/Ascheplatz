@@ -1929,6 +1929,13 @@ for(const move of ['header','volley','plunge','bicycle']){
  check(goals[0]+goals[1]>20&&Math.min(...goals)/Math.max(...goals)>.6,'neither side is favoured');
  check(q.state.street.games===games&&q.state.street.coins===coins&&q.state.stars===stars,'a match for two earns nothing');
  m=duel();m.score=[1,2];q.finish();check(/Spieler 2 gewinnt/.test(node('overlayTitle').textContent),'the winner is named');q.endGame();
+ // Without the ball the same two buttons bump and slide, and say so, on both sides.
+ for(const i of [0,1])for(const [what,act,word] of [['trick','bump','REMPELN'],['shot','slide','GRÄTSCHE']]){
+  const m=duel();m.awaitKick=false;const a=m.players[i],b=m.players[1-i];b.x=500;b.y=309;a.x=i?524:476;a.y=309;a.dx=i?-1:1;a.dy=0;q.give(b);b.protect=0;
+  q.render();check(node('duo-'+what+i).textContent===word,'button says '+word+i);
+  code(`duoDown(${i},'${what}')`);check(a.action===act||a.slide>0&&act==='slide',act+' for player '+i);
+  for(let k=0;k<20&&m.ball.owner===b.id;k++)q.step(1/60);check(m.ball.owner!==b.id,act+' wins the ball '+i);q.endGame();
+ }
  q.startGame({...base,format:'duel',control:'simple'});check(!q.game.cfg.versus&&code('controls().length')===2,'the normal duel is untouched');q.endGame();
 }
 for(const shirt of [7,null,{},'red','<b>']){

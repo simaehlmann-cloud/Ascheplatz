@@ -679,13 +679,20 @@ function radiance(id){
 }
 let cinema=null,quality='auto',level=0,meter=null;
 const lean=()=>quality==='fast'||quality==='eco';
-try{quality=localStorage.getItem('ascheplatz-quality')||'auto'}catch{}
+// Each step down costs a visible hitch, so a phone that needed one starts
+// there for the next three days instead of stumbling in every match.
+const STEP='ascheplatz-stufe';
+function keepLevel(){try{if(quality==='auto'&&level)localStorage.setItem(STEP,JSON.stringify({level,at:Date.now()}));else localStorage.removeItem(STEP)}catch{}}
+try{
+ quality=localStorage.getItem('ascheplatz-quality')||'auto';
+ const s=JSON.parse(localStorage.getItem(STEP));if(quality==='auto'&&[1,2].includes(s?.level)&&Date.now()-s.at<2592e5)level=s.level;
+}catch{}
 function setQuality(q){
- quality=q;level=0;meter=null;try{localStorage.setItem('ascheplatz-quality',q)}catch{}
+ quality=q;level=0;meter=null;try{localStorage.setItem('ascheplatz-quality',q)}catch{}keepLevel();
 }
 function canHDR(){return renderer.capabilities.isWebGL2&&renderer.extensions.has('EXT_color_buffer_float')}
 function useCinema(){
- if(!canHDR()||lean()||level>0)return false;
+ if(!canHDR()||lean()||level>1)return false;
  return quality==='film'||(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches&&
   // Safari hides the real core count, so iPhones start high and get measured.
   ((window.navigator?.hardwareConcurrency||2)>=6||window.cordova?.platformId==='ios'));
@@ -693,10 +700,16 @@ function useCinema(){
 // Measure every renderer, not only the cinema path. Two slow windows of 1.5 s
 // lower one level. If even the lowest level gains nothing, the display itself
 // is capped (iOS low power mode) and the better picture comes back.
+// Changing the level rebuilds shaders, so it waits for a break in play.
 function watchRate(now){
  if(quality!=='auto')return;
- const m=meter||(meter={last:now,sum:0,n:0,bad:0,skip:45,first:0,done:false});
+ const m=meter||(meter={last:now,sum:0,n:0,bad:0,skip:45,first:0,done:false,due:null});
  const delta=now-m.last;m.last=now;
+ if(m.due){
+  const g=current;
+  if(now-m.due.at<8000&&g&&!(g.cinematic||g.out||g.deadBall||g.throwIn||g.awaitKick||g.restart>0||g.paused))return;
+  level=m.due.level;m.due=null;m.skip=20;keepLevel();return;
+ }
  if(m.done||delta<=0||delta>500)return;
  if(m.skip>0){m.skip--;return}
  m.sum+=Math.min(delta,60);m.n++;
@@ -704,9 +717,9 @@ function watchRate(now){
  const mean=m.sum/m.n;m.sum=m.n=0;
  if(mean<=20.5){m.bad=0;return}
  if(++m.bad<2)return;
- m.bad=0;m.first=m.first||mean;m.skip=20;
- if(level<2)level++;
- else{m.done=true;if(mean>m.first*.9)level=0}
+ m.bad=0;m.first=m.first||mean;
+ if(level<2)m.due={level:level+1,at:now};
+ else{m.done=true;if(mean>m.first*.9)m.due={level:0,at:now}}
 }
 function makeCinema(){
  const size=renderer.getDrawingBufferSize(new T.Vector2()),w=size.x,h=size.y;
@@ -885,7 +898,9 @@ function spray(){
   const m=new T.InstancedMesh(geo,new T.MeshBasicMaterial({transparent:true,opacity,depthWrite:false,side:T.DoubleSide}),n);
   m.name=name;m.count=0;m.frustumCulled=false;m.setColorAt(0,col);m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m);return m;
  };
- const bits=inst(new T.IcosahedronGeometry(1,0),.86,cap,'spray'),waves=inst(new T.RingGeometry(.86,1,26),.5,20,'puddle-rings');
+ const bits=inst(new T.IcosahedronGeometry(1,0),.86,cap,'spray'),waves=inst(new T.RingGeometry(.91,1,30),.42,20,'puddle-rings');
+ // Dust is soft: a few faint discs that face the camera, never pebbles.
+ const haze=inst(new T.PlaneGeometry(2,2),.34,64,'dust');haze.material.map=softDisc();
  let last=null,seed=77;
  const roll=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  return {
@@ -899,7 +914,7 @@ function spray(){
    if(drops.length>cap)drops.splice(0,drops.length-cap);
   },
   ring(x,z,size,color=0xd3f1ff,life=.75){rings.push({x,z,size,color,life,t:0});if(rings.length>20)rings.shift()},
-  clear(){drops.length=rings.length=0;bits.count=waves.count=0},
+  clear(){drops.length=rings.length=0;bits.count=waves.count=haze.count=0},
   tick(t){
    const dt=clamp(t-(last??t),0,.05);last=t;
    for(let i=drops.length;i--;){
@@ -909,16 +924,23 @@ function spray(){
     if(d.y<.015||d.t>1.3)drops.splice(i,1);
    }
    for(let i=rings.length;i--;)if((rings[i].t+=dt)>=rings[i].life)rings.splice(i,1);
-   drops.forEach((d,i)=>{
-    const s=d.size*(d.drag?1+d.t*1.6:1)*clamp((1.3-d.t)*3,0,1);
-    o.position.set(d.x,d.y,d.z);o.rotation.set(d.spin+d.t*7,d.spin,0);o.scale.set(s,s*(d.drag?.8:1+Math.min(.9,Math.abs(d.vy)*.22)),s);
+   let nb=0,nh=0;
+   for(const d of drops){
+    if(d.drag){
+     if(nh>=64)continue;
+     const k=d.t/1.3,s=d.size*(2.2+4.2*Math.sqrt(k))*clamp((1-k)*2.2,0,1);
+     o.position.set(d.x,d.y+s*.3,d.z);o.quaternion.copy(camera.quaternion);o.scale.set(s,s*.8,1);
+     o.updateMatrix();haze.setMatrixAt(nh,o.matrix);haze.setColorAt(nh++,col.setHex(d.col));continue;
+    }
+    const i=nb++,s=d.size*clamp((1.3-d.t)*3,0,1);
+    o.position.set(d.x,d.y,d.z);o.rotation.set(d.spin+d.t*7,d.spin,0);o.scale.set(s,s*(1+Math.min(.9,Math.abs(d.vy)*.22)),s);
     o.updateMatrix();bits.setMatrixAt(i,o.matrix);bits.setColorAt(i,col.setHex(d.col));
-   });
+   }
    rings.forEach((r,i)=>{
     const k=r.t/r.life;o.position.set(r.x,.03,r.z);o.rotation.set(-PI/2,0,0);o.scale.setScalar(r.size*(.18+.82*Math.sqrt(k)));
     o.updateMatrix();waves.setMatrixAt(i,o.matrix);waves.setColorAt(i,col.setHex(r.color).multiplyScalar(1-.55*k));
    });
-   for(const [m,n] of [[bits,drops.length],[waves,rings.length]]){m.count=n;if(n){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
+   for(const [m,n] of [[bits,nb],[haze,nh],[waves,rings.length]]){m.count=n;if(n){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
   }
  };
 }
@@ -961,7 +983,7 @@ function courtSpots(g){
        float k=t*.9+float(i)*.37,f=floor(k),a=k-f,n=f*7.+float(i)*13.;
        vec2 c=(vec2(h(n),h(n+3.))-.5)*1.5;
        float d=length(v-c*vec2(${(o.rx*scale).toFixed(2)},${(o.ry*scale).toFixed(2)}))-a*.95;
-       w+=(1.-a)*exp(-d*d*260.);
+       w+=(1.-a)*(1.-a)*.55*exp(-d*d*700.);
       }
       float sky=.5+.5*sin(q.y*2.1+q.x*.7+.25*sin(t*.8+q.x*4.));
       vec3 col=mix(vec3(.05,.11,.17),vec3(.42,.62,.78),sky*sky*.8)+vec3(.55,.66,.70)*w;
@@ -983,9 +1005,9 @@ function polish(far,wide){
  const pool=mesh(new T.PlaneGeometry(far*2,wide*2),new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec2 v;void main(){float d=min(length((v-vec2(-.48,0.))*vec2(1.1,.85)),length((v-vec2(.48,0.))*vec2(1.1,.85)));gl_FragColor=vec4(.01,.02,.07,.52*smoothstep(.35,1.15,d));}'}),0,.009,0);
  pool.rotation.x=-PI/2;pool.name='floor-shade';
- const m=new T.MeshBasicMaterial({map:softDisc(),color:0xdff1ff,transparent:true,opacity:.26,depthWrite:false,blending:T.AdditiveBlending});
+ const m=new T.MeshBasicMaterial({map:softDisc(),color:0xdff1ff,transparent:true,opacity:.11,depthWrite:false,blending:T.AdditiveBlending});
  for(let i=0;i<6;i++)for(const s of [-1,1]){
-  const o=mesh(new T.PlaneGeometry(5.6,1.5),m,(i-2.5)*far*.37,.011,s*wide*.47);o.rotation.x=-PI/2;o.name='floor-light';
+  const o=mesh(new T.PlaneGeometry(9.5,3.4),m,(i-2.5)*far*.37,.011,s*wide*.47);o.rotation.x=-PI/2;o.name='floor-light';
  }
 }
 // Somebody rides past in the street beyond the boards now and then.
@@ -1102,6 +1124,7 @@ function atmosphere(g){
   }else if(o)fly.burst(x,z,Math.round(8*k),{dx:-dx*.2,dz:-dz*.2,up:1.5*k,wide:.9,size:.13,colors:SOIL,drag:2.6});
   else if(wet)fly.burst(x,z,6,{dx:dx*.5,dz:dz*.5,up:2.7*k,wide:1.1,size:.05,colors:WATER});
   else if(p.sprinting&&id==='ash')fly.burst(x,z,4,{dx:-dx*.25,dz:-dz*.25,up:1.5,wide:.7,size:.12,colors:SOIL,drag:2.6});
+  else if(p.sprinting&&id==='cage')fly.burst(x,z,2,{dx:-dx*.25,dz:-dz*.25,up:.8,wide:.4,size:.07,colors:SOIL,drag:2.6});
   else if(p.sprinting&&id==='grass')fly.burst(x,z,4,{dx:-dx*.3,dz:-dz*.3,up:3,wide:.8,size:.046,colors:SOIL});
  }
  return (g,b,t)=>{
@@ -1327,10 +1350,12 @@ function sunShade(light,g){
  q.mapSize.set(2048,2048);q.radius=3.5;q.bias=-.0004;q.normalBias=.035;
  Object.assign(q.camera,{left:-w,right:w,top:d+2,bottom:-d-2,near:4,far:62});q.camera.updateProjectionMatrix();shade=light;
 }
-const softShade=()=>!!shade&&!lean()&&level<1;
+const softShade=()=>!!shade&&!lean()&&level<2;
 function shadeLevel(){
  if(!shade)return;
- const on=!lean()&&level<1;
+ // The first step only draws fewer pixels. Light, shadow and colours stay as
+ // they are, so nobody sees the picture change in the middle of a match.
+ const on=!lean()&&level<2;
  if(shade.castShadow!==on){shade.castShadow=on;renderer.shadowMap.enabled=on;renderer.shadowMap.type=T.PCFSoftShadowMap;scene.traverse(o=>{if(o.material)for(const m of [].concat(o.material))m.needsUpdate=true})}
  for(const a of players.values()){a.cast.visible=!on;a.contact.material.opacity=on?.36:.58}
 }
@@ -1363,7 +1388,10 @@ function guardContext(gpu){
  gpu.domElement.addEventListener('webglcontextlost',e=>{
   e.preventDefault();if(renderer!==gpu)return;
   ready=false;container.classList.remove('ready');
-  clearTimeout(revival);revival=setTimeout(revive,1500);
+  // Usually the graphics memory ran out: come back with a lighter picture.
+  if(!document.hidden&&quality==='auto'&&level<2){level++;meter=null;keepLevel()}
+  window.Diag?.note?.('Grafik neu gestartet','Stufe '+level);
+  clearTimeout(revival);revival=setTimeout(revive,500);
  });
  gpu.domElement.addEventListener('webglcontextrestored',()=>{if(renderer===gpu)revive()});
 }
@@ -2439,7 +2467,7 @@ function draw(g){
  try{
   const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return false;const size=renderer.getSize(viewport45);const resized=size.x!==w||size.y!==h;
   // Each match gets a new camera, even if the canvas keeps its old size.
-  if(resized||lastDraw===null||camera.userData.level!==level){camera.userData.level=level;shadeLevel();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,level>1||quality==='eco'?.9:lean()||level?1.12:1.75,Math.sqrt((level>1?560000:lean()||level?920000:useCinema()?1850000:2500000)/(w*h))));
+  if(resized||lastDraw===null||camera.userData.level!==level){camera.userData.level=level;shadeLevel();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,level>1||quality==='eco'?.9:lean()||level?1.12:1.75,Math.sqrt((level>1?560000:lean()||level?920000:g.cfg.versus?1350000:useCinema()?1850000:2500000)/(w*h))));
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   const firstDraw=lastDraw===null;const dt=firstDraw?1/60:clamp(g.elapsed-lastDraw,0,.1);lastDraw=g.elapsed;
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -2756,9 +2784,6 @@ function draw(g){
     if(act!=='throwIn'||actionT<=0)a.rig.ch.J.head.rotation.x+=b.owner===p.id?.26:.07;
    }
    if(!cine&&g.active===p.id&&(g.renderCharge||0)>.16&&actionT<=0)groundFx(X(p.x),Z(p.y),.85+(g.renderCharge||0)*.64,g.power>=90?0xf9fc65:0x5de9dc,g.renderCharge,false);
-   if(!cine&&!wet&&moveRate>.60&&g.cfg.field!=='hall'&&(g.cfg.field==='ash'||moveRate>.91)){
-    for(let i=0;i<3;i++){const q=(g.elapsed*3.5+i/3+p.id*.19)%1,d=.45+1.24*q,spread=(i-1)*.27;mote(X(p.x)-Math.sin(heading)*d+Math.cos(heading)*spread,.09+.35*q,Z(p.y)-Math.cos(heading)*d-Math.sin(heading)*spread,(.12+.17*q)*(g.cfg.field==='grass'?.35:1),{ash:0xe8bd97,grass:0x8fce55}[g.cfg.field]||0xb4bcc6,0,heading,1.35)}
-   }
    const aerial=actionT>0&&!celebrating&&['bicycle','volley','plunge','header'].includes(act);
    if(aerial){
     meetBall(a,p);
@@ -3203,12 +3228,17 @@ function draw(g){
   const pair=mode==='play'&&!!g.cfg.versus&&!portrait;
   if(pair){
    const near=[...visualPlayers.filter(p=>!p.gk),b],xs=near.map(p=>X(p.x)),zs=near.map(p=>Z(p.y));
-   const wide=Math.max(...xs)-Math.min(...xs),deep=Math.max(...zs)-Math.min(...zs),want=clamp(Math.max((wide/2+4.5)/(.70*camera.aspect/2),(deep*.34+3)/.2),21,58);
+   const wide=Math.max(...xs)-Math.min(...xs),deep=Math.max(...zs)-Math.min(...zs),want=clamp(Math.max((wide/2+4.5)/(.70*camera.aspect/2),(deep*.34+3)/.2),17,58);
    const d=camera.userData.pair=cut||!camera.userData.pair?want:lerp(camera.userData.pair,want,1-Math.exp(-3*dt));
-   at.set((Math.max(...xs)+Math.min(...xs))/2,0,(Math.max(...zs)+Math.min(...zs))/2+d*.05);
+   // Target and camera glide together. The view never swings sideways, and the
+   // ball jumping from one foot to the other does not tug at the picture.
+   const mx=(Math.max(...xs)+Math.min(...xs))/2,mz=(Math.max(...zs)+Math.min(...zs))/2,m=camera.userData.middle;
+   const q=cut||!m?camera.userData.middle={x:mx,z:mz,vx:0,vz:0}:m;
+   for(const [k,to] of [['x',mx],['z',mz]]){const w=5,v='v'+k,e=Math.exp(-w*dt),o=q[k]-to,c=q[v]+w*o;q[k]=to+(o+c*dt)*e;q[v]=(q[v]-w*c*dt)*e}
+   at.set(q.x,0,q.z+d*.05);
    pos.set(at.x,d*.60,at.z+d*.80);wantFov=42;
   }
-  const blend=cut||g.gallery||throwBlend||portrait||g.chase?1:1-Math.exp(-(celebrating?13:replay?12:7)*dt);
+  const blend=cut||pair||g.gallery||throwBlend||portrait||g.chase?1:1-Math.exp(-(celebrating?13:replay?12:7)*dt);
   camera.position.lerp(pos,blend);camera.lookAt(at);camera.updateMatrixWorld();
   if(mode==='play'&&!pair&&!portrait&&!g.chase&&!g.deadBall&&!throwBlend){
    let extent=1;camera.fov=42;camera.updateProjectionMatrix();
