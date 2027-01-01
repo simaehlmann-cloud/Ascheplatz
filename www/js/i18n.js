@@ -1,6 +1,95 @@
 (function(){
 'use strict';
-const entries=`Torschusslinie|Shooting line
+const entries=`Zu zweit|Two players
+1 gegen 1 an einem Handy|1 on 1 on one phone
+Spieler 2|Player 2
+gewinnt!|wins!
+AUSGESPIELT!|BEATEN!
+Handy quer halten|Turn the phone sideways
+Spieler 1 links, Spieler 2 rechts|Player 1 on the left, player 2 on the right
+Handy quer: Spieler 1 links in Gelb, Spieler 2 rechts in Rot. Ohne Ball heißt TRICK rempeln und SCHUSS grätschen. Ein Controller steuert Spieler 2. Am PC: WASD, F, G, Umschalt links gegen Pfeile, K, L, Umschalt rechts.|Phone sideways: player 1 on the left in yellow, player 2 on the right in red. Without the ball TRICK barges and SHOOT slides. A controller steers player 2. On a PC: WASD, F, G, left Shift against arrows, K, L, right Shift.
+Ziele|Goals
+Rekorde|Records
+Medaillen|Medals
+Heute|Today
+Heute geschafft|Done for today
+Tag in Folge|day in a row
+Tage in Folge|days in a row
+Geschafft! Morgen gibt es eine neue Aufgabe.|Done! There is a new task tomorrow.
+Tagesaufgabe geschafft!|Daily task done!
+Neuer Rekord|New record
+weitere unter Ziele|more under Goals
+Siege in Folge|Wins in a row
+Tore in einem Spiel|Goals in a match
+Höchster Sieg|Biggest win
+Tricks in einem Spiel|Tricks in a match
+Schnellstes Tor|Fastest goal
+Siegertyp|Winner
+Spiele gewinnen|Win matches
+Torfabrik|Goal machine
+Tore schießen|Score goals
+Ballzauberer|Ball wizard
+Tricks schaffen|Land tricks
+Artist|Acrobat
+Spiele mit Fallrückziehertor|Matches with a bicycle-kick goal
+Betonmischer|Brick wall
+3+1 ohne Gegentor gewinnen|Win a 3+1 without conceding
+Nie aufgeben|Never give up
+Nach Rückstand gewinnen|Win after trailing
+Lauf|On a roll
+Balldieb|Ball thief
+Bälle erobern|Win the ball
+Katze|Cat
+Paraden deiner Torhüter|Saves by your keepers
+Auge für den Mitspieler|Eye for a team-mate
+Tore vorbereiten|Set up goals
+Schlechtwetterheld|Bad-weather hero
+Bei Regen gewinnen|Win in the rain
+Große Bühne|Big stage
+Gegen Profi oder Weltklasse gewinnen|Win against pro or world class
+Überall zu Hause|At home anywhere
+Auf verschiedenen Plätzen gewinnen|Win on different grounds
+Trainingsfleiß|Training ethic
+Übungen abschließen|Complete drills
+Kiezlegende|District legend
+Kapitel der Geschichte|Story chapters
+Pokale gewinnen|Win cups
+Stammgast|Regular
+Tagesaufgaben schaffen|Complete daily tasks
+Schieße 5 Tore|Score 5 goals
+Gewinne 2 Spiele|Win 2 matches
+Schaffe 12 Tricks|Land 12 tricks
+Gewinne ein 1 gegen 1|Win a 1 on 1
+Erobere 10 Bälle|Win the ball 10 times
+Gewinne mit 3 Toren Abstand|Win by 3 goals
+Gewinne auf Asche|Win on clay
+Halte 6 Schüsse|Save 6 shots
+Bereite 3 Tore vor|Set up 3 goals
+Gewinne ein 1+1 mit Torhütern|Win a 1+1 with keepers
+Gewinne bei Regen|Win in the rain
+Schließe 2 Übungen ab|Complete 2 drills
+Gewinne im Käfig|Win in the cage
+Gewinne ohne Gegentor|Win without conceding
+Neu hier?|New here?
+Erstes Spiel mit Anleitung|First match with a guide
+Spiel mit Anleitung starten|Start the guided match
+Lauf mit dem Ball|Run with the ball
+Zieh den Stick in die Richtung, in die du willst.|Push the stick where you want to go.
+Spiel einen Pass|Play a pass
+Tippe PASS. Türkis zeigt, wer den Ball bekommt.|Tap PASS. Turquoise shows who gets the ball.
+Lass einen aussteigen|Beat a player
+Tippe TRICK, wenn ein Gegner vor dir steht.|Tap TRICK when an opponent stands in front of you.
+Zieh an|Speed up
+Halte SPRINT und lauf los. Das kostet Ausdauer.|Hold SPRINT and run. It uses stamina.
+Schieß aufs Tor|Shoot at goal
+Halte SCHUSS kurz und lass los. Länger halten heißt fester.|Hold SHOOT briefly and let go. Hold longer for more power.
+Hol dir den Ball|Win the ball
+Lauf zum Gegner. TRICK rempelt, SCHUSS grätscht.|Run to the opponent. TRICK barges, SHOOT slides.
+Mach ein Tor|Score a goal
+Lauf nach vorn, zieh ab. Danach zählt die Zeit.|Run forward and shoot. Then the clock starts.
+Genau so!|Just like that!
+Du hast es drauf! Jetzt zählt die Zeit.|You have got it! The clock is running now.
+Torschusslinie|Shooting line
 Halbe Strecke zum Tor|Halfway to the goal
 Nah am Tor|Close to the goal
 1 gegen 1 und 1+1: Tore zählen erst ab der Linie, für beide Seiten|1 on 1 and 1+1: goals only count beyond the line, for both sides
