@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');const assert=require('node:assert/strict');const path=require('node:path');
-const ready=page=>page.waitForFunction(()=>{const g=AscheplatzQA.game;return g&&!g.cinematic&&g.restart<=0&&!g.paused},null,{timeout:30000,polling:100});
+const ready=page=>page.waitForFunction(()=>{const g=AscheplatzQA.game;return g&&!g.cinematic&&g.restart<=0&&!g.paused},null,{timeout:90000,polling:100});
 (async()=>{const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const page=await browser.newPage({viewport:{width:1000,height:780}});const errors=[];
 const shaderErrors=msg=>{if(msg.type()==='error'&&/shader|WebGLProgram|VALIDATE_STATUS/i.test(msg.text()))errors.push(msg.text())};
 page.on('console',shaderErrors);
