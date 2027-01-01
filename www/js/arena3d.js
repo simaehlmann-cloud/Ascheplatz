@@ -1065,29 +1065,15 @@ function homeCourt(world,h,width,depth,mini=false){
   if(cords?.material?.color)cords.material.color.set(h.color);
  }
  if(owns(1)){
-  const own=h.paint?.(),canvas=own||document.createElement('canvas');
-  if(!own){
-  canvas.width=768;canvas.height=192;
-  const c=canvas.getContext('2d');c.fillStyle='#0a1935';c.fillRect(0,0,768,192);
-  for(let i=0;i<35;i++){
-   c.fillStyle=i%2?'#203459':'#112546';
-   c.fillRect((i%7)*114-(i%14<7?0:57),Math.floor(i/7)*40,111,37);
-  }
-  c.save();c.translate(384,98);c.transform(1,-.05,-.18,1,0,0);
-  c.textAlign='center';c.font='italic 1000 91px system-ui';
-  for(const [x,y,col] of [[5,10,'#fb643a'],[0,4,'#030915'],[0,0,h.color]]){
-   c.fillStyle=col;c.fillText(h.tag+'  KIEZ  '+h.tag,x,y+30);
-  }
-  c.restore();
-  }
+  const canvas=h.paint?.()||document.createElement('canvas');
   const tx=new T.CanvasTexture(canvas);tx.encoding=T.sRGBEncoding;
   const banner=new T.MeshBasicMaterial({map:tx,side:T.DoubleSide});
-  const w=own?mini?3.3:7.6:mini?3.7:8.8,tall=own?w/2.5:w/4;
+  const w=mini?3.3:7.6,tall=w/2.5;
   for(const sign of [-1,1]){
    const tag=mesh(new T.PlaneGeometry(w,tall),banner,sign*width*.64,tall/2+.15,-far,parent);
    tag.rotation.x=mini?-.65:0;
    // In town the label boards cover the kiosks, so it also hangs by the trains.
-   if(mini&&own){const board=mesh(new T.PlaneGeometry(3.7,1.48),banner,sign*3.9,2.75,9.1,parent);board.rotation.x=-.93}
+   if(mini){const board=mesh(new T.PlaneGeometry(3.7,1.48),banner,sign*3.9,2.75,9.1,parent);board.rotation.x=-.93}
   }
  }
  if(owns(2)){

@@ -148,6 +148,29 @@ function paintArt(canvas,art){
  }
  return canvas;
 }
+// The wall in the district and by the pitch: an own picture, or a big crew
+// name as long as there is none. The badge is always on it.
+const badgeShapes=[
+ [[.15,-1],[-.55,.15],[-.05,.15],[-.2,1],[.6,-.25],[.1,-.25],[.45,-1]],
+ [...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?.43:1;return [Math.cos(a)*q,Math.sin(a)*q]}),
+ [[0,-1],[.72,0],[0,1],[-.72,0]],
+ [...Array(8)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/4,q=i%2?.3:1;return [Math.cos(a)*q,Math.sin(a)*q]})
+];
+function paintWall(canvas,art,badge,color){
+ paintArt(canvas,art);
+ const c=canvas.getContext('2d');
+ const sign=(x,y,size)=>{
+  for(const [d,fill] of [[size*.16,'#030915'],[size*.07,'#fb643a'],[0,color]]){
+   c.beginPath();badgeShapes[badge].forEach(([a,b],i)=>c[i?'lineTo':'moveTo'](x+a*size+d,y+b*size+d));c.closePath();
+   c.lineJoin='round';c.lineWidth=size*.12;c.strokeStyle='#030915';c.stroke();c.fillStyle=fill;c.fill();
+  }
+ };
+ if(art.length){sign(582,198,38);return canvas}
+ c.save();c.translate(320,136);c.transform(1,-.05,-.18,1,0,0);c.textAlign='center';c.font='italic 1000 128px system-ui';
+ for(const [d,fill] of [[11,'#030915'],[5,'#fb643a'],[0,color]]){c.fillStyle=fill;c.fillText('KIEZ',d,42+d)}
+ c.restore();sign(74,140,52);sign(566,116,52);
+ return canvas;
+}
 function restoreStreet(raw){
  const nonneg=x=>Number.isSafeInteger(x)&&x>=0?Math.min(x,999999):0;
  const ids=(list,max)=>Array.isArray(list)?[...new Set(list.filter(i=>Number.isInteger(i)&&i>=0&&i<max))]:[];
@@ -173,6 +196,11 @@ function restoreStreet(raw){
  if(!zoneOpen(st,st.zone))st.zone=0;
  if(st.tour&&!zoneOpen(st,st.tour.zone))st.tour=null;
  return st;
+}
+// What a locked district still needs, as open or ticked conditions.
+function zoneNeeds(st,i){
+ const need=i*30;
+ return [(st.cups.includes(i-1)?'✓ ':'○ ')+tr('Pokal')+' '+boroughs[i-1].name,(st.rep>=need?'✓ ':'○ ')+Math.min(st.rep,need)+' / '+need+' '+tr('Ruf')];
 }
 function zoneOpen(st,i){return i===0||st.cups.includes(i-1)&&st.rep>=i*30}
 function streetName(i){return i===-1?state.player.name:rivalList[i].name}
@@ -336,7 +364,7 @@ const styles=[
 // Neighbourhood projects and activities share the existing local street save.
 const works45=[['Fangnetze',20],['Graffitiwand',30],['Neue Banden',35],['Flutlicht',50],['Fantribüne',70]];
 const kicks45=[['Original','#102339','#41d8e4',0],['Magma','#ed4830','#ffe671',25],['Gletscher','#d9ffff','#1b79f9',30],['Limette','#bcff32','#41058e',45]];
-const badges45=['⚡','★','◆','✦'];
+const badges45=[['⚡','Blitz'],['★','Stern'],['◆','Raute'],['✦','Funke']];
 const stops45={base:'Zuhause',garage:'Platz ausbauen',story:'Geschichte',club:'Vereinsheim',spray:'Selbst sprühen',yard:'Hinterhof',kiosk:'Kiosk',barber:'Friseur',boots:'Sneakerladen',wall:'Graffitiwand',bike:'U-Bahn',court:'Bolzplatz'};
 const tasks45=[
  ['Schließe eine Übung ab',1,15],['Gewinne zweimal im Hinterhof',2,35],
@@ -347,8 +375,8 @@ const tasks45=[
 const clubStage=()=>{const n=state.street.story;return n>=chapters.length?4:Math.floor(n/3)};
 function homeLook(){
  const st=state.street;
- return {house:clubStage(),paint:st.art.length?()=>paintArt(document.createElement('canvas'),st.art):null,works:st.build.slice(),tag:badges45[st.badge],fans:Math.min(24,Math.floor(st.rep/5)),cups:st.cups.length,
-   color:/^#[0-9a-f]{6}$/i.test(state.player.shirt)?state.player.shirt:'#d4fc61'};
+ const color=/^#[0-9a-f]{6}$/i.test(state.player.shirt)?state.player.shirt:'#d4fc61';
+ return {house:clubStage(),paint:st.build.includes(1)?()=>paintWall(document.createElement('canvas'),st.art,st.badge,color):null,works:st.build.slice(),badge:st.badge,color,fans:Math.min(24,Math.floor(st.rep/5)),cups:st.cups.length};
 }
 function recordDay(success){
  if(g.recorded||g.cfg.versus)return;
@@ -466,17 +494,19 @@ function kioskReward(){
 }
 function townRoom(room){
  const st=state.street,panel=$('townPanel'),rows=$('townRows'),zone=st.zone;
- panel.hidden=false;panel.scrollTop=0;window.StreetWalk?.focus({garage:'court',story:'club',spray:'wall'}[room]||room);rows.innerHTML='';townStats();
+ panel.hidden=false;window.StreetWalk?.focus({garage:'court',story:'club',spray:'wall'}[room]||room);rows.innerHTML='';rows.scrollTop=0;townStats();
  $('townTitle').textContent=tr(stops45[room]);
  const info=text=>{const p=document.createElement('p');p.textContent=text;rows.appendChild(p)};
- const row=(label,action,color,disabled=false)=>{
+ const row=(label,action,color,disabled=false,note='')=>{
   const el=document.createElement('button');el.type='button';el.textContent=label;
+  if(note){const small=document.createElement('small');small.textContent=note;el.append(small)}
   el.style.setProperty('--swatch',color||boroughs[zone].color);
   el.disabled=disabled;el.onclick=action;rows.appendChild(el);
  };
  const open=id=>row(tr(stops45[id])+' →',()=>townRoom(id));
- const refresh=()=>{enterTown();townRoom(room)};
- const rival=id=>{tourHome();rivalCard(id)};
+ // Redraw after a change, without the list or the camera jumping.
+ const refresh=()=>{const y=rows.scrollTop;enterTown();townRoom(room);window.StreetWalk?.settle();for(const a of panel.getAnimations?.()||[])a.finish();rows.scrollTop=y};
+ const rival=id=>{tourHome();rivalCard(id,false,true)};
  const money=price=>price+' '+tr('Münzen');
  const balance=()=>info(money(st.coins)+' · '+st.rep+' '+tr('Ruf'));
  if(room==='base'){
@@ -493,12 +523,16 @@ function townRoom(room){
   });
   open('wall');
  }else if(room==='wall'){
-  if(!st.build.includes(1)){info(tr('Baue zuerst die Graffitiwand.'));open('garage');return}
-  info(tr('Wappen und Teamfarbe'));
-  badges45.forEach((v,i)=>row(v+(i===st.badge?' ✓':''),()=>{st.badge=i;save();refresh()}));
-  open('spray');
+  if(!st.build.includes(1)){
+   info(tr('Hier kann deine eigene Wand stehen: mit Wappen, Teamfarbe und deinem Bild.'));
+   row(tr('Platz ausbauen')+' →',()=>townRoom('garage'),null,false,tr('Graffitiwand')+' · '+money(works45[1][1]));return;
+  }
+  info(tr('Tippe ein Wappen oder eine Farbe an. Oben an der Wand siehst du es sofort, im Spiel auch am Ascheplatz.'));
+  badges45.forEach(([sign,name],i)=>row(sign+' '+tr(name)+(i===st.badge?' ✓':''),()=>{st.badge=i;save();sfx('link');refresh()},null,false,i===st.badge?tr('Hängt an deiner Wand'):''));
+  info(tr('Teamfarbe für Wand und Trikot'));
   for(const [name,c] of [['Sonne','#ffb43a'],['Minze','#36fbd7'],['Violett','#b990ff'],['Limette','#d4fc61']])
-   row(tr(name)+(state.player.shirt===c?' ✓':''),()=>{state.player.shirt=c;state.player.style='original';save();refresh()},c);
+   row(tr(name)+(state.player.shirt===c?' ✓':''),()=>{state.player.shirt=c;state.player.style='original';save();sfx('link');refresh()},c);
+  row(tr('Selbst sprühen')+' →',()=>townRoom('spray'),'#ff5a3c',false,tr(st.art.length?'Dein Bild ändern. Das Wappen bleibt unten rechts.':'Male mit dem Finger ein eigenes Bild an die Wand.'));
  }else if(room==='spray'){
   sprayRoom(rows,row,info);
  }else if(room==='story'){
@@ -507,9 +541,8 @@ function townRoom(room){
   info(tr('Kapitel')+' '+(n+1)+' / '+chapters.length+' · '+tr(ch.title));
   if(st.tour){info(tr('Beende zuerst das Turnier.'));row('King of the Kiez →',tourHome);return}
   if(!zoneOpen(st,ch.zone)){
-   const before=boroughs[ch.zone-1];
    info(castName(ch.who)+' '+tr('wartet hier:')+' '+boroughs[ch.zone].name);
-   info((st.cups.includes(ch.zone-1)?'✓ ':'○ ')+tr('Pokal')+' '+before.name+' · '+(st.rep>=ch.zone*30?'✓ ':'○ ')+Math.min(st.rep,ch.zone*30)+' / '+ch.zone*30+' '+tr('Ruf'));
+   info(zoneNeeds(st,ch.zone).join(' · '));
    row('King of the Kiez →',tourHome);return;
   }
   if(ch.zone!==zone){
@@ -541,10 +574,11 @@ function townRoom(room){
   row(tr('Farben mischen'),()=>page('team'));
  }else if(room==='bike'){
   info(tr('Wähle dein Viertel'));
-  boroughs.forEach((a,i)=>row(a.name+(zone===i?' ✓':zoneOpen(st,i)?' →':' · '+tr('Pokal')+' + '+i*30+' '+tr('Ruf')),()=>{
+  boroughs.forEach((a,i)=>row((zoneOpen(st,i)?'':'🔒 ')+a.name+(zone===i?' ✓':zoneOpen(st,i)?' →':''),()=>{
    if(i===zone){enterTown();return}
    rideTrain(i);
-  },a.color,!zoneOpen(st,i)||!!st.tour));
+  },a.color,!zoneOpen(st,i)||!!st.tour,zoneOpen(st,i)?'':tr('Dafür brauchst du:')+' '+zoneNeeds(st,i).join(' · ')));
+  if(boroughs.some((_,i)=>!zoneOpen(st,i)))info(tr('Ruf und Münzen bekommst du für Siege im Kiez.'));
   if(st.tour)info(tr('Beende zuerst das Turnier.'));
   row(tr('Versteckte Aufgabe'),()=>openFromPitch(-1));
  }else if(room==='kiosk'){
@@ -575,7 +609,7 @@ function streetPanel(kind){
  const map=kind==='map';window.StreetWalk?.focus(map?'court':'boots');
  $('townPanel').hidden=false;
  $('townTitle').textContent=tr(map?'Platzkarte':'Streetwear');
- const rows=$('townRows');rows.innerHTML='';
+ const rows=$('townRows');rows.innerHTML='';rows.scrollTop=0;
  for(const [i,[id,label,n]] of (map?Object.entries(FIELDS).map(([k,f])=>[k,f.name,0]):styles).entries()){
   const b=document.createElement('button');
   b.disabled=id==='ember'?!state.courseBest:!map&&state.stars<n;
@@ -707,10 +741,9 @@ function sprayRoom(rows,row,info){
  row(tr('Wand leeren'),()=>{art.length=0;show()},'#ff5a3c');
  show();
 }
-let townKey='',townZone=-1,townSpot=null;
+let townKey='',townZone=-1;
 // The two ball games still use the view from above.
 function courtFromAbove(){
- townSpot=window.StreetWalk?.x??null;
  const ok=window.Arena3D?.visitDistrict?.($('townView'),targetLook('own'),state.street.zone,()=>{},[],homeLook(),false,null,null);
  $('townPanel').hidden=true;$('neighbourhood').classList.toggle('street',!ok);return ok;
 }
@@ -726,7 +759,7 @@ function enterTown(){
  let ready=!!window.StreetWalk?.active&&key===townKey;
  if(ready){window.StreetWalk.scene(null);window.StreetWalk.focus(null)}
  else{
-  const start=window.StreetWalk?.active&&townZone===st0.zone?window.StreetWalk.x:townSpot;
+  const start=townZone===st0.zone?window.StreetWalk?.x:null;
   ready=!!window.StreetWalk?.open($('townView'),{look,home,zone:st0.zone,start,words:tr,
    locals:[[0,-16.6],[1,22.6],[2,31.2],[3,-24.6],[6,1.4]].map(([i,x])=>({key:'p'+i,i,x,name:streetRival(near+i).name,look:streetRival(near+i).look,quest:wants&&i===6})),
    onNear:n=>{const b=$('enterStop');b.hidden=!n;if(n)b.textContent=(n.info?tr('Reden mit')+' '+n.info.name:tr(n.label))+' →'},
@@ -852,9 +885,14 @@ const tricks35={flickfire:'Ascheheber',switchback:'Hafenschere',orbit:'Neonrolle
 function streetRow(title,small,attrs='',cls=''){
  return '<button type="button" class="streetRow '+cls+'" '+attrs+'><b>'+htmlEscape(title)+'</b><small>'+htmlEscape(small)+'</small></button>';
 }
+// Opened from the street, the career board leads back to it.
+let tourFromTown=false;
 function tourHome(){
- if(!$('app').hidden){page('play');quickStep('tour');tourBoard()}
+ if($('app').hidden)return;
+ const from=$('play').hidden?'':$('play').dataset.step;if(from!=='tour')tourFromTown=from==='town';
+ page('play');quickStep('tour');tourBoard();
 }
+function leaveTour(){if(tourFromTown)enterTown();else quickStep('home')}
 function tourBoard(){
  const st=state.street,z=st.tour?.zone??st.zone,area=boroughs[z],cup=st.tour;
  const name=i=>htmlEscape(streetName(i));
@@ -874,7 +912,7 @@ function tourBoard(){
   });
   out+='<button class="ghost" data-city="quit">'+tr('Turnier aufgeben')+'</button>';
  }else{
-  out+='<div class="tabs35">'+boroughs.map((b,i)=>'<button data-city="zone" data-key="'+i+'" '+(i===z?'aria-pressed="true"':'')+' '+(zoneOpen(st,i)?'':'disabled')+'>'+b.name+'<small>'+(st.cups.includes(i)?'★ '+tr('Champion'):zoneOpen(st,i)?tr(rules35[b.rule][0]):tr('Pokal')+' + '+i*30+' '+tr('Ruf'))+'</small></button>').join('')+'</div>';
+  out+='<div class="tabs35">'+boroughs.map((b,i)=>'<button data-city="zone" data-key="'+i+'" '+(i===z?'aria-pressed="true"':'')+' '+(zoneOpen(st,i)?'':'disabled')+'>'+(zoneOpen(st,i)?'':'🔒 ')+b.name+'<small>'+(st.cups.includes(i)?'★ '+tr('Champion'):zoneOpen(st,i)?tr(rules35[b.rule][0]):zoneNeeds(st,i).join('<br>'))+'</small></button>').join('')+'</div>';
   out+='<div class="nextRival"><small>'+tr('8 Spieler · 3 Runden')+'</small><h2>King of the Kiez</h2><p>'+tr(FIELDS[area.field].name)+' · '+tr(rules35[area.rule][0])+' · '+tr('Preis')+' '+tr(tricks[area.special])+'</p><button class="primary" data-city="enter">'+tr('Zum Turnier')+' →</button></div>';
   out+='<p>'+tr('Gewinne den Pokal für den nächsten Kiez. Siege bringen Ruf und Münzen.')+'</p>';
   if(st.cups.length===3)out+='<strong class="allKings">'+tr('Alle drei Pokale gewonnen!')+'</strong>';
@@ -888,7 +926,10 @@ function tourBoard(){
  out+='<button class="ghost" data-city="town">'+tr('Mein Kiez')+' ↗</button>';
  root.innerHTML=out;
 }
-function rivalCard(id,secret=false){
+// street: the rival was met on the street, so the match returns there.
+let metOnStreet=false;
+function rivalCard(id,secret=false,street=false){
+ metOnStreet=street;
  const r=streetRival(id),st=state.street;
  if(!r||!zoneOpen(st,r.zone))return;
  const hero=$('tourBody'),area=boroughs[r.zone];
@@ -907,14 +948,14 @@ function rivalCard(id,secret=false){
   out+='<h3>'+tr('Ins Team holen')+'</h3>'+statsHTML(r.s);
   for(let i=0;i<3;i++)out+=streetRow(tr(['Mitspieler 1','Mitspieler 2','Torwart'][i]),streetNameFromSlot(i),'data-city="sign" data-key="'+id+'" data-slot="'+i+'"');
  }
- hero.innerHTML=out+'<button class="ghost" data-city="list">'+tr('Zur Übersicht')+'</button>';
+ hero.innerHTML=out+(street?'<button class="ghost" data-city="town">'+tr('Zurück in den Kiez')+'</button>':'')+'<button class="ghost" data-city="list">'+tr('Zur Übersicht')+'</button>';
  window.scrollTo(0,0);
 }
 function streetNameFromSlot(i){return ROSTER[state.roster[i]].name}
-function streetMatch(id,tour=false,secret=false){
+function streetMatch(id,tour=false,secret=false,street=false){
  const rival=streetRival(id),st=state.street;
  if(!rival||!zoneOpen(st,rival.zone)||tour&&st.tour?.draw[1]!==id)return;
- startGame({...rivalMatch(id),tour,secret,round:tour?st.tour.round:null});
+ startGame({...rivalMatch(id),tour,secret,street,round:tour?st.tour.round:null});
 }
 function rivalMatch(id){
  const rival=streetRival(id),zone=rival.zone,area=boroughs[zone];
@@ -923,21 +964,22 @@ function rivalMatch(id){
 }
 function townStats(){
  const s=state.street;
- $('townStatus').textContent=boroughs[s.zone].name+' · '+s.rep+' '+tr('Ruf')+' · '+s.coins+' '+tr('Münzen');
+ $('townStatus').textContent=boroughs[s.zone].name;
+ $('townRep').innerHTML='<b>'+s.rep+'</b> '+tr('Ruf');$('townCoins').innerHTML='<b>'+s.coins+'</b> '+tr('Münzen');
 }
 function openFromPitch(i){
  const s=state.street;
  if(g||scene||$('play').dataset.step!=='town'||$('neighbourhood').classList.contains('in-course'))return;
  const id=s.zone*7+(i===-1?5:i),ch=chapters[s.story];
  if(i===6&&ch&&!s.tour&&ch.zone===s.zone){openStory();return}
- tourHome();rivalCard(id,i===-1);
+ tourHome();rivalCard(id,i===-1,true);
 }
 function configureTown(){
  $('duelMode').onchange=()=>{settings.duelMode=$('duelMode').value;save();renderSetup()};
  $('lineRule').onchange=()=>{settings.line=$('lineRule').value;save()};
 $('prizeMove').onchange=()=>{settings.prizeMove=$('prizeMove').value;save()};
  for(const id of ['matchStreet','careerStreet','townStreet'])$(id).onclick=tourHome;
- $('tourBack').onclick=()=>quickStep('home');
+ $('tourBack').onclick=leaveTour;
  $('tourBody').onclick=e=>{
   const el=e.target.closest?.('[data-city]');if(!el)return;
   const {city,key,slot}=el.dataset,id=Number(key),st=state.street;
@@ -947,8 +989,8 @@ $('prizeMove').onchange=()=>{settings.prizeMove=$('prizeMove').value;save()};
    case 'start':if(st.tour)streetMatch(st.tour.draw[1],true);return;
    case 'enter':beginCup(st.zone);break;
    case 'rival':rivalCard(id);return;
-   case 'challenge':case 'secret':streetMatch(id,false,city==='secret');return;
-   case 'sign':if(signRival(id,Number(slot)))rivalCard(id);return;
+   case 'challenge':case 'secret':streetMatch(id,false,city==='secret',metOnStreet);return;
+   case 'sign':if(signRival(id,Number(slot)))rivalCard(id,false,metOnStreet);return;
    case 'quit':el.textContent=tr('Wirklich aufgeben?');el.dataset.city='confirm';return;
    case 'confirm':st.tour=null;save();break;
   }
@@ -968,7 +1010,7 @@ function configureStreetResult(){
  if(state.street.task<tasks45.length&&state.street.progress>=tasks45[state.street.task][1])$('overlayText').textContent+=' · '+tr('Belohnung am Kiosk!');
  if(g.cfg.secret)$('overlayText').textContent+=' · '+tr(g.secretDone?'Aufgabe geschafft!':state.street.hidden.includes(r.zone)?'Aufgabe bereits geschafft':'Aufgabe verpasst');
  if(r){
-  $('resume').textContent=tr(g.cfg.tour&&state.street.tour?'Nächste Runde':won?'Zum Rivalen':'Zur Übersicht');
+  $('resume').textContent=tr(g.cfg.street?'Zurück in den Kiez':g.cfg.tour&&state.street.tour?'Nächste Runde':won?'Zum Rivalen':'Zur Übersicht');
   if(won&&!pod?.win&&(!r.boss||state.street.cups.includes(r.zone)||state.street.wins[r.id]>=2||state.street.crew.includes(r.id)))$('overlayText').textContent+=' · '+tr('Rekrutierung möglich');
  }
 }
@@ -4941,7 +4983,7 @@ function finish(success){if(!g||g.done)return;
  $('bestPlayer').hidden=!!cfg.drill;if(g.chapterDone)$('resume').textContent=tr('Weiter in der Geschichte')+' →';
  $('again').hidden=!!(cfg.story!=null||cfg.career||cfg.tour||cfg.drill);
  if(whistled)finalWhistle();else startCeremony()}
-function endGame(){if(!g)return;if(g.whistle)clearTimeout(g.whistle);$('finalWhistle').hidden=true;$('match').classList.remove('staged');window.Diag?.end();cancelAnimationFrame(galleryFrame);g.ceremony=null;$('again').hidden=true;$('filmControls').hidden=true;window.SFX?.scene?.('menu');const cfg=g.cfg,won=g.done&&g.score[0]>g.score[1],pod=g.podium;cancelAnimationFrame(raf);window.Arena3D?.end();g=null;resetInput();$('match').hidden=true;$('app').hidden=false;$('overlay').hidden=true;if(cfg.story!=null){const failed=state.street.story===cfg.story;page('play');enterTown();if(failed)townRoom('story');return}if(cfg.yard||cfg.homeMatch){page('play');enterTown();townRoom(cfg.yard?'yard':'court');return}
+function endGame(){if(!g)return;if(g.whistle)clearTimeout(g.whistle);$('finalWhistle').hidden=true;$('match').classList.remove('staged');window.Diag?.end();cancelAnimationFrame(galleryFrame);g.ceremony=null;$('again').hidden=true;$('filmControls').hidden=true;window.SFX?.scene?.('menu');const cfg=g.cfg,won=g.done&&g.score[0]>g.score[1],pod=g.podium;cancelAnimationFrame(raf);window.Arena3D?.end();g=null;resetInput();$('match').hidden=true;$('app').hidden=false;$('overlay').hidden=true;if(cfg.story!=null){const failed=state.street.story===cfg.story;page('play');enterTown();if(failed)townRoom('story');return}if(cfg.street){page('play');enterTown();return}if(cfg.yard||cfg.homeMatch){page('play');enterTown();townRoom(cfg.yard?'yard':'court');return}
  if(streetRival(cfg.rival)){
   tourHome();if(won&&(!cfg.tour||pod?.win))rivalCard(cfg.rival);
  }else page(cfg.career?'career':cfg.drill?'training':'play')}
@@ -5141,6 +5183,7 @@ function goBack(){
  const step=$('play').dataset.step;
  if(step==='town'&&(scene||!$('townPanel').hidden||$('neighbourhood').classList.contains('in-course'))){enterTown();return true}
  if(!step||step==='home')return false;
+ if(step==='tour'){leaveTour();return true}
  quickStep(step==='setup'?'pick':'home');return true;
 }
 window.AppPlatform={isNative:nativeMode,isFull,readable,back:goBack,restoreBackup(data){if(hadLocal||g||!readable(data))return false;try{localStorage.setItem(SAVE,data);state=load();settings=state.settings;for(const [k,v] of Object.entries(allowed))if(!v.includes(settings[k]))settings[k]=defaults().settings[k];initLeague();hadLocal=true;save();for(const [id,k] of [['club','club'],['weather','weather'],['signature','signature'],['difficulty','difficulty'],['duration','seconds'],['tempo','tempo'],['controlsMode','control'],['switching','switching'],['tactic','tactic'],['formation','formation']])$(id).value=settings[k];renderSetup();return true}catch{return false}},grant(){state.nativeFull=true;save();renderSetup();},refresh:renderSetup,openFull(){page('full')},save};

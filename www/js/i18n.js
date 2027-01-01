@@ -278,7 +278,16 @@ Spiele|Games
 Siege|Wins
 Deine Bauten siehst du im Kiez und auf dem Ascheplatz.|Your upgrades appear in your district and on clay pitches.
 Baue zuerst die Graffitiwand.|Build a graffiti wall first.
-Wappen und Teamfarbe|Badge and team colour
+Hier kann deine eigene Wand stehen: mit Wappen, Teamfarbe und deinem Bild.|Your own wall can stand here, with a badge, your team colour and your picture.
+Tippe ein Wappen oder eine Farbe an. Oben an der Wand siehst du es sofort, im Spiel auch am Ascheplatz.|Tap a badge or a colour. It shows on the wall above at once, and by the cinder pitch in matches.
+Blitz|Bolt
+Stern|Star
+Raute|Diamond
+Funke|Spark
+Hängt an deiner Wand|On your wall
+Teamfarbe für Wand und Trikot|Team colour for wall and shirt
+Dein Bild ändern. Das Wappen bleibt unten rechts.|Change your picture. The badge stays at the bottom right.
+Male mit dem Finger ein eigenes Bild an die Wand.|Paint your own picture on the wall with your finger.
 Farben mischen|Mix colours
 Wähle dein Viertel|Choose your district
 Beende zuerst das Turnier.|Finish the cup first.
@@ -348,6 +357,8 @@ Nächste Runde|Next round
 Turnier aufgeben|Leave tournament
 Wirklich aufgeben?|Confirm withdrawal?
 Pokal|Cup
+Dafür brauchst du:|You need:
+Ruf und Münzen bekommst du für Siege im Kiez.|Wins in the district earn reputation and coins.
 8 Spieler · 3 Runden|8 players · 3 rounds
 Zum Turnier|Enter cup
 Gewinne den Pokal für den nächsten Kiez. Siege bringen Ruf und Münzen.|Win the cup to reach the next district. Wins earn reputation and coins.
@@ -366,6 +377,7 @@ Gewinne mit drei erfolgreichen Tricks. Einmalig 45 Münzen extra.|Win with three
 Herausfordern|Challenge
 Ins Team holen|Recruit to team
 Zur Übersicht|Overview
+Zurück in den Kiez|Back to the district
 Zum Rivalen|View rival
 Freigeschaltet|Unlocked
 Pokal gewonnen!|Cup won!
