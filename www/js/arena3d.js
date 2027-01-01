@@ -606,7 +606,10 @@ function disposeObject(root){
  for(const m of materials){for(const t of [m.map,m.normalMap,m.roughnessMap])if(t)textures.add(t);if(m.gradientMap)textures.add(m.gradientMap);m.dispose()}
  for(const t of textures)t.dispose();for(const g of geometries)g.dispose();
 }
-function disposeWorld(){updateAir=null;cinema?.dispose();cinema=null;scene?.environment?.dispose();nets.length=0;fence=null;if(!scene)return;disposeObject(scene);scene=null;players.clear();cones=[];tackleRing=null;fx=null;lastDraw=null;crowdStep=null}
+function disposeWorld(){updateAir=null;cinema?.dispose();cinema=null;scene?.environment?.dispose();nets.length=0;fence=null;if(!scene)return;
+ // Shadow maps and the tiled grain hang on lights and userData, where disposeObject does not look.
+ scene.traverse(o=>{if(o.isLight)o.dispose?.();for(const m of [].concat(o.material||[]))m.userData?.grit?.dispose()});
+ disposeObject(scene);scene=null;players.clear();cones=[];tackleRing=null;fx=null;lastDraw=null;crowdStep=null}
 // The editor uses the same mesh, materials and customisation as the pitch.
 let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null,previewAngle=.42;
 function preview(look){
