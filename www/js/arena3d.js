@@ -2631,6 +2631,7 @@ function draw(g){
    if(jeer)tauntPose(v,jeer,jeerT);
    applyPose(a,v);if(jeer)tauntHands(a,jeer,jeerT);if(moodW>0)moodHands(a,p.mood,moodW,moodAge);
    if(sorrow)moodHands(a,sorrow,sorrowW,cine.t);
+   if(a.rig.run){const free=idle&&!g.duel?.wind&&!(a.call>.01)&&!a.fade?smooth(clamp((moveRate-.22)/.3,0,1)):0;a.stride=lerp(a.stride||0,free,1-Math.exp(-14*dt));a.rig.run(a.walk,a.stride*.85,smooth(clamp((moveRate-.7)/.3,0,1)))}
    a.rig.cloth.value.set(a.walk,moveRate);
    const wet=g.cfg.weather==='rain',clay=g.cfg.field==='ash';
    const marks=clamp((p.dirt||0)+(clay?.06:0),0,1);

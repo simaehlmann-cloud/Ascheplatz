@@ -523,30 +523,35 @@ function facePatch(head,x,y,z,w,h,rim,core,lift=.0011){
   geo.setAttribute('position',new T.Float32BufferAttribute(base.pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(base.nor,3));
   geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(base.idx);return geo;
 }
+// Every choice of the player editor as plain values for a model.
+function figure(player){
+ const {look={},i=0,team=0,gk}=player;
+ const hairStyles=['sweep','buzz','locken','afro','zopf','dutt','zoepfe','iro'];
+ const index=Math.max(0,i)%4;
+ const skin=look.skin||['#b5744b','#704331','#e4a775','#955335'][index];
+ const jersey=gk?(team?'#ffb127':'#17b8dd'):team?look.shirt||'#e83346':look.shirt||'#d4fc61';
+ const hair=hairStyles.includes(look.cut)?look.cut:(team?['iro','buzz','zoepfe','sweep']:['sweep','locken','afro','dutt'])[index];
+ const fig={street:player.street===true,skin,jersey,hair,hairCol:look.hair||['#25202b','#291a14','#431b13','#c08a47'][index],
+   gender:look.appearance==='Mädchen / Frau'?'f':'m',shorts:team?'#291b45':'#102e46',
+   shoe:{c:gk?'#182b4b':team?'#2a1743':'#132336',a:team?'#ffcb36':'#18dbd6'},
+   hat:look.hat,neck:look.neck,ears:look.ears,age:look.type,
+   width:look.body==='Kräftig'?1.38:look.body==='Schlank'?.80:1,keeper:gk,number:gk?1:i===0?10:4+i};
+ const fit={copper:['#ff712e','#ffd794','#502834'],tide:['#12d5ce','#e6fff6','#101451'],nova:['#e860ff','#fbff68','#241143'],ember:['#ff495d','#ffe689','#351e43'],wave:['#008d9f','#59fbe6','#052b4e'],flare:['#ff5a26','#fff386','#462351'],midnight:['#5c39bb','#f19dff','#210f42']}[look.style];
+ if(Array.isArray(fit)&&!gk&&!team){
+   if(['copper','tide','nova'].includes(look.style))fig.jersey=fit[0];
+   fig.shoe={c:fit[0],a:fit[1],shine:true};fig.shorts=fit[2];fig.accent=fit[0];
+ }
+ const kicks=[null,['#ed4830','#ffe671'],['#d9ffff','#1b79f9'],['#bcff32','#41058e']][look.kicks];
+ if(kicks&&!team&&!gk)fig.shoe={c:kicks[0],a:kicks[1],shine:true};
+ return fig;
+}
 class StreetRig {
   constructor(scene,player,preview){
     this.T=T;this.scene=scene;
-    const {look={},i=0,team=0,gk}=player;
-    const hairStyles=['sweep','buzz','locken','afro','zopf','dutt','zoepfe','iro'];
-    const index=Math.max(0,i)%4;
-    const skin=look.skin||['#b5744b','#704331','#e4a775','#955335'][index];
-    const jersey=gk?(team?'#ffb127':'#17b8dd'):team?look.shirt||'#e83346':look.shirt||'#d4fc61';
-    const hair=hairStyles.includes(look.cut)?look.cut:(team?['iro','buzz','zoepfe','sweep']:['sweep','locken','afro','dutt'])[index];
-    const fig=this.fig={street:player.street===true,skin,jersey,hair,hairCol:look.hair||['#25202b','#291a14','#431b13','#c08a47'][index],
-      gender:look.appearance==='Mädchen / Frau'?'f':'m',shorts:team?'#291b45':'#102e46',
-      shoe:{c:gk?'#182b4b':team?'#2a1743':'#132336',a:team?'#ffcb36':'#18dbd6'},
-      hat:look.hat,neck:look.neck,ears:look.ears,age:look.type,
-      width:look.body==='Kräftig'?1.38:look.body==='Schlank'?.80:1,keeper:gk,number:gk?1:i===0?10:4+i};
-    const fit={copper:['#ff712e','#ffd794','#502834'],tide:['#12d5ce','#e6fff6','#101451'],nova:['#e860ff','#fbff68','#241143'],ember:['#ff495d','#ffe689','#351e43'],wave:['#008d9f','#59fbe6','#052b4e'],flare:['#ff5a26','#fff386','#462351'],midnight:['#5c39bb','#f19dff','#210f42']}[look.style];
-    if(Array.isArray(fit)&&!gk&&!team){
-      if(['copper','tide','nova'].includes(look.style))fig.jersey=fit[0];
-      fig.shoe={c:fit[0],a:fit[1],shine:true};fig.shorts=fit[2];fig.accent=fit[0];
-    }
-    const kicks=[null,['#ed4830','#ffe671'],['#d9ffff','#1b79f9'],['#bcff32','#41058e']][look.kicks];
-    if(kicks&&!team&&!gk)fig.shoe={c:kicks[0],a:kicks[1],shine:true};
+    const fig=this.fig=figure(player);
     HAARE.low=!preview;
     try{this.build(fig)}finally{HAARE.low=false}
-    this.root=this.ch.root;this.bake(!preview&&i!==0);this.setFace('focus');
+    this.root=this.ch.root;this.bake(!preview&&(player.i||0)!==0);this.setFace('focus');
   }
   mat(color, o) { return new this.T.MeshStandardMaterial(Object.assign({ color, roughness: 0.62, metalness: 0 }, o || {})); }
   add(parent, geo, material, pos, rot, scl) {
@@ -919,5 +924,5 @@ function prop(key,parent,x,y,z,scale=1,yaw=0){
  copy.position.set(x,y,z);copy.rotation.y=yaw;copy.scale.setScalar(scale);parent.add(copy);
  return copy;
 }
-window.Street3D={StreetRig,crowd,prop};
+window.Street3D={StreetRig,figure,crowd,prop};
 })(window.THREE,window.StreetGLB);
