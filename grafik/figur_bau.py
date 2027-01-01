@@ -1,6 +1,6 @@
 """Turns the sculpted figure into the game model: fewer triangles, soft joints, material maps.
 
-figur_bau.py <hi.npz> <folder> [atlas size]
+figur_bau.py <hi.npz> <folder> <atlas size> <folder with the wearables>
 """
 import sys, json
 import numpy as np
@@ -9,14 +9,16 @@ from PIL import Image
 from multiprocessing import Pool
 from scipy.ndimage import distance_transform_edt
 import figur as F
+import figur_teile as T
 from figur import sm
 
-BUDGET = {'face': 6600, 'limb': 3600, 'jersey': 3600, 'shorts': 1500, 'sock': 900, 'boot': 2300, 'sole': 800, 'hair': 3600, 'brow': 200, 'eye': 420, 'teeth': 160}
-ROOM = {'face': 1.75, 'limb': .85, 'jersey': 1.25, 'shorts': 1.0, 'sock': .8, 'boot': 1.2, 'sole': .6, 'hair': 1.0, 'brow': .8, 'eye': 1.6, 'teeth': .8}
-KIND = ['skin', 'jersey', 'shorts', 'sock', 'boot', 'sole', 'hair', 'brow', 'eye', 'teeth']
-FIELD = {k: v[0] for k, v in F.PARTS.items()} | {'face': F.skin, 'limb': F.skin}
-BONES = ['root', 'hips', 'spine', 'head', 'Lhip', 'Lknee', 'Lank', 'Rhip', 'Rknee', 'Rank', 'Lsh', 'Lel', 'Rsh', 'Rel',
-         'LhipH', 'LkneeH', 'RhipH', 'RkneeH', 'LshH', 'LelH', 'RshH', 'RelH', 'jaw', 'Leye', 'Reye', 'Llid', 'Rlid', 'Lbrow', 'Rbrow', 'Lsmile', 'Rsmile']
+BUDGET = {'face': 6600, 'limb': 3600, 'jersey': 3600, 'shorts': 1500, 'sock': 900, 'boot': 2300, 'sole': 800, 'brow': 200, 'eye': 420, 'teeth': 160}
+ROOM = {'face': 1.75, 'limb': .85, 'jersey': 1.25, 'shorts': 1.0, 'sock': .8, 'boot': 1.2, 'sole': .6, 'brow': .8, 'eye': 1.6, 'teeth': .8}
+LITE = {'face': 3000, 'limb': 1500, 'jersey': 1500, 'shorts': 560, 'sock': 340, 'boot': 900, 'sole': 260, 'brow': 90, 'eye': 200, 'teeth': 60}
+KIND = ['skin', 'jersey', 'shorts', 'sock', 'boot', 'sole', 'hair', 'brow', 'eye', 'teeth', 'hatA', 'hatB', 'metal', 'glove', 'band', 'lash']
+FIELD = {k: v[0] for k, v in F.PARTS.items()} | {'face': F.skin, 'limb': F.skin} | {k: v[0] for k, v in T.PARTS.items()}
+BONES = ['root', 'hips', 'Lhip', 'Lknee', 'Lank', 'Rhip', 'Rknee', 'Rank', 'spine', 'Lsh', 'Lel', 'Rsh', 'Rel', 'head',
+         'LhipH', 'LkneeH', 'RhipH', 'RkneeH', 'LshH', 'LelH', 'RshH', 'RelH', 'jaw', 'Leye', 'Reye', 'Llid', 'Rlid', 'Lbrow', 'Rbrow', 'Lsmile', 'Rsmile', 'tail', 'Ltail', 'Rtail']
 
 
 def hidden(n, p):
@@ -33,7 +35,9 @@ def hidden(n, p):
     if n == 'sock': return (F.bootp(p)[:, 1] < .018) | (l[:, 1] > -.420)
     if n == 'boot': return (F.foot(F.bootp(p)) < -.008) & (F.bootp(p)[:, 1] < .03) & False
     if n == 'eye': return F.headp(p)[:, 2] < .0715
-    if n == 'hair': return F.ell(F.headp(p), F.SKULL, (.216, .205, .226)) < -.004
+    if n.startswith('h_'): return F.ell(F.headp(p), F.SKULL, (.216, .205, .226)) < -.004
+    if n[:2] in ('x_', 'y_'): w = F.headp(p); return (w[:, 1] > .150) & (np.einsum('ij,ij->i', normal(n, p), w - F.SKULL) < 0)
+    if n == 'glove': return F.armp(p)[:, 1] > -.49
     return np.zeros(len(p), bool)
 
 
@@ -43,7 +47,11 @@ def weights(n, p):
     left = p[:, 0] > 0
     S = lambda b: np.where(left, B['L' + b], B['R' + b])
     at = np.arange(len(p))
-    if n in ('hair', 'brow', 'eye', 'teeth', 'face'):
+    if n in ('t_zopf', 't_zoepfe', 'b_zoepfe'):
+        w[at, B['tail'] if n == 't_zopf' else S('tail')] = 1; return w
+    if n in T.PARTS and n not in ('chain', 'band', 'glove', 'cuff'): w[:, B['head']] = 1; return w
+    n = {'chain': 'jersey', 'band': 'jersey', 'glove': 'limb', 'cuff': 'limb'}.get(n, n)
+    if n in ('brow', 'eye', 'teeth', 'face'):
         up = sm(1.315, 1.425, y) if n == 'face' else np.ones(len(p))
         w[:, B['head']] = up; w[:, B['spine']] = 1 - up
         if n == 'eye': w[:] = 0; w[at, S('eye')] = 1
@@ -82,7 +90,7 @@ def weights(n, p):
 
 # ---------------------------------------------------------------- texture content, all from the place on the body
 def normal(n, p):
-    f, e = FIELD[n], .0011 if n in ('boot', 'sole', 'brow', 'teeth', 'hair') else .0014
+    f, e = FIELD[n], .0011 if n in ('boot', 'sole', 'brow', 'teeth') or n in T.PARTS else .0014
     g = np.stack([f(p + e * np.eye(3)[i]) - f(p - e * np.eye(3)[i]) for i in range(3)], -1)
     return g / np.maximum(np.linalg.norm(g, axis=-1, keepdims=True), 1e-9)
 
@@ -91,13 +99,13 @@ def occlusion(n, p, nn):
     """How much sky each spot sees, from the distance fields along its normal."""
     b = np.cross(nn, np.where(np.abs(nn[:, 1:2]) < .9, [[0, 1., 0]], [[1., 0, 0]])); b /= np.linalg.norm(b, axis=1, keepdims=True); c = np.cross(nn, b)
     near = {'face': ('skin', 'jersey', 'brow'), 'limb': ('skin', 'jersey', 'shorts', 'sock'), 'jersey': ('skin', 'jersey', 'shorts'), 'shorts': ('skin', 'jersey', 'shorts'),
-            'sock': ('skin', 'sock', 'boot'), 'boot': ('boot', 'sock', 'sole'), 'sole': ('boot', 'sole'), 'hair': ('hair', 'skin'), 'brow': ('brow', 'skin'), 'eye': ('skin',), 'teeth': ('skin',)}[n]
+            'sock': ('skin', 'sock', 'boot'), 'boot': ('boot', 'sock', 'sole'), 'sole': ('boot', 'sole'), 'brow': ('brow', 'skin'), 'eye': ('skin',), 'teeth': ('skin',)}.get(n) or (n,) + (('hand',) if n in ('glove', 'cuff') else ('jersey',) if n in ('chain', 'band') else ('skin',))
     hit = np.zeros(len(p))
     for k in range(5):
         an = k * 2 * np.pi / 4; d = nn if k == 4 else .55 * nn + .83 * (np.cos(an) * b + np.sin(an) * c)
         worst = np.zeros(len(p))
         for r in ((.008, .02, .05) if k < 4 else (.01, .03, .08)):
-            s = p + d * r + nn * .002; o = np.min([F.PARTS[m][0](s) for m in near], 0); want = r * (.55 if k < 4 else 1)
+            s = p + d * r + nn * .002; o = np.min([FIELD[m](s) for m in near if m != 'hand'], 0); want = r * (.55 if k < 4 else 1)
             worst = np.maximum(worst, np.clip(1 - o / want, 0, 1) * (1 - 5 * r))
         hit += worst / 5
     return np.clip(1 - .95 * hit, 0, 1)
@@ -140,7 +148,7 @@ def marks(n, p):
     if n == 'eye':
         c = F.EYE + np.array([-.007, .001, 0]); v = q - c; r = np.hypot(v[:, 0], v[:, 1]); g = np.hypot(v[:, 0] + .0 - np.where(p[:, 0] > 0, -.012, .012), v[:, 1] - .014)
         return sm(.0395, .0375, r), np.maximum(sm(.0195, .0175, r), .75 * sm(.0330, .0385, r) * sm(.0410, .0385, r))
-    if n == 'hair':
+    if n[:2] in ('h_', 't_'):
         top = sm(.045, .13, h[:, 1]); ang = np.arctan2(h[:, 0], h[:, 2])
         return 1 - top, .5 + .5 * np.sin(95 * ang + 25 * np.sin(18 * h[:, 1]) + 40 * h[:, 2])
     return z0, z0
@@ -175,7 +183,52 @@ def shade(job):
     o = occlusion(n, p, nn); g, b = marks(n, p); return nn, o, g, b
 
 
-def reduce(n, v, f):
+def scalp(p):
+    """Skin under the hair steps back, so that no coarse triangle pokes through."""
+    w = F.headp(p); q = F.line(np.arctan2(np.abs(w[:, 0]), w[:, 2] - F.SKULL[2])) - w[:, 1]; v = w - F.SKULL; near = np.abs(F.ell(w, F.SKULL, (.216, .205, .226))) < .02
+    return p - v * (.060 * sm(-.012, -.040, q) * near)[:, None]
+
+
+def thin(o, n, want, focus=.80):
+    """Blender's decimation; the face keeps its triangles for eyes, nose and mouth."""
+    me = o.data; mod = o.modifiers.new('d', 'DECIMATE'); mod.ratio = min(1, want / len(me.polygons)); mod.use_collapse_triangulate = True
+    if n == 'face':
+        g = o.vertex_groups.get('k') or o.vertex_groups.new(name='k'); h = F.headp(np.array([x.co for x in me.vertices]))
+        c = np.exp(-((np.abs(h[:, 0]) - .06) / .085) ** 2 - ((h[:, 1] + .055) / .11) ** 2) * (h[:, 2] > .05)
+        c = np.maximum(c, .9 * ((np.abs(h[:, 0]) > .19) & (np.abs(h[:, 2] + .03) < .08) & (np.abs(h[:, 1] + .03) < .10)))
+        for i, x in enumerate(1 - focus * c): g.add([i], float(x), 'REPLACE')
+        mod.vertex_group = 'k'; mod.vertex_group_factor = 2.2
+    bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); return o
+
+
+def twin(o):
+    c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); return c
+
+
+def corners(o, flat=False):
+    """Vertices split along texture borders."""
+    m = o.data; m.calc_loop_triangles(); lv = np.array([x.vertex_index for x in m.loops]); co = np.array([x.co for x in m.vertices], float); tri = np.array([t.loops for t in m.loop_triangles])
+    if flat: return co, lv[tri], None
+    uv = np.array([x.uv for x in m.uv_layers[0].data]); key = np.concatenate([lv[:, None], np.round(uv * 65535)], 1).astype(np.int64); u, inv = np.unique(key, axis=0, return_inverse=True)
+    return co[u[:, 0]], inv.ravel()[tri], u[:, 1:] / 65535
+
+
+def four(w):
+    top = np.argsort(-w, 1)[:, :4]; w = np.take_along_axis(w, top, 1); w /= w.sum(1, keepdims=True); q = np.round(w * 255).astype(int); q[:, 0] += 255 - q.sum(1); return top.astype(np.uint8), q.astype(np.uint8)
+
+
+def wearable(n, src):
+    """One thing to wear, in both levels of detail, shaded per vertex."""
+    out = {}
+    for lod, want in enumerate(T.PARTS[n][5:7]):
+        o = twin(src) if lod == 0 else src; thin(o, n, want); p, i, _ = corners(o, True); out[lod] = (p, i)
+    return out
+
+
+def dress(job): n, p = job; nn, o, g, _ = shade((n, p)); return nn, np.stack([o, g], -1), *four(weights(n, p))
+
+
+def reduce(n, v, f, want):
     """Blender's decimation, then a fresh unwrap."""
     hid = hidden(n, v); f = f[~hid[f].all(1)]; used, f = np.unique(f, return_inverse=True); f = f.reshape(-1, 3); v = v[used]
     me = bpy.data.meshes.new(n); me.from_pydata(v.tolist(), [], f.tolist()); o = bpy.data.objects.new(n, me); bpy.context.scene.collection.objects.link(o)
@@ -191,13 +244,7 @@ def reduce(n, v, f):
         seen |= isle
         if len(isle) < 60: bmesh.ops.delete(bm, geom=list(isle), context='VERTS') if all(i.is_valid for i in isle) else None; break
     bm.to_mesh(me); bm.free()
-    mod = o.modifiers.new('d', 'DECIMATE'); mod.ratio = min(1, BUDGET[n] / len(me.polygons)); mod.use_collapse_triangulate = True
-    if n == 'face':                                                            # keep the triangles for eyes, nose and mouth
-        g = o.vertex_groups.new(name='k'); h = F.headp(np.array([x.co for x in me.vertices]))
-        c = np.exp(-((np.abs(h[:, 0]) - .06) / .085) ** 2 - ((h[:, 1] + .055) / .11) ** 2) * (h[:, 2] > .05)
-        for i, x in enumerate(1 - .80 * c): g.add([i], float(x), 'REPLACE')
-        mod.vertex_group = 'k'; mod.vertex_group_factor = 2.2
-    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.modifier_apply(modifier='d')
+    if want: thin(o, n, want)
     return o
 
 
@@ -210,11 +257,10 @@ def main():
         if src == 'skin':
             top = (v[:, 1] > 1.18) & (np.abs(v[:, 0]) < .27); f = f[top[f].all(1) if n == 'face' else ~top[f].all(1)]
             used, f = np.unique(f, return_inverse=True); f = f.reshape(-1, 3); v = v[used]
-        objs[n] = reduce(n, v, f); print(n, len(objs[n].data.polygons), flush=True)
+        objs[n] = reduce(n, v, f, BUDGET[n]); print(n, len(objs[n].data.polygons), flush=True)
     for n, o in objs.items():
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; m = o.data
         m.uv_layers.new(name='uv')
-        if n == 'hair': continue
         lab = charts(n, np.array([x.center for x in m.polygons]), np.array([x.normal for x in m.polygons]))
         bm = bmesh.new(); bm.from_mesh(m); bm.faces.ensure_lookup_table()
         for _ in range(3):                                                     # straighten ragged borders
@@ -227,18 +273,26 @@ def main():
         A = co[lv[tri]]; U = uv[tri]; real = np.linalg.norm(np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]), axis=1).sum()
         D = U[:, 1:] - U[:, :1]; flat = np.abs(D[:, 0, 0] * D[:, 1, 1] - D[:, 0, 1] * D[:, 1, 0]).sum(); k = ROOM[n] * np.sqrt(real / flat); print(n, 'pieces', len(set(lab)))
         for x in m.uv_layers[0].data: x.uv = x.uv * k
-    for n, o in objs.items(): o.select_set(n != 'hair')
+    for n, o in objs.items(): o.select_set(True)
     bpy.context.view_layer.objects.active = objs['face']; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=4 / size); bpy.ops.object.mode_set(mode='OBJECT')
-    P, U, I, W, K, V, base = [], [], [], [], [], [], 0
-    nrm, rgb, full = np.zeros((size, size, 3), np.float32), np.zeros((size, size, 3), np.float32), np.zeros((size, size), bool); jobs, spots = [], []
+    nrm, rgb, full = np.zeros((size, size, 3), np.float32), np.zeros((size, size, 3), np.float32), np.zeros((size, size), bool); jobs, spots, done = [], [], {}
+    light = {n: thin(twin(o), n, LITE[n], .62) for n, o in objs.items()}
+    for lod, set_ in (('', objs), ('L', light)):
+        P, U, I, W, K, V, base = [], [], [], [], [], [], 0
+        for n, o in set_.items():
+            p, i, u = corners(o); q = scalp(p) if n == 'face' else p; P.append(q); U.append(u); I.append(i + base); base += len(p); W.append(weights(n, p)); K += [KIND.index('skin' if n in ('face', 'limb') else n)] * len(p); V.append(normal(n, p))
+        P, U, I, V = np.concatenate(P), np.concatenate(U), np.concatenate(I), np.concatenate(V); j, w = four(np.concatenate(W))
+        done |= {lod + 'P': P.astype(np.float32), lod + 'U': U.astype(np.float32), lod + 'I': I.astype(np.uint16), lod + 'J': j, lod + 'W': w, lod + 'K': np.array(K, np.uint8), lod + 'N': V.astype(np.float32)}; print(lod or 'body', len(P), 'verts', len(I), 'tris')
+    meshes = {}
+    for n in T.PARTS:
+        d = np.load(f'{sys.argv[4]}/{n}.npz'); got = wearable(n, reduce(n, d[n + '_v'], d[n + '_f'], 0))
+        for lod, (p, i) in got.items(): meshes[n, lod] = p, i
+    with Pool(4) as pool: dressed = pool.map(dress, [(k[0], m[0]) for k, m in meshes.items()], chunksize=1)
+    for ((n, lod), (p, i)), (nn, u, j, w) in zip(meshes.items(), dressed):
+        q = f'{"L" if lod else ""}{n}:'; done |= {q + 'P': p.astype(np.float32), q + 'I': i.astype(np.uint16), q + 'N': nn.astype(np.float32), q + 'U': u.astype(np.float32), q + 'J': j, q + 'W': w}; print(q, len(p), len(i))
     for n, o in objs.items():
         m = o.data; m.calc_loop_triangles(); uv = np.array([x.uv for x in m.uv_layers[0].data]); lv = np.array([x.vertex_index for x in m.loops]); co = np.array([x.co for x in m.vertices], float); tri = np.array([t.loops for t in m.loop_triangles])
-        key = np.concatenate([lv[:, None], np.round(uv * 65535)], 1).astype(np.int64); u, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel()
-        p = co[u[:, 0]]; P.append(p); U.append(u[:, 1:] / 65535); I.append(inv[tri] + base); base += len(u); W.append(weights(n, p)); K += [KIND.index('skin' if n in ('face', 'limb') else n)] * len(u)
-        if n == 'hair':                                                        # carries its shading per corner, so styles can change
-            nn, o2, g2, b2 = shade((n, p)); N = nn; U[-1] = np.stack([o2, g2], -1); V.append(nn); continue
-        V.append(normal(n, p))
         # rasterise in texture space
         px, at = [], []
         for t in tri:
@@ -250,15 +304,12 @@ def main():
             at.append(A[0] * (1 - s - r) + A[1] * s + A[2] * r)
         px, at = np.concatenate(px), np.concatenate(at)
         for i in range(0, len(px), 9000): jobs.append((n, at[i:i + 9000])); spots.append(px[i:i + 9000])
-    with Pool(4) as pool: done = pool.map(shade, jobs, chunksize=1)
-    for s, (nn, o, g, b) in zip(spots, done): nrm[s[:, 0], s[:, 1]] = nn; rgb[s[:, 0], s[:, 1]] = np.stack([o, g, b], -1); full[s[:, 0], s[:, 1]] = True
+    with Pool(4) as pool: baked = pool.map(shade, jobs, chunksize=1)
+    for s, (nn, o, g, b) in zip(spots, baked): nrm[s[:, 0], s[:, 1]] = nn; rgb[s[:, 0], s[:, 1]] = np.stack([o, g, b], -1); full[s[:, 0], s[:, 1]] = True
     near = distance_transform_edt(~full, return_distances=False, return_indices=True); nrm, rgb = nrm[near[0], near[1]], rgb[near[0], near[1]]
     save = lambda a, f: Image.fromarray(np.clip(a * 255 + .5, 0, 255).astype(np.uint8)[::-1]).save(f)
     save(nrm * .5 + .5, out + '/figur-n.png'); save(rgb, out + '/figur-m.png')
-    P, U, I, W = np.concatenate(P), np.concatenate(U), np.concatenate(I), np.concatenate(W)
-    top = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, top, 1); w4 /= w4.sum(1, keepdims=True); q = np.round(w4 * 255).astype(int); q[:, 0] += 255 - q.sum(1)
-    np.savez(out + '/figur.npz', P=P.astype(np.float32), U=U.astype(np.float32), I=I.astype(np.uint16), J=top.astype(np.uint8), W=q.astype(np.uint8), K=np.array(K, np.uint8), N=np.concatenate(V).astype(np.float32))
-    print('verts', len(P), 'tris', len(I), 'atlas filled', full.mean().round(2))
+    np.savez(out + '/figur.npz', **done); print('atlas filled', full.mean().round(2))
 
 
 if __name__ == '__main__': main()

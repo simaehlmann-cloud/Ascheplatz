@@ -13,7 +13,7 @@ const pictures=new Set();global.document={createElementNS:()=>({addEventListener
 const paint=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 const container={clientWidth:960,clientHeight:590,appendChild(){},classList:{add(){},remove(){}}};
 const sandbox={atob,TextDecoder,window:{THREE:T,devicePixelRatio:1},document:{getElementById:()=>container,createElement:()=>({getContext:()=>paint})},console,performance:{now:()=>0},setTimeout:()=>0,clearTimeout(){}};
-vm.createContext(sandbox);for(const file of ['street-models','kiez-models','kiez-pictures','street-rig','arena3d'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../www/js/'+file+'.js'),'utf8'),sandbox,{filename:file+'.js'});
+vm.createContext(sandbox);for(const file of ['street-models','kiez-models','kiez-pictures','street-rig','street-figur','street-body','arena3d'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../www/js/'+file+'.js'),'utf8'),sandbox,{filename:file+'.js'});
 const a=sandbox.window.Arena3D;
 for(const field of ['grass','ash','hall','cage'])for(const format of ['team','duel']){
  const p={id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{skin:'#c78962',shirt:'#d4fc61'},stats:[50,50,54,50,50],slide:0,skill:0,gk:false};
@@ -27,7 +27,8 @@ for(const field of ['grass','ash','hall','cage'])for(const format of ['team','du
  assert(scene.children.length>15);assert(lastCamera.aspect>1);const hero=scene.getObjectByName('player-0'),kit=hero.getObjectByName('street-kit');
  const pitch=scene.getObjectByName('pitch').material;assert(pitch.isMeshStandardMaterial&&pitch.normalMap.isDataTexture&&pitch.roughnessMap.isDataTexture);
  assert(kit?.isSkinnedMesh&&kit.skeleton.bones.length>=14,'articulated Blender player');
- assert(kit.geometry.index.count>24000&&kit.geometry.attributes.color,'full model with hair colours');
+ assert(kit.geometry.index.count>55000&&kit.geometry.attributes.kind&&kit.geometry.attributes.uv,'full model with hair');
+ const light=hero.getObjectByName('cast-shadow').geometry;assert(light.index.count<kit.geometry.index.count*.6,'plain level for small players');
  assert(hero.getObjectByName('ink-outline').skeleton===kit.skeleton,'outline for weak phones');
  let sun=null;scene.traverse(o=>{if(o.isDirectionalLight&&o.castShadow)sun=o});assert(sun&&kit.castShadow&&scene.getObjectByName('pitch').receiveShadow&&!hero.getObjectByName('cast-shadow').visible,'soft shadows');
  if(field!=='hall')assert(pictures.has(sandbox.window.KiezPictures['boden-'+field])&&(field==='grass'||scene.getObjectByName('house-row')),'ground and houses from Blender '+field);
@@ -306,13 +307,14 @@ a.end();
   const obj=scene.getObjectByName('street-kit');
   const uv=obj.geometry.attributes.uv;
   assert.equal(uv.count,obj.geometry.attributes.position.count);
-  assert(uv.array.some((v,i)=>i%2===1&&v>.6),'jewellery retains its metal finish');
+  const kind=obj.geometry.attributes.kind,kinds=new Set(Array.from({length:kind.count},(_,i)=>kind.getX(i)));
+  for(const k of [0,1,6,10,12])assert(kinds.has(k),'skin, shirt, hair, hat and metal in one draw');
   const sh={...T.ShaderLib.standard,uniforms:{}};
   obj.material.onBeforeCompile(sh);
-  assert(sh.vertexShader.includes('vKitFinish = uv;')&&sh.fragmentShader.includes('metalnessFactor = vKitFinish.y;'),'material channels linked');
+  assert(sh.vertexShader.includes('attribute float kind')&&sh.fragmentShader.includes('metalnessFactor=id==12')&&sh.fragmentShader.includes('uNormal,vAt')&&!/#include <(map|metalnessmap|roughnessmap|normal)_fragment/.test(sh.fragmentShader.replace('#include <normal_fragment_begin>','')),'material channels linked');
   const root=obj.skeleton.bones[0];root.updateWorldMatrix(true,true);
   const height=obj.skeleton.bones[13].getWorldPosition(new T.Vector3()).y;
-  result.push([height,obj.skeleton.bones[8].scale.x,lastCamera.position.z]);
+  result.push([height,obj.skeleton.bones[9].position.x*5,lastCamera.position.z]);
   a.closePreview();
  }
  for(const i of [1,2]){

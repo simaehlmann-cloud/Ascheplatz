@@ -1,7 +1,15 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.97.1 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.98.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
-Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Figuren, Frisuren, Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.98.0 · Neue Figuren aus einem Guss
+
+- **Alle Figuren** sind neu geformt: ein durchgehender Körper mit weichen Gelenken, echten Händen, Stofffalten, Schuhen mit Stollen und einem Gesicht, das Lider, Brauen und Mund bewegt. Sie gelten überall: Spiel, Torwart, Editor, Kiez, Startbildschirm und Menübilder.
+- **Lauf:** neu berechnet nach den Gelenkwinkeln echter Läufer. Die Füße rutschen nicht, die Schrittlänge passt zum Tempo.
+- **Aussehen:** acht Frisuren, vier Mützen, Kette, Ohrringe, Torwarthandschuhe und Kapitänsbinde sind passend neu gebaut. Unter einer Mütze bleibt die Frisur erkennbar. Alter, Statur und Frauenfigur formen denselben Körper um.
+- **Tempo:** Weit entfernte Figuren nutzen automatisch eine Stufe mit weniger als der Hälfte der Dreiecke, „Schnell“ und „Akku sparen“ immer.
+- Die Publikumsfiguren bleiben einfach. Herstellung: `grafik/README.md`.
 
 ## Version 0.97.1 · Zu zweit ohne Haken, Gesichter
 

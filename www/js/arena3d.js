@@ -590,7 +590,7 @@ function character(p,parent=scene){
  const look=p.look||{},team=p.team,group=new T.Group(),body=new T.Group();
  const child=look.type==='Kind'?.79:look.type==='Jugendlich'?.90:1;
  // Build at identity so the inverse bind matrices stay in model coordinates.
- const rig=new window.Street3D.StreetRig(body,p,parent!==scene);
+ const rig=new (window.Street3D.SeamlessRig||window.Street3D.StreetRig)(body,p,parent!==scene);
  const {J,Lg,Rg,La,Ra}=rig.ch;J.spine.name='spine';
  const limbs=[Rg,Lg].map((l,i)=>({side:i?1:-1,leg:l.hip,knee:l.knee,ankle:l.ank,arm:i?La.sh:Ra.sh,elbow:i?La.el:Ra.el}));
  group.add(body);parent.add(group);group.scale.setScalar(child*1.67);
@@ -605,7 +605,7 @@ function disposeObject(root){
  const skeletons=new Set(),geometries=new Set(),materials=new Set(),textures=new Set();
  root.traverse(o=>{if(o.skeleton)skeletons.add(o.skeleton);if(o.isInstancedMesh)o.dispose();if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of (Array.isArray(o.material)?o.material:[o.material]))materials.add(m)});
  for(const sk of skeletons)sk.dispose();
- for(const m of materials){for(const t of [m.map,m.normalMap,m.roughnessMap])if(t)textures.add(t);if(m.gradientMap)textures.add(m.gradientMap);m.dispose()}
+ for(const m of materials){for(const t of [m.map,m.normalMap,m.roughnessMap,m.userData?.number])if(t)textures.add(t);if(m.gradientMap)textures.add(m.gradientMap);m.dispose()}
  for(const t of textures)t.dispose();for(const g of geometries)g.dispose();
 }
 function disposeWorld(){updateAir=null;cinema?.dispose();cinema=null;scene?.environment?.dispose();nets.length=0;fence=null;if(!scene)return;
@@ -633,7 +633,7 @@ function preview(look){
    });
    canvas.addEventListener('lostpointercapture',()=>{drag=null});
    previewRenderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();closePreview();const b=document.getElementById('rotateAvatar');if(b)b.hidden=true});previewScene=new T.Scene();previewCamera=new T.PerspectiveCamera(33,1,.1,30);
-   previewScene.add(new T.HemisphereLight(0xfff7f2,0x96a7c7,1.63));const key=new T.DirectionalLight(0xffeed9,1.98);key.position.set(3,6,5);previewScene.add(key);
+   if(previewRenderer.capabilities.isWebGL2)previewScene.environment=radiance('grass');previewScene.add(new T.HemisphereLight(0xfff7f2,0x96a7c7,.62));const key=new T.DirectionalLight(0xffeed9,1.98);key.position.set(3,6,5);previewScene.add(key);
   }
   if(previewModel){previewScene.remove(previewModel.group);disposeObject(previewModel.group)}
   previewModel=character({team:0,i:0,look},previewScene);previewModel.ring.visible=false;previewModel.marker.visible=false;
@@ -644,7 +644,7 @@ function preview(look){
  }catch(e){console.warn('3D preview fallback:',e.message);closePreview();return false}
 }
 function turnPreview(delta){if(!previewModel||!previewRenderer)return;previewAngle+=delta;previewModel.group.rotation.y=previewAngle;previewRenderer.render(previewScene,previewCamera)}
-function closePreview(){if(previewScene)disposeObject(previewScene);if(previewRenderer){previewRenderer.dispose();previewRenderer.domElement.remove()}document.getElementById('avatar3d')?.classList.remove('ready');previewRenderer=previewScene=previewCamera=previewModel=null}
+function closePreview(){if(previewScene){previewScene.environment?.dispose();disposeObject(previewScene)}if(previewRenderer){previewRenderer.dispose();previewRenderer.domElement.remove()}document.getElementById('avatar3d')?.classList.remove('ready');previewRenderer=previewScene=previewCamera=previewModel=null}
 // A small, linear half-float panorama per venue. Three prefilters the
 // equirectangular radiance for diffuse and rough specular image lighting.
 // The row of houses is modelled, lit and rendered in Blender. 60 × 13 m a picture.
@@ -3867,6 +3867,6 @@ function targetPoint(p){
  const v=new T.Vector3(X(p.x),3.7,Z(p.y)).project(camera);
  return v.z>=-1&&v.z<=1?{x:(1+v.x)*50,y:(1-v.y)*50}:null;
 }
-window.Arena3D={kit:{T,PI,mat,mesh,box,cyl,line,character,applyPose,basePose,keyPose,swingAngle,smooth,clamp,clubHouse,matchBall,disposeObject,softDisc,stopStage,get stage(){return stage}},districtScene,districtSpeak,visitDistrict,districtTargets,districtCourse,districtWalk,menuStage,stopStage,begin,draw,pick,targetPoint,end,preview,turnPreview,closePreview,setQuality,get quality(){return quality},get cinema(){return !!cinema},get level(){return level},get ready(){return ready}};
+window.Arena3D={refreshPreview:()=>turnPreview(0),kit:{T,PI,mat,mesh,box,cyl,line,character,applyPose,basePose,keyPose,swingAngle,smooth,clamp,clubHouse,matchBall,disposeObject,softDisc,stopStage,get stage(){return stage}},districtScene,districtSpeak,visitDistrict,districtTargets,districtCourse,districtWalk,menuStage,stopStage,begin,draw,pick,targetPoint,end,preview,turnPreview,closePreview,setQuality,get quality(){return quality},get cinema(){return !!cinema},get level(){return level},get ready(){return ready}};
 })();
 
