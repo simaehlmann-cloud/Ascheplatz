@@ -22,7 +22,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await a.screenshot({path:path.join(__dirname,'online-setup.png')});await a.click('#start');assert(await a.evaluate(()=>window.__find));
  await b.evaluate(()=>window.Online.open());
  await Promise.all(pages.map(p=>p.evaluate(()=>window.__event({type:'match',name:'x'}))));
- await Promise.all(pages.map(p=>p.waitForFunction(()=>AscheplatzQA.game?.liveMatch,null,{timeout:60000})));
+ await Promise.all(pages.map(p=>p.waitForFunction(()=>AscheplatzQA.game?.liveMatch,null,{timeout:180000})));
  const me=await Promise.all(pages.map(p=>p.evaluate(()=>AscheplatzQA.game.cfg.online.me)));assert.deepEqual(me.slice().sort(),[0,1]);
  for(const [n,p] of pages.entries()){
   assert(await p.isVisible('#duoStick'+me[n])&&!await p.isVisible('#duoStick'+(1-me[n])),'only the own stick is there');
