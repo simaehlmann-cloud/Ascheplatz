@@ -246,6 +246,7 @@ function play(k,place={}){
  if(mode==='game'&&real[k]?.({pan:place.pan||0,field:place.field}))return;
  switch(k){
  case'line':tone(660,665,.09,.07,'triangle');tone(990,995,.14,.07,'triangle',.08);break;
+ case'splash':noise(.15,.05);tone(620,190,.10,.035,'sine');tone(940,330,.07,.022,'sine',.05);break;
  case'pass':tone(116,51,.079,.13,'triangle');noise(.055,.058);break;
  case'crash':noise(.31,.15);tone(126,36,.26,.16,'triangle');break;
  case'boom':tone(89,31,.46,.17,'triangle');noise(.34,.11);break;
