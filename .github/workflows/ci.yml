@@ -90,7 +90,7 @@ jobs:
     if: >-
       github.repository == 'simaehlmann-cloud/Ascheplatz' &&
       (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -107,6 +107,15 @@ jobs:
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/Derived" CODE_SIGNING_ALLOWED=NO build
           python3 scripts/ios.py simulator "$RUNNER_TEMP/Derived/Build/Products/Debug-iphonesimulator"
+      - name: App im Simulator starten
+        run: bash scripts/ios-launch.sh "$RUNNER_TEMP/Derived/Build/Products/Debug-iphonesimulator"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-start-${{ github.run_attempt }}
+          path: simulator.png
+          retention-days: 7
+          if-no-files-found: ignore
 
   ios-release:
     needs: [quality, flight-comparison, ios-simulator]
@@ -114,7 +123,7 @@ jobs:
       github.repository == 'simaehlmann-cloud/Ascheplatz' &&
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
       (inputs.ios == 'ipa' || inputs.ios == 'testflight')
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 40
     concurrency:
       group: ascheplatz-ios-release
