@@ -113,19 +113,22 @@ function pitchMaterial(id,format){
  const m=new T.MeshStandardMaterial({map:texture(id,format),normalMap:tile(n),roughnessMap:tile(r),roughness:1});
  m.normalScale.setScalar(id==='cage'?.32:.65);
  m.color.setScalar(id==='hall'?.36:.45);
+ // This three.js applies the colour map's repeat to every map, so a tiled grain has to be tiled here;
+ // otherwise its 128 texels stretch over the whole pitch and read as blurred stains.
+ const tiled=(sh,chunk)=>{sh.fragmentShader=sh.fragmentShader.replace(`#include <${chunk}>`,T.ShaderChunk[chunk].replace(/(texture2D\( *(?:roughnessMap|normalMap), *)vUv/g,'$1vUv*vec2(16.,9.)'))};
  // Grain, blades and grit are rendered in Blender, once per ground, as a seamless tile.
- if(painted(id)){
-  const grit=new T.TextureLoader().load(window.KiezPictures['boden-'+id]);grit.wrapS=grit.wrapT=T.RepeatWrapping;grit.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  m.userData.grit=grit;
-  m.onBeforeCompile=sh=>{
-   sh.uniforms.uGrit={value:grit};
-   sh.fragmentShader='uniform sampler2D uGrit;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ const grit=painted(id)?new T.TextureLoader().load(window.KiezPictures['boden-'+id]):null;
+ if(grit){grit.wrapS=grit.wrapT=T.RepeatWrapping;grit.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());m.userData.grit=grit}
+ m.onBeforeCompile=sh=>{
+  tiled(sh,'roughnessmap_fragment');tiled(sh,'normal_fragment_maps');
+  if(!grit)return;
+  sh.uniforms.uGrit={value:grit};
+  sh.fragmentShader='uniform sampler2D uGrit;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
     vec2 ground=vUv*vec2(16.,9.);
-    float fine=texture2D(uGrit,ground).r+.55*texture2D(uGrit,ground.yx*.283+.37).r-.775;
+    float fine=texture2D(uGrit,ground).r+.5*texture2D(uGrit,ground.yx*2.37+.19).r+.2*texture2D(uGrit,ground.yx*.283+.37).r-.85;
     diffuseColor.rgb*=1.+fine*${id==='ash'?'1.15':'.95'};`);
-  };
-  m.customProgramCacheKey=()=>'boden-'+id;
- }
+ };
+ m.customProgramCacheKey=()=>'boden-'+id;
  return m;
 }
 function softDisc(){
@@ -3029,7 +3032,12 @@ function draw(g){
    wantFov+=2.6*kick;
    camera.rotateX(.009*kick*Math.cos(2*PI*t));
   }
-  camera.fov=wantFov;camera.updateProjectionMatrix();present(cut,resized);return true;
+  // A full portrait screen is much taller than the picture was framed for.
+  // Widen for the height, and lift the centre above the thumbs.
+  const tall=clamp(.81/camera.aspect,1,1.9);
+  camera.fov=tall>1.08?2*Math.atan(Math.tan(wantFov*PI/360)*(1+(tall-1)*(mode==='play'||mode==='intro'?.72:.95)))*180/PI:wantFov;
+  if(tall>1.08)camera.setViewOffset(w,h,0,Math.round(h*.075),w,h);else if(camera.view?.enabled)camera.clearViewOffset();
+  camera.updateProjectionMatrix();present(cut,resized);return true;
  }catch(e){console.warn('Render fallback:',e.message);ready=false;container.classList.remove('ready');return false}
 }
 function end(){current=null;revivals=0;clearTimeout(revival);if(container)container.classList.remove('ready');ready=false;disposeWorld()}

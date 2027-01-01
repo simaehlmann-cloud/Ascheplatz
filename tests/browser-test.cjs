@@ -323,7 +323,7 @@ await mp.tap('#togglePro');assert.equal(await mp.inputValue('#controlsMode'),'pr
 assert(await mp.evaluate(()=>{
  const rect=id=>document.getElementById(id).getBoundingClientRect();
  const view=rect('webgl'),map=rect('radar'),stick=rect('stick'),shot=rect('shoot');
- return view.height>innerHeight*.47&&map.width>90&&map.top>view.bottom&&map.bottom<stick.top&&shot.bottom<innerHeight&&shot.left>stick.right&&
+ return view.height===innerHeight&&map.width>45&&map.top>rect('pause').bottom&&map.bottom<innerHeight*.3&&map.bottom<stick.top&&shot.bottom<innerHeight&&shot.left>stick.right&&
   document.getElementById('radar').getContext('2d').getImageData(5,5,1,1).data[3]===255;
 }),'mobile WebGL, painted radar and controls fit');
 assert(await mp.locator('#trick').isHidden(),'dual stick leaves room for the shot button');
