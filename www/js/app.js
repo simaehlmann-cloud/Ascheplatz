@@ -1328,7 +1328,7 @@ function passToMe(){
 }
 function prepareDirect(p,d,aimY){
  const [x,y]=controls();
- const [nx,ny]=Number.isFinite(aimY)?vec(R-p.x,aimY-p.y):hypot(x,y)>.12?vec(x,y):[1,0];
+ const [nx,ny]=Number.isFinite(aimY)?vec(R-p.x,aimY-p.y):hypot(x,y)>.12?onward(p,vec(x,y)):[1,0];
  d.direct={nx,ny,at:g.elapsed,heel:!isDuel()&&p.dx*nx+p.dy*ny<-.62&&d.kind==='pass'};g.destination=null;g.oneTwo=null;
  notify('DIREKT!',.42);
 }
@@ -1681,12 +1681,17 @@ function powerReady(p){
 }
 // Shots follow a world-space unit vector. The goal dimensions are only
 // consulted by collision detection and by the preview, never by aim.
+// A ball that is met rather than led cannot be struck back over the own
+// shoulder. The stick then still picks the corner of the goal.
+function onward(from,[nx,ny]){
+ return nx>.3?[nx,ny]:vec(R-from.x,CY+ny*goalHalf()*.68-from.y);
+}
 function strikeDirection(p,aimY){
  if(Number.isFinite(aimY))return vec(R-p.x,aimY-p.y);
- const [x,y]=controls();
+ const [x,y]=controls(),fresh=g.elapsed-(p.received??-9)<.45?a=>onward(p,a):a=>a;
  if(g.aimAngle!=null&&g.charger===p.id&&hypot(pad.x,pad.y,device.x,device.y)<.13)
-  return [cos(g.aimAngle),sin(g.aimAngle)];
- if(hypot(x,y)>.12)return vec(x,y);
+  return fresh([cos(g.aimAngle),sin(g.aimAngle)]);
+ if(hypot(x,y)>.12)return fresh(vec(x,y));
  return p.dx||p.dy?vec(p.dx,p.dy):[1,0];
 }
 function adjustAim(dt){
@@ -2607,7 +2612,7 @@ function requestFinish(move){
  }else f.manual=true;
  f.finish=move;notify(airLabels[move],.85);meetAt(f);
  // The stick picks a point on the goal line, so a later contact keeps it.
- const from=f.base||f.target;f.aim=strikeDirection({x:from.x,y:from.y,dx:1,dy:0});
+ const from=f.base||f.target;f.aim=onward(from,strikeDirection({x:from.x,y:from.y,dx:1,dy:0}));
  if(f.base?.delay&&f.aim[0]>.2)f.aim=vec(R-f.target.x,from.y+f.aim[1]/f.aim[0]*(R-from.x)-f.target.y);
 }
 // A diving header waits for the ball to drop, an overhead kick takes it early.
@@ -2854,7 +2859,7 @@ function liftForFinish(p,bicycle,aim,raised=false){
  clearSkills();g.chain=g.destination=g.passHold=g.oneTwo=g.duel.rush=null;
  p.feint=p.touch=null;p.protect=p.skill=0;
  Object.assign(b,{owner:null,last:p.id,lock:time+.05,vx:nx*speed,vy:ny*speed,vz:loft,spin:0,power:0,
-  delivery:{kind:'cross',self:true,window:11,z,team:0,from:p.id,to:p.id,ticks,remaining:ticks,target,finish,aim,banks:0}});
+  delivery:{kind:'cross',self:true,window:11,z,team:0,from:p.id,to:p.id,ticks,remaining:ticks,target,finish,aim:onward(target,aim),banks:0}});
  if(raised){
   launch(p,b.delivery,air,ticks);
   b.delivery.started=true;

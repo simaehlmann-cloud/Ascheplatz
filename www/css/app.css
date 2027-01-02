@@ -922,6 +922,9 @@ button.setToggle:after{content:none}
  .match:has(#webgl.ready) #radar[height="144"]{display:block;height:92px}
  .match:has(#webgl.ready) .arena>#toast{left:50%;transform:translateX(-50%);max-width:60%;font-size:20px}
  .match:has(#webgl.ready)>.controls .keyhint{display:none}
+ /* One thumb serves the buttons and the trick stick, so they belong together. */
+ .match.dual:has(#webgl.ready) .controls .actions{margin:0 12px 0 auto}
+ .match.dual.lefty:has(#webgl.ready) .controls .actions{margin:0 auto 0 12px}
 }
 @media(min-width:740px) and (min-height:900px) and (orientation:portrait){
  #play #homeStep.hero{aspect-ratio:1.62;max-height:none}
@@ -991,3 +994,8 @@ button.setToggle:after{content:none}
 /* Titles fly in from the right. They must not widen the page meanwhile. */
 main,.screen{overflow-x:clip}
 #play #formats.modeCards button:not(#duoOpen) small{max-width:calc(100% - 46px)}
+@media(min-width:1000px) and (min-height:740px) and (orientation:landscape){
+ .match.dual:has(#webgl.ready)>.gameinfo{left:206px;transform:none;width:min(44%,560px,calc(100% - 676px))}
+ .match.dual.lefty:has(#webgl.ready)>.gameinfo{left:auto;right:206px}
+ .match.dual.bigger:has(#webgl.ready)>.gameinfo{width:min(44%,560px,calc(100% - 734px));margin:0 22px}
+}

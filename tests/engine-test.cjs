@@ -945,6 +945,25 @@ for(const chase of [true,false]){
  }
  for(const format of ['duel','team']){q.startGame({...base,format});const rise=[-1,0,1,2,3].map(d=>code('eased('+d+')')),steps=rise.slice(1).map((v,i)=>v-rise[i]);check(steps.every(v=>v>0)&&Math.max(...steps.slice(1))<Math.min(...steps.slice(1))*2.5,'no wall between two grades');q.endGame()}
  {
+  // A ball met in the air or first time never flies hard towards the own goal,
+  // whichever way the stick points.
+  const sticks=[[-1,0],[-.8,.6],[-.7,-.7],[0,1],[0,0]];
+  for(const format of ['team','duel'])for(const [x,y] of sticks){
+   for(const finish of ['plunge','header','volley','bicycle']){
+    q.startGame({...base,format,field:'cage'});const g=q.game,p=g.players[0],b=g.ball;g.restart=0;g.active=p.id;
+    Object.assign(p,{x:640,y:330});Object.assign(b,{x:520,y:200,z:0,owner:null,vx:90,vy:95,delivery:{kind:'cross',z:55,team:0,from:p.id+1,to:p.id,ticks:60,remaining:60,target:{x:650,y:330},banks:0}});
+    code(`pad.x=${x};pad.y=${y};requestFinish('${finish}')`);const aim=b.delivery.aim;code('pad.x=pad.y=0');
+    check(aim[0]>.3&&(!y||Math.abs(y)<.5||aim[1]*y>0||format==='duel'||Math.abs(aim[1])<.35),'air finish goes forward: '+[format,finish,x,y,aim]);q.endGame();
+   }
+   q.startGame({...base,format,field:'cage'});const g=q.game,p=g.players[0];g.restart=0;g.active=p.id;
+   Object.assign(p,{x:600,y:300});Object.assign(g.ball,{x:560,y:300,z:0,owner:null,vx:300,vy:0,delivery:{kind:'pass',team:0,from:p.id+1,to:p.id,origin:{x:400,y:300},target:{x:600,y:300},banks:0,sent:g.elapsed}});
+   code(`pad.x=${x};pad.y=${y};charge();fire()`);check(g.ball.delivery.direct?.nx>.3,'first-time shot goes forward: '+[format,x,y]);code('pad.x=pad.y=0');q.endGame();
+   // A ball just won and struck at once.
+   q.startGame({...base,format,field:'cage'});const h=q.game,u=h.players[0];h.restart=0;h.active=u.id;Object.assign(u,{x:600,y:300});q.give(u);
+   code(`pad.x=${x};pad.y=${y}`);check(code('strikeDirection(getActive())')[0]>.3||x===0&&y===0,'fresh ball goes forward');code('pad.x=pad.y=0');q.endGame();
+  }
+ }
+ {
   // In a league the better clubs are stronger, and a fraction of a grade lies between its neighbours.
   const grades=[3,2,1].map(l=>[1,2,3].map(c=>code(`leagueGrade(${l},${c})`)));
   check(grades.every(r=>r[0]<r[1]&&r[1]<r[2])&&grades[0][2]<grades[1][2]&&grades[1][2]<grades[2][2],'better clubs and higher leagues are stronger');
