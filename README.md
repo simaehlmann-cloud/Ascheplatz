@@ -15,7 +15,7 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 - **Online und Zu zweit:** Wer den Anstoß liegen lässt, blockiert die Partie nicht mehr, nach fünf Sekunden geht es weiter. Jubel, Ton, Vibration, Konfetti und „SIEG!“ gelten jetzt für die richtige Seite. Abstoß und Ecke nennen den Namen statt „KI“.
 - **Bedienung:** Ein liegender Daumen auf SPRINT wirkt nach Tor und Ausball weiter. Trainings lassen sich mit „Noch mal“ sofort wiederholen. Die Einstellungen führen dorthin zurück, wo sie geöffnet wurden.
 - **Querformat:** „Weiterspielen“ und „Zum Menü“ stehen im Pausenmenü nebeneinander und sind immer zu sehen. Im Tricktraining sitzen die Sticks in den Ecken statt vor den Spielern. Das Startbild passt in seinen Rahmen.
-- **Sonstiges:** Die Vorschau im Editor zeigt das gewählte Gesicht. Alle Tagesaufgaben kommen an die Reihe. Die Seite „Vollversion“ nennt auf iPhone und iPad auch das Onlinespiel. Der Regler für Effekte gilt für alle Töne. Zusammengesetzte englische Texte stimmen. Spieltexte werden nur noch geschrieben, wenn sie sich ändern.
+- **Sonstiges:** Die Vorschau im Editor zeigt das gewählte Gesicht. Alle Tagesaufgaben kommen an die Reihe. Die Seite „Vollversion“ nennt auf iPhone und iPad auch das Onlinespiel. Der Regler für Effekte gilt für alle Töne. Zusammengesetzte englische Texte stimmen. Spieltexte werden nur noch geschrieben, wenn sie sich ändern. Der Datenschutztext nennt alles, was online an das Gerät des Gegners geht.
 
 ## Version 0.99.2 · Hinweise zur Gegnersuche
 
