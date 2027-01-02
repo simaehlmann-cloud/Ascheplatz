@@ -4,9 +4,10 @@
 set -euo pipefail
 app=$(find "$1" -maxdepth 1 -name '*.app' | head -1)
 id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+# Foldables have two displays, which the screenshot cannot choose between.
 phone=$(xcrun simctl list devices available -j | python3 -c '
-import json, sys
-found = [(rt, d["udid"]) for rt, ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds if d["name"].startswith("iPhone")]
+import json, re, sys
+found = [(rt, d["udid"]) for rt, ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds if re.match(r"iPhone \d", d["name"])]
 print(max(found)[1])')
 xcrun simctl boot "$phone"
 xcrun simctl bootstatus "$phone" -b

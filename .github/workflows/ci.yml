@@ -119,7 +119,7 @@ jobs:
       github.repository == 'simaehlmann-cloud/Ascheplatz' &&
       (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') &&
       (!github.event.repository.private || github.event_name == 'workflow_dispatch')
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -152,7 +152,7 @@ jobs:
       github.repository == 'simaehlmann-cloud/Ascheplatz' &&
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
       (inputs.ios == 'ipa' || inputs.ios == 'testflight')
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 40
     concurrency:
       group: ascheplatz-ios-release
