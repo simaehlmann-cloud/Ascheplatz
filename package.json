@@ -1,7 +1,7 @@
 {
   "name": "ascheplatz",
   "displayName": "Ascheplatz – Fußball auf dem Bolzplatz",
-  "version": "0.99.1",
+  "version": "0.99.2",
   "private": true,
   "description": "Original offline arcade street football.",
   "scripts": {

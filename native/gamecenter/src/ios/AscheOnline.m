@@ -27,6 +27,24 @@
     [self.commandDelegate sendPluginResult:result callbackId:self.callbackId];
 }
 
+// Apple's number and, if there is one, the status of its server.
+- (NSString*)reason:(NSError*)error
+{
+    NSString* text = [NSString stringWithFormat:@"%@ %ld", error.domain, (long)error.code];
+    for (NSError* one = error; one; one = one.userInfo[NSUnderlyingErrorKey]) {
+        id status = one.userInfo[@"GKServerStatusCode"];
+        if (status) return [text stringByAppendingFormat:@" / %@", status];
+    }
+    return text;
+}
+
+// Screen Time can forbid games with others altogether.
+- (NSDictionary*)player
+{
+    GKLocalPlayer* me = GKLocalPlayer.localPlayer;
+    return @{@"type": @"player", @"signed": @(me.isAuthenticated), @"barred": @(me.isAuthenticated && me.isMultiplayerGamingRestricted)};
+}
+
 - (void)start:(CDVInvokedUrlCommand*)command
 {
     self.callbackId = command.callbackId;
@@ -45,7 +63,7 @@
                 me.listening = YES;
                 [GKLocalPlayer.localPlayer registerListener:me];
             }
-            [me emit:@{@"type": @"player", @"signed": @(signedIn)}];
+            [me emit:[me player]];
         };
     });
 }
@@ -59,7 +77,7 @@
             [self.viewController presentViewController:self.signIn animated:YES completion:nil];
             return;
         }
-        [self emit:@{@"type": @"player", @"signed": @(GKLocalPlayer.localPlayer.isAuthenticated)}];
+        [self emit:[self player]];
     });
 }
 
@@ -81,7 +99,13 @@
 {
     dispatch_async(dispatch_get_main_queue(), ^{
         [self close];
-        if (!GKLocalPlayer.localPlayer.isAuthenticated) { [self emit:@{@"type": @"player", @"signed": @NO}]; return; }
+        if (!GKLocalPlayer.localPlayer.isAuthenticated) { [self emit:[self player]]; return; }
+        // Apple's own sheet hides why a search fails. This question is answered with the reason.
+        [GKMatchmaker.sharedMatchmaker queryActivityWithCompletionHandler:^(NSInteger activity, NSError* error) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [self emit:@{@"type": @"activity", @"count": @(activity), @"code": error ? [self reason:error] : @""}];
+            });
+        }];
         GKMatchRequest* request = [[GKMatchRequest alloc] init];
         request.minPlayers = 2;
         request.maxPlayers = 2;
@@ -108,7 +132,7 @@
 - (void)matchmakerViewController:(GKMatchmakerViewController*)sheet didFailWithError:(NSError*)error
 {
     [sheet dismissViewControllerAnimated:YES completion:nil];
-    [self emit:@{@"type": @"error"}];
+    [self emit:@{@"type": @"error", @"code": [self reason:error]}];
 }
 
 - (void)matchmakerViewController:(GKMatchmakerViewController*)sheet didFindMatch:(GKMatch*)match
