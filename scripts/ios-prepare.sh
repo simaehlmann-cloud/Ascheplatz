@@ -1,14 +1,14 @@
 #!/bin/bash
 set -euo pipefail
 
-# Prefer the runner's default stable Xcode. Fall back to the newest stable 26.
-if ! xcodebuild -version | grep -Eq '^Xcode 26([.]|$)'; then
-  xcode=$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | grep -E 'Xcode_26([.][0-9]+)*\.app$' | sort -V | tail -1)
+# Prefer the runner's default stable Xcode. Fall back to the newest stable 27.
+if ! xcodebuild -version | grep -Eq '^Xcode 27([.]|$)'; then
+  xcode=$(find /Applications -maxdepth 1 -name 'Xcode_27*.app' | grep -E 'Xcode_27([.][0-9]+)*\.app$' | sort -V | tail -1)
   sudo xcode-select --switch "$xcode/Contents/Developer"
 fi
 xcodebuild -version
 sdk=$(xcrun --sdk iphoneos --show-sdk-version)
-[[ "${sdk%%.*}" -ge 26 ]] || { echo '::error::iOS SDK 26 oder neuer erforderlich'; exit 1; }
+[[ "${sdk%%.*}" -ge 27 ]] || { echo '::error::iOS SDK 27 oder neuer erforderlich'; exit 1; }
 
 python3 scripts/ios.py prepare
 npm ci --no-audit --no-fund
