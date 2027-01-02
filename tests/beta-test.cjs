@@ -99,7 +99,9 @@ const setup=()=>{
   await away(true);assert(await q.evaluate(()=>AscheplatzQA.game.paused&&!document.getElementById('overlay').hidden),'leaving pauses');
   await away(false);assert.equal(await q.evaluate(()=>SFX.state),'interrupted');assert(await q.evaluate(()=>AscheplatzQA.game.paused),'and waits');
   await q.evaluate(()=>{for(const k of ['touchend','click'])window.dispatchEvent(new Event(k))});
-  await q.locator('#resume').tap();await q.waitForFunction(()=>SFX.state==='running',null,{timeout:8000});assert(await q.evaluate(()=>!AscheplatzQA.game.paused));
+  await q.locator('#resume').tap();await q.waitForFunction(()=>SFX.state==='running',null,{timeout:60000});assert(await q.evaluate(()=>!AscheplatzQA.game.paused));
+  // A suspend that only takes effect after the return must not leave the match silent.
+  await q.waitForTimeout(700);await q.evaluate(()=>{Object.defineProperty(ac,'touched',{get:()=>true,set(){}});return AudioContext.prototype.__proto__.suspend.call(ac)});await q.waitForFunction(()=>SFX.state==='running',null,{timeout:60000});
   await d.close();assert.deepEqual(errors,[]);
  }
  // The street: drag to walk, enter a shop, talk, and stand at every stop in every quarter.

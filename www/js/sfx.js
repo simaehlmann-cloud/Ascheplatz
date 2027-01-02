@@ -77,7 +77,11 @@ function wake(){
 function init(){
  if(!on)return;
  try{
-  ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+  if(!ac){
+   ac=new(window.AudioContext||window.webkitAudioContext)();
+   // A stop that only takes effect after the return is undone at once.
+   ac.addEventListener?.('statechange',()=>{if(ac.state==='suspended')wake()});
+  }
   wake();
   if(loading||!window.StreetAudio)return;
   loading=true;mix={};
