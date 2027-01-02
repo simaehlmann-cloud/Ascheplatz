@@ -10,6 +10,7 @@ Anmeldung bei Game Center …|Signing in to Game Center …
 Melde dich in den iOS-Einstellungen unter „Game Center“ an.|Sign in under “Game Center” in the iOS settings.
 Game Center ist gerade nicht erreichbar.|Game Center is not available right now.
 Es wurde kein Gegner gefunden. Beide müssen gleichzeitig suchen und in der Bildschirmzeit Mehrspielerspiele mit allen erlauben.|No opponent found. Both of you need to search at the same time and allow multiplayer games with everyone in Screen Time.
+Game Center kennt diese Version der App noch nicht (Apple-Fehler 15).|Game Center does not know this version of the app yet (Apple error 15).
 Die Bildschirmzeit verbietet auf diesem Gerät Mehrspielerspiele. Ändern kannst du das unter Bildschirmzeit, Beschränkungen, Game Center.|Screen Time does not allow multiplayer games on this device. You can change this under Screen Time, Restrictions, Game Center.
 Gegner gefunden. Gleich geht es los …|Opponent found. Starting in a moment …
 Die Verbindung kam nicht zustande.|The connection could not be made.

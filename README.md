@@ -5,7 +5,7 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 
 ## Version 0.99.2 · Hinweise zur Gegnersuche
 
-- Verbietet die Bildschirmzeit Mehrspielerspiele, sagt die App das vor der Suche. Findet Game Center niemanden, nennt der Hinweis die zwei häufigsten Ursachen, und der Testbericht enthält die Fehlernummer von Apple.
+- Verbietet die Bildschirmzeit Mehrspielerspiele, sagt die App das vor der Suche. Findet Game Center niemanden, nennt der Hinweis die zwei häufigsten Ursachen, und der Testbericht enthält die Fehlernummer von Apple. Kennt Game Center die Version noch nicht, sagt die App das ebenfalls.
 
 ## Version 0.99.1 · Erste Rückmeldungen vom iPad
 
