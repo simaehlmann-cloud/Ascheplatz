@@ -86,6 +86,8 @@ const prior=JSON.parse(storage.get('ascheplatz-v1'));prior.player.alloc=[12,10,8
  check(!P.restoreBackup('{"player":')&&!P.restoreBackup('null'),'damaged backup refused');
  check(P.restoreBackup(good)&&q.state.player.name==='Alter Spielstand'&&storage.get('ascheplatz-v1')!==good.slice(0,200),'native backup replaces a damaged save');
  check(!P.restoreBackup(good),'healthy local save wins over the backup');
+ {const kept=storage.get('ascheplatz-v1'),left=JSON.parse(good);left.settings.hand='right';storage.delete('ascheplatz-v1');storage.delete('ascheplatz-v1-vorher');reload();
+  check(P.restoreBackup(JSON.stringify(left))&&node('setHand').value==='right','the settings page follows the backup');storage.set('ascheplatz-v1',kept);reload()}
  // Engines before Safari 15.4 have no Object.hasOwn.
  q.state.street.album=[{field:'ash',rival:0,score:[1,0],tricks:0,air:false}];P.save();
  vm.runInContext('globalThis.hasOwnBefore=Object.hasOwn;delete Object.hasOwn',sandbox);
@@ -825,6 +827,20 @@ check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard f
  sound.play('goal');check(!music.value&&starts.at(-1)===68,'no beat after scoring');
  for(const scene of ['pause','result']){sound.scene(scene);check(!music.value&&!crowd.value&&!fx.value,'quiet '+scene)}
  sound.scene('menu');check(music.value>0&&!crowd.value,'music back in menu');
+}
+// Sounds made on the spot follow the volume for effects, too.
+{
+ const peaks=[],param=ear=>({value:0,setValueAtTime(){return this},cancelScheduledValues(){return this},setTargetAtTime(){return this},exponentialRampToValueAtTime(v){if(ear&&v>.001)peaks.push(v);return this}});
+ class Context{
+  constructor(){this.state='running';this.currentTime=1}
+  createGain(){return {gain:param(true),connect:x=>x,disconnect(){}}}
+  createOscillator(){return {frequency:param(),connect:x=>x,start(){},stop(){}}}
+  createBufferSource(){return {connect:x=>x,disconnect(){},start(){},stop(){}}}
+ }
+ const window={AudioContext:Context,addEventListener(){}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,setTimeout:f=>f(),atob:x=>x,document:{addEventListener(){}}});
+ const loud=v=>{peaks.length=0;window.SFX.setLevel('fx',v);window.SFX.play('line');return peaks.map(n=>n.toFixed(3)).join()};
+ check(loud(1)==='0.070,0.070'&&loud(.5)==='0.035,0.035'&&loud(0)==='','effects louder, softer and off');
 }
 // Real recordings: variety, sides of the pitch, surfaces and rare shouts.
 {
@@ -1958,6 +1974,7 @@ for(const move of ['header','volley','plunge','bicycle']){
  const paid=G().n.days;play([1,0]);check(G().n.days===paid,'once a day');
  code('state.goals.day=today()-3;state.goals.last=today()-3');code('dailyTask()');check(G().day===day&&!G().done&&G().progress===0&&G().chain===0,'a new day, a new task');
  check(code('(()=>{state.unlock=false;for(let i=0;i<30;i++){state.goals.day=0;const real=Date.now;Date.now=()=>real()+i*864e5;const t=dailyTask();Date.now=real;if(t[3])return false}state.unlock=true;return true})()'),'without the full version only playable tasks');
+ check(code('(()=>{const n=[],real=Date.now;for(const full of [false,true]){state.unlock=full;const seen=new Set();for(let i=0;i<14;i++){state.goals.day=0;Date.now=()=>real()+i*864e5;seen.add(dailyTask()[0])}n.push(seen.size)}Date.now=real;state.unlock=true;return n.join()})()')==='10,14','every task gets its day');
  check(code('(()=>{const o=restoreGoals({n:{rain:-4,clean:"x"},paid:{wins:99},grounds:["ash","ash","moon",3],best:{fast:-1},task:400});return o.n.rain===0&&o.n.clean===0&&o.paid.wins===3&&o.grounds.join()==="ash"&&o.best.fast===0&&!!dailies[o.task]&&Object.keys(restoreGoals().paid).length===ladders.length})()'),'broken goals are repaired');
  code('dailyTask();save();state=load();settings=state.settings');check(G().day===day,'goals are saved');
  // The guided match waits, teaches in order and then plays on.
@@ -1982,16 +1999,22 @@ for(const move of ['header','volley','plunge','bicycle']){
   const dir=i?-1:1;m=duel();m.awaitKick=false;const [p,o]=[m.players[i],m.players[1-i]];
   p.x=(i?m.bounds.l:m.bounds.r)-dir*150;p.y=309;o.x=500-dir*200;o.y=150;q.give(p);d[i].x=dir;code(`duoDown(${i},'shot')`);for(let k=0;k<12;k++)q.step(1/60);code(`duoUp(${i},'shot')`);
   for(let k=0;k<90&&!m.cinematic;k++)q.step(1/60);check(m.score[i]===1&&m.score[1-i]===0,'player '+(i+1)+' scores');
+  // The ball goes where the stick points, without it where the player faces.
+  for(const [sx,sy,fx,fy,want,what] of [[0,0,0,1,u=>Math.abs(u.vy)>Math.abs(u.vx)*4,'no stick, no magnet'],[0,-1,dir,0,u=>u.vy<0&&-u.vy>Math.abs(u.vx)*4,'straight up'],[-dir,0,-dir,0,u=>u.vx*dir>0,'never the own goal']]){
+   m=duel();m.awaitKick=false;const u=m.players[i],v=m.players[1-i];u.x=500;u.y=309;v.x=500-dir*300;v.y=120;q.give(u);u.received=-9;u.dx=fx;u.dy=fy;d[i].x=sx;d[i].y=sy;
+   code(`duoDown(${i},'shot');duo[${i}].hold=.2;duoUp(${i},'shot')`);for(let k=0;k<30&&m.ball.owner!==null;k++)q.step(1/60);
+   check(m.ball.owner===null&&want(m.ball),what+' '+i);d[i].x=d[i].y=0;
+  }
   m=duel();m.awaitKick=false;const a=m.players[i],b=m.players[1-i];a.x=500;a.y=309;b.x=500+dir*70;b.y=309;q.give(a);b.vx=-dir*120;b.vy=0;
   code(`duoDown(${i},'trick')`);check(a.feint&&b.stun>.4,'a charging defender is beaten');
   m=duel();m.awaitKick=false;{const a=m.players[i],b=m.players[1-i];a.x=500;a.y=309;b.x=500+dir*70;b.y=309;q.give(a);b.vx=b.vy=0;code(`duoDown(${i},'trick')`);check(a.feint&&!(b.stun>0),'a patient one is not');const x=a.x;d[i].x=dir;for(let k=0;k<30;k++)q.step(1/60);check((a.x-x)*dir>8,'the trick leads towards the right goal')}
  }
- // Two equal players steered by the same simple brain.
+ // Two equal players steered by the same simple brain. It aims at the goal itself.
  for(let n=0;n<40;n++){
   m=duel(['grass','hall','cage','ash'][n%4]);
   for(let k=0;k<60*420&&!m.done;k++){
    if(k%6===0)for(const i of [0,1]){
-    const p=m.players[i],o=m.players[1-i],dir=i?-1:1,own=m.ball.owner===p.id,gx=i?m.bounds.l:m.bounds.r,t=own?{x:gx,y:309+80*Math.sin(k/40+i)}:m.ball.owner===o.id?{x:o.x+(i?1:-1)*-20,y:o.y}:m.ball;
+    const p=m.players[i],o=m.players[1-i],dir=i?-1:1,own=m.ball.owner===p.id,gx=i?m.bounds.l:m.bounds.r,t=own?{x:gx,y:309+(Math.abs(gx-p.x)<300?40:80)*Math.sin(k/40+i*Math.PI)}:m.ball.owner===o.id?{x:o.x+(i?1:-1)*-20,y:o.y}:m.ball;
     const x=t.x-p.x,y=t.y-p.y,l=Math.hypot(x,y)||1;d[i].x=x/l;d[i].y=y/l;
     if(own&&Math.abs(gx-p.x)<240&&d[i].hold<0)code(`duoDown(${i},'shot')`);else if(d[i].hold>.15)code(`duoUp(${i},'shot')`);
     else if(Math.random()<.04)code(`duoDown(${i},'trick')`);
@@ -2013,7 +2036,19 @@ for(const move of ['header','volley','plunge','bicycle']){
   code(`duoDown(${i},'${what}')`);check(a.action===act||a.slide>0&&act==='slide',act+' for player '+i);
   for(let k=0;k<20&&m.ball.owner===b.id;k++)q.step(1/60);check(m.ball.owner!==b.id,act+' wins the ball '+i);q.endGame();
  }
- q.startGame({...base,format:'duel',control:'simple'});check(!q.game.cfg.versus&&code('controls().length')===2,'the normal duel is untouched');q.endGame();
+ // Nobody on a shared device is booed, called the computer or told that they lost.
+ {
+  const heard=[],sound=sandbox.window.SFX;sandbox.window.SFX={init(){},scene(){},play:(k,o)=>heard.push(k+(o.team??''))};
+  m=duel();m.awaitKick=false;q.scoreGoal(1);check(heard.includes('goal0')&&!heard.includes('goal1'),'player 2 scores to cheers');
+  m.cinematic={type:'final',team:1,scorer:10,t:0,duration:3,score:[0,1]};q.render();check(node('cineTitle').textContent==='SIEG!','player 2 has won');q.endGame();
+  m=duel();m.awaitKick=false;Object.assign(m.ball,{x:m.bounds.r-6,y:400,vx:600,vy:0,owner:null,last:0,lock:0});q.step(1/60);waitRestart();q.render();
+  check(m.deadBall.team===1&&node('toast').textContent==='ABSTOSS · Spieler 2','the restart names player 2: '+node('toast').textContent);q.endGame();
+  heard.length=0;q.startGame({...base,format:'duel',control:'simple'});check(!q.game.cfg.versus&&code('controls().length')===2,'the normal duel is untouched');
+  q.game.restart=0;q.scoreGoal(1);check(heard.includes('goal1'),'against the computer the crowd groans');
+  q.game.cinematic={type:'final',team:1,scorer:10,t:0,duration:3,score:[0,1]};q.render();check(node('cineTitle').textContent==='NIEDERLAGE','and a defeat is one');q.endGame();sandbox.window.SFX=sound;
+ }
+ // A drill can be repeated at once, whether it worked out or not.
+ for(const ok of [false,true]){q.startGame({...base,format:'duel',drill:'shot',trainingTarget:'own'});q.finish(ok);check(!node('again').hidden,'repeat the drill');node('again').onclick();check(q.game.cfg.drill==='shot'&&!q.game.done&&q.game.drillCount===0,'from the start');q.endGame()}
 }
 for(const shirt of [7,null,{},'red','<b>']){
  const p=code(`readSave(${JSON.stringify(JSON.stringify({player:{shirt,name:5}}))}).player`);

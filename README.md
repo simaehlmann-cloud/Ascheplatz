@@ -1,7 +1,21 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.99.2 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.99.4 · eigenständige Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.99.4 · Zu zweit und die Latte
+
+- Zu zweit an einem iPad folgt die Kamera jetzt ruhig beiden Spielern. Bisher galt das nur auf breiten Handybildschirmen, am iPad zuckte das Bild bei jedem Zweikampf.
+- Zu zweit und online geht der Schuss dorthin, wohin der Stick zeigt, ohne Stick in Blickrichtung. Aufs eigene Tor geht er nie.
+- Bei Gegentoren bleibt das eigene Tor mit Latte und Pfosten im Bild.
+
+## Version 0.99.3 · Gründliche Prüfung
+
+- **Kauf:** Startete die App ohne Netz, war die Vollversion bis zum nächsten Start nicht zu kaufen. Jetzt fragt die App den Store erneut, sobald jemand die Seite öffnet, tippt oder das Netz zurück ist. Abbrechen meldet keinen Fehler mehr, und ein bezahlter, unterbrochener Kauf gilt auch ohne Netz sofort. Neuer Test `tests/store-test.cjs` mit nachgebautem Store.
+- **Online und Zu zweit:** Wer den Anstoß liegen lässt, blockiert die Partie nicht mehr, nach fünf Sekunden geht es weiter. Jubel, Ton, Vibration, Konfetti und „SIEG!“ gelten jetzt für die richtige Seite. Abstoß und Ecke nennen den Namen statt „KI“.
+- **Bedienung:** Ein liegender Daumen auf SPRINT wirkt nach Tor und Ausball weiter. Trainings lassen sich mit „Noch mal“ sofort wiederholen. Die Einstellungen führen dorthin zurück, wo sie geöffnet wurden.
+- **Querformat:** „Weiterspielen“ und „Zum Menü“ stehen im Pausenmenü nebeneinander und sind immer zu sehen. Im Tricktraining sitzen die Sticks in den Ecken statt vor den Spielern. Das Startbild passt in seinen Rahmen.
+- **Sonstiges:** Die Vorschau im Editor zeigt das gewählte Gesicht. Alle Tagesaufgaben kommen an die Reihe. Die Seite „Vollversion“ nennt auf iPhone und iPad auch das Onlinespiel. Der Regler für Effekte gilt für alle Töne. Zusammengesetzte englische Texte stimmen. Spieltexte werden nur noch geschrieben, wenn sie sich ändern. Der Datenschutztext nennt alles, was online an das Gerät des Gegners geht.
 
 ## Version 0.99.2 · Hinweise zur Gegnersuche
 

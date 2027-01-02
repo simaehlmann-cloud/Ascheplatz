@@ -33,6 +33,7 @@ jobs:
           node-version: '22'
       - run: node tests/engine-test.cjs
       - run: node tests/online-test.cjs
+      - run: node tests/store-test.cjs
       - run: node tests/render-test.cjs
       - run: node tests/i18n-test.cjs
       - run: node tests/validate.cjs

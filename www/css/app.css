@@ -261,6 +261,7 @@ body:has(#play:not([hidden])){
  background:#081c36 url(../modus-3plus1.webp) right center / auto 100% no-repeat;
  aspect-ratio:2.84;border:4px solid #060f1c;box-shadow:0 0 0 2px #f9eacc,7px 9px #060e20;
  margin:22px 2px;transform:rotate(-.65deg);padding:3% 3.5%;
+ max-width:calc(100% - 4px); /* the least height must not push it out of the column */
 }
 #play.one .hero{background-image:url(../modus-1gegen1.webp)}
 #play .hero:after{background:linear-gradient(100deg,#081c36 9%,#081c36dc 26%,transparent 55%)}
@@ -362,7 +363,7 @@ body:has(#play:not([hidden])){
 
 #controlRow:not([hidden]),#switchRow:not([hidden]),#paceRow:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-weight:900;color:var(--lime)}
 #pauseControl,#pauseSwitch,#pauseTempo{width:auto;max-width:100%;font-size:14px;min-height:38px;padding:5px 8px}
-#pauseControl{padding-right:32px}
+#pauseControl,#pauseSwitch,#pauseTempo{padding-right:32px}
 #tempo,#formation{max-width:100%}
 .matchstart .formgrid>div{min-width:0}
 @media(max-width:480px){.matchstart .section.formgrid{grid-template-columns:1fr}}
@@ -495,6 +496,8 @@ background:linear-gradient(111deg,#ffac41 0 6%,#071426 6% 8%,transparent 8% 91%,
 @media(max-width:600px){.swatches{grid-template-columns:repeat(3,1fr)}#team .tone{flex-direction:row;gap:5px}#team .tone i{width:18px;height:18px}#team .formgrid select{font-size:13px;padding:8px 5px}}
 #trainerDemo,.practice #stick,.practice .actions,.practice .keyhint{display:none!important}
 #match.practice .controls{justify-content:space-evenly;align-items:center}
+/* Held sideways the two sticks belong in the corners, not across the players. */
+@media(orientation:landscape){#match.practice .controls{justify-content:space-between;align-items:flex-end}}
 #match.practice #trainerDemo{display:flex!important;align-items:center;gap:12px;color:#ffefcd;font:italic 950 16px system-ui}
 #trainerDemo small{display:block;color:#9ce8ed;font:650 12px system-ui}
 #demoStick{width:clamp(58px,16vw,86px);aspect-ratio:1;border:2px dashed #85bbc9;border-radius:50%;display:grid;place-items:center;background:#102840}
@@ -998,4 +1001,14 @@ main,.screen{overflow-x:clip}
  .match.dual:has(#webgl.ready)>.gameinfo{left:206px;transform:none;width:min(44%,560px,calc(100% - 676px))}
  .match.dual.lefty:has(#webgl.ready)>.gameinfo{left:auto;right:206px}
  .match.dual.bigger:has(#webgl.ready)>.gameinfo{width:min(44%,560px,calc(100% - 734px));margin:0 22px}
+}
+@media(min-width:1000px) and (min-height:740px) and (orientation:landscape){.match.practice.dual:has(#webgl.ready)>.gameinfo{width:min(44%,560px,calc(100% - 412px))}}
+
+/* The way on and the way out are always in sight. On a phone held sideways
+   they share one line, and what is above them scrolls. */
+.panelKeys{display:grid;gap:13px}
+@media(orientation:landscape) and (max-height:500px){
+ .overlay .panel{display:flex;flex-direction:column}
+ .overlay .panel #overlayKicker{align-self:center}
+ .panelKeys{position:sticky;bottom:-12px;flex:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;margin:0 -12px -12px;padding:7px 14px 15px;background:#142f40}
 }

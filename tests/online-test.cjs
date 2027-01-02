@@ -82,10 +82,12 @@ run('nets',()=>{
   const t0=clock,m=match(net,opts),{a,b}=m;
   check(a.q.game&&b.q.game&&a.q.game.cfg.online.me!==b.q.game.cfg.online.me,label+': both are in the match, on different sides');
   check(a.q.game.cfg.seconds===60&&a.q.game.cfg.field===b.q.game.cfg.field&&a.q.game.cfg.online.names.join()===b.q.game.cfg.online.names.join(),label+': same pitch, same names');
+  for(const d of [a,b]){d.heard=[];d.box.window.SFX={init(){},scene(){},play:(k,o)=>{if(k==='goal')d.heard.push(o.team)}}}
   m.finish();const g=a.q.game,h=b.q.game;
   check(g?.done&&h?.done,label+': the match ends on both devices');
   check(JSON.stringify(g.score)===JSON.stringify(h.score)&&g.elapsed===h.elapsed,label+': same score, same time');
   check(m.log.both()>40&&!m.log.split().length,label+': never apart');
+  for(const d of [a,b]){const me=g.score[d.on.session.me];check(d.heard.length===g.score[0]+g.score[1]&&d.heard.filter(t=>t===0).length===me,label+': cheers for the own goals, groans for the others')}
   const l=a.on.session.link;
   console.log(label.padEnd(18),'score '+g.score.join(':'),'| checks',m.log.both(),'| input delay',l.delay,'/',b.on.session.link.delay,'frames | waits',l.stalls,'/',b.on.session.link.stalls,'| time',((clock-t0)/1000).toFixed(0)+' s | biggest packet',a.biggest,'| kB/s',(a.bytes/(clock-t0)).toFixed(1));
   check(a.biggest<1000,label+': packets stay small');
@@ -116,6 +118,18 @@ run('trouble',()=>{
   b.asleep=false;pass(3000,[a,b],m.think);check(a.q.game.elapsed>at+1&&a.node('onlineWait').hidden&&!m.log.split().length,'and it goes on');
   b.asleep=true;pass(17000,[a,b],m.think);check(a.q.game.done&&/verloren/.test(a.node('overlayTitle').textContent)&&a.q.state.online.n===0,'after a long silence the match is off and counts for nobody');
  }
+ { // Somebody leaves the kick-off alone: after a moment the match goes on without them.
+  const a=device('A',{save:player('Ada','#d4fc61')}),b=device('B',{save:player('Ben','#3030ff')}),rnd=dice(3),log=history([a,b]);
+  for(const d of [a,b])d.code("settings.field='grass';settings.seconds=60");
+  join(a,b,{});pass(3000,[a,b]);const [kicks,waits]=a.on.session.me?[b,a]:[a,b];let n=0;const think=()=>{if(++n%50===0)brain(waits,rnd);log.log()};
+  for(let i=0;i<50&&!(a.q.game.awaitKick&&b.q.game.awaitKick);i++)pass(100,[a,b],think);pass(1000,[a,b],think);
+  check(kicks.q.game.awaitKick&&kicks.node('toast').textContent==='Zum Anstoß bewegen'&&waits.node('toast').textContent==='Gegner hat Anstoß','both are told whose kick-off it is');
+  const at=waits.q.game.time;pass(2500,[a,b],think);check(waits.q.game.awaitKick&&waits.q.game.time===at,'there is time to get ready');
+  pass(4000,[a,b],think);check(!waits.q.game.awaitKick&&waits.q.game.time<at,'but nobody can hold up the match');
+  for(let i=0;i<300&&!(a.q.game.done&&b.q.game.done);i++)pass(1000,[a,b],think);
+  check(a.q.game.done&&b.q.game.done&&a.q.game.score.join()===b.q.game.score.join()&&!log.split().length,'it ends on both devices, the same way');
+  check(waits.q.game.score[waits.on.session.me]>0,'whoever plays wins against whoever does not');
+ }
  { // Leaving.
   const m=match({delay:25},{seed:23}),{a,b}=m;pass(2000,[a,b],m.think);
   a.node('pause').onclick();check(!a.node('overlay').hidden&&!a.q.game.paused,'the menu does not stop the match');const at=b.q.game.elapsed;pass(500,[a,b]);check(b.q.game.elapsed>at,'the other one plays on');
@@ -143,6 +157,8 @@ run('trouble',()=>{
   a.event({type:'error',code:'GKErrorDomain 13'});check(a.on.session.trouble==='GKErrorDomain 13'&&/gleichzeitig/.test(a.node('onlineNote').textContent),'a failed search keeps the reason');
   a.on.find();a.event({type:'activity',count:0,code:'GKErrorDomain 15 / 5019'});a.event({type:'cancel'});check(/Apple-Fehler 15/.test(a.node('onlineNote').textContent),'an app unknown to Game Center is named');
   a.on.find();a.event({type:'activity',count:1,code:''});a.event({type:'cancel'});check(a.on.session.probe==='Suchende 1'&&!/Fehler/.test(a.node('onlineNote').textContent),'otherwise the number of searching players is kept');
+  a.node('onlineOpen').onclick();a.on.find();check(a.on.session.phase==='finding'&&!a.node('start').disabled,'the search button never locks itself');
+  a.event({type:'player',signed:false});check(a.on.session.phase==='off'&&/Game Center/.test(a.node('onlineNote').textContent),'signing out ends the search');
  }
  { // A hostile greeting.
   const a=device('A');a.peer={left:true};a.net={delay:1,jitter:0,loss:0,rnd:Math.random};a.on.open();a.event({type:'match',name:'x'});

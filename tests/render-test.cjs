@@ -116,6 +116,22 @@ for(const f of pictures)assert(f?.startsWith('data:image/webp;base64,'),'picture
  for(let n=0;n<60;n++){m.elapsed+=1/60;assert(a.draw(m))}
  const bars=[];scene.traverse(o=>{if(o.name==='Latte')o.traverse(u=>u.isMesh&&bars.push(u.visible))});
  assert(bars.length===2&&bars.every(Boolean),'a ball in the net leaves the crossbar in the picture');a.end();
+ // A goal against: the lens stands behind the own goal and looks past its frame.
+ Object.assign(m,{goalSize:82,bounds:{l:65,r:935,t:65,b:553},cfg:{field:'grass',format:'team'},players:[{...k,x:120,y:330},{...k,id:10,team:1,x:200}]});
+ Object.assign(m.ball,{x:52,y:300,z:20});assert(a.begin(m));for(let n=0;n<30;n++){m.elapsed+=1/60;assert(a.draw(m))}
+ bars.length=0;scene.traverse(o=>{if(o.name==='Latte')o.traverse(u=>u.isMesh&&bars.push(u.visible))});
+ assert(lastCamera.position.x<-20&&bars.length===2&&bars.every(Boolean),'nor does the own goal lose its frame');a.end();
+}
+// Two people at one tablet: its screen is less wide than a phone on its side,
+// and the picture must still keep both and not jerk when they clash.
+{
+ const u={id:0,team:0,i:0,x:300,y:200,dx:1,dy:0,look:{},stats:[50,50,50,50,50],slide:0,skill:0,run:0};
+ const m={cfg:{field:'grass',format:'duel',versus:true},bounds:{l:65,r:935,t:65,b:553},players:[u,{...u,id:10,team:1,x:700,y:420}],active:0,ball:{x:320,y:205,z:0,vx:0,vy:0,power:0,owner:0},elapsed:1,trail:[],particles:[]};
+ Object.assign(container,{clientWidth:1080,clientHeight:810});assert(a.begin(m));for(let n=0;n<240;n++){m.elapsed+=1/60;assert(a.draw(m))}
+ for(const p of m.players){const v=new T.Vector3((p.x-500)*.045,1,(p.y-309)*.045).project(lastCamera);assert(Math.abs(v.x)<.9&&Math.abs(v.y)<.9,'both players in the picture')}
+ const was=lastCamera.position.clone();m.collision={x:320,y:205,dx:1,dy:0,heavy:true,at:m.elapsed};let most=0;
+ for(let n=0;n<20;n++){m.elapsed+=1/60;assert(a.draw(m));most=Math.max(most,lastCamera.position.distanceTo(was))}
+ assert(most<.1,'a clash does not tug at the picture '+most);a.end();
 }
 // Confirm attack-axis orientation, pointer projection, and a visible ball during
 // fast changes of direction. These are geometric checks, independent of WebGL.

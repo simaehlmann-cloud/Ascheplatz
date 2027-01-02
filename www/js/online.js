@@ -129,7 +129,9 @@ function note(){
  const spent=nativeMode()&&!isFull()&&state.trials.online;
  el.textContent=[S.text&&tr(S.text),tr(spent?'Mit der Vollversion suchst du selbst Gegner. Einladungen von Leuten mit Vollversion kannst du weiter annehmen.':'Spiele gegen Freunde oder gegen jemanden, den Game Center findet. Gespielt wird auf dem Platz, den einer von euch beiden eingestellt hat; das Los entscheidet.'),
   o.n?tr('Deine Bilanz')+': '+o.w+' '+tr('Siege')+' · '+o.d+' '+tr('Unentschieden')+' · '+o.l+' '+tr('Niederlagen'):''].filter(Boolean).join(' ');
- by('start').disabled=onlinePick&&['signing','finding','hello'].includes(S.phase);
+ // While Apple's search window is open nobody gets at this button. Should the
+ // window ever close without a word, it must not stay locked.
+ by('start').disabled=onlinePick&&['signing','hello'].includes(S.phase);
 }
 let linked=false;
 function connect(){if(linked||!native())return;linked=true;native().start(event,()=>say('Game Center ist gerade nicht erreichbar.'))}
@@ -152,7 +154,7 @@ function event(e){
  if(!e||typeof e!=='object')return;
  if(e.type==='player'){
   S.signed=!!e.signed;S.barred=!!e.barred;
-  if(S.phase==='signing'){S.phase='off';say(S.signed?'':'Melde dich in den iOS-Einstellungen unter „Game Center“ an.');if(S.signed&&S.wish)find()}
+  if(S.phase==='signing'||S.phase==='finding'&&!S.signed){S.phase='off';say(S.signed?'':'Melde dich in den iOS-Einstellungen unter „Game Center“ an.');if(S.signed&&S.wish)find()}
  }
  if(e.type==='invite'){S.early=[];if(g)endGame();S.phase='finding'}
  if(e.type==='cancel'&&S.phase==='finding'){S.phase='off';say(unknown()?UNKNOWN:'')}
@@ -347,5 +349,5 @@ function ended(){
 }
 window.Online={open,close,find,tick,result,menu,again,ended,prepare,event,get session(){return S}};
 window.addEventListener('aschelanguage',note);
-document.addEventListener('deviceready',()=>{if(native()){by('onlineOpen').hidden=false;if(state.online.on)connect()}},false);
+document.addEventListener('deviceready',()=>{if(native()){by('onlineOpen').hidden=by('fullOnline').hidden=false;if(state.online.on)connect()}},false);
 })();

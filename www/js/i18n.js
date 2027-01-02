@@ -364,7 +364,6 @@ Ziehe mit dem Finger zum Laufen. Tippe auf Leute und Häuser.|Drag to walk. Tap 
 Reden mit|Talk to
 Direkt hin|Go straight to
 Durch den Kiez laufen|Walk through the neighbourhood
-Spielart|Match type
 Bolzplatz-Duell|Street duel
 1+1 · Mit Torwart|1+1 · With keepers
 Kleine Tore. Vor dem Schuss Tempo rausnehmen und mit dem linken Stick zielen.|Small goals. Slow down before shooting and aim with the left stick.
@@ -374,7 +373,6 @@ Tricks, Jonglieren und Tore bringen Punkte. Wechsle die Tricks. Wiederholungen z
 Nächstes Tor gewinnt|Next goal wins
 Bei Gleichstand entscheidet das nächste Tor.|Tied at the whistle? Next goal wins.
 Punkte|Points
-Tore|Goals
 Jonglieren|Juggling
 Street-Karriere|Street career
 Street-Karriere →|Street career →
@@ -419,7 +417,6 @@ Hafenschere|Harbour scissors
 Neonrolle|Neon roll
 Anziehen|Equip
 Kupfer|Copper
-Flutlicht|Floodlights
 Flammen-Cap|Flame cap
 Eiskette|Ice chain
 Neonmütze|Neon beanie
@@ -435,17 +432,14 @@ Ascheglut|Ember
 Ascheglut freigeschaltet!|Ember unlocked!
 Parcours schaffen|Clear the circuit
 Abbrechen|Cancel
-Bestzeit|Best time
 Tore ansehen|Watch goals
 Torlinie|Goal line
 Saisonarchiv|Season archive
 Saisonziele|Season objectives
 Spielziel erreicht|Objective complete
-Gegner|Opponent
 Saison|Season
 Platz|Place
 Liga|League
-Tore|Goals
 Konter|Counterattack
 Kombinationsspiel|Quick passing
 Zwei Tore erzielen|Score two goals
@@ -475,7 +469,6 @@ Beim Laden den Schussknopf nach oben für einen Lupfer, nach unten für einen fl
 Mein Kiez|My block
 Über Ascheplatz|About Ascheplatz
 So geht das Spiel|How the game works
-Anpfiff|Kick-off
 Umkleide|Locker room
 Platzkarte|Court map
 Tippe auf den Boden zum Laufen oder auf ein Ziel.|Tap the ground to walk or pick a destination.
@@ -506,7 +499,6 @@ Fußball auf dem Bolzplatz|Street football
 GRATIS|FREE
 Spielen|Play
 Alter|Age
-Mittel|Medium
 Blond|Blond
 Schwarz|Black
 Braun|Brown
@@ -524,7 +516,6 @@ Cap rückwärts|Backwards cap
 Bommelmütze|Pom beanie
 Fischerhut|Bucket hat
 Kette|Necklace
-Silber|Silver
 Ohrringe|Earrings
 Gesicht|Face
 Klassisch|Classic
@@ -552,7 +543,7 @@ Drei Aufgaben am rechten Stick|Three tasks on the right stick
 R kurz bewegen und loslassen|Flick R and release
 R zweimal über die Mitte|Two flicks via centre
 R im Halbkreis drehen|Roll R in a semicircle
-Noch mal|Try again
+Noch einmal|Try again
 Zu lange gehalten|Held too long
 Treffer!|Nice move!
 Ziel wählen|Pick your spot
@@ -750,6 +741,7 @@ Ein Kauf für immer. Keine Werbung, kein Abo, keine gekauften Stärkepunkte.|One
 Die ganze Geschichte: alle zehn Kapitel im Kiez|The whole story: all ten chapters in the neighbourhood
 1 gegen 1, 1+1 mit Torwart und Hinterhof-Regeln|1 vs 1, 1+1 with goalkeepers and backyard rules
 Alle vier Plätze, Tag und Nacht, jedes Wetter|All four pitches, day and night, any weather
+1 gegen 1 online, so oft du willst|1 on 1 online, as often as you like
 Zu zweit an einem Gerät|Two players on one device
 Karriere mit drei Ligen und alle Pokale|Career with three leagues and every cup
 Browser-Test: Es wird kein Geld abgebucht.|Browser test only. No money is charged.
@@ -1031,8 +1023,12 @@ IM FLOW!|IN THE FLOW!
 TORWART LIEGT!|KEEPER IS DOWN!
 ALLES NACH VORN!|EVERYONE FORWARD!
 Entwicklungsfassung – Rechtstexte vor Veröffentlichung prüfen.|Development build – review legal notices before release.`;
-const dictionary=Object.fromEntries(entries.split('\n').map(l=>l.split('|')));let lang='de';try{lang=localStorage.getItem('ascheplatz-language')==='en'?'en':'de'}catch{}const nodes=[],attrs=[];
-function tr(s){if(lang==='de'||typeof s!=='string')return s;if(dictionary[s])return dictionary[s];const p=[['Liga ','League '],['Saison ','Season '],['Spieltag ','Matchday '],['Meistertitel: ','Titles: '],['Tabellenplatz ','Position '],['Aufstieg in Liga ','Promoted to league '],['Abstieg in Liga ','Relegated to league '],['Dein Team gegen ','Your team vs '],[' von ',' of '],[' Startpunkten verfügbar',' starting points available'],['BALL EROBERT · ','BALL WON · '],['Andere Technik · jetzt ','Other technique · now '],['Nächste Aktion: ','Next action: '],['Jetzt: ','Now: '],['TREFFER ','GOAL '],['HÜTCHEN ','CONE '],['Erholung ','Recovery '],['Spieler ','Player '],['Tricks: ','Skills: '],[' erfolgreiche Tricks',' successful skills'],[' Ziele. Versuch es noch einmal.',' targets. Try again.'],[' gespeichert',' saved'],[' für diese Sitzung',' for this session']];let o=s;for(const [a,b] of p)o=o.replace(a,b);for(const [a,b] of Object.entries(dictionary))if(a.length>4&&o.includes(a)&&!['Team','Training','Ascheplatz'].includes(a))o=o.split(a).join(b);return o}
+const dictionary=Object.assign(Object.create(null),Object.fromEntries(entries.split('\n').map(l=>l.split('|'))));
+// For texts put together from several entries. The longest come first, or
+// „Karriere“ would break up „Karriere-Vorschau“.
+const parts=Object.entries(dictionary).filter(([a])=>a.length>4&&!['Team','Training','Ascheplatz'].includes(a)).sort((a,b)=>b[0].length-a[0].length),said=new Map();
+let lang='de';try{lang=localStorage.getItem('ascheplatz-language')==='en'?'en':'de'}catch{}const nodes=[],attrs=[];
+function tr(s){if(lang==='de'||typeof s!=='string')return s;if(dictionary[s])return dictionary[s];const known=said.get(s);if(known!==undefined)return known;const p=[['Liga ','League '],['Saison ','Season '],['Spieltag ','Matchday '],['Meistertitel: ','Titles: '],['Tabellenplatz ','Position '],['Aufstieg in Liga ','Promoted to league '],['Abstieg in Liga ','Relegated to league '],['Dein Team gegen ','Your team vs '],[' von ',' of '],[' Startpunkten verfügbar',' starting points available'],['BALL EROBERT · ','BALL WON · '],['Andere Technik · jetzt ','Other technique · now '],['Nächste Aktion: ','Next action: '],['Jetzt: ','Now: '],['TREFFER ','GOAL '],['HÜTCHEN ','CONE '],['Erholung ','Recovery '],['Spieler ','Player '],['Tricks: ','Skills: '],[' erfolgreiche Tricks',' successful skills'],[' Ziele. Versuch es noch einmal.',' targets. Try again.'],[' gespeichert',' saved'],[' für diese Sitzung',' for this session']];let o=s;for(const [a,b] of p)o=o.replace(a,b);for(const [a,b] of parts)if(o.includes(a))o=o.split(a).join(b);if(said.size>500)said.clear();said.set(s,o);return o}
 function capture(){const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const n=walk.currentNode,s=n.nodeValue.trim();if(s&&dictionary[s]&&n.parentElement?.tagName!=='SCRIPT')nodes.push([n,n.nodeValue,s])}for(const el of document.querySelectorAll('option:not([value])'))el.value=el.textContent;for(const el of document.querySelectorAll('[aria-label]'))attrs.push([el,el.getAttribute('aria-label')])}
 function update(){document.documentElement.lang=lang;document.title=tr('Ascheplatz – Fußball auf dem Bolzplatz');for(const [n,original,s] of nodes)if(n.isConnected)n.nodeValue=original.replace(s,tr(s));for(const [el,s] of attrs)el.setAttribute('aria-label',tr(s));for(const lc of ['de','en'])document.getElementById('lang'+lc.toUpperCase())?.setAttribute('aria-pressed',String(lc===lang));}
 function set(l){lang=l==='en'?'en':'de';try{localStorage.setItem('ascheplatz-language',lang)}catch{}update();window.dispatchEvent(new CustomEvent('aschelanguage',{detail:lang}))}
