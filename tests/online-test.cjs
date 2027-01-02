@@ -138,6 +138,9 @@ run('trouble',()=>{
   [a,b]=meet({trials:{online:true}},{nativeFull:true});check(a.q.game&&b.q.game,'one full game is enough for two');
   a=device('A',{native:true,save:{...player('Ada','#d4fc61'),trials:{online:true}}});a.on.open();a.on.find();check(!a.searching,'searching belongs to the full game');
   a=device('A',{native:true,save:player('Ada','#d4fc61')});a.on.open();a.on.find();check(a.searching,'the first search is free');
+  a=device('A',{native:true,save:player('Ada','#d4fc61')});a.on.open();a.event({type:'player',signed:true,barred:true});a.on.find();check(!a.searching&&/Bildschirmzeit/.test(a.node('onlineNote').textContent),'a ban by Screen Time is named');
+  a.event({type:'player',signed:true,barred:false});a.on.find();check(a.searching,'and search works once it is lifted');
+  a.event({type:'error',code:'GKErrorDomain 13'});check(a.on.session.trouble==='GKErrorDomain 13'&&/gleichzeitig/.test(a.node('onlineNote').textContent),'a failed search keeps the reason');
  }
  { // A hostile greeting.
   const a=device('A');a.peer={left:true};a.net={delay:1,jitter:0,loss:0,rnd:Math.random};a.on.open();a.event({type:'match',name:'x'});

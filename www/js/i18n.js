@@ -9,7 +9,8 @@ Gegner suchen|Find opponent
 Anmeldung bei Game Center …|Signing in to Game Center …
 Melde dich in den iOS-Einstellungen unter „Game Center“ an.|Sign in under “Game Center” in the iOS settings.
 Game Center ist gerade nicht erreichbar.|Game Center is not available right now.
-Es wurde kein Gegner gefunden. Prüfe die Verbindung und versuch es noch einmal.|No opponent found. Check your connection and try again.
+Es wurde kein Gegner gefunden. Beide müssen gleichzeitig suchen und in der Bildschirmzeit Mehrspielerspiele mit allen erlauben.|No opponent found. Both of you need to search at the same time and allow multiplayer games with everyone in Screen Time.
+Die Bildschirmzeit verbietet auf diesem Gerät Mehrspielerspiele. Ändern kannst du das unter Bildschirmzeit, Beschränkungen, Game Center.|Screen Time does not allow multiplayer games on this device. You can change this under Screen Time, Restrictions, Game Center.
 Gegner gefunden. Gleich geht es los …|Opponent found. Starting in a moment …
 Die Verbindung kam nicht zustande.|The connection could not be made.
 Ihr habt verschiedene Versionen. Bitte beide Ascheplatz aktualisieren.|You have different versions. Please both update Ascheplatz.

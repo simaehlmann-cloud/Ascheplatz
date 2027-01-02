@@ -141,17 +141,20 @@ function find(){
  if(nativeMode()&&!isFull()&&state.trials.online){page('full');by('iapStatus').textContent=tr('Die Proberunde ist verbraucht.');return}
  connect();
  if(!S.signed){S.wish=true;S.phase='signing';say('Anmeldung bei Game Center …');native()?.login?.();return}
- S.wish=false;S.early=[];S.phase='finding';say('');native().find();
+ S.wish=false;
+ if(S.barred){say('Die Bildschirmzeit verbietet auf diesem Gerät Mehrspielerspiele. Ändern kannst du das unter Bildschirmzeit, Beschränkungen, Game Center.');return}
+ S.early=[];S.phase='finding';say('');native().find();
 }
 function event(e){
  if(!e||typeof e!=='object')return;
  if(e.type==='player'){
-  S.signed=!!e.signed;
+  S.signed=!!e.signed;S.barred=!!e.barred;
   if(S.phase==='signing'){S.phase='off';say(S.signed?'':'Melde dich in den iOS-Einstellungen unter „Game Center“ an.');if(S.signed&&S.wish)find()}
  }
  if(e.type==='invite'){S.early=[];if(g)endGame();S.phase='finding'}
  if(e.type==='cancel'&&S.phase==='finding'){S.phase='off';say('')}
- if(e.type==='error'&&S.phase!=='playing'){S.phase='off';say('Es wurde kein Gegner gefunden. Prüfe die Verbindung und versuch es noch einmal.')}
+ if(e.type==='error'&&e.code)S.trouble=String(e.code).slice(0,60);
+ if(e.type==='error'&&S.phase!=='playing'){S.phase='off';say('Es wurde kein Gegner gefunden. Beide müssen gleichzeitig suchen und in der Bildschirmzeit Mehrspielerspiele mit allen erlauben.')}
  if(e.type==='match')greet(String(e.name||'').slice(0,18));
  // The greeting can be faster than the news that somebody is there.
  if(e.type==='data'){if(S.phase==='hello'||S.phase==='playing')take(e.text);else if(S.phase!=='over'&&S.early.length<4)S.early.push(e.text)}

@@ -47,7 +47,7 @@ function report(){
  const two=n=>String(n).padStart(2,'0'),when=t=>{const d=new Date(t);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes())},s=window.screen||{};
  return ['Ascheplatz '+(document.querySelector('.footer')?.textContent.match(/\d+\.\d+\.\d+/)?.[0]||'?')+' · '+(window.cordova?.platformId||'browser'),
   navigator.userAgent,'Display '+s.width+'x'+s.height+' @'+(window.devicePixelRatio||1)+' · Fenster '+innerWidth+'x'+innerHeight+' · Zoom '+(Math.round(100*(window.visualViewport?.scale||1))/100)+' · Ton '+(window.SFX?.state||'?')+' · Kerne '+(navigator.hardwareConcurrency||'?'),
-  'GPU '+gpu(),'Start '+boot+' ms · Grafik '+(window.Arena3D?.quality||'2D')+' · Abbrüche '+data.lost,'',
+  'GPU '+gpu(),'Start '+boot+' ms · Grafik '+(window.Arena3D?.quality||'2D')+' · Abbrüche '+data.lost,...(window.Online?.session&&(window.Online.session.signed||window.Online.session.trouble)?['Game Center '+(window.Online.session.signed?'angemeldet':'nicht angemeldet')+(window.Online.session.barred?' · durch Bildschirmzeit gesperrt':'')+(window.Online.session.trouble?' · '+window.Online.session.trouble:'')]:[]),'',
   'Partien (Bilder/s, Anteil über 25 ms, über 50 ms):',
   ...(data.runs.length?data.runs.map(r=>when(r.at)+' '+r.label+' · '+(r.lost?'App unerwartet beendet':r.fps+' · '+r.slow+'% · '+r.bad+'% · '+r.quality+'/'+r.level+(r.max?' · Hänger '+r.hang+', längster '+r.max+' ms · Laden '+r.start+' ms':''))):['noch keine']),'',
   'Fehler:',...(data.errors.length?data.errors.map(e=>when(e.at)+' '+e.n+'x '+e.text+' ('+e.src+')'):['keine'])].join('\n');
