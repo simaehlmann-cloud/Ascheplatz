@@ -66,11 +66,14 @@ const setup=()=>{
  },q);
  assert.equal(await pace('eco'),'eco');
  const drawn=await p.evaluate(async()=>{
-  // Count pictures against clock ticks over 40 frames handed in by hand.
+  // Count pictures against the clock for at least 2.5 s. A machine without a graphics
+  // chip can spend that long on the first picture alone, so go on until a few are drawn.
   let pictures=0;const real=Arena3D.draw;Arena3D.draw=g=>{pictures++;return real(g)};
-  const g=AscheplatzQA.game,from=g.elapsed;await new Promise(r=>setTimeout(r,2500));Arena3D.draw=real;return {pictures,time:g.elapsed-from};
+  const g=AscheplatzQA.game,from=g.elapsed,begun=performance.now(),ms=()=>performance.now()-begun;
+  while(ms()<2500||(ms()<60000&&(pictures<5||g.elapsed-from<=.05)))await new Promise(r=>setTimeout(r,100));
+  const took=ms();Arena3D.draw=real;return {pictures,time:g.elapsed-from,took};
  });
- assert(drawn.pictures>0&&drawn.pictures<=2500/30+2&&drawn.time>.05,JSON.stringify(drawn));
+ assert(drawn.pictures>=5&&drawn.pictures<=drawn.took/30+2&&drawn.time>.05,JSON.stringify(drawn));
  for(let i=0;i<160;i++)await p.evaluate(()=>Diag.frame(33));
  await p.evaluate(()=>{AscheplatzQA.endGame();setTimeout(()=>{throw new Error('Probe https://x.example/geheim/app.js')},0)});
  for(let i=0;i<100&&!errors.length;i++)await p.waitForTimeout(100);
