@@ -31,6 +31,7 @@ function balance(){
 }
 // The record player of the menu. Only the track that plays is kept decoded.
 let record=null,order=0;
+const bytes=b=>{const t=atob(b),x=new Uint8Array(t.length);for(let i=0;i<t.length;i++)x[i]=t.charCodeAt(i);return x};
 function lift(){const r=record;record=null;if(r){const t=ac.currentTime;r.gain.gain.setTargetAtTime(0,t,.05);r.src.stop(t+.3)}}
 function spin(){
  if(!mix||mode!=='menu'||!music||!on)return;
@@ -48,7 +49,7 @@ function spin(){
   if(name!==track&&all.length>1)src.stop(t+loop*2);
  };
  if(name==='beat'){if(clips.beat)start(clips.beat);return}
- const m=window.StreetMusic[name],raw=Uint8Array.from(atob(m.data),c=>c.charCodeAt(0));
+ const m=window.StreetMusic[name],raw=bytes(m.data);
  ac.decodeAudioData(raw.buffer,b=>start(b,m.lap,m.loop),()=>console.warn('Missing audio codec',name));
 }
 function setTrack(name){
@@ -68,11 +69,16 @@ function startClip(name,loop=false,volume=1){
  if(!loop){voices.add(src);src.onended=()=>{voices.delete(src);src.disconnect();gain.disconnect()}}
  src.start();
 }
+// iOS stops the sound when the app leaves the screen, and calls that
+// 'interrupted'. It often refuses to go on until the next touch.
+function wake(){
+ if(ac&&on&&!document.hidden&&ac.state!=='running'&&ac.state!=='closed')Promise.resolve(ac.resume?.()).then(balance).catch(()=>{});
+}
 function init(){
  if(!on)return;
  try{
   ac=ac||new(window.AudioContext||window.webkitAudioContext)();
-  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  wake();
   if(loading||!window.StreetAudio)return;
   loading=true;mix={};
   for(const name of ['beat','crowd','fx','fans']){
@@ -86,16 +92,17 @@ function init(){
   }
   balance();
   for(const [name,data] of Object.entries(window.StreetAudio)){
-   const raw=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+   const raw=bytes(data);
    ac.decodeAudioData(raw.buffer,buf=>{
     clips[name]=buf;
     if(name==='crowd')startClip(name,true);else if(name==='beat'&&spin.last==='beat'&&!record)spin();
    },()=>console.warn('Missing audio codec',name));
   }
   spin();
+  let n=0;
   for(const [name,list] of Object.entries(window.StreetSamples||{}))list.forEach(data=>{
-   const raw=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
-   ac.decodeAudioData(raw.buffer,buffer=>(takes[name]||(takes[name]=[])).push({buffer,at:onset(buffer)}),()=>{});
+   // A few at a time. All at once would hold up the first tap.
+   setTimeout(()=>ac.decodeAudioData(bytes(data).buffer,buffer=>(takes[name]||(takes[name]=[])).push({buffer,at:onset(buffer)}),()=>{}),60+30*n++);
   });
  }catch{}
 }
@@ -202,10 +209,14 @@ function audience(k,team){
 }
 document.addEventListener('visibilitychange',()=>{
  if(!ac)return;
- if(document.hidden)ac.suspend().catch(()=>{});else if(on)ac.resume().catch(()=>{});
+ if(document.hidden)ac.suspend().catch(()=>{});else{wake();setTimeout(wake,400)}
  balance();
 });
+document.addEventListener('resume',()=>{wake();setTimeout(wake,400)},false);
+window.addEventListener('focus',wake);window.addEventListener('pageshow',wake);
 window.addEventListener('pointerdown',init,{once:true});
+// Only the end of a touch counts as a wish of the player on iOS.
+for(const k of ['touchend','pointerup','click'])window.addEventListener(k,wake,{capture:true,passive:true});
 window.addEventListener('keydown',init,{once:true});
 // A referee's whistle: two close high notes, the pea makes them flutter.
 function blast(d,delay){
@@ -253,4 +264,4 @@ function play(k,place={}){
  case'clutch':tone(148,39,.12,.15);noise(.071,.07);break;
  case'wall':noise(.11,.11);tone(162,68,.095,.15);break;case'glove':noise(.11,.23);tone(175,46,.18,.18,'triangle');break;case'catch':noise(.11,.11);tone(84,39,.11,.14);break;case'slide':noise(.32,.08);tone(133,40,.25,.044,'triangle');break;case'shot':tone(140,46,.13,.22,'triangle');noise(.13,.16);break;case'turbo':noise(.20,.29);tone(165,32,.31,.26,'triangle');tone(750,95,.24,.085,'sawtooth',.045);break;case'power':tone(100,480,.18,.13,'sawtooth');tone(90,35,.29,.21,'triangle',.12);noise(.2,.2);break;case'post':tone(710,290,.14,.12,'triangle');noise(.08,.07);break;case'goal':if(!clips.goal)noise(.65,.09);break;case'lift':noise(.12,.07);tone(165,380,.16,.06);break;case'link':case'triple':noise(.085,.12);tone(285,k==='triple'?960:690,.18,.085,'triangle');break;case'trick':tone(280,510,.12,.07,'triangle');break;case'tackle':noise(.12,.15);tone(90,38,.10,.12);break;case'final':blast(.2,0);blast(.2,.33);blast(.95,.66);break;case'whistle':blast(.24,0);break}
 }
-function set(v){on=!!v;try{localStorage.setItem('ascheplatz-sound',on?'on':'off')}catch{}if(on){init();if(mix&&!record)spin()}else if(mix){order++;lift()}balance()}window.SFX={play,step,skid,touch,bounce,shout,rally,get takes(){return Object.values(takes).reduce((n,l)=>n+l.length,0)},init,set,scene,setMusic,setTrack,setLevel,tension,get tracks(){return tracks()},get track(){return track},get playing(){return record?.name||null},level:k=>levels[k],get chant(){return on&&mode==='game'?song:null},get music(){return music},get loaded(){return Object.keys(clips).length},get enabled(){return on}}})();
+function set(v){on=!!v;try{localStorage.setItem('ascheplatz-sound',on?'on':'off')}catch{}if(on){init();if(mix&&!record)spin()}else if(mix){order++;lift()}balance()}window.SFX={get state(){return !on?'aus':ac?.state||'noch nicht gestartet'},play,step,skid,touch,bounce,shout,rally,get takes(){return Object.values(takes).reduce((n,l)=>n+l.length,0)},init,set,scene,setMusic,setTrack,setLevel,tension,get tracks(){return tracks()},get track(){return track},get playing(){return record?.name||null},level:k=>levels[k],get chant(){return on&&mode==='game'?song:null},get music(){return music},get loaded(){return Object.keys(clips).length},get enabled(){return on}}})();

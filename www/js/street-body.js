@@ -9,7 +9,7 @@ const NAMES=['root','hips','Lhip','Lknee','Lank','Rhip','Rknee','Rank','spine','
 // skin, jersey, shorts, sock, boot, sole, hair, brow, eye, teeth, hat, hat trim, metal, glove, band, lash
 const ROUGH=[.56,.80,.74,.86,.34,.42,.50,.70,.10,.25,.72,.72,.24,.62,.60,.50],KINDS=16;
 let normal,mask;
-const raw=(b,A)=>new A(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer);
+const raw=(b,A)=>{const t=atob(b),x=new Uint8Array(t.length);for(let i=0;i<t.length;i++)x[i]=t.charCodeAt(i);return new A(x.buffer)};
 const unpacked=new Map();
 function unpack(key,d,kind){
  if(unpacked.has(key))return unpacked.get(key);

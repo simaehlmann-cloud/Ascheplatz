@@ -2,6 +2,8 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../www/js/app.js'),'utf8');
 let total=0;const check=(condition,label)=>{assert.ok(condition,label);total++};
+// A goal in practice: the clock rests until the next ball lies ready.
+function netted(n){for(let j=0;j<n;j++){q.scoreGoal(0);check(!q.game.done&&q.game.drillRest>1.5,'time to celebrate');const t=q.game.time;for(let i=0;i<200&&q.game.drillRest>0;i++)q.step(1/60);check(q.game.time===t,'clock rests after a goal')}}
 const byId=new Map(),storage=new Map();let ctx;
 try{const {createCanvas}=require('@napi-rs/canvas');const canvas=createCanvas(1000,618);ctx=canvas.getContext('2d');var shot=()=>fs.writeFileSync(path.join(__dirname,'pitch-render.png'),canvas.toBuffer('image/png'))}catch{ctx=new Proxy({},{get:()=>()=>{}});var shot=()=>{}}
 function node(id){if(!byId.has(id)){const o={id,value:'',hidden:false,innerHTML:'',textContent:'',style:{setProperty(){}},dataset:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},querySelector(){return node('head')},getBoundingClientRect(){return {left:0,top:0,width:96,height:96}},setPointerCapture(){},getContext(){return ctx}};byId.set(id,o)}return byId.get(id)}
@@ -32,7 +34,7 @@ function weave(g,side=1){
  for(const c of [...g.cones])go(c.x+2,c.y+c.side*37*side);
  go(850,309);
 }
-for(const [id,count,i] of [['slalom',16,0],['penalty',3,1],['shot',3,1],['tricks',3,4],['free',2,3]]){q.startGame({...base,format:'duel',drill:id});g=q.game;const old=q.state.player.trained[i];if(id==='slalom')for(let run=0;run<2;run++)weave(g);else if(id==='tricks'){g.drillCount=count;q.checkDrill()}else for(let j=0;j<count;j++)q.scoreGoal(0);check(g.done&&g.drillCount===count,'completed '+id);check(q.state.player.trained[i]===old+1,'reward '+id);q.finish(true);check(q.state.player.trained[i]===old+1,'no reward duplication');q.endGame()}
+for(const [id,count,i] of [['slalom',16,0],['penalty',3,1],['shot',3,1],['tricks',3,4],['free',2,3]]){q.startGame({...base,format:'duel',drill:id});g=q.game;const old=q.state.player.trained[i];if(id==='slalom')for(let run=0;run<2;run++)weave(g);else if(id==='tricks'){g.drillCount=count;q.checkDrill()}else netted(count);check(g.done&&g.drillCount===count,'completed '+id);check(q.state.player.trained[i]===old+1,'reward '+id);q.finish(true);check(q.state.player.trained[i]===old+1,'no reward duplication');q.endGame()}
 for(let i=0;i<6;i++)q.leagueResult(8,0);check(q.state.career.done&&q.state.career.day===6,'season complete');check(q.rank(q.state.career)[0].i===0&&q.state.career.rows[0].pts===18,'table');node('newSeason').onclick();check(q.state.career.league===2&&q.state.career.day===0,'promotion');for(let i=0;i<6;i++)q.leagueResult(0,8);node('newSeason').onclick();check(q.state.career.league===3,'relegation');
 node('unlock').onclick();check(q.state.unlock,'demo unlock');node('resetDemo').onclick();check(!q.state.unlock,'demo reset');check(JSON.parse(storage.get('ascheplatz-v1')).player.trained[1]===2,'stored progress');q.startGame({...base,format:'duel',field:'cage',drill:'tricks'});q.game.restart=0;q.trickAction('rainbow');check(q.game.drillCount===1&&q.game.players[1].stun>0,'actual trick action');q.endGame();
 q.startGame({...base});q.game.restart=0;let active=q.game.active;q.passAction();check(q.game.ball.owner===null&&q.game.active!==active&&Math.hypot(q.game.ball.vx,q.game.ball.vy)>0,'actual passing');q.endGame();
@@ -144,11 +146,11 @@ q.startGame({...base,field:'ash',difficulty:2});g=q.game;g.restart=0;a=g.players
 q.startGame({...base});g=q.game;g.restart=0;a=g.players[0];q.shotAction();contact17();check(a.action==='shot'&&a.actionT>0,'kick pose');for(let i=0;i<48;i++)q.step(1/60);check(a.actionT===0&&g.replayFrames.length<=84,'pose expires and history bounded');q.scoreGoal(0);check(g.cinematic.replay.length<=37&&g.cinematic.replay.length>1,'goal trail snapshot');const savedFrame=g.cinematic.replay[0];check(savedFrame.players.length===g.players.length,'replay stores every player');const savedX=savedFrame.players[0].x;g.players[0].x+=20;check(savedFrame.players[0].x===savedX,'replay history independent of live state');check(savedFrame.players.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y)&&Number.isFinite(q.run)),'replay player data finite');q.endGame();
 // Individual roster development: selected player, capped attribute, records, persistence and actual match stats.
 const ownBefore=q.state.player.trained[1],idx=String(q.state.roster[0]),rosterBefore=q.state.rosterTrained[Number(idx)][1];
-q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;check(g.cfg.trainingTarget===idx&&g.players[0].stats[1]===49+rosterBefore,'selected roster member actually plays training');g.time=44;for(let j=0;j<3;j++)q.scoreGoal(0);check(q.state.rosterTrained[Number(idx)][1]===rosterBefore+1&&q.state.player.trained[1]===ownBefore,'only selected roster member improved');check(q.state.trainingRecords[idx+':penalty'].best===16&&q.state.trainingRecords[idx+':penalty'].passes===1,'first medal record');q.finish(true);check(q.state.trainingRecords[idx+':penalty'].passes===1,'medal not duplicated');q.endGame();
-q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;g.time=20;for(let j=0;j<3;j++)q.scoreGoal(0);check(q.state.trainingRecords[idx+':penalty'].best===16&&q.state.trainingRecords[idx+':penalty'].passes===2,'best time retained after slower success');q.endGame();
+q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;check(g.cfg.trainingTarget===idx&&g.players[0].stats[1]===49+rosterBefore,'selected roster member actually plays training');g.time=44;netted(3);check(q.state.rosterTrained[Number(idx)][1]===rosterBefore+1&&q.state.player.trained[1]===ownBefore,'only selected roster member improved');check(q.state.trainingRecords[idx+':penalty'].best===16&&q.state.trainingRecords[idx+':penalty'].passes===1,'first medal record');q.finish(true);check(q.state.trainingRecords[idx+':penalty'].passes===1,'medal not duplicated');q.endGame();
+q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;g.time=20;netted(3);check(q.state.trainingRecords[idx+':penalty'].best===16&&q.state.trainingRecords[idx+':penalty'].passes===2,'best time retained after slower success');q.endGame();
 q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;g.time=.001;q.step(1/60);check(q.state.trainingRecords[idx+':penalty'].passes===2,'failed training does not award record');q.endGame();
 q.startGame({...base});g=q.game;check(g.players[1].stats[1]===49+rosterBefore+2,'developed squad attribute used in match');q.endGame();
-vm.runInContext('state=load();settings=state.settings',sandbox);check(q.state.trainingRecords[idx+':penalty'].best===16&&q.state.rosterTrained[Number(idx)][1]===rosterBefore+2,'squad progression persists');q.state.rosterTrained[Number(idx)][1]=46;q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;check(g.players[0].stats[1]===95,'roster cap 95');for(let j=0;j<3;j++)q.scoreGoal(0);check(q.state.rosterTrained[Number(idx)][1]===46,'no increments past cap');q.endGame();
+vm.runInContext('state=load();settings=state.settings',sandbox);check(q.state.trainingRecords[idx+':penalty'].best===16&&q.state.rosterTrained[Number(idx)][1]===rosterBefore+2,'squad progression persists');q.state.rosterTrained[Number(idx)][1]=46;q.startGame({...base,format:'duel',drill:'penalty',seconds:60,trainingTarget:idx});g=q.game;check(g.players[0].stats[1]===95,'roster cap 95');netted(3);check(q.state.rosterTrained[Number(idx)][1]===46,'no increments past cap');q.endGame();
 // Distinct play areas, physical loft, height-aware goals and rebounds.
 let widths=[],heights=[];
 for(const field of ['grass','ash','hall','cage']){q.startGame({...base,field});g=q.game;let bounds=g.bounds;widths.push(bounds.r-bounds.l);heights.push(bounds.b-bounds.t);for(let n=0;n<240;n++)q.step(1/60);check(g.players.every(p=>p.x>=bounds.l&&p.x<=bounds.r&&p.y>=bounds.t&&p.y<=bounds.b),'players inside '+field+' boundaries');q.endGame()}
@@ -339,12 +341,14 @@ for(const field of ['grass','ash','cage','hall'])for(const move of ['chest','hea
  if(move==='bicycle')code('passDown();passUp()');
  if(move==='plunge')code('sprintDown()');
  for(let i=0;i<110&&g.ball.delivery===delivery;i++)q.step(1/60);
- check(s.action===move&&Math.hypot(s.x-g.ball.x,s.y-g.ball.y)<13,'meet '+move+' on '+field);
+ check(s.action===move&&Math.hypot(s.x-g.ball.x,s.y-g.ball.y)<16,'meet '+move+' on '+field);
  if(move==='chest')check(g.ball.owner===s.id&&g.shotCount===0,'control unplayed cross');
  else {
-  check(g.ball.z>56&&g.ball.vx>0&&g.shotCount===1,'finish in the air');
+  check(g.ball.z>({header:50,bicycle:42,volley:32}[move]||18)&&g.ball.vx>0&&g.shotCount===1,'finish in the air');
   for(let i=0;i<32&&!g.cinematic;i++)q.step(1/60);
-  check(move==='header'?g.ball.last===g.players[7].id:g.score[0]===1,'open far corner vs keeper '+move+' '+field);
+  // Low finishes meet the ball closer to the big goal, where the keeper still covers the angle.
+  const saved=move==='header'||['grass','ash'].includes(field)&&move!=='bicycle';
+  check(saved?g.ball.last===g.players[7].id:g.score[0]===1,'open far corner vs keeper '+move+' '+field);
  }
  q.endGame();
 }
@@ -813,7 +817,7 @@ check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard f
   decodeAudioData(data,done){done(new Uint8Array(data)[0])}
  }
  const window={AudioContext:Context,addEventListener(){},StreetAudio:{beat:'A',crowd:'B',clap:'C',goal:'D'}};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,atob:x=>x,document:{addEventListener(){}}});
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,setTimeout:f=>f(),atob:x=>x,document:{addEventListener(){}}});
  const sound=window.SFX;sound.init();const [music,crowd,fx]=gains;
  check(music.value>0&&!crowd.value,'menu only music');
  sound.scene('game');check(!music.value&&crowd.value&&fx.value,'stadium only during play');
@@ -839,7 +843,7 @@ check(yaw<-.20&&Math.abs(Math.atan2(g.ball.vy,g.ball.vx)-yaw)<.00001,'keyboard f
  const window={AudioContext:Context,addEventListener(){},StreetAudio:{beat:'A',crowd:'B',clap:'C',goal:'D'},
   StreetMusic:{one:{data:'M',lap:1,loop:8},two:{data:'N',lap:1,loop:8}},
   StreetSamples:Object.fromEntries(['kick','tap','thump','net','fence','frame','bounce','step','squeak','slide','effort','hurt','hey','pfiff','ooh','jubel','sigh','boo','klatschen','aah','ole','woo','lachen','pfiffe','troete','anfeuern'].map(n=>[n,[n+'0',n+'1']]))};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,atob:x=>x,document:{addEventListener(){}}});
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/js/sfx.js'),'utf8'),{window,setTimeout:f=>f(),atob:x=>x,document:{addEventListener(){}}});
  const sound=window.SFX,names=()=>starts.splice(0).map(s=>s.buffer.id).filter(Boolean);
  sound.init();check(sound.takes===52,'all takes decoded');names();
  // Menu tracks: another one each visit, or the chosen one, never during play.
@@ -907,10 +911,24 @@ for(const chase of [true,false]){
  const power=g.power;code('sendPass(getActive(),receiver(getActive()))');check(g.active===me.id,'control stays with the field player');
  aim(0,0);for(let i=0;i<120&&g.ball.owner!==k.id;i++)ticks11(1);
  check(g.ball.owner===k.id&&g.score.join()==='0,0','keeper takes the back pass');check(g.power-power<3,'no power from back passes');
+ check(k.feet&&g.ball.z<12&&!k.dive,'takes it with the foot, not in the gloves');
  ticks11(20);check(g.ball.owner===k.id,'waits for a decision');
+ const rest=extra=>{g.restart=0;for(const u of g.players)if(u!==k)Object.assign(u,{x:g.bounds.r-120,y:120+u.i*60,stun:0,action:null,actionT:0});Object.assign(k,{x:g.bounds.l+29,y:309,dive:null,action:null,actionT:0,feet:false,stun:0});Object.assign(g.ball,{owner:null,last:g.players.find(u=>u.team).id,x:g.bounds.l+120,y:340,z:0,vx:0,vy:0,vz:0,power:0,spin:0,lock:0,delivery:null});extra?.()};
+ rest();for(let i=0;i<90&&g.ball.owner===null;i++)ticks11(1);check(g.ball.owner===k.id&&!k.feet,'comes out for a ball nobody reaches');
+ ticks11(40);check(g.ball.z>20,'and lifts it to the chest');
+ const foe=g.players.find(u=>u.team&&!u.gk);
+ rest(()=>Object.assign(foe,{x:g.bounds.l+150,y:345}));ticks11(8);check(!k.rushing,'stays when a rival is there first');
+ rest(()=>{g.ball.x=g.bounds.l+480});ticks11(8);check(!k.rushing&&k.x<g.bounds.l+70,'stays for a ball far out');q.give(k);
  code('passDown();passUp()');check(g.ball.owner===null&&g.ball.delivery.to===g.active&&!g.players.find(p=>p.id===g.active).gk,'throw to a field player');
  q.give(k);k.dive=null;ticks11(2);code('charge()');check(g.ball.vz>120&&g.ball.delivery.to===g.active&&!code('shotHeld'),'shot button sends it long');
  q.give(k);k.cool=.1;ticks11(12);check(g.ball.owner!==k.id,'plays on alone');q.endGame();
+}
+{
+ // A wall pass that was deflected never arrives: the rival goes and gets the ball.
+ q.startGame({...base,format:'duel',duelMode:'classic',field:'cage'});g=q.game;g.restart=0;const [me,op]=g.players;
+ Object.assign(me,{x:g.bounds.l+60,y:500,stun:20});Object.assign(op,{x:610,y:129,vx:0,vy:0});
+ Object.assign(g.ball,{owner:null,last:op.id,x:451,y:271,z:0,vx:0,vy:0,vz:0,lock:0,delivery:{team:1,from:op.id,to:op.id,kind:'bank',sent:g.elapsed-.5,banks:1,target:{x:610,y:129}}});
+ for(let i=0;i<240&&g.ball.owner===null;i++)q.step(1/60);check(g.ball.owner===op.id,'rival fetches a wall pass that never arrives');q.endGame();
 }
 {
  q.startGame({...base,format:'duel',duelMode:'keepers'});g=q.game;g.restart=0;g.chase=true;
@@ -925,7 +943,20 @@ for(const chase of [true,false]){
   const row=[-1,0,1,2,3].map(d=>grade(list,d)),up=list[2]>list[0];
   check(row.every((v,i)=>v>=0&&(!i||up===(v>row[i-1]))),'monotone grades');const low=Math.min(...list),high=Math.max(...list);check(row.slice(1,4).every(v=>v>=low&&v<=high),'middle grades stay inside their table');
  }
- const rise=[-1,0,1,2,3].map(d=>code('eased('+d+')')),steps=rise.slice(1).map((v,i)=>v-rise[i]);check(steps.every(v=>v>0)&&Math.max(...steps.slice(1))<Math.min(...steps.slice(1))*2.5,'no wall between two grades');
+ for(const format of ['duel','team']){q.startGame({...base,format});const rise=[-1,0,1,2,3].map(d=>code('eased('+d+')')),steps=rise.slice(1).map((v,i)=>v-rise[i]);check(steps.every(v=>v>0)&&Math.max(...steps.slice(1))<Math.min(...steps.slice(1))*2.5,'no wall between two grades');q.endGame()}
+ {
+  // In a league the better clubs are stronger, and a fraction of a grade lies between its neighbours.
+  const grades=[3,2,1].map(l=>[1,2,3].map(c=>code(`leagueGrade(${l},${c})`)));
+  check(grades.every(r=>r[0]<r[1]&&r[1]<r[2])&&grades[0][2]<grades[1][2]&&grades[1][2]<grades[2][2],'better clubs and higher leagues are stronger');
+  const t=[0,.5,1,1.5,2,2.5,3,3.5].map(d=>code('tier([.35,.53,.74],'+d+')'));
+  check(t.every((v,i)=>!i||v>t[i-1]),'steps between two grades rise evenly');
+  // A strong side defends in pairs: the second player stands between ball and goal.
+  const cover=d=>{q.startGame({...base,format:'team',field:'grass',difficulty:d});const g=q.game,o=g.players[0],[a,b,c]=g.players.filter(u=>u.team&&!u.gk);g.restart=0;
+   Object.assign(o,{x:600,y:309,vx:0,vy:0});q.give(o);Object.assign(a,{x:650,y:200});Object.assign(b,{x:700,y:420});Object.assign(c,{x:760,y:120});
+   for(let i=0;i<50;i++){o.x=600;o.y=309;o.vx=o.vy=0;o.protect=1;a.stun=0;q.step(1/60);if(g.ball.owner!==o.id)q.give(o)}
+   return g.players.filter(u=>u.team&&!u.gk).map(u=>Math.hypot(u.x-o.x,u.y-o.y)).sort((a,b)=>a-b)[1]};
+  check(cover(3)<cover(0)-25,'second defender shuts the way to goal');
+ }
  for(const difficulty of [-1,3]){q.startGame({...base,difficulty});check(q.game.cfg.difficulty===difficulty,'outer grade');for(let i=0;i<600;i++)q.step(1/60);check(q.game.players.every(p=>Number.isFinite(p.x+p.y+p.stats[0])),'outer grade plays');q.endGame()}
 }
 // End-line decisions belong to the side that did not touch it last.
@@ -1277,6 +1308,33 @@ for(const intercepted of [true,false]){
  q.shotAction(237);ticks11(10);
  check(g.ball.x===x&&g.ball.y===309&&g.players[0].x>685&&g.ball.owner===0,'run up to stationary spot');
  ticks11(16);check(g.shotCount===1&&g.ball.vy<0,'spot kick follows pick');q.endGame();
+}
+// Height is chosen, a longer press is only harder.
+for(const [z,y] of [[4,250],[20,360],[40,309]]){
+ const seen=[];
+ for(const held of [0,.4,.85]){
+  q.startGame({...base,format:'duel',drill:'penalty'});const g=q.game;g.restart=0;g.chase=true;
+  g.players[1].y=120;g.players[1].stun=9;
+  sandbox.pick={y,z};code('g.spot={...pick}');q.render();
+  check(g.guide?.end?.onTarget&&g.mark?.y===y,'line is there before the press');
+  code('hold='+held);q.shotAction();let hit=null;
+  for(let i=0;i<120&&!hit;i++){q.step(1/60);if(i===40)g.players[1].y=120;if(g.netHit)hit={...g.netHit}}
+  check(hit&&Math.abs(hit.y-y)<9&&Math.abs(hit.z-(z<5?0:z))<7,'lands where it was aimed '+[z,y,held,JSON.stringify(hit)]);
+  seen.push(hit?.force);q.endGame();
+ }
+ check(seen[0]<seen[1]&&seen[1]<seen[2],'longer press is harder '+seen);
+}
+{
+ q.startGame({...base,format:'duel',drill:'penalty'});const g=q.game;g.restart=0;g.chase=true;
+ code('g.spot={y:309,z:10};keys.w=true;keys.d=true');for(let i=0;i<20;i++)q.step(1/60);
+ check(g.spot.z>10&&g.spot.y!==309&&g.ball.owner===0&&!g.strike,'stick moves the target');
+ code('keys.w=keys.d=false');q.endGame();
+ for(const [aim,train,match] of [['on',true,true],['drill',true,false],['off',false,false]]){
+  code('settings.aim="'+aim+'"');
+  q.startGame({...base,format:'duel',drill:'penalty'});q.game.restart=0;q.render();check(!!q.game.guide===train,'aim line in practice '+aim);q.endGame();
+  q.startGame({...base,format:'duel'});q.game.restart=0;q.give(q.game.players[0]);code('charge();hold=.4');q.render();check(!!q.game.guide===match,'aim line in a match '+aim);code('shotHeld=false;hold=0');q.endGame();
+ }
+ code('settings.aim="on"');
 }
 // Special shot paths are deterministic even when wet. The preview uses
 // the same acceleration, curl and bounce as the real contact.

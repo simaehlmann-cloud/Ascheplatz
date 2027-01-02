@@ -1,7 +1,33 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.98.0 · eigenständige Offline-Arcade-App für iOS und Android**
+**Entwicklungsstand 0.99.0 · eigenständige Offline-Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.99.0 · 1 gegen 1 online
+
+- **Online** (Schnelles Spiel → Online, nur iPhone und iPad): 1 gegen 1 über Game Center gegen Freunde oder jemanden, den Game Center findet. Kein eigener Server, keine laufenden Kosten.
+- **So funktioniert es:** Beide Geräte rechnen dieselbe Partie. Übertragen werden nur Stick und Tasten, rund 3 kB pro Sekunde. Eine Eingabe gilt auf beiden Geräten im selben Bild, deshalb hat keiner einen Vorteil. Alle halbe Sekunde vergleichen die Geräte den Stand; weicht er ab, schickt eines den ganzen Zustand.
+- **Verbindung weg:** Das Spiel wartet bis zu 15 Sekunden. Danach ist es abgebrochen und zählt nicht. Wer das Spiel verlässt, verliert. Eine Pause gibt es online nicht.
+- **Regeln:** beide Figuren gleich stark, Platz und Spielzeit entscheidet das Los zwischen den Einstellungen beider. Keine Münzen, nur eine Bilanz. Die erste Partie ist gratis, danach braucht einer von beiden die Vollversion.
+- **Zu zweit an einem Gerät:** Spieler 1 hatte durch seinen Spielertyp einen kleinen Vorteil. Jetzt sind beide gleich.
+- Dateien: `www/js/online.js`, `native/gamecenter/`, Tests `tests/online-test.cjs` (zwei Spiele mit künstlicher Verzögerung) und `tests/online-browser-test.cjs`. Einrichtung bei Apple: `TESTFLIGHT.md`.
+
+### Elfmeter und Aktionen in der Luft
+
+- Elfmeterschießen: Den Punkt im Tor wählst du mit dem Stick oder einem Tipp, auch die Höhe. SCHUSS länger halten schießt nur fester. Der Pfeil ist von Anfang an zu sehen. Nach einem Tor ruht die Uhr, bis der nächste Ball liegt.
+- Einstellungen → Zielpfeil: Immer, Nur im Training oder Aus.
+- Kopfball, Flugkopfball, Seitfallzieher und Fallrückzieher haben Anlauf, Absprung, eine echte Wurfbahn und eine Landung. Der Flugkopfball nimmt den Ball tief, der Fallrückzieher hoch.
+- Beim Rempeln geht die Schulter sichtbar in den Gegner.
+- Torwart: Rückpässe nimmt er mit dem Fuß an statt sie in die Hände zu ziehen. Bleibt ein Ball vor dem Tor liegen oder verhungert ein Rückpass, kommt er heraus, nimmt ihn im Strafraum mit den Händen auf und spielt ihn weiter draußen mit dem Fuß. Ist ein Gegner früher dran, bleibt er im Tor.
+- Nach einem Treffer im Training verblasst die Ballspur, und die Latte bleibt im Bild, wenn der Ball oben im Netz liegt.
+
+### iPad und Abläufe
+
+- Zwei Daumen vergrößern die Seite nicht mehr. Wer die App verlässt, findet das Spiel angehalten wieder, und der Ton kommt mit dem ersten Tipp zurück.
+- Kürzeres Laden und weniger Aussetzer: Fertige Shader und Häuserbilder bleiben zwischen den Spielen erhalten, selten gebrauchte Teile werden mit dem ersten Bild vorbereitet. Ist das Gerät zu langsam, sinkt zuerst sofort die Bildgröße, und zwar auch in den Zwischenbildern.
+- Der Testbericht nennt Hänger über 120 ms, den längsten Hänger, die Ladezeit, den Zoom und den Zustand des Tons.
+- Im 1 gegen 1 holt sich der Gegner ein Bandenspiel, das nicht ankommt. Vorher blieb er stehen.
+- Stärkere Gegner im 3+1 ab „Profi“: Sie verteidigen zu zweit, einer greift an, der nächste macht den Weg zum Tor zu. In jeder Liga sind die drei Vereine unterschiedlich stark, Park Rangers, Käfig Crew und Straßen-Elite sind die schwersten.
 
 ## Version 0.98.0 · Neue Figuren aus einem Guss
 

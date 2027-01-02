@@ -57,8 +57,8 @@ for(const f of pictures)assert(f?.startsWith('data:image/webp;base64,'),'picture
    p.actionT=.30;match.elapsed+=1/60;assert(a.draw(match));const mid=[body().getObjectByName('spine').rotation.x,body().getObjectByName('spine').rotation.y,right().rotation.x];assert(first.some((n,i)=>Math.abs(n-mid[i])>.015),act+' distinct keyframes');
    if(previousPose)assert(mid.some((n,i)=>Math.abs(n-previousPose[i])>.015),act+' distinct from prior action');previousPose=mid;
  }
- for(const [act,duration,lead] of [['volley',.84,21],['bicycle',1.04,26]]){
-  Object.assign(p,{action:act,actionDuration:duration,actionT:duration-lead/60,actionDx:1,actionDy:0,contactAim:{x:p.x+9,y:p.y,z:65,time:lead/60}});
+ for(const [act,duration,lead] of [['volley',1.16,26],['bicycle',1.30,30]]){
+  Object.assign(p,{action:act,actionSerial:(p.actionSerial||0)+1,actionDuration:duration,actionT:duration-lead/60,actionDx:act==='bicycle'?-1:1,actionDy:0,contactAim:{x:p.x+9,y:p.y,z:65,time:lead/60}});
   match.elapsed+=.1;assert(a.draw(match));
   const ankle=body().getObjectByName('knee-1').children.find(o=>Math.abs(o.position.y+.36)<.005);
   const point=ankle.localToWorld(new T.Vector3(0,-.015,.104));
@@ -66,11 +66,11 @@ for(const f of pictures)assert(f?.startsWith('data:image/webp;base64,'),'picture
   assert(gap>.24&&gap<.44,act+' instep at ball surface '+gap);
   p.contactAim=null;
  }
- for(const [act,duration,lead] of [['header',.62,16],['plunge',.94,22]]){
-  Object.assign(p,{action:act,actionDuration:duration,actionT:duration-lead/60,actionDx:1,actionDy:0,contactAim:{x:p.x,y:p.y,z:65,time:lead/60}});
+ for(const [act,duration,lead,z] of [['header',.90,23,61],['plunge',1.28,24,26]]){
+  Object.assign(p,{action:act,actionSerial:(p.actionSerial||0)+1,actionDuration:duration,actionT:duration-lead/60,actionDx:1,actionDy:0,contactAim:{x:p.x+11,y:p.y,z,time:lead/60}});
   match.elapsed+=.1;assert(a.draw(match));
   const head=body().getObjectByName('spine').children.find(o=>Math.abs(o.position.y-.54)<.002);
-  const gap=head.localToWorld(new T.Vector3(0,.32,.218)).distanceTo(new T.Vector3((p.x-500)*.045,.36+65*.045,0));
+  const gap=head.localToWorld(new T.Vector3(0,.32,.218)).distanceTo(new T.Vector3((p.x+11-500)*.045,.36+z*.045,0));
   assert(Math.abs(gap-.353)<.02,act+' forehead meets the ball '+gap);
   p.contactAim=null;
  }
@@ -107,6 +107,15 @@ for(const f of pictures)assert(f?.startsWith('data:image/webp;base64,'),'picture
  m.cinematic=null;Object.assign(container,{clientWidth:960,clientHeight:590});assert(a.draw(m));
  for(const x of [35,965])for(const y of [65,553])assert(visible(project(x,y,0)),'both goals in landscape');
  a.end();
+}
+// A penalty into the top corner: the ball in the net must not hide the frame.
+{
+ const k={id:0,team:0,i:0,x:712,y:309,dx:1,dy:0,look:{},stats:[50,50,50,50,50],slide:0,skill:0,run:0};
+ const m={chase:true,cfg:{field:'grass',format:'duel',drill:'penalty'},goalSize:86,players:[k,{...k,id:1,i:1,team:1,gk:true,x:906,dx:-1}],active:0,ball:{x:947,y:373,z:34,vx:0,vy:0,power:0,owner:null},elapsed:1,trail:[],particles:[]};
+ Object.assign(container,{clientWidth:360,clientHeight:780});assert(a.begin(m));
+ for(let n=0;n<60;n++){m.elapsed+=1/60;assert(a.draw(m))}
+ const bars=[];scene.traverse(o=>{if(o.name==='Latte')o.traverse(u=>u.isMesh&&bars.push(u.visible))});
+ assert(bars.length===2&&bars.every(Boolean),'a ball in the net leaves the crossbar in the picture');a.end();
 }
 // Confirm attack-axis orientation, pointer projection, and a visible ball during
 // fast changes of direction. These are geometric checks, independent of WebGL.
@@ -190,7 +199,7 @@ assert(a.preview(look));let first=scene;let avatar;scene.traverse(o=>{if(o.isGro
 // The hand path in the simulation must match both animated palms at release.
 {
  const gameCode=fs.readFileSync(path.join(__dirname,'../www/js/app.js'),'utf8');
- const pathAt=vm.runInNewContext('('+gameCode.slice(gameCode.indexOf('function throwPath('),gameCode.indexOf('function placeInHands('))+')');
+ const pathAt=vm.runInNewContext('('+gameCode.slice(gameCode.indexOf('function throwPath('),gameCode.indexOf('function placeInHands('))+')',{sin:Math.sin,cos:Math.cos,exp:Math.exp,atan2:Math.atan2,pow:Math.pow});
  for(const type of ['Kind','Jugendlich','Erwachsen']){
   const p={id:0,team:0,i:0,x:500,y:309,dx:0,dy:1,look:{type},stats:[50,50,54,50,50],slide:0,skill:0,run:0,action:'throwIn',actionDuration:.78};
   const m={chase:true,cfg:{field:'grass',format:'team'},players:[p],active:0,ball:{x:500,y:309,z:0,power:0,owner:0},elapsed:1,trail:[],particles:[]};
@@ -416,11 +425,11 @@ for(const [weather,prop] of [['night','lamp-strip'],['rain','rain']]){
  const g={cfg:{field:'grass',format:'duel'},players:[{id:0,team:0,i:0,x:365,y:309,dx:1,dy:0,look:{},stats:[50,50,54,50,50],slide:0,skill:0,gk:false}],ball:{x:390,y:309,vx:0,vy:0,power:0},active:0,trail:[],particles:[],elapsed:1};
  const play=(ms,seconds)=>{for(let t=0;t<seconds*1000;t+=ms){clock+=ms;assert(a.draw(g))}};
  const fresh=()=>{a.setQuality('auto');assert(a.begin(g));clock+=9999};
- // The step itself waits for a break in play, but not forever.
- fresh();play(33.3,6);assert.equal(a.level,0,'no change while the ball is in play');g.restart=1;play(33.3,.1);assert.equal(a.level,1,'the next break takes it');
- g.restart=0;fresh();play(33.3,13);assert.equal(a.level,1,'eight seconds at most');g.restart=1;
+ // Fewer pixels come at once. Giving up shadows waits for a break in play, but not forever.
+ fresh();play(33.3,4);assert.equal(a.level,1,'fewer pixels at once');play(33.3,5);assert.equal(a.level,1,'no new shaders while the ball is in play');g.restart=1;play(33.3,.1);assert.equal(a.level,2,'the next break takes it');
+ g.restart=0;fresh();play(33.3,16);assert.equal(a.level,2,'eight seconds at most');g.restart=1;
  fresh();play(16.7,12);assert.equal(a.level,0,'60 fps keeps the best picture');
- fresh();play(33.3,6);assert.equal(a.level,1,'30 fps lowers one level');
+ fresh();play(33.3,4);assert.equal(a.level,1,'30 fps lowers one level');
  play(16.7,9);assert.equal(a.level,1,'recovered rate stays');
  fresh();for(let i=0;i<6;i++){play(16.7,1.9);play(120,.12)}assert.equal(a.level,0,'single hitches are ignored');
  fresh();play(45,9.3);play(30,8);assert.equal(a.level,2,'slow devices reach the lowest level');

@@ -7,7 +7,7 @@ const fields=src.match(/^const FIELDS=.*$/m)[0];
 const flight=src.slice(src.indexOf('function integrateFlight('),src.indexOf('function ballStep('));
 const cfg={};
 const tick=vm.runInNewContext(fields+'\n'+flight+'\n(b) => {const f=FIELDS[g.cfg.field];integrateFlight(b,f,1/60);slowBall(b,f,1/60)}',
- {g:{cfg},hypot:Math.hypot});
+ {g:{cfg},hypot:Math.hypot,sin:Math.sin,cos:Math.cos,exp:Math.exp,atan2:Math.atan2,pow:Math.pow});
 const cases=[];
 for(const field of ['cage','grass','ash','hall'])for(const weather of (field==='hall'?['clear']:['clear','rain'])){
  Object.assign(cfg,{weather,field});

@@ -3,6 +3,31 @@
 const entries=`Zu zweit|Two players
 1 gegen 1 an einem Gerät|1 on 1 on one device
 Spieler 2|Player 2
+1 gegen 1 über Game Center|1 on 1 via Game Center
+Online|Online
+Gegner suchen|Find opponent
+Anmeldung bei Game Center …|Signing in to Game Center …
+Melde dich in den iOS-Einstellungen unter „Game Center“ an.|Sign in under “Game Center” in the iOS settings.
+Game Center ist gerade nicht erreichbar.|Game Center is not available right now.
+Es wurde kein Gegner gefunden. Prüfe die Verbindung und versuch es noch einmal.|No opponent found. Check your connection and try again.
+Gegner gefunden. Gleich geht es los …|Opponent found. Starting in a moment …
+Die Verbindung kam nicht zustande.|The connection could not be made.
+Ihr habt verschiedene Versionen. Bitte beide Ascheplatz aktualisieren.|You have different versions. Please both update Ascheplatz.
+Mit der Vollversion suchst du selbst Gegner. Einladungen von Leuten mit Vollversion kannst du weiter annehmen.|The full game lets you look for opponents yourself. You can still accept invitations from people who own it.
+Spiele gegen Freunde oder gegen jemanden, den Game Center findet. Gespielt wird auf dem Platz, den einer von euch beiden eingestellt hat; das Los entscheidet.|Play against friends or someone Game Center finds. You play on the pitch one of you two has chosen; a draw decides whose.
+Deine Bilanz|Your record
+Niederlagen|defeats
+Du greifst nach links an|You attack to the left
+Du greifst nach rechts an|You attack to the right
+Angriff nach links ←|Attack to the left ←
+Warte auf|Waiting for
+ist nicht mehr da.|has left.
+hat das Spiel verlassen.|has left the match.
+Verbindung verloren|Connection lost
+Das Spiel zählt für keinen von euch.|The match counts for neither of you.
+Das Spiel läuft weiter.|The match goes on.
+Online gibt es keine Pause. Wer das Spiel verlässt, verliert es.|There is no pause online. Leaving the match means losing it.
+will eine Revanche.|wants a rematch.
 gewinnt!|wins!
 AUSGESPIELT!|BEATEN!
 Handy quer halten|Turn the phone sideways
@@ -92,6 +117,10 @@ Du hast es drauf! Jetzt zählt die Zeit.|You have got it! The clock is running n
 Torschusslinie|Shooting line
 Halbe Strecke zum Tor|Halfway to the goal
 Nah am Tor|Close to the goal
+Zielpfeil|Aiming line
+Zeigt deine Schussbahn. Der gegnerische Torwart sieht sie nie.|Shows where your shot goes. The other keeper never sees it.
+Immer|Always
+Nur im Training|Training only
 1 gegen 1 und 1+1: Tore zählen erst ab der Linie, für beide Seiten|1 on 1 and 1+1: goals only count beyond the line, for both sides
 SCHUSS FREI!|FREE TO SHOOT!
 ERST ÜBER DIE LINIE|CROSS THE LINE FIRST
@@ -524,7 +553,7 @@ R im Halbkreis drehen|Roll R in a semicircle
 Noch mal|Try again
 Zu lange gehalten|Held too long
 Treffer!|Nice move!
-Ziel im Tor antippen|Tap a spot in the goal
+Ziel wählen|Pick your spot
 Rechter Stick|Right stick
 Tastatur|Keyboard
 Spielerwechsel|Player switching
@@ -792,8 +821,12 @@ Falsche Seite|Wrong side
 Hütchen umgestoßen|Cone knocked over
 +1 Sekunde|+1 second
 Triff dreimal vom Punkt. Der Torwart springt in eine Ecke.|Score three times from the spot. The keeper dives to one corner.
-Ins Tor tippen|Tap the goal
-Stelle aussuchen|pick your spot
+Linker Stick oder Tipp ins Tor|Left stick or tap the goal
+Ziel wählen: links, rechts, hoch, flach|pick your spot: left, right, high, low
+SCHUSS halten|Hold SHOOT
+länger halten schießt fester, nicht höher|longer means harder, not higher
+SCHUSS loslassen|Release SHOOT
+schießen|take the shot
 halten für Kraft, loslassen zum Schießen|hold for power, release to shoot
 Lauf auf das Tor zu und triff dreimal.|Run at the goal and score three times.
 laufen und zielen|run and aim

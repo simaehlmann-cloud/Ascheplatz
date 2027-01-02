@@ -16,10 +16,13 @@ function note(msg,where){
 window.addEventListener('error',e=>{if(e.message)note(e.message,(e.filename||'')+':'+(e.lineno||0))});
 window.addEventListener('unhandledrejection',e=>note(e.reason?.message||e.reason,'Promise'));
 let run=null;
-function begin(label){run={label,at:Date.now(),n:0,sum:0,slow:0,bad:0,skip:30};data.open={label,at:run.at};keep()}
+function begin(label,opened){run={label,at:Date.now(),t:opened??performance.now(),n:0,sum:0,slow:0,bad:0,hang:0,max:0,skip:30};data.open={label,at:run.at};keep()}
 // Frame times of the running match. Pauses and app switches do not count.
 function frame(ms){
- const r=run;if(!r||!(ms>0)||ms>1000)return;
+ const r=run;if(!r||!(ms>0))return;
+ if(r.start==null)r.start=Math.round(performance.now()-r.t);
+ if(!document.hidden&&ms<8000){if(ms>120)r.hang++;r.max=Math.max(r.max,Math.round(ms))}
+ if(ms>1000)return;
  if(r.skip){r.skip--;return}
  r.n++;r.sum+=ms;if(ms>25)r.slow++;if(ms>50)r.bad++;
 }
@@ -27,7 +30,7 @@ function end(){
  const r=run;run=null;data.open=null;
  if(r&&r.n>=120){
   const v=window.Arena3D;
-  data.runs.unshift({label:r.label,at:r.at,fps:Math.round(1000*r.n/r.sum),slow:Math.round(100*r.slow/r.n),bad:Math.round(1000*r.bad/r.n)/10,quality:v?.quality||'2D',level:v?.level||0});
+  data.runs.unshift({label:r.label,at:r.at,fps:Math.round(1000*r.n/r.sum),slow:Math.round(100*r.slow/r.n),bad:Math.round(1000*r.bad/r.n)/10,hang:r.hang,max:r.max,start:r.start,quality:v?.quality||'2D',level:v?.level||0});
   data.runs.length=Math.min(8,data.runs.length);
  }
  keep();
@@ -43,10 +46,10 @@ function gpu(){
 function report(){
  const two=n=>String(n).padStart(2,'0'),when=t=>{const d=new Date(t);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes())},s=window.screen||{};
  return ['Ascheplatz '+(document.querySelector('.footer')?.textContent.match(/\d+\.\d+\.\d+/)?.[0]||'?')+' · '+(window.cordova?.platformId||'browser'),
-  navigator.userAgent,'Display '+s.width+'x'+s.height+' @'+(window.devicePixelRatio||1)+' · Fenster '+innerWidth+'x'+innerHeight+' · Kerne '+(navigator.hardwareConcurrency||'?'),
+  navigator.userAgent,'Display '+s.width+'x'+s.height+' @'+(window.devicePixelRatio||1)+' · Fenster '+innerWidth+'x'+innerHeight+' · Zoom '+(Math.round(100*(window.visualViewport?.scale||1))/100)+' · Ton '+(window.SFX?.state||'?')+' · Kerne '+(navigator.hardwareConcurrency||'?'),
   'GPU '+gpu(),'Start '+boot+' ms · Grafik '+(window.Arena3D?.quality||'2D')+' · Abbrüche '+data.lost,'',
   'Partien (Bilder/s, Anteil über 25 ms, über 50 ms):',
-  ...(data.runs.length?data.runs.map(r=>when(r.at)+' '+r.label+' · '+(r.lost?'App unerwartet beendet':r.fps+' · '+r.slow+'% · '+r.bad+'% · '+r.quality+'/'+r.level)):['noch keine']),'',
+  ...(data.runs.length?data.runs.map(r=>when(r.at)+' '+r.label+' · '+(r.lost?'App unerwartet beendet':r.fps+' · '+r.slow+'% · '+r.bad+'% · '+r.quality+'/'+r.level+(r.max?' · Hänger '+r.hang+', längster '+r.max+' ms · Laden '+r.start+' ms':''))):['noch keine']),'',
   'Fehler:',...(data.errors.length?data.errors.map(e=>when(e.at)+' '+e.n+'x '+e.text+' ('+e.src+')'):['keine'])].join('\n');
 }
 window.Diag={begin,frame,end,note,report};

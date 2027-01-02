@@ -1,0 +1,7 @@
+{
+  "name": "ascheplatz-gamecenter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Two-player matches over Game Center for Ascheplatz.",
+  "cordova": {"id": "ascheplatz-gamecenter", "platforms": ["ios"]}
+}
