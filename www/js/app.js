@@ -1682,17 +1682,18 @@ function powerReady(p){
 // Shots follow a world-space unit vector. The goal dimensions are only
 // consulted by collision detection and by the preview, never by aim.
 // A ball that is met rather than led cannot be struck back over the own
-// shoulder. The stick then still picks the corner of the goal.
-function onward(from,[nx,ny]){
- return nx>.3?[nx,ny]:vec(R-from.x,CY+ny*goalHalf()*.68-from.y);
+// shoulder, and no shot at all goes towards the own goal. The stick then still
+// picks the corner.
+function onward(from,[nx,ny],least=.3){
+ return nx>least?[nx,ny]:vec(R-from.x,CY+ny*goalHalf()*.68-from.y);
 }
 function strikeDirection(p,aimY){
  if(Number.isFinite(aimY))return vec(R-p.x,aimY-p.y);
- const [x,y]=controls(),fresh=g.elapsed-(p.received??-9)<.45?a=>onward(p,a):a=>a;
+ const [x,y]=controls(),fresh=a=>onward(p,a,g.elapsed-(p.received??-9)<.45?.3:-.02);
  if(g.aimAngle!=null&&g.charger===p.id&&hypot(pad.x,pad.y,device.x,device.y)<.13)
   return fresh([cos(g.aimAngle),sin(g.aimAngle)]);
  if(hypot(x,y)>.12)return fresh(vec(x,y));
- return p.dx||p.dy?vec(p.dx,p.dy):[1,0];
+ return p.dx||p.dy?fresh(vec(p.dx,p.dy)):[1,0];
 }
 function adjustAim(dt){
  // A keyboard has no analog diagonal. While charging, steer continuously

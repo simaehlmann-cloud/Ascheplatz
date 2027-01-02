@@ -960,7 +960,7 @@ for(const chase of [true,false]){
    code(`pad.x=${x};pad.y=${y};charge();fire()`);check(g.ball.delivery.direct?.nx>.3,'first-time shot goes forward: '+[format,x,y]);code('pad.x=pad.y=0');q.endGame();
    // A ball just won and struck at once.
    q.startGame({...base,format,field:'cage'});const h=q.game,u=h.players[0];h.restart=0;h.active=u.id;Object.assign(u,{x:600,y:300});q.give(u);
-   code(`pad.x=${x};pad.y=${y}`);check(code('strikeDirection(getActive())')[0]>.3||x===0&&y===0,'fresh ball goes forward');code('pad.x=pad.y=0');q.endGame();
+   code(`pad.x=${x};pad.y=${y}`);check(code('strikeDirection(getActive())')[0]>.3||x===0&&y===0,'fresh ball goes forward');h.elapsed+=2;check(code('strikeDirection(getActive())')[0]>-.03,'no shot goes to the own goal');code('pad.x=pad.y=0');u.dx=-1;u.dy=0;check(code('strikeDirection(getActive())')[0]>0,'nor without the stick');code('pad.x=pad.y=0');q.endGame();
   }
  }
  {

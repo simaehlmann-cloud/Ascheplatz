@@ -5,7 +5,7 @@ Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Tr
 
 ## Version 0.99.1 · Erste Rückmeldungen vom iPad
 
-- Direktschuss, Kopfball, Flugkopfball, Volley und Fallrückzieher gehen nie mehr zum eigenen Tor. Zeigt der Stick nach hinten oder zur Seite, wählt er die Torecke. Das gilt auch für den Schuss direkt nach der Ballannahme.
+- Direktschuss, Kopfball, Flugkopfball, Volley und Fallrückzieher gehen nie mehr zum eigenen Tor. Zeigt der Stick nach hinten oder zur Seite, wählt er die Torecke. Auch ein Schuss aus dem Lauf geht nie mehr in Richtung eigenes Tor.
 - iPad mit zwei Sticks: Sprint, Pass und Schuss sitzen neben dem Trick-Stick, die Infoleiste weicht aus.
 - Ton: Ein Stopp, den das Gerät erst nach dem Zurückkehren ausführt, wird sofort aufgehoben.
 - iOS wird mit Xcode 27 gebaut, das Apple ab April 2027 verlangt.
