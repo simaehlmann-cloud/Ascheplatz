@@ -1,4 +1,7 @@
 name: Ascheplatz · Tests, Android und TestFlight
+# In a private repository compute time and artifact storage are limited. There the
+# Mac only runs when started by hand, the browser tests run on pull requests and by
+# hand but not again after the merge, and screenshots are kept only from failed tests.
 on:
   push:
     branches: [main]
@@ -35,6 +38,7 @@ jobs:
       - run: node tests/validate.cjs
       - run: python3 tests/ios-test.py
   browser:
+    if: ${{ !github.event.repository.private || github.event_name != 'push' }}
     strategy:
       fail-fast: false
       matrix:
@@ -53,10 +57,11 @@ jobs:
           sleep 2
           node tests/${{ matrix.suite }}-test.cjs
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ failure() || (success() && !github.event.repository.private) }}
         with:
           name: ascheplatz-browser-screenshots-${{ matrix.suite }}
           path: tests/*.png
+          retention-days: 3
           if-no-files-found: ignore
   android-debug:
     needs: quality
@@ -86,6 +91,7 @@ jobs:
         with:
           name: ascheplatz-android-debug
           path: platforms/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 7
   flight-comparison:
     runs-on: ubuntu-latest
     permissions:
@@ -111,7 +117,8 @@ jobs:
   ios-simulator:
     if: >-
       github.repository == 'simaehlmann-cloud/Ascheplatz' &&
-      (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
+      (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') &&
+      (!github.event.repository.private || github.event_name == 'workflow_dispatch')
     runs-on: macos-26
     timeout-minutes: 30
     steps:
