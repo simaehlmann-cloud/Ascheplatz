@@ -1,11 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
-# Prefer the runner's default stable Xcode. Fall back to the newest stable 27.
-if ! xcodebuild -version | grep -Eq '^Xcode 27([.]|$)'; then
-  xcode=$(find /Applications -maxdepth 1 -name 'Xcode_27*.app' | grep -E 'Xcode_27([.][0-9]+)*\.app$' | sort -V | tail -1)
-  sudo xcode-select --switch "$xcode/Contents/Developer"
-fi
+# The newest finished Xcode 27. Release candidates are only linked under a plain
+# number, so links do not count.
+xcode=$(find /Applications -maxdepth 1 -type d -name 'Xcode_27*.app' | grep -E 'Xcode_27([.][0-9]+)*[.]app$' | sort -V | tail -1)
+[[ -n "$xcode" ]] || { echo '::error::Kein fertiges Xcode 27 gefunden'; exit 1; }
+sudo xcode-select --switch "$xcode/Contents/Developer"
 xcodebuild -version
 sdk=$(xcrun --sdk iphoneos --show-sdk-version)
 [[ "${sdk%%.*}" -ge 27 ]] || { echo '::error::iOS SDK 27 oder neuer erforderlich'; exit 1; }
