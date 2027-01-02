@@ -1593,15 +1593,14 @@ function duoUp(i,what){
  const hold=u.hold;u.hold=-1;
  if(g?.cfg.versus&&!g.paused&&!g.done&&g.ball.owner===duoPlayer(i).id&&!(duoPlayer(i).stun>0))duoShot(i,duoPlayer(i),hold);
 }
-// Steering towards the goal aims inside it, up and down picks the corner.
-// Steering anywhere else shoots there. Distance costs accuracy.
+// As in every other match the ball goes where the stick points, or without the
+// stick where the player faces, and never towards the own goal. Distance costs
+// accuracy.
 function duoShot(i,p,hold){
  const dir=i?-1:1,[sx,sy]=duoStick(i),speed=390+Math.min(hold,.6)/.6*260;
- let nx=sx,ny=sy;
- if(sx*dir>-.25){
-  const gx=i?L:R,away=Math.abs(gx-p.x),a=atan2(CY+clamp(sy*1.25,-1,1)*goalHalf()*.6-p.y,gx-p.x)+(rnd()-.5)*(.03+away*.00028);
-  nx=cos(a);ny=sin(a);
- }
+ const goal=i?L:R,wish=hypot(sx,sy)>.12?vec(sx,sy):p.dx||p.dy?vec(p.dx,p.dy):[dir,0];
+ const [x,y]=onward(p,wish,g.elapsed-(p.received??-9)<.45?.3:-.02,goal);
+ const a=atan2(y,x)+(rnd()-.5)*(.03+Math.abs(goal-p.x)*.00028),nx=cos(a),ny=sin(a);
  windUp(p,{nx,ny,speed,loft:0,spin:0,pow:false},.12);
 }
 // A trick beats the defender who comes flying in. Whoever waits stays in front.
@@ -1694,8 +1693,8 @@ function powerReady(p){
 // A ball that is met rather than led cannot be struck back over the own
 // shoulder, and no shot at all goes towards the own goal. The stick then still
 // picks the corner.
-function onward(from,[nx,ny],least=.3){
- return nx>least?[nx,ny]:vec(R-from.x,CY+ny*goalHalf()*.68-from.y);
+function onward(from,[nx,ny],least=.3,goal=R){
+ return (goal===L?-nx:nx)>least?[nx,ny]:vec(goal-from.x,CY+ny*goalHalf()*.68-from.y);
 }
 function strikeDirection(p,aimY){
  if(Number.isFinite(aimY))return vec(R-p.x,aimY-p.y);

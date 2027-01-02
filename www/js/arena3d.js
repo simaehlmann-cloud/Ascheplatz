@@ -904,12 +904,11 @@ const sight=new T.Ray(),hitPoint=new T.Vector3(),eye=new T.Vector3(),grown=new T
 function clearView(points){
  eye.copy(camera.position);
  for(const q of blockers){
-  // A goal only blocks the view from behind it. Seen from the pitch the ball
-  // in its net must not take the crossbar away.
-  const front=q.goal&&eye.x*q.goal<Math.min(Math.abs(q.box.min.x),Math.abs(q.box.max.x));
+  // Posts and crossbar are thin enough to look past, and a goal without them
+  // looks broken. Only a lens inside the frame leaves it out.
   const pad=q.off?.9:.35;grown.copy(q.box).expandByScalar(pad);
-  let off=!front&&grown.containsPoint(eye);
-  if(!off&&!front)for(const p of points){
+  let off=grown.containsPoint(eye);
+  if(!off&&!q.goal)for(const p of points){
    sight.origin.copy(eye);sight.direction.copy(p).sub(eye);const far=sight.direction.length();sight.direction.normalize();
    if(sight.intersectBox(grown,hitPoint)&&hitPoint.distanceTo(eye)<far-.5){off=true;break}
   }
@@ -3324,7 +3323,8 @@ function draw(g){
    }
   }
   // Two players share the picture: keep both and the ball in it, as close as that allows.
-  const pair=mode==='play'&&!!g.cfg.versus&&!portrait;
+  // That includes tablets, whose screens are less wide than a phone on its side.
+  const pair=mode==='play'&&!!g.cfg.versus&&camera.aspect>.7;
   if(pair){
    const near=[...visualPlayers.filter(p=>!p.gk),b],xs=near.map(p=>X(p.x)),zs=near.map(p=>Z(p.y));
    const wide=Math.max(...xs)-Math.min(...xs),deep=Math.max(...zs)-Math.min(...zs),want=clamp(Math.max((wide/2+4.5)/(.70*camera.aspect/2),(deep*.34+3)/.2),17,58);

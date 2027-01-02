@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<widget id="de.ascheplatz.app" version="0.99.3" android-versionCode="9903" ios-CFBundleVersion="9903" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="de.ascheplatz.app" version="0.99.4" android-versionCode="9904" ios-CFBundleVersion="9904" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Ascheplatz</name>
     <description>Ascheplatz – Fußball auf dem Bolzplatz. Arcade: 3+1, 1+1, 1 gegen 1, Training und Karriere. Deutsch und Englisch.</description>
     <author>Wisdompeak Apps</author>

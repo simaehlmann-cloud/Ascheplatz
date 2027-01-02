@@ -1999,16 +1999,22 @@ for(const move of ['header','volley','plunge','bicycle']){
   const dir=i?-1:1;m=duel();m.awaitKick=false;const [p,o]=[m.players[i],m.players[1-i]];
   p.x=(i?m.bounds.l:m.bounds.r)-dir*150;p.y=309;o.x=500-dir*200;o.y=150;q.give(p);d[i].x=dir;code(`duoDown(${i},'shot')`);for(let k=0;k<12;k++)q.step(1/60);code(`duoUp(${i},'shot')`);
   for(let k=0;k<90&&!m.cinematic;k++)q.step(1/60);check(m.score[i]===1&&m.score[1-i]===0,'player '+(i+1)+' scores');
+  // The ball goes where the stick points, without it where the player faces.
+  for(const [sx,sy,fx,fy,want,what] of [[0,0,0,1,u=>Math.abs(u.vy)>Math.abs(u.vx)*4,'no stick, no magnet'],[0,-1,dir,0,u=>u.vy<0&&-u.vy>Math.abs(u.vx)*4,'straight up'],[-dir,0,-dir,0,u=>u.vx*dir>0,'never the own goal']]){
+   m=duel();m.awaitKick=false;const u=m.players[i],v=m.players[1-i];u.x=500;u.y=309;v.x=500-dir*300;v.y=120;q.give(u);u.received=-9;u.dx=fx;u.dy=fy;d[i].x=sx;d[i].y=sy;
+   code(`duoDown(${i},'shot');duo[${i}].hold=.2;duoUp(${i},'shot')`);for(let k=0;k<30&&m.ball.owner!==null;k++)q.step(1/60);
+   check(m.ball.owner===null&&want(m.ball),what+' '+i);d[i].x=d[i].y=0;
+  }
   m=duel();m.awaitKick=false;const a=m.players[i],b=m.players[1-i];a.x=500;a.y=309;b.x=500+dir*70;b.y=309;q.give(a);b.vx=-dir*120;b.vy=0;
   code(`duoDown(${i},'trick')`);check(a.feint&&b.stun>.4,'a charging defender is beaten');
   m=duel();m.awaitKick=false;{const a=m.players[i],b=m.players[1-i];a.x=500;a.y=309;b.x=500+dir*70;b.y=309;q.give(a);b.vx=b.vy=0;code(`duoDown(${i},'trick')`);check(a.feint&&!(b.stun>0),'a patient one is not');const x=a.x;d[i].x=dir;for(let k=0;k<30;k++)q.step(1/60);check((a.x-x)*dir>8,'the trick leads towards the right goal')}
  }
- // Two equal players steered by the same simple brain.
+ // Two equal players steered by the same simple brain. It aims at the goal itself.
  for(let n=0;n<40;n++){
   m=duel(['grass','hall','cage','ash'][n%4]);
   for(let k=0;k<60*420&&!m.done;k++){
    if(k%6===0)for(const i of [0,1]){
-    const p=m.players[i],o=m.players[1-i],dir=i?-1:1,own=m.ball.owner===p.id,gx=i?m.bounds.l:m.bounds.r,t=own?{x:gx,y:309+80*Math.sin(k/40+i)}:m.ball.owner===o.id?{x:o.x+(i?1:-1)*-20,y:o.y}:m.ball;
+    const p=m.players[i],o=m.players[1-i],dir=i?-1:1,own=m.ball.owner===p.id,gx=i?m.bounds.l:m.bounds.r,t=own?{x:gx,y:309+(Math.abs(gx-p.x)<300?40:80)*Math.sin(k/40+i*Math.PI)}:m.ball.owner===o.id?{x:o.x+(i?1:-1)*-20,y:o.y}:m.ball;
     const x=t.x-p.x,y=t.y-p.y,l=Math.hypot(x,y)||1;d[i].x=x/l;d[i].y=y/l;
     if(own&&Math.abs(gx-p.x)<240&&d[i].hold<0)code(`duoDown(${i},'shot')`);else if(d[i].hold>.15)code(`duoUp(${i},'shot')`);
     else if(Math.random()<.04)code(`duoDown(${i},'trick')`);

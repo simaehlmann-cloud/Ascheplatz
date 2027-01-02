@@ -1,7 +1,13 @@
 # Ascheplatz – Fußball auf dem Bolzplatz
-**Entwicklungsstand 0.99.3 · eigenständige Arcade-App für iOS und Android**
+**Entwicklungsstand 0.99.4 · eigenständige Arcade-App für iOS und Android**
 
 Ascheplatz ist ein eigenständiges Spiel von Wisdompeak Apps. Die Regeln, das Training, die Liga und die lokalen Spielstände gehören weiterhin zu Ascheplatz. Platzobjekte und Zuschauer stammen aus dem eigenen KickMind-Projekt (Stand `beaa0d9f7fdd61df8aeecc42fb1e084798e45136`). Die Anpassungen liegen vollständig in diesem Repository. Das Spiel benötigt weder eine Verbindung zu KickMind noch einen Download zur Laufzeit. Musik, Stadiongeräusche und Effekte sind offline verfügbar.
+
+## Version 0.99.4 · Zu zweit und die Latte
+
+- Zu zweit an einem iPad folgt die Kamera jetzt ruhig beiden Spielern. Bisher galt das nur auf breiten Handybildschirmen, am iPad zuckte das Bild bei jedem Zweikampf.
+- Zu zweit und online geht der Schuss dorthin, wohin der Stick zeigt, ohne Stick in Blickrichtung. Aufs eigene Tor geht er nie.
+- Bei Gegentoren bleibt das eigene Tor mit Latte und Pfosten im Bild.
 
 ## Version 0.99.3 · Gründliche Prüfung
 
