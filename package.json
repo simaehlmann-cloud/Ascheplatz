@@ -1,11 +1,11 @@
 {
   "name": "ascheplatz",
   "displayName": "Ascheplatz – Fußball auf dem Bolzplatz",
-  "version": "0.99.2",
+  "version": "0.99.3",
   "private": true,
-  "description": "Original offline arcade street football.",
+  "description": "Original arcade street football.",
   "scripts": {
-    "test": "node tests/engine-test.cjs && node tests/online-test.cjs && node tests/render-test.cjs && node tests/i18n-test.cjs && node tests/validate.cjs",
+    "test": "node tests/engine-test.cjs && node tests/online-test.cjs && node tests/store-test.cjs && node tests/render-test.cjs && node tests/i18n-test.cjs && node tests/validate.cjs",
     "test:browser": "node tests/browser-test.cjs",
     "android": "cordova build android --debug",
     "ios": "cordova build ios",

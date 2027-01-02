@@ -3021,7 +3021,8 @@ function draw(g){
   // The cup is lifted over the head of the player of the match.
   if(cup)cup.visible=final&&!!cine.cup;
   if(final&&cine.cup&&scorer)liftCup(scorer,players.get(scorer.id),cine.t);
-  if(final&&!reduced&&(cine.cup||cine.team===0)){
+  // Confetti for whoever holds this device, online also as the second team.
+  if(final&&!reduced&&(cine.cup||g.cfg.versus&&!g.cfg.online||cine.team===(g.cfg.online?.me??0))){
    const tone=[0xffd23f,0xff5b4a,0x4fe3cf,0xd4fc61,0xffffff];
    for(let i=0;i<46;i++){
     const f=(i*.618)%1,q=(g.elapsed*(.24+.10*f)+i*.137)%1,a=i*2.399;
@@ -3362,7 +3363,7 @@ function draw(g){
   // Every player in view counts, plus the ball and the middle of the picture.
   clearView([at,ball.position,...visualPlayers.map(p=>new T.Vector3(X(p.x),1,Z(p.y)))]);
   present(cut,resized);return true;
- }catch(e){console.warn('Render fallback:',e.message);ready=false;container.classList.remove('ready');return false}
+ }catch(e){console.warn('Render fallback:',e.message);window.Diag?.note?.('Grafik ausgefallen: '+e.message,String(e.stack).match(/[\w-]+\.js:\d+/)?.[0]||'Stufe '+level);ready=false;container.classList.remove('ready');return false}
 }
 function end(){current=null;revivals=0;clearTimeout(revival);if(container)container.classList.remove('ready');ready=false;disposeWorld()}
 // Project onto the same pitch rectangle as the live camera.

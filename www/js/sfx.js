@@ -223,11 +223,13 @@ window.addEventListener('pointerdown',init,{once:true});
 for(const k of ['touchend','pointerup','click'])window.addEventListener(k,wake,{capture:true,passive:true});
 window.addEventListener('keydown',init,{once:true});
 // A referee's whistle: two close high notes, the pea makes them flutter.
+// Everything below is made on the spot and goes straight to the speaker, so it
+// brings the volume chosen for effects along.
 function blast(d,delay){
- if(!ac||ac.state!=='running')return;
+ const loud=levels.fx;if(!ac||ac.state!=='running'||loud<.01)return;
  const t=ac.currentTime+delay,v=ac.createGain(),pea=ac.createOscillator(),depth=ac.createGain(),shake=ac.createGain();
- v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.2,t+.018);v.gain.setValueAtTime(.2,t+d*.82);v.gain.exponentialRampToValueAtTime(.0001,t+d);
- pea.type='triangle';pea.frequency.value=34;depth.gain.value=115;shake.gain.value=.07;pea.connect(depth);pea.connect(shake).connect(v.gain);
+ v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.2*loud,t+.018);v.gain.setValueAtTime(.2*loud,t+d*.82);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+ pea.type='triangle';pea.frequency.value=34;depth.gain.value=115;shake.gain.value=.07*loud;pea.connect(depth);pea.connect(shake).connect(v.gain);
  for(const [f,a] of [[2480,.6],[2790,.5]]){
   const o=ac.createOscillator(),k=ac.createGain();o.type='triangle';k.gain.value=a;
   o.frequency.setValueAtTime(f*.9,t);o.frequency.exponentialRampToValueAtTime(f,t+.03);depth.connect(o.frequency);
@@ -235,7 +237,7 @@ function blast(d,delay){
  }
  v.connect(ac.destination);pea.start(t);pea.stop(t+d+.02);
 }
-function tone(f1,f2,d,amp,type='sine',delay=0){if(!ac||ac.state!=='running')return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(f2,20),t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(amp,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d+.02)}function noise(d,a){if(!ac||ac.state!=='running')return;const b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type='lowpass';f.frequency.value=1700;g.gain.value=a;s.connect(f).connect(g).connect(ac.destination);s.start()}
+function tone(f1,f2,d,amp,type='sine',delay=0){amp*=levels.fx;if(!ac||ac.state!=='running'||amp<.0002)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(f2,20),t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(amp,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d+.02)}function noise(d,a){a*=levels.fx;if(!ac||ac.state!=='running'||a<.0002)return;const b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type='lowpass';f.frequency.value=1700;g.gain.value=a;s.connect(f).connect(g).connect(ac.destination);s.start()}
 // Real takes first. Each returns false until its recordings are decoded.
 const real={
  pass:o=>take('tap',.62,o),

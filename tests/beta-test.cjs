@@ -138,6 +138,24 @@ const setup=()=>{
   f('pointerdown',30);const first=duo[1].x;resetInput();const gone=duo[1].x;f('pointermove',-30);const back=duo[1].x;AscheplatzQA.endGame();
   return {a,keep,right:q.left>b.left,first,gone,back,over:b.right>innerWidth||q.right>innerWidth}});await d.context().close();return r})();
  assert(two.keep==='01'&&two.right&&!two.over,'stick on the right '+JSON.stringify(two));assert(two.a[0]!==two.a[1],'buttons follow the ball '+two.a);assert(two.first>.3&&two.gone===0&&two.back<-.3,'stick survives a reset '+JSON.stringify(two));
+ // A phone held sideways: the way on and the way out are both in sight, and the sticks
+ // for practice stay out of the picture. A thumb resting on SPRINT survives a restart,
+ // the settings lead back to where they were opened, and the editor shows the chosen face.
+ const wide=await (async()=>{const d=await open([852,393]);const r=await d.evaluate(()=>{
+  const A=AscheplatzQA,id=x=>document.getElementById(x),box=x=>id(x).getBoundingClientRect(),cfg={...A.state.settings,format:'team',field:'grass',control:'simple'};
+  const seen=x=>{const r=box(x),t=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return r.top>=0&&r.bottom<=innerHeight&&id(x).contains(t)};
+  A.startGame(cfg);A.placeTeams();A.pauseGame();const pause=seen('resume')&&seen('exit');A.pauseGame();
+  Object.assign(A.game,{cinematic:null,restart:0,awaitKick:false});
+  const touch=(t,buttons)=>id('sprint').dispatchEvent(new PointerEvent(t,{pointerId:5,buttons,bubbles:true})),run=[];
+  touch('pointerdown',1);run.push(sprint);resetInput();run.push(sprint);touch('pointermove',1);run.push(sprint);touch('pointerup',0);run.push(sprint);touch('pointermove',0);run.push(sprint);
+  A.startGame({...cfg,format:'duel',field:'ash',drill:'tricks',control:'pro'});A.render();
+  const demo=box('demoStick'),stick=box('skills'),corners=demo.right<innerWidth*.35&&stick.left>innerWidth*.65&&Math.min(demo.bottom,stick.bottom)>innerHeight*.8;A.endGame();
+  const steps=[];document.querySelector('[data-page=play]').click();quickPlay.click();document.querySelector('[data-format=duel]').click();
+  for(const go of [()=>{},()=>setupBack.click(),()=>modeBack.click()]){go();settingsOpen.click();settingsBack.click();steps.push(play.dataset.step)}
+  document.querySelector('[data-page=team]').click();let look;const real=Arena3D.preview;Arena3D.preview=l=>{look=l;return real(l)};
+  faceType.value='3';faceType.dispatchEvent(new Event('input'));Arena3D.preview=real;
+  return {pause,run:run.join(),corners,steps:steps.join(),face:look?.face}});await d.context().close();return r})();
+ assert.deepEqual(wide,{pause:true,run:'true,false,true,false,false',corners:true,steps:'setup,pick,home',face:'3'});
  // A rival met on the street: the match ends where it began.
  const back=await t.evaluate(()=>{const x=StreetWalk.x;openFromPitch(0);document.querySelector('[data-city=challenge]').click();const c=AscheplatzQA.game.cfg;AscheplatzQA.endGame();return {street:c.street,step:play.dataset.step,active:StreetWalk.active,d:Math.abs(StreetWalk.x-x)}});
  assert(back.street&&back.step==='town'&&back.active&&back.d<.01,'back at the same spot '+JSON.stringify(back));
